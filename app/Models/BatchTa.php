@@ -6,19 +6,17 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class BatchTa extends Model
 {
     use HasFactory;
-
-    public const STATUS_DRAFT = 'draft';
 
     public const STATUS_BUKA = 'buka';
 
     public const STATUS_TUTUP = 'tutup';
 
     public const STATUS_LIST = [
-        self::STATUS_DRAFT,
         self::STATUS_BUKA,
         self::STATUS_TUTUP,
     ];
@@ -31,23 +29,39 @@ class BatchTa extends Model
         'deskripsi',
         'enroll_key',
         'status',
-        'max_kuota_dospem',
         'created_by',
     ];
 
-    protected function casts(): array
+    protected static function booted(): void
     {
-        return [
-            'max_kuota_dospem' => 'integer',
-        ];
+        static::saving(function (self $batch): void {
+            if (is_string($batch->enroll_key)) {
+                $trimmed = trim($batch->enroll_key);
+                $batch->enroll_key = $trimmed === '' ? null : $trimmed;
+            } elseif ($batch->enroll_key === '') {
+                $batch->enroll_key = null;
+            }
+
+            $batch->status = $batch->enroll_key !== null
+                ? self::STATUS_BUKA
+                : self::STATUS_TUTUP;
+        });
     }
 
     /**
-     * Koordinator TA pembuat batch ini.
+     * Koordinator TA pembuat ruang TA ini.
      */
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * Kelompok Tugas Akhir yang berada pada periode tahun ajaran yang sama.
+     */
+    public function tugasAkhirPeriode(): HasMany
+    {
+        return $this->hasMany(TugasAkhir::class, 'tahun_ajaran', 'tahun_ajaran');
     }
 
     // Placeholder relasi F2 (BatchEnrollment):
@@ -57,52 +71,41 @@ class BatchTa extends Model
     // public function topikTa(): HasMany { return $this->hasMany(TopikTa::class, 'batch_ta_id'); }
 
     /**
-     * Scope hanya batch yang sedang terbuka untuk pendaftaran/aktivitas.
+     * Scope hanya ruang TA yang sedang dibuka (memiliki enrollment key).
      */
     public function scopeBuka(Builder $query): Builder
     {
-        return $query->where('status', self::STATUS_BUKA);
+        return $query->whereNotNull('enroll_key')->where('status', self::STATUS_BUKA);
     }
 
     /**
-     * Scope urutan batch terbaru ke terlama.
+     * Scope urutan tahun ajaran terbaru ke terlama.
      */
     public function scopeTerbaru(Builder $query): Builder
     {
-        return $query->orderByDesc('created_at')->orderByDesc('id');
-    }
-
-    public function isDraft(): bool
-    {
-        return $this->status === self::STATUS_DRAFT;
+        return $query->orderByDesc('tahun_ajaran')->orderByDesc('id');
     }
 
     public function isBuka(): bool
     {
-        return $this->status === self::STATUS_BUKA;
+        return $this->enroll_key !== null && $this->status === self::STATUS_BUKA;
     }
 
     public function isTutup(): bool
     {
-        return $this->status === self::STATUS_TUTUP;
+        return ! $this->isBuka();
     }
 
     public function statusLabel(): string
     {
-        return match ($this->status) {
-            self::STATUS_BUKA => 'Dibuka',
-            self::STATUS_TUTUP => 'Ditutup',
-            default => 'Draft',
-        };
+        return $this->isBuka() ? 'Dibuka' : 'Ditutup';
     }
 
     public function statusBadgeClass(): string
     {
-        return match ($this->status) {
-            self::STATUS_BUKA => 'bg-success-subtle text-success border border-success-subtle',
-            self::STATUS_TUTUP => 'bg-secondary-subtle text-secondary border border-secondary-subtle',
-            default => 'bg-warning-subtle text-warning-emphasis border border-warning-subtle',
-        };
+        return $this->isBuka()
+            ? 'bg-success-subtle text-success border border-success-subtle'
+            : 'bg-secondary-subtle text-secondary border border-secondary-subtle';
     }
 
     /**
@@ -112,16 +115,18 @@ class BatchTa extends Model
      */
     public function getStatusBadgeAttribute(): array
     {
-        $icon = match ($this->status) {
-            self::STATUS_BUKA => 'bi-unlock-fill',
-            self::STATUS_TUTUP => 'bi-lock-fill',
-            default => 'bi-file-earmark-text',
-        };
+        if ($this->isBuka()) {
+            return [
+                'label' => 'Dibuka',
+                'class' => 'bg-success-subtle text-success border border-success-subtle',
+                'icon' => 'bi-unlock-fill',
+            ];
+        }
 
         return [
-            'label' => $this->statusLabel(),
-            'class' => $this->statusBadgeClass(),
-            'icon' => $icon,
+            'label' => 'Periode Lalu / Ditutup',
+            'class' => 'bg-secondary-subtle text-secondary border border-secondary-subtle',
+            'icon' => 'bi-archive',
         ];
     }
 
