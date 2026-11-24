@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\BatchTa;
 use App\Models\DosenProfile;
 use App\Models\MahasiswaProfile;
+use App\Models\TopikTa;
+use App\Models\TugasAkhir;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -68,7 +70,7 @@ class BatchTaTest extends TestCase
         return $user;
     }
 
-    public function test_koordinator_can_view_index_and_create_batch_with_manual_enroll_key(): void
+    public function test_koordinator_can_create_open_ecourse_ta_card_when_enroll_key_is_provided(): void
     {
         $this->withoutVite();
         $koordinator = $this->createKoordinator();
@@ -76,245 +78,249 @@ class BatchTaTest extends TestCase
         $this->actingAs($koordinator)
             ->get(route('koordinator.batch-ta.index'))
             ->assertOk()
-            ->assertSee('Manajemen Batch Tugas Akhir')
+            ->assertSee('Daftar Tugas Akhir (TA)')
             ->assertSee('New TA');
 
         $this->actingAs($koordinator)
             ->get(route('koordinator.batch-ta.create'))
             ->assertOk()
-            ->assertSee('Buat Batch Tugas Akhir Baru');
+            ->assertSee('Buat Tugas Akhir (TA) Baru')
+            ->assertDontSee('Status Batch')
+            ->assertDontSee('Maks. Kuota per Dospem');
 
         $response = $this->actingAs($koordinator)
             ->post(route('koordinator.batch-ta.store'), [
                 'nama' => 'Tugas Akhir (TA) 2026/2027',
                 'tahun_ajaran' => '2026/2027',
-                'deskripsi' => 'Batch utama TA semester ganjil/genap.',
+                'deskripsi' => 'Ruang utama Tugas Akhir periode berjalan.',
                 'enroll_key' => 'TA2627-MAN1',
-                'status' => BatchTa::STATUS_BUKA,
-                'max_kuota_dospem' => 3,
             ]);
 
-        $batch = BatchTa::where('enroll_key', 'TA2627-MAN1')->firstOrFail();
-
-        $response->assertRedirect(route('koordinator.batch-ta.show', $batch));
+        $response->assertRedirect(route('koordinator.batch-ta.index'));
         $response->assertSessionHas('success');
 
         $this->assertDatabaseHas('batch_ta', [
-            'id' => $batch->id,
             'nama' => 'Tugas Akhir (TA) 2026/2027',
             'tahun_ajaran' => '2026/2027',
             'enroll_key' => 'TA2627-MAN1',
             'status' => BatchTa::STATUS_BUKA,
-            'max_kuota_dospem' => 3,
             'created_by' => $koordinator->id,
         ]);
     }
 
-    public function test_koordinator_can_create_batch_with_auto_generated_enroll_key(): void
+    public function test_koordinator_can_create_multiple_closed_archive_cards_without_enroll_key(): void
     {
         $koordinator = $this->createKoordinator();
 
-        $response = $this->actingAs($koordinator)
+        $this->actingAs($koordinator)
             ->post(route('koordinator.batch-ta.store'), [
-                'nama' => 'Tugas Akhir (TA) 2026/2027 Auto',
-                'tahun_ajaran' => '2026/2027',
-                'deskripsi' => null,
+                'nama' => 'TA 25/26',
+                'tahun_ajaran' => '2025/2026',
+                'deskripsi' => 'Arsip TA periode 2025/2026.',
                 'enroll_key' => '',
-                'status' => BatchTa::STATUS_DRAFT,
-                'max_kuota_dospem' => 2,
-            ]);
+            ])
+            ->assertRedirect(route('koordinator.batch-ta.index'));
 
-        $batch = BatchTa::where('nama', 'Tugas Akhir (TA) 2026/2027 Auto')->firstOrFail();
+        $this->actingAs($koordinator)
+            ->post(route('koordinator.batch-ta.store'), [
+                'nama' => 'TA 24/25',
+                'tahun_ajaran' => '2024/2025',
+                'deskripsi' => 'Arsip TA periode 2024/2025.',
+                'enroll_key' => null,
+            ])
+            ->assertRedirect(route('koordinator.batch-ta.index'));
 
-        $response->assertRedirect(route('koordinator.batch-ta.show', $batch));
-        $this->assertMatchesRegularExpression('/^TA2627-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{4,6}$/', $batch->enroll_key);
-        $this->assertSame(BatchTa::STATUS_DRAFT, $batch->status);
+        $this->assertDatabaseHas('batch_ta', [
+            'nama' => 'TA 25/26',
+            'enroll_key' => null,
+            'status' => BatchTa::STATUS_TUTUP,
+        ]);
+
+        $this->assertDatabaseHas('batch_ta', [
+            'nama' => 'TA 24/25',
+            'enroll_key' => null,
+            'status' => BatchTa::STATUS_TUTUP,
+        ]);
     }
 
-    public function test_duplicate_enroll_key_fails_validation(): void
+    public function test_duplicate_non_null_enroll_key_fails_validation(): void
     {
         $koordinator = $this->createKoordinator();
 
         BatchTa::create([
-            'nama' => 'Batch Existing',
+            'nama' => 'TA Pertama',
             'tahun_ajaran' => '2026/2027',
             'enroll_key' => 'TA2627-DUPL',
-            'status' => BatchTa::STATUS_BUKA,
-            'max_kuota_dospem' => 2,
             'created_by' => $koordinator->id,
         ]);
 
-        $secondBatch = BatchTa::create([
-            'nama' => 'Batch Kedua',
+        $secondRoom = BatchTa::create([
+            'nama' => 'TA Kedua',
             'tahun_ajaran' => '2026/2027',
             'enroll_key' => 'TA2627-UNIK',
-            'status' => BatchTa::STATUS_DRAFT,
-            'max_kuota_dospem' => 2,
             'created_by' => $koordinator->id,
         ]);
 
         $this->actingAs($koordinator)
             ->post(route('koordinator.batch-ta.store'), [
-                'nama' => 'Batch Duplikat Key',
+                'nama' => 'TA Duplikat Key',
                 'tahun_ajaran' => '2026/2027',
                 'enroll_key' => 'TA2627-DUPL',
-                'status' => BatchTa::STATUS_DRAFT,
-                'max_kuota_dospem' => 2,
             ])
             ->assertSessionHasErrors('enroll_key');
 
         $this->actingAs($koordinator)
-            ->put(route('koordinator.batch-ta.update', $secondBatch), [
-                'nama' => 'Batch Kedua Updated',
+            ->put(route('koordinator.batch-ta.update', $secondRoom), [
+                'nama' => 'TA Kedua Updated',
                 'tahun_ajaran' => '2026/2027',
                 'enroll_key' => 'TA2627-DUPL',
-                'status' => BatchTa::STATUS_DRAFT,
-                'max_kuota_dospem' => 2,
             ])
             ->assertSessionHasErrors('enroll_key');
     }
 
-    public function test_invalid_max_kuota_dospem_is_rejected(): void
-    {
-        $koordinator = $this->createKoordinator();
-
-        $this->actingAs($koordinator)
-            ->post(route('koordinator.batch-ta.store'), [
-                'nama' => 'Batch Kuota Nol',
-                'tahun_ajaran' => '2026/2027',
-                'enroll_key' => 'TA2627-KUOT',
-                'status' => BatchTa::STATUS_DRAFT,
-                'max_kuota_dospem' => 0,
-            ])
-            ->assertSessionHasErrors('max_kuota_dospem');
-
-        $this->actingAs($koordinator)
-            ->post(route('koordinator.batch-ta.store'), [
-                'nama' => 'Batch Kuota Berlebih',
-                'tahun_ajaran' => '2026/2027',
-                'enroll_key' => 'TA2627-MAX1',
-                'status' => BatchTa::STATUS_DRAFT,
-                'max_kuota_dospem' => 11,
-            ])
-            ->assertSessionHasErrors('max_kuota_dospem');
-
-        $this->assertDatabaseCount('batch_ta', 0);
-    }
-
-    public function test_koordinator_can_edit_update_status_and_regenerate_enroll_key(): void
+    public function test_koordinator_can_edit_toggle_open_close_via_enroll_key_and_regenerate_key(): void
     {
         $this->withoutVite();
         $koordinator = $this->createKoordinator();
 
-        $batch = BatchTa::create([
-            'nama' => 'Batch Awal',
+        $room = BatchTa::create([
+            'nama' => 'TA Awal',
             'tahun_ajaran' => '2026/2027',
             'enroll_key' => 'TA2627-AWAL',
-            'status' => BatchTa::STATUS_DRAFT,
-            'max_kuota_dospem' => 2,
             'created_by' => $koordinator->id,
         ]);
 
-        $this->actingAs($koordinator)
-            ->get(route('koordinator.batch-ta.show', $batch))
-            ->assertOk()
-            ->assertSee('Daftar Topik & Calon Dospem', false)
-            ->assertSee('Mahasiswa Terdaftar');
+        $this->assertTrue($room->isBuka());
 
         $this->actingAs($koordinator)
-            ->get(route('koordinator.batch-ta.edit', $batch))
+            ->get(route('koordinator.batch-ta.show', $room))
             ->assertOk()
-            ->assertSee('Edit Batch Tugas Akhir');
+            ->assertSee('Daftar Topik & Calon Dosen Pembimbing', false)
+            ->assertSee('Kelompok & Mahasiswa Tugas Akhir', false);
 
         $this->actingAs($koordinator)
-            ->put(route('koordinator.batch-ta.update', $batch), [
-                'nama' => 'Batch Revisi Final',
+            ->get(route('koordinator.batch-ta.edit', $room))
+            ->assertOk()
+            ->assertSee('Edit Ruang Tugas Akhir')
+            ->assertDontSee('Status Batch')
+            ->assertDontSee('Maks. Kuota per Dospem');
+
+        // Edit metadata & key
+        $this->actingAs($koordinator)
+            ->put(route('koordinator.batch-ta.update', $room), [
+                'nama' => 'TA Revisi Final',
                 'tahun_ajaran' => '2026/2027',
                 'deskripsi' => 'Deskripsi terbaru',
                 'enroll_key' => 'TA2627-EDIT',
-                'status' => BatchTa::STATUS_DRAFT,
-                'max_kuota_dospem' => 4,
             ])
-            ->assertRedirect(route('koordinator.batch-ta.show', $batch))
+            ->assertRedirect(route('koordinator.batch-ta.show', $room))
             ->assertSessionHas('success');
 
-        $this->assertSame('Batch Revisi Final', $batch->fresh()->nama);
-        $this->assertSame(4, $batch->fresh()->max_kuota_dospem);
-        $this->assertSame('TA2627-EDIT', $batch->fresh()->enroll_key);
+        $this->assertSame('TA Revisi Final', $room->fresh()->nama);
+        $this->assertSame('TA2627-EDIT', $room->fresh()->enroll_key);
+        $this->assertSame(BatchTa::STATUS_BUKA, $room->fresh()->status);
 
-        // Transisi status: draft -> buka -> tutup
+        // Tutup pendaftaran -> enroll_key dikosongkan dan status otomatis menjadi tutup
         $this->actingAs($koordinator)
-            ->patch(route('koordinator.batch-ta.update-status', $batch), [
-                'status' => BatchTa::STATUS_BUKA,
+            ->patch(route('koordinator.batch-ta.update-status', $room), [
+                'action' => 'close',
             ])
             ->assertSessionHas('success');
-        $this->assertSame(BatchTa::STATUS_BUKA, $batch->fresh()->status);
 
+        $this->assertNull($room->fresh()->enroll_key);
+        $this->assertSame(BatchTa::STATUS_TUTUP, $room->fresh()->status);
+
+        // Buka kembali pendaftaran -> auto-generate key baru & status otomatis menjadi buka
         $this->actingAs($koordinator)
-            ->patch(route('koordinator.batch-ta.update-status', $batch), [
-                'status' => BatchTa::STATUS_TUTUP,
+            ->patch(route('koordinator.batch-ta.update-status', $room), [
+                'action' => 'open',
             ])
             ->assertSessionHas('success');
-        $this->assertSame(BatchTa::STATUS_TUTUP, $batch->fresh()->status);
+
+        $openedKey = $room->fresh()->enroll_key;
+        $this->assertNotNull($openedKey);
+        $this->assertSame(BatchTa::STATUS_BUKA, $room->fresh()->status);
 
         // Regenerate key menghasilkan key baru yang valid dan berbeda
-        $oldKey = $batch->fresh()->enroll_key;
         $this->actingAs($koordinator)
-            ->post(route('koordinator.batch-ta.regenerate-key', $batch))
+            ->post(route('koordinator.batch-ta.regenerate-key', $room))
             ->assertSessionHas('success');
 
-        $newKey = $batch->fresh()->enroll_key;
-        $this->assertNotSame($oldKey, $newKey);
-        $this->assertMatchesRegularExpression('/^TA2627-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{4,6}$/', $newKey);
+        $regeneratedKey = $room->fresh()->enroll_key;
+        $this->assertNotSame($openedKey, $regeneratedKey);
+        $this->assertMatchesRegularExpression('/^TA2627-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{4,6}$/', $regeneratedKey);
     }
 
-    public function test_koordinator_can_only_delete_draft_batch(): void
+    public function test_ta_25_26_archive_card_displays_previous_period_data_and_blocks_deletion(): void
     {
+        $this->withoutVite();
         $koordinator = $this->createKoordinator();
+        $mhs = $this->createMahasiswa(true, '88');
 
-        $draftBatch = BatchTa::create([
-            'nama' => 'Batch Draft Hapus',
-            'tahun_ajaran' => '2026/2027',
-            'enroll_key' => 'TA2627-DRFT',
-            'status' => BatchTa::STATUS_DRAFT,
-            'max_kuota_dospem' => 2,
+        $archiveCard = BatchTa::create([
+            'nama' => 'TA 25/26',
+            'tahun_ajaran' => '2025/2026',
+            'enroll_key' => null,
             'created_by' => $koordinator->id,
         ]);
 
-        $openBatch = BatchTa::create([
-            'nama' => 'Batch Dibuka Terkunci',
-            'tahun_ajaran' => '2026/2027',
-            'enroll_key' => 'TA2627-OPEN',
-            'status' => BatchTa::STATUS_BUKA,
-            'max_kuota_dospem' => 2,
-            'created_by' => $koordinator->id,
+        $ta2526 = TugasAkhir::create([
+            'mahasiswa_id' => $mhs->mahasiswaProfile->id,
+            'dosen_pembimbing_1_id' => $koordinator->dosenProfile->id,
+            'judul' => 'Sistem Arsip Tugas Akhir Angkatan Lalu',
+            'prodi' => 'S1 Informatika',
+            'tahun_ajaran' => '2025/2026',
+            'status' => 'selesai',
+        ]);
+        $ta2526->anggota()->attach($mhs->mahasiswaProfile->id);
+
+        TopikTa::create([
+            'dosen_id' => $koordinator->dosenProfile->id,
+            'judul_topik' => 'Topik Riset Periode 25/26',
+            'bidang' => 'Software Engineering',
+            'prodi' => 'S1 Informatika',
+            'kuota' => 2,
+            'status' => 'dipublikasikan',
         ]);
 
-        // Gagal hapus batch berstatus buka
+        // Card TA 25/26 menampilkan data Tugas Akhir & Topik periode lalu
         $this->actingAs($koordinator)
-            ->delete(route('koordinator.batch-ta.destroy', $openBatch))
+            ->get(route('koordinator.batch-ta.show', $archiveCard))
+            ->assertOk()
+            ->assertSee('TA 25/26')
+            ->assertSee('Sistem Arsip Tugas Akhir Angkatan Lalu')
+            ->assertSee('Topik Riset Periode 25/26');
+
+        // Ruang TA yang sudah memiliki data TugasAkhir tidak boleh dihapus
+        $this->actingAs($koordinator)
+            ->delete(route('koordinator.batch-ta.destroy', $archiveCard))
             ->assertSessionHas('error');
 
-        $this->assertDatabaseHas('batch_ta', ['id' => $openBatch->id]);
+        $this->assertDatabaseHas('batch_ta', ['id' => $archiveCard->id]);
 
-        // Berhasil hapus batch berstatus draft
+        // Ruang TA yang kosong boleh dihapus
+        $emptyRoom = BatchTa::create([
+            'nama' => 'Ruang Uji Kosong',
+            'tahun_ajaran' => '2027/2028',
+            'enroll_key' => null,
+            'created_by' => $koordinator->id,
+        ]);
+
         $this->actingAs($koordinator)
-            ->delete(route('koordinator.batch-ta.destroy', $draftBatch))
+            ->delete(route('koordinator.batch-ta.destroy', $emptyRoom))
             ->assertRedirect(route('koordinator.batch-ta.index'))
             ->assertSessionHas('success');
 
-        $this->assertDatabaseMissing('batch_ta', ['id' => $draftBatch->id]);
+        $this->assertDatabaseMissing('batch_ta', ['id' => $emptyRoom->id]);
     }
 
-    public function test_non_koordinator_roles_cannot_access_batch_ta_routes(): void
+    public function test_non_koordinator_roles_cannot_access_ecourse_ta_routes(): void
     {
         $koordinator = $this->createKoordinator();
-        $batch = BatchTa::create([
-            'nama' => 'Batch Proteksi Role',
+        $room = BatchTa::create([
+            'nama' => 'TA Proteksi Role',
             'tahun_ajaran' => '2026/2027',
             'enroll_key' => 'TA2627-PROT',
-            'status' => BatchTa::STATUS_DRAFT,
-            'max_kuota_dospem' => 2,
             'created_by' => $koordinator->id,
         ]);
 
@@ -330,39 +336,42 @@ class BatchTaTest extends TestCase
             $this->actingAs($unauthorizedUser)->post(route('koordinator.batch-ta.store'), [
                 'nama' => 'Ilegal',
                 'tahun_ajaran' => '2026/2027',
-                'status' => BatchTa::STATUS_DRAFT,
-                'max_kuota_dospem' => 2,
             ])->assertForbidden();
-            $this->actingAs($unauthorizedUser)->get(route('koordinator.batch-ta.show', $batch))->assertForbidden();
-            $this->actingAs($unauthorizedUser)->get(route('koordinator.batch-ta.edit', $batch))->assertForbidden();
-            $this->actingAs($unauthorizedUser)->put(route('koordinator.batch-ta.update', $batch), [
+            $this->actingAs($unauthorizedUser)->get(route('koordinator.batch-ta.show', $room))->assertForbidden();
+            $this->actingAs($unauthorizedUser)->get(route('koordinator.batch-ta.edit', $room))->assertForbidden();
+            $this->actingAs($unauthorizedUser)->put(route('koordinator.batch-ta.update', $room), [
                 'nama' => 'Ilegal Edit',
                 'tahun_ajaran' => '2026/2027',
                 'enroll_key' => 'TA2627-PROT',
-                'status' => BatchTa::STATUS_DRAFT,
-                'max_kuota_dospem' => 2,
             ])->assertForbidden();
-            $this->actingAs($unauthorizedUser)->patch(route('koordinator.batch-ta.update-status', $batch), [
-                'status' => BatchTa::STATUS_BUKA,
+            $this->actingAs($unauthorizedUser)->patch(route('koordinator.batch-ta.update-status', $room), [
+                'action' => 'close',
             ])->assertForbidden();
-            $this->actingAs($unauthorizedUser)->post(route('koordinator.batch-ta.regenerate-key', $batch))->assertForbidden();
-            $this->actingAs($unauthorizedUser)->delete(route('koordinator.batch-ta.destroy', $batch))->assertForbidden();
+            $this->actingAs($unauthorizedUser)->post(route('koordinator.batch-ta.regenerate-key', $room))->assertForbidden();
+            $this->actingAs($unauthorizedUser)->delete(route('koordinator.batch-ta.destroy', $room))->assertForbidden();
         }
     }
 
-    public function test_database_seeder_creates_default_batch_ta_idempotently(): void
+    public function test_database_seeder_creates_archive_and_active_ta_cards_idempotently(): void
     {
         $this->seed(DatabaseSeeder::class);
         $this->seed(DatabaseSeeder::class);
 
+        $this->assertSame(1, BatchTa::where('nama', 'TA 25/26')->count());
         $this->assertSame(1, BatchTa::where('enroll_key', 'TA2627-FITE')->count());
+
+        $this->assertDatabaseHas('batch_ta', [
+            'nama' => 'TA 25/26',
+            'tahun_ajaran' => '2025/2026',
+            'enroll_key' => null,
+            'status' => BatchTa::STATUS_TUTUP,
+        ]);
 
         $this->assertDatabaseHas('batch_ta', [
             'nama' => 'Tugas Akhir (TA) 2026/2027',
             'tahun_ajaran' => '2026/2027',
             'enroll_key' => 'TA2627-FITE',
             'status' => BatchTa::STATUS_BUKA,
-            'max_kuota_dospem' => 2,
         ]);
     }
 }

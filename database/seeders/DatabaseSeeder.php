@@ -709,16 +709,23 @@ class DatabaseSeeder extends Seeder
         );
 
         // =========================================================
-        // 10. Batch TA Default (Model eCourse)
+        // 10. Ruang eCourse Tugas Akhir (TA 25/26 & TA 2026/2027)
         // =========================================================
+        BatchTa::firstOrCreate(
+            ['tahun_ajaran' => '2025/2026', 'nama' => 'TA 25/26'],
+            [
+                'deskripsi' => 'Arsip pelaksanaan Tugas Akhir FITE Tahun Ajaran 2025/2026 beserta seluruh kelompok, pembimbing, dan topik periode sebelumnya.',
+                'enroll_key' => null,
+                'created_by' => $userDosen1->id,
+            ]
+        );
+
         BatchTa::firstOrCreate(
             ['enroll_key' => 'TA2627-FITE'],
             [
                 'nama' => 'Tugas Akhir (TA) 2026/2027',
                 'tahun_ajaran' => '2026/2027',
-                'deskripsi' => 'Periode pelaksanaan Tugas Akhir Fakultas Informatika dan Teknik Elektro (FITE) Tahun Ajaran 2026/2027.',
-                'status' => BatchTa::STATUS_BUKA,
-                'max_kuota_dospem' => 2,
+                'deskripsi' => 'Ruang pelaksanaan Tugas Akhir Fakultas Informatika dan Teknik Elektro (FITE) Tahun Ajaran 2026/2027.',
                 'created_by' => $userDosen1->id,
             ]
         );
