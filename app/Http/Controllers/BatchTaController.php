@@ -5,27 +5,36 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreBatchTaRequest;
 use App\Http\Requests\UpdateBatchTaRequest;
 use App\Models\BatchTa;
+use App\Models\TopikTa;
+use App\Models\TugasAkhir;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class BatchTaController extends Controller
 {
     /**
-     * Menampilkan daftar seluruh Batch TA dengan filter status & pencarian.
+     * Menampilkan daftar card eCourse Tugas Akhir (TA) dengan filter & pencarian.
      */
     public function index(Request $request): View
     {
         $selectedStatus = $request->query('status');
         $search = trim((string) $request->query('search', ''));
 
-        $query = BatchTa::with('creator')->terbaru();
+        $query = BatchTa::with('creator')
+            ->withCount('tugasAkhirPeriode')
+            ->terbaru();
 
-        if ($selectedStatus && in_array($selectedStatus, BatchTa::STATUS_LIST, true)) {
-            $query->where('status', $selectedStatus);
+        if ($selectedStatus === BatchTa::STATUS_BUKA) {
+            $query->buka();
+        } elseif ($selectedStatus === BatchTa::STATUS_TUTUP) {
+            $query->where(function ($q) {
+                $q->whereNull('enroll_key')
+                    ->orWhere('status', BatchTa::STATUS_TUTUP);
+            });
         }
 
         if ($search !== '') {
@@ -40,66 +49,97 @@ class BatchTaController extends Controller
 
         $statusCounts = [
             'semua' => BatchTa::count(),
-            BatchTa::STATUS_BUKA => BatchTa::where('status', BatchTa::STATUS_BUKA)->count(),
-            BatchTa::STATUS_DRAFT => BatchTa::where('status', BatchTa::STATUS_DRAFT)->count(),
-            BatchTa::STATUS_TUTUP => BatchTa::where('status', BatchTa::STATUS_TUTUP)->count(),
+            BatchTa::STATUS_BUKA => BatchTa::buka()->count(),
+            BatchTa::STATUS_TUTUP => BatchTa::where(function ($q) {
+                $q->whereNull('enroll_key')
+                    ->orWhere('status', BatchTa::STATUS_TUTUP);
+            })->count(),
         ];
 
         return view('batch-ta.index', compact('batches', 'selectedStatus', 'search', 'statusCounts'));
     }
 
     /**
-     * Form pembuatan Batch TA baru.
+     * Form pembuatan ruang eCourse Tugas Akhir baru.
      */
     public function create(): View
     {
         $defaultTahunAjaran = '2026/2027';
+        $suggestedKey = BatchTa::generateEnrollKey($defaultTahunAjaran);
 
-        return view('batch-ta.create', compact('defaultTahunAjaran'));
+        return view('batch-ta.create', compact('defaultTahunAjaran', 'suggestedKey'));
     }
 
     /**
-     * Menyimpan Batch TA baru ke database.
+     * Menyimpan ruang Tugas Akhir baru ke database.
+     * Jika enrollment key terisi -> status otomatis dibuka; jika kosong -> ditutup.
      */
     public function store(StoreBatchTaRequest $request): RedirectResponse
     {
         $batchTa = DB::transaction(function () use ($request) {
             $data = $request->validated();
-
-            if (empty($data['enroll_key'])) {
-                $data['enroll_key'] = BatchTa::generateEnrollKey($data['tahun_ajaran']);
-            }
-
             $data['created_by'] = Auth::id();
 
             return BatchTa::create($data);
         });
 
+        $statusMsg = $batchTa->isBuka()
+            ? "Ruang {$batchTa->nama} berhasil dibuat dan dibuka dengan enrollment key {$batchTa->enroll_key}."
+            : "Ruang {$batchTa->nama} berhasil dibuat sebagai arsip (belum dibuka untuk enroll).";
+
         return redirect()
-            ->route('koordinator.batch-ta.show', $batchTa)
-            ->with('success', "Batch {$batchTa->nama} berhasil dibuat dengan enroll key {$batchTa->enroll_key}.");
+            ->route('koordinator.batch-ta.index')
+            ->with('success', $statusMsg);
     }
 
     /**
-     * Menampilkan halaman detail Batch TA bergaya course eCourse.
+     * Menampilkan isi ruang Tugas Akhir bergaya halaman dalam eCourse.
      */
     public function show(BatchTa $batchTa): View
     {
         $batchTa->loadMissing('creator');
 
-        return view('batch-ta.show', compact('batchTa'));
+        $tugasAkhirList = TugasAkhir::with([
+            'mahasiswa.user',
+            'anggota.user',
+            'pembimbing1.user',
+            'pembimbing2.user',
+            'logbooks',
+            'ujianTa',
+        ])
+            ->where('tahun_ajaran', $batchTa->tahun_ajaran)
+            ->latest()
+            ->get();
+
+        $topikList = collect();
+        if (Schema::hasColumn('topik_ta', 'batch_ta_id')) {
+            $topikList = TopikTa::with('dosen.user')
+                ->withCount('proposals')
+                ->where('batch_ta_id', $batchTa->id)
+                ->latest()
+                ->get();
+        } elseif ($batchTa->tahun_ajaran === '2025/2026') {
+            $topikList = TopikTa::with('dosen.user')
+                ->withCount('proposals')
+                ->latest()
+                ->get();
+        }
+
+        return view('batch-ta.show', compact('batchTa', 'tugasAkhirList', 'topikList'));
     }
 
     /**
-     * Form pengubahan metadata Batch TA.
+     * Form pengubahan ruang Tugas Akhir.
      */
     public function edit(BatchTa $batchTa): View
     {
-        return view('batch-ta.edit', compact('batchTa'));
+        $hasTugasAkhir = $batchTa->tugasAkhirPeriode()->exists();
+
+        return view('batch-ta.edit', compact('batchTa', 'hasTugasAkhir'));
     }
 
     /**
-     * Memperbarui metadata Batch TA.
+     * Memperbarui metadata dan enrollment key ruang Tugas Akhir.
      */
     public function update(UpdateBatchTaRequest $request, BatchTa $batchTa): RedirectResponse
     {
@@ -112,35 +152,40 @@ class BatchTaController extends Controller
 
         return redirect()
             ->route('koordinator.batch-ta.show', $updated)
-            ->with('success', "Perubahan pada Batch {$updated->nama} berhasil disimpan.");
+            ->with('success', "Perubahan pada ruang {$updated->nama} berhasil disimpan.");
     }
 
     /**
-     * Quick-action mengubah status Batch TA (draft / buka / tutup).
+     * Buka (buat key jika kosong) atau tutup pendaftaran (hapus enrollment key).
      */
     public function updateStatus(Request $request, BatchTa $batchTa): RedirectResponse
     {
-        $validated = $request->validate([
-            'status' => ['required', Rule::in(BatchTa::STATUS_LIST)],
-        ], [
-            'status.required' => 'Status batch wajib dipilih.',
-            'status.in' => 'Status batch tidak valid.',
-        ]);
+        $target = $request->input('action') ?? $request->input('status');
 
-        $updated = DB::transaction(function () use ($validated, $batchTa) {
+        $updated = DB::transaction(function () use ($target, $batchTa) {
             $locked = BatchTa::whereKey($batchTa->id)->lockForUpdate()->firstOrFail();
-            $locked->update(['status' => $validated['status']]);
+
+            if (in_array($target, ['close', BatchTa::STATUS_TUTUP], true)) {
+                $locked->update(['enroll_key' => null]);
+            } elseif (in_array($target, ['open', BatchTa::STATUS_BUKA], true)) {
+                $key = $locked->enroll_key ?: BatchTa::generateEnrollKey($locked->tahun_ajaran);
+                $locked->update(['enroll_key' => $key]);
+            }
 
             return $locked;
         });
 
+        $message = $updated->isBuka()
+            ? "Pendaftaran {$updated->nama} dibuka dengan enrollment key {$updated->enroll_key}."
+            : "Pendaftaran {$updated->nama} ditutup (enrollment key dinonaktifkan).";
+
         return redirect()
             ->back()
-            ->with('success', "Status Batch {$updated->nama} diubah menjadi {$updated->statusLabel()}.");
+            ->with('success', $message);
     }
 
     /**
-     * Generate ulang enroll key baru secara aman dan unik.
+     * Generate ulang enrollment key baru secara aman dan otomatis membuka ruang TA.
      */
     public function regenerateKey(BatchTa $batchTa): RedirectResponse
     {
@@ -158,18 +203,18 @@ class BatchTaController extends Controller
 
         return redirect()
             ->back()
-            ->with('success', "Enroll key baru berhasil dibuat: {$updated->enroll_key}.");
+            ->with('success', "Enrollment key baru berhasil dibuat: {$updated->enroll_key}.");
     }
 
     /**
-     * Menghapus Batch TA (hanya diizinkan selama status masih draft).
+     * Menghapus ruang TA yang masih kosong (belum memiliki data Tugas Akhir mahasiswa).
      */
     public function destroy(BatchTa $batchTa): RedirectResponse
     {
         $deleted = DB::transaction(function () use ($batchTa) {
             $locked = BatchTa::whereKey($batchTa->id)->lockForUpdate()->firstOrFail();
 
-            if (! $locked->isDraft()) {
+            if ($locked->tugasAkhirPeriode()->exists()) {
                 return false;
             }
 
@@ -181,11 +226,11 @@ class BatchTaController extends Controller
         if (! $deleted) {
             return redirect()
                 ->back()
-                ->with('error', 'Hanya batch berstatus Draft yang dapat dihapus. Batch yang sudah Dibuka atau Ditutup tidak boleh dihapus.');
+                ->with('error', 'Ruang TA yang sudah memiliki data Tugas Akhir mahasiswa tidak dapat dihapus.');
         }
 
         return redirect()
             ->route('koordinator.batch-ta.index')
-            ->with('success', "Batch {$batchTa->nama} berhasil dihapus.");
+            ->with('success', "Ruang {$batchTa->nama} berhasil dihapus.");
     }
 }
