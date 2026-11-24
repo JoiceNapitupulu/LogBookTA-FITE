@@ -364,12 +364,12 @@
               Program Studi
             </div>
             <div class="d-flex flex-column gap-1">
-              {{-- === F1: Batch TA Core === --}}
+              {{-- === F1: Ruang eCourse TA === --}}
               <a href="{{ route('koordinator.batch-ta.index') }}" 
                  class="nav-link-academic {{ request()->routeIs('koordinator.batch-ta.*') ? 'active' : '' }}"
-                 title="Batch TA">
+                 title="Daftar TA">
                 <i class="bi bi-collection text-center" style="width: 18px;"></i>
-                <span x-show="sidebarOpen" class="text-truncate">Batch TA</span>
+                <span x-show="sidebarOpen" class="text-truncate">Daftar TA</span>
               </a>
               <a href="{{ route('koordinator.index') }}" 
                  class="nav-link-academic {{ request()->routeIs('koordinator.index') || request()->routeIs('koordinator.assign*') ? 'active' : '' }}"

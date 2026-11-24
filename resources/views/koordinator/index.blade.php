@@ -28,7 +28,7 @@
     <div class="d-flex flex-wrap align-items-center gap-2 shrink-0">
       <a href="{{ route('koordinator.batch-ta.index') }}" class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1.5">
         <i class="bi bi-collection"></i>
-        <span>Batch TA</span>
+        <span>Daftar TA</span>
       </a>
       <a href="{{ route('koordinator.batch-ta.create') }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
         <i class="bi bi-plus-lg"></i>
