@@ -30,7 +30,6 @@ Thumbs.db
 
 # AI Agents & Skills
 /skills/
-AGENTS.md
 CLAUDE.md
 /.claude/
 /.gemini/
