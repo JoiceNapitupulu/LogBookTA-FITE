@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ArsipController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BatchTaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\JanjiBimbinganController;
 use App\Http\Controllers\KoordinatorController;
@@ -75,5 +76,18 @@ Route::middleware('auth')->group(function () {
         Route::patch('/topik/{topik}/publikasi', [TopikTaController::class, 'togglePublikasi'])->name('topik.publikasi');
         Route::patch('/topik/{topik}/tahap1', [TopikTaController::class, 'tandaiTahap1'])->name('topik.tahap1');
         Route::get('/koordinator/rekap-proposal', [TopikTaController::class, 'rekapProposalLolos'])->name('koordinator.rekap-proposal');
+
+        // === F1: Batch TA Core ===
+        Route::prefix('koordinator/batch-ta')->name('koordinator.batch-ta.')->group(function () {
+            Route::get('/', [BatchTaController::class, 'index'])->name('index');
+            Route::get('/create', [BatchTaController::class, 'create'])->name('create');
+            Route::post('/', [BatchTaController::class, 'store'])->name('store');
+            Route::get('/{batchTa}', [BatchTaController::class, 'show'])->name('show');
+            Route::get('/{batchTa}/edit', [BatchTaController::class, 'edit'])->name('edit');
+            Route::put('/{batchTa}', [BatchTaController::class, 'update'])->name('update');
+            Route::patch('/{batchTa}/status', [BatchTaController::class, 'updateStatus'])->name('update-status');
+            Route::post('/{batchTa}/regenerate-key', [BatchTaController::class, 'regenerateKey'])->name('regenerate-key');
+            Route::delete('/{batchTa}', [BatchTaController::class, 'destroy'])->name('destroy');
+        });
     });
 });

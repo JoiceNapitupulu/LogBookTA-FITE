@@ -409,10 +409,20 @@
               <p class="text-secondary small mb-0">Penetapan pembimbing dan penjadwalan ujian program studi FITE</p>
             </div>
           </div>
-          <a href="{{ route('koordinator.index') }}" class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1">
-            <span>Buka Panel Koordinator</span>
-            <i class="bi bi-arrow-right"></i>
-          </a>
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <a href="{{ route('koordinator.batch-ta.index') }}" class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1">
+              <i class="bi bi-collection"></i>
+              <span>Daftar TA</span>
+            </a>
+            <a href="{{ route('koordinator.batch-ta.create') }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1">
+              <i class="bi bi-plus-lg"></i>
+              <span>New TA</span>
+            </a>
+            <a href="{{ route('koordinator.index') }}" class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1">
+              <span>Buka Panel Koordinator</span>
+              <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
         </div>
 
         <div class="card-body p-3 p-md-4">

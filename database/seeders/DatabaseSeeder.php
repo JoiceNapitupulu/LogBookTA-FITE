@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\AnggotaTugasAkhir;
 use App\Models\ArsipTugasAkhir;
+use App\Models\BatchTa;
 use App\Models\DosenProfile;
 use App\Models\JanjiBimbingan;
 use App\Models\Logbook;
@@ -704,6 +705,28 @@ class DatabaseSeeder extends Seeder
                 'link_ecourse' => 'https://ecourse.del.ac.id/mod/assign/view.php?id=1205',
                 'ringkasan' => 'Menggunakan dataset benchmark CIC-DDoS2019 dan capture traffic internal IT Del.',
                 'status' => 'diajukan',
+            ]
+        );
+
+        // =========================================================
+        // 10. Ruang eCourse Tugas Akhir (TA 25/26 & TA 2026/2027)
+        // =========================================================
+        BatchTa::firstOrCreate(
+            ['tahun_ajaran' => '2025/2026', 'nama' => 'TA 25/26'],
+            [
+                'deskripsi' => 'Arsip pelaksanaan Tugas Akhir FITE Tahun Ajaran 2025/2026 beserta seluruh kelompok, pembimbing, dan topik periode sebelumnya.',
+                'enroll_key' => null,
+                'created_by' => $userDosen1->id,
+            ]
+        );
+
+        BatchTa::firstOrCreate(
+            ['enroll_key' => 'TA2627-FITE'],
+            [
+                'nama' => 'Tugas Akhir (TA) 2026/2027',
+                'tahun_ajaran' => '2026/2027',
+                'deskripsi' => 'Ruang pelaksanaan Tugas Akhir Fakultas Informatika dan Teknik Elektro (FITE) Tahun Ajaran 2026/2027.',
+                'created_by' => $userDosen1->id,
             ]
         );
     }

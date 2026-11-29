@@ -1,0 +1,171 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class BatchTa extends Model
+{
+    use HasFactory;
+
+    public const STATUS_BUKA = 'buka';
+
+    public const STATUS_TUTUP = 'tutup';
+
+    public const STATUS_LIST = [
+        self::STATUS_BUKA,
+        self::STATUS_TUTUP,
+    ];
+
+    protected $table = 'batch_ta';
+
+    protected $fillable = [
+        'nama',
+        'tahun_ajaran',
+        'deskripsi',
+        'enroll_key',
+        'status',
+        'created_by',
+    ];
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $batch): void {
+            if (is_string($batch->enroll_key)) {
+                $trimmed = trim($batch->enroll_key);
+                $batch->enroll_key = $trimmed === '' ? null : $trimmed;
+            } elseif ($batch->enroll_key === '') {
+                $batch->enroll_key = null;
+            }
+
+            $batch->status = $batch->enroll_key !== null
+                ? self::STATUS_BUKA
+                : self::STATUS_TUTUP;
+        });
+    }
+
+    /**
+     * Koordinator TA pembuat ruang TA ini.
+     */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * Kelompok Tugas Akhir yang berada pada periode tahun ajaran yang sama.
+     */
+    public function tugasAkhirPeriode(): HasMany
+    {
+        return $this->hasMany(TugasAkhir::class, 'tahun_ajaran', 'tahun_ajaran');
+    }
+
+    // Placeholder relasi F2 (BatchEnrollment):
+    // public function enrollments(): HasMany { return $this->hasMany(BatchEnrollment::class, 'batch_ta_id'); }
+
+    // Placeholder relasi F3 (TopikTa):
+    // public function topikTa(): HasMany { return $this->hasMany(TopikTa::class, 'batch_ta_id'); }
+
+    /**
+     * Scope hanya ruang TA yang sedang dibuka (memiliki enrollment key).
+     */
+    public function scopeBuka(Builder $query): Builder
+    {
+        return $query->whereNotNull('enroll_key')->where('status', self::STATUS_BUKA);
+    }
+
+    /**
+     * Scope urutan tahun ajaran terbaru ke terlama.
+     */
+    public function scopeTerbaru(Builder $query): Builder
+    {
+        return $query->orderByDesc('tahun_ajaran')->orderByDesc('id');
+    }
+
+    public function isBuka(): bool
+    {
+        return $this->enroll_key !== null && $this->status === self::STATUS_BUKA;
+    }
+
+    public function isTutup(): bool
+    {
+        return ! $this->isBuka();
+    }
+
+    public function statusLabel(): string
+    {
+        return $this->isBuka() ? 'Dibuka' : 'Ditutup';
+    }
+
+    public function statusBadgeClass(): string
+    {
+        return $this->isBuka()
+            ? 'bg-success-subtle text-success border border-success-subtle'
+            : 'bg-secondary-subtle text-secondary border border-secondary-subtle';
+    }
+
+    /**
+     * Akses metadata badge status Bootstrap 5 untuk konsistensi view.
+     *
+     * @return array{label: string, class: string, icon: string}
+     */
+    public function getStatusBadgeAttribute(): array
+    {
+        if ($this->isBuka()) {
+            return [
+                'label' => 'Dibuka',
+                'class' => 'bg-success-subtle text-success border border-success-subtle',
+                'icon' => 'bi-unlock-fill',
+            ];
+        }
+
+        return [
+            'label' => 'Periode Lalu / Ditutup',
+            'class' => 'bg-secondary-subtle text-secondary border border-secondary-subtle',
+            'icon' => 'bi-archive',
+        ];
+    }
+
+    /**
+     * Alias baca nama_batch -> nama untuk kompatibilitas lintas modul.
+     */
+    public function getNamaBatchAttribute(): string
+    {
+        return (string) $this->nama;
+    }
+
+    /**
+     * Menghasilkan enroll key unik berformat TA<YY1><YY2>-XXXX tanpa karakter ambigu (0, O, 1, I).
+     */
+    public static function generateEnrollKey(?string $tahunAjaran = null): string
+    {
+        $yearCode = now()->format('y').now()->addYear()->format('y');
+
+        if ($tahunAjaran && preg_match('/\b\d{2}(\d{2})\s*[\/\-]\s*\d{2}(\d{2})\b/', $tahunAjaran, $matches)) {
+            $yearCode = $matches[1].$matches[2];
+        }
+
+        $prefix = "TA{$yearCode}-";
+        $pool = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        $poolMax = strlen($pool) - 1;
+        $attempts = 0;
+
+        do {
+            $length = $attempts >= 20 ? 6 : 4;
+            $suffix = '';
+
+            for ($i = 0; $i < $length; $i++) {
+                $suffix .= $pool[random_int(0, $poolMax)];
+            }
+
+            $candidate = $prefix.$suffix;
+            $attempts++;
+        } while (static::where('enroll_key', $candidate)->exists());
+
+        return $candidate;
+    }
+}
