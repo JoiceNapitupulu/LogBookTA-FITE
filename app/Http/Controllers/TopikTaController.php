@@ -61,12 +61,15 @@ class TopikTaController extends Controller
 
             $topikList = $query->latest()->paginate(12)->withQueryString();
 
-            // Riwayat proposal mahasiswa.
+            // Riwayat proposal mahasiswa (sebagai ketua maupun anggota).
             $myProposals = collect();
 
             if ($mahasiswa) {
-                $myProposals = ProposalTa::where('mahasiswa_id', $mahasiswa->id)
-                    ->with(['topik', 'anggota.user'])
+                $myProposals = ProposalTa::where(function ($q) use ($mahasiswa) {
+                    $q->where('mahasiswa_id', $mahasiswa->id)
+                        ->orWhereHas('anggota', fn ($a) => $a->where('mahasiswa_profiles.id', $mahasiswa->id));
+                })
+                    ->with(['topik', 'mahasiswa.user', 'anggota.user'])
                     ->latest()
                     ->get();
             }
@@ -179,17 +182,11 @@ class TopikTaController extends Controller
             ->get();
 
         $dosenList = DosenProfile::with('user')->get();
-
         $batchList = BatchTa::terbaru()->get();
 
         $totalTopikDipublikasikan = TopikTa::dipublikasikan()->count();
-
         $totalProposalMasuk = ProposalTa::count();
-
-        $totalProposalLolos = ProposalTa::whereIn(
-            'status',
-            ['diterima', 'lolos']
-        )->count();
+        $totalProposalLolos = ProposalTa::whereIn('status', ['diterima', 'lolos'])->count();
 
         return view('topik.index-koordinator', compact(
             'allTopik',
@@ -216,7 +213,6 @@ class TopikTaController extends Controller
             'Hanya dosen atau Koordinator TA yang dapat membuat topik.'
         );
 
-        // Validasi khusus Koordinator.
         if ($isKoordinator) {
             $validated = $request->validate([
                 'judul_topik' => ['required', 'string', 'max:255'],
@@ -235,11 +231,8 @@ class TopikTaController extends Controller
             ]);
 
             $dosenIds = $validated['dosen_ids'];
-
             $batch = BatchTa::findOrFail($validated['batch_ta_id']);
-
             $dosenIdUtama = $dosenIds[0];
-
             $status = 'dipublikasikan';
         } else {
             // Dosen membuat topik draft miliknya sendiri.
@@ -252,11 +245,8 @@ class TopikTaController extends Controller
             ]);
 
             $dosenIds = [$user->dosenProfile->id];
-
             $dosenIdUtama = $user->dosenProfile->id;
-
             $batch = null;
-
             $status = 'draft';
         }
 
@@ -419,7 +409,6 @@ class TopikTaController extends Controller
         }
 
         $topik->dosens()->detach();
-
         $topik->delete();
 
         return redirect()->route('topik.index')
