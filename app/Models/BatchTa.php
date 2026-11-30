@@ -80,15 +80,21 @@ class BatchTa extends Model
         )->withPivot('enrolled_at')->withTimestamps();
     }
 
-    // Placeholder relasi F3 (TopikTa):
-    // public function topikTa(): HasMany { return $this->hasMany(TopikTa::class, 'batch_ta_id'); }
+    /**
+     * Daftar topik TA yang terdaftar pada batch ini.
+     */
+    public function topikTa(): HasMany
+    {
+        return $this->hasMany(TopikTa::class, 'batch_ta_id');
+    }
 
     /**
      * Scope hanya ruang TA yang sedang dibuka (memiliki enrollment key).
      */
     public function scopeBuka(Builder $query): Builder
     {
-        return $query->whereNotNull('enroll_key')->where('status', self::STATUS_BUKA);
+        return $query->whereNotNull('enroll_key')
+            ->where('status', self::STATUS_BUKA);
     }
 
     /**
@@ -96,12 +102,14 @@ class BatchTa extends Model
      */
     public function scopeTerbaru(Builder $query): Builder
     {
-        return $query->orderByDesc('tahun_ajaran')->orderByDesc('id');
+        return $query->orderByDesc('tahun_ajaran')
+            ->orderByDesc('id');
     }
 
     public function isBuka(): bool
     {
-        return $this->enroll_key !== null && $this->status === self::STATUS_BUKA;
+        return $this->enroll_key !== null
+            && $this->status === self::STATUS_BUKA;
     }
 
     public function isTutup(): bool
@@ -152,13 +160,17 @@ class BatchTa extends Model
     }
 
     /**
-     * Menghasilkan enroll key unik berformat TA<YY1><YY2>-XXXX tanpa karakter ambigu (0, O, 1, I).
+     * Menghasilkan enroll key unik berformat TA<YY1><YY2>-XXXX
+     * tanpa karakter ambigu (0, O, 1, I).
      */
     public static function generateEnrollKey(?string $tahunAjaran = null): string
     {
         $yearCode = now()->format('y').now()->addYear()->format('y');
 
-        if ($tahunAjaran && preg_match('/\b\d{2}(\d{2})\s*[\/\-]\s*\d{2}(\d{2})\b/', $tahunAjaran, $matches)) {
+        if (
+            $tahunAjaran
+            && preg_match('/\b\d{2}(\d{2})\s*[\/\-]\s*\d{2}(\d{2})\b/', $tahunAjaran, $matches)
+        ) {
             $yearCode = $matches[1].$matches[2];
         }
 

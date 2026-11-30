@@ -2,64 +2,111 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BatchTa;
 use App\Models\DosenProfile;
+use App\Models\MahasiswaProfile;
 use App\Models\ProposalTa;
 use App\Models\TopikTa;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class TopikTaController extends Controller
 {
     /**
-     * Halaman utama katalog Topik & Proposal TA
-     * (Menyesuaikan konteks: Mahasiswa TA (Blind), Dosen Pembimbing, atau Koordinator TA)
+     * Halaman katalog Topik dan Proposal TA.
      */
     public function index(Request $request): View
     {
         $user = Auth::user();
 
-        // 1. Context: Mahasiswa TA (Aturan BLIND: Dosen tidak ditampilkan)
+        // ==========================================
+        // MAHASISWA
+        // ==========================================
         if ($user->isMahasiswa()) {
             $tugasAkhir = $user->tugasAkhir();
             $hasTugasAkhir = $tugasAkhir !== null;
 
-            $query = TopikTa::dipublikasikan()->withCount('proposals');
+            $mahasiswa = $user->mahasiswaProfile;
+
+            // Mahasiswa hanya melihat batch yang diikutinya.
+            $batchIds = $mahasiswa
+                ? $mahasiswa->batchTa()->pluck('batch_ta.id')
+                : collect();
+
+            // Katalog topik berdasarkan batch mahasiswa.
+            $query = TopikTa::dipublikasikan()
+                ->whereIn('batch_ta_id', $batchIds)
+                ->with(['dosen.user', 'dosens.user', 'batchTa'])
+                ->withCount('proposals');
 
             if ($request->filled('prodi') && $request->prodi !== 'semua') {
                 $query->where(function ($q) use ($request) {
                     $q->where('prodi', $request->prodi)
-                      ->orWhere('prodi', 'Semua Prodi');
+                        ->orWhere('prodi', 'Semua Prodi');
                 });
             }
 
             if ($request->filled('search')) {
                 $search = $request->search;
+
                 $query->where(function ($q) use ($search) {
                     $q->where('judul_topik', 'like', "%{$search}%")
-                      ->orWhere('deskripsi', 'like', "%{$search}%")
-                      ->orWhere('bidang', 'like', "%{$search}%");
+                        ->orWhere('deskripsi', 'like', "%{$search}%")
+                        ->orWhere('bidang', 'like', "%{$search}%");
                 });
             }
 
             $topikList = $query->latest()->paginate(12)->withQueryString();
 
-            // Proposal yang sudah diajukan oleh mahasiswa ini
+            // Riwayat proposal mahasiswa.
             $myProposals = collect();
-            if ($user->mahasiswaProfile) {
-                $myProposals = ProposalTa::where('mahasiswa_id', $user->mahasiswaProfile->id)
-                    ->with('topik')
+
+            if ($mahasiswa) {
+                $myProposals = ProposalTa::where('mahasiswa_id', $mahasiswa->id)
+                    ->with(['topik', 'anggota.user'])
                     ->latest()
                     ->get();
             }
 
-            $hasAcceptedProposal = $hasTugasAkhir || $myProposals->contains(fn ($p) => $p->status === 'lolos');
+            // Daftar calon anggota kelompok dari batch yang sama.
+            $mahasiswaList = collect();
 
-            return view('topik.index-mahasiswa', compact('topikList', 'myProposals', 'hasAcceptedProposal', 'tugasAkhir', 'hasTugasAkhir'));
+            if ($mahasiswa) {
+                $mahasiswaList = MahasiswaProfile::with('user')
+                    ->where('is_ta', true)
+                    ->whereHas('batchTa', function ($query) use ($batchIds) {
+                        $query->whereIn('batch_ta.id', $batchIds);
+                    })
+                    ->where('id', '!=', $mahasiswa->id)
+                    ->orderBy('id')
+                    ->get();
+            }
+
+            $hasAcceptedProposal = $hasTugasAkhir
+                || $myProposals->contains(
+                    fn ($proposal) => in_array(
+                        $proposal->status,
+                        ['diterima', 'lolos'],
+                        true
+                    )
+                );
+
+            return view('topik.index-mahasiswa', compact(
+                'topikList',
+                'myProposals',
+                'mahasiswaList',
+                'hasAcceptedProposal',
+                'tugasAkhir',
+                'hasTugasAkhir'
+            ));
         }
 
-        // 2. Context: Dosen Pembimbing
+        // ==========================================
+        // DOSEN
+        // ==========================================
         if ($user->isDosen() && ! $user->isKoordinator()) {
             $dosenProfile = $user->dosenProfile;
 
@@ -67,51 +114,88 @@ class TopikTaController extends Controller
             $incomingProposals = collect();
 
             if ($dosenProfile) {
-                $myTopik = TopikTa::where('dosen_id', $dosenProfile->id)
+                $myTopik = TopikTa::where(function ($query) use ($dosenProfile) {
+                    $query->where('dosen_id', $dosenProfile->id)
+                        ->orWhereHas('dosens', function ($q) use ($dosenProfile) {
+                            $q->where('dosen_profiles.id', $dosenProfile->id);
+                        });
+                })
+                    ->with(['batchTa', 'dosens.user', 'dosen.user'])
                     ->withCount('proposals')
                     ->latest()
                     ->get();
 
                 $topikIds = $myTopik->pluck('id');
+
                 $incomingProposals = ProposalTa::whereIn('topik_ta_id', $topikIds)
-                    ->with(['topik', 'mahasiswa.user'])
+                    ->with([
+                        'topik',
+                        'mahasiswa.user',
+                        'anggota.user',
+                    ])
                     ->latest()
                     ->get();
             }
 
-            // Semua topik terpublikasi FITE untuk referensi
             $allPublishedTopik = TopikTa::dipublikasikan()
-                ->with(['dosen.user'])
+                ->with(['dosen.user', 'dosens.user', 'batchTa'])
                 ->latest()
                 ->take(15)
                 ->get();
 
-            return view('topik.index-dosen', compact('myTopik', 'incomingProposals', 'allPublishedTopik', 'dosenProfile'));
+            return view('topik.index-dosen', compact(
+                'myTopik',
+                'incomingProposals',
+                'allPublishedTopik',
+                'dosenProfile'
+            ));
         }
 
-        // 3. Context: Koordinator TA (dan Staf FITE/BAAK jika membuka halaman)
-        $allTopik = TopikTa::with(['dosen.user'])
-            ->withCount(['proposals', 'proposals as lolos_count' => function ($q) {
-                $q->where('status', 'lolos');
-            }])
+        // ==========================================
+        // KOORDINATOR
+        // ==========================================
+        $allTopik = TopikTa::with([
+            'dosen.user',
+            'dosens.user',
+            'batchTa',
+        ])
+            ->withCount('proposals')
+            ->withCount([
+                'proposals as lolos_count' => function ($query) {
+                    $query->whereIn('status', ['diterima', 'lolos']);
+                },
+            ])
             ->latest()
             ->paginate(15);
 
-        $rekapLolos = ProposalTa::where('status', 'lolos')
-            ->with(['topik.dosen.user', 'mahasiswa.user'])
+        $rekapLolos = ProposalTa::whereIn('status', ['diterima', 'lolos'])
+            ->with([
+                'topik.dosen.user',
+                'topik.dosens.user',
+                'mahasiswa.user',
+                'anggota.user',
+            ])
             ->latest('tanggal_keputusan')
             ->get();
 
         $dosenList = DosenProfile::with('user')->get();
 
+        $batchList = BatchTa::terbaru()->get();
+
         $totalTopikDipublikasikan = TopikTa::dipublikasikan()->count();
+
         $totalProposalMasuk = ProposalTa::count();
-        $totalProposalLolos = ProposalTa::where('status', 'lolos')->count();
+
+        $totalProposalLolos = ProposalTa::whereIn(
+            'status',
+            ['diterima', 'lolos']
+        )->count();
 
         return view('topik.index-koordinator', compact(
             'allTopik',
             'rekapLolos',
             'dosenList',
+            'batchList',
             'totalTopikDipublikasikan',
             'totalProposalMasuk',
             'totalProposalLolos'
@@ -119,86 +203,222 @@ class TopikTaController extends Controller
     }
 
     /**
-     * Dosen atau Koordinator membuat topik baru
+     * Dosen atau Koordinator membuat topik.
      */
     public function store(Request $request): RedirectResponse
     {
         $user = Auth::user();
+        $isKoordinator = $user->isKoordinator();
 
-        $request->validate([
-            'judul_topik' => ['required', 'string', 'max:255'],
-            'deskripsi' => ['nullable', 'string'],
-            'bidang' => ['nullable', 'string', 'max:100'],
-            'prodi' => ['required', 'string', 'max:100'],
-            'kuota' => ['required', 'integer', 'min:1', 'max:10'],
-            'dosen_id' => ['nullable', 'exists:dosen_profiles,id'],
-        ]);
+        abort_unless(
+            $isKoordinator || ($user->isDosen() && $user->dosenProfile),
+            403,
+            'Hanya dosen atau Koordinator TA yang dapat membuat topik.'
+        );
 
-        $dosenId = null;
-        if ($user->isDosen() && $user->dosenProfile) {
-            $dosenId = $user->dosenProfile->id;
-        } elseif ($user->isKoordinator() && $request->filled('dosen_id')) {
-            $dosenId = $request->dosen_id;
+        // Validasi khusus Koordinator.
+        if ($isKoordinator) {
+            $validated = $request->validate([
+                'judul_topik' => ['required', 'string', 'max:255'],
+                'deskripsi' => ['nullable', 'string'],
+                'bidang' => ['nullable', 'string', 'max:100'],
+                'prodi' => ['required', 'string', 'max:100'],
+                'kuota' => ['required', 'integer', 'min:1', 'max:10'],
+                'batch_ta_id' => ['required', 'exists:batch_ta,id'],
+                'dosen_ids' => ['required', 'array', 'min:1'],
+                'dosen_ids.*' => [
+                    'required',
+                    'integer',
+                    'distinct',
+                    'exists:dosen_profiles,id',
+                ],
+            ]);
+
+            $dosenIds = $validated['dosen_ids'];
+
+            $batch = BatchTa::findOrFail($validated['batch_ta_id']);
+
+            $dosenIdUtama = $dosenIds[0];
+
+            $status = 'dipublikasikan';
         } else {
-            abort(403, 'Hanya dosen pembimbing atau Koordinator TA yang dapat membuat topik.');
+            // Dosen membuat topik draft miliknya sendiri.
+            $validated = $request->validate([
+                'judul_topik' => ['required', 'string', 'max:255'],
+                'deskripsi' => ['nullable', 'string'],
+                'bidang' => ['nullable', 'string', 'max:100'],
+                'prodi' => ['required', 'string', 'max:100'],
+                'kuota' => ['required', 'integer', 'min:1', 'max:10'],
+            ]);
+
+            $dosenIds = [$user->dosenProfile->id];
+
+            $dosenIdUtama = $user->dosenProfile->id;
+
+            $batch = null;
+
+            $status = 'draft';
         }
 
-        TopikTa::create([
-            'dosen_id' => $dosenId,
-            'judul_topik' => $request->judul_topik,
-            'deskripsi' => $request->deskripsi,
-            'bidang' => $request->bidang,
-            'prodi' => $request->prodi,
-            'kuota' => $request->kuota,
-            'status' => $user->isKoordinator() ? 'dipublikasikan' : 'draft',
-        ]);
+        DB::transaction(function () use (
+            $validated,
+            $batch,
+            $dosenIds,
+            $dosenIdUtama,
+            $status
+        ) {
+            $topik = TopikTa::create([
+                'batch_ta_id' => $batch?->id,
+                'dosen_id' => $dosenIdUtama,
+                'judul_topik' => $validated['judul_topik'],
+                'deskripsi' => $validated['deskripsi'] ?? null,
+                'bidang' => $validated['bidang'] ?? null,
+                'prodi' => $validated['prodi'],
+                'kuota' => $validated['kuota'],
+                'status' => $status,
+            ]);
+
+            $pivotData = [];
+
+            foreach (array_values($dosenIds) as $index => $dosenId) {
+                $pivotData[$dosenId] = [
+                    'urutan' => $index + 1,
+                ];
+            }
+
+            $topik->dosens()->sync($pivotData);
+        });
 
         return redirect()->route('topik.index')
             ->with('success', 'Topik tugas akhir berhasil ditambahkan.');
     }
 
     /**
-     * Dosen atau Koordinator memperbarui topik
+     * Dosen atau Koordinator memperbarui topik.
      */
     public function update(Request $request, TopikTa $topik): RedirectResponse
     {
         $user = Auth::user();
+        $isKoordinator = $user->isKoordinator();
 
-        // Autorisasi: pemilik topik atau Koordinator
-        if ($user->isDosen() && $user->dosenProfile?->id !== $topik->dosen_id && ! $user->isKoordinator()) {
+        if (
+            ! $isKoordinator
+            && (
+                ! $user->isDosen()
+                || (
+                    $user->dosenProfile?->id !== $topik->dosen_id
+                    && ! $topik->dosens()
+                        ->where('dosen_profiles.id', $user->dosenProfile?->id)
+                        ->exists()
+                )
+            )
+        ) {
             abort(403, 'Anda tidak berwenang mengubah topik ini.');
         }
 
-        $request->validate([
+        $validated = $request->validate([
             'judul_topik' => ['required', 'string', 'max:255'],
             'deskripsi' => ['nullable', 'string'],
             'bidang' => ['nullable', 'string', 'max:100'],
             'prodi' => ['required', 'string', 'max:100'],
             'kuota' => ['required', 'integer', 'min:1', 'max:10'],
+            'batch_ta_id' => [
+                $isKoordinator ? 'required' : 'nullable',
+                'exists:batch_ta,id',
+            ],
+            'dosen_ids' => [
+                $isKoordinator ? 'required' : 'nullable',
+                'array',
+                'min:1',
+            ],
+            'dosen_ids.*' => [
+                'required',
+                'integer',
+                'distinct',
+                'exists:dosen_profiles,id',
+            ],
             'status' => ['nullable', 'in:draft,dipublikasikan,ditutup'],
         ]);
 
-        $data = $request->only(['judul_topik', 'deskripsi', 'bidang', 'prodi', 'kuota']);
-        if ($request->filled('status')) {
-            $data['status'] = $request->status;
+        $data = [
+            'judul_topik' => $validated['judul_topik'],
+            'deskripsi' => $validated['deskripsi'] ?? null,
+            'bidang' => $validated['bidang'] ?? null,
+            'prodi' => $validated['prodi'],
+            'kuota' => $validated['kuota'],
+        ];
+
+        if ($isKoordinator) {
+            $data['batch_ta_id'] = $validated['batch_ta_id'];
+
+            if (
+                ($validated['status'] ?? $topik->status) === 'dipublikasikan'
+                && ! $data['batch_ta_id']
+            ) {
+                return back()->with('error', 'Topik harus memiliki batch sebelum dipublikasikan.');
+            }
+
+            if (isset($validated['status'])) {
+                $data['status'] = $validated['status'];
+            }
         }
 
-        $topik->update($data);
+        DB::transaction(function () use ($topik, $data, $validated, $isKoordinator) {
+            $topik->update($data);
+
+            if ($isKoordinator) {
+                $dosenIds = $validated['dosen_ids'];
+
+                $topik->update([
+                    'dosen_id' => $dosenIds[0],
+                ]);
+
+                $pivotData = [];
+
+                foreach (array_values($dosenIds) as $index => $dosenId) {
+                    $pivotData[$dosenId] = [
+                        'urutan' => $index + 1,
+                    ];
+                }
+
+                $topik->dosens()->sync($pivotData);
+            }
+        });
 
         return redirect()->route('topik.index')
             ->with('success', 'Perubahan topik berhasil disimpan.');
     }
 
     /**
-     * Hapus topik (jika belum ada proposal)
+     * Hapus topik yang belum memiliki proposal.
      */
     public function destroy(TopikTa $topik): RedirectResponse
     {
         $user = Auth::user();
 
-        if ($user->isDosen() && $user->dosenProfile?->id !== $topik->dosen_id && ! $user->isKoordinator()) {
+        if (
+            ! $user->isKoordinator()
+            && (
+                ! $user->isDosen()
+                || (
+                    $user->dosenProfile?->id !== $topik->dosen_id
+                    && ! $topik->dosens()
+                        ->where('dosen_profiles.id', $user->dosenProfile?->id)
+                        ->exists()
+                )
+            )
+        ) {
             abort(403, 'Anda tidak berwenang menghapus topik ini.');
         }
+
+        if ($topik->proposals()->exists()) {
+            return back()->with(
+                'error',
+                'Topik tidak dapat dihapus karena sudah memiliki proposal.'
+            );
+        }
+
+        $topik->dosens()->detach();
 
         $topik->delete();
 
@@ -207,32 +427,56 @@ class TopikTaController extends Controller
     }
 
     /**
-     * Toggle status publikasi topik (Koordinator TA)
+     * Toggle status publikasi topik.
      */
     public function togglePublikasi(TopikTa $topik): RedirectResponse
     {
-        $newStatus = $topik->status === 'dipublikasikan' ? 'draft' : 'dipublikasikan';
-        $topik->update(['status' => $newStatus]);
+        abort_unless(Auth::user()->isKoordinator(), 403);
+
+        $newStatus = $topik->status === 'dipublikasikan'
+            ? 'draft'
+            : 'dipublikasikan';
+
+        if ($newStatus === 'dipublikasikan' && ! $topik->batch_ta_id) {
+            return back()->with(
+                'error',
+                'Topik harus memiliki batch TA sebelum dipublikasikan.'
+            );
+        }
+
+        $topik->update([
+            'status' => $newStatus,
+        ]);
 
         $statusMsg = $newStatus === 'dipublikasikan'
-            ? 'Topik berhasil DIPUBLIKASIKAN ke mahasiswa (Blind: nama dosen dirahasiakan).'
-            : 'Topik dikembalikan ke status DRAFT.';
+            ? 'Topik berhasil dipublikasikan ke mahasiswa.'
+            : 'Topik dikembalikan ke status draft.';
 
         return redirect()->back()->with('success', $statusMsg);
     }
 
     /**
-     * Koordinator menandai batas pengumpulan proposal Tahap 1 masuk
+     * Menandai batas pengumpulan proposal Tahap 1.
+     * Alur review F5 tetap dipertahankan.
      */
     public function tandaiTahap1(TopikTa $topik): RedirectResponse
     {
+        abort_unless(Auth::user()->isKoordinator(), 403);
+
         $newTahap = ! $topik->tahap1_selesai;
-        $topik->update(['tahap1_selesai' => $newTahap]);
+
+        $topik->update([
+            'tahap1_selesai' => $newTahap,
+        ]);
 
         if ($newTahap) {
-            // Update status proposal yang masih diajukan menjadi 'tahap1_direview'
-            $topik->proposals()->where('status', 'diajukan')->update(['status' => 'tahap1_direview']);
-            $msg = 'Tahap 1 pengumpulan proposal ditutup & siap direview oleh dosen pemilik topik.';
+            $topik->proposals()
+                ->where('status', 'diajukan')
+                ->update([
+                    'status' => 'tahap1_direview',
+                ]);
+
+            $msg = 'Tahap 1 pengumpulan proposal ditutup dan siap direview.';
         } else {
             $msg = 'Status Tahap 1 dibuka kembali.';
         }
@@ -241,12 +485,17 @@ class TopikTaController extends Controller
     }
 
     /**
-     * Rekap proposal lolos untuk Koordinator TA
+     * Rekap proposal yang diterima.
      */
     public function rekapProposalLolos(): View
     {
-        $rekapLolos = ProposalTa::where('status', 'lolos')
-            ->with(['topik.dosen.user', 'mahasiswa.user'])
+        $rekapLolos = ProposalTa::whereIn('status', ['diterima', 'lolos'])
+            ->with([
+                'topik.dosen.user',
+                'topik.dosens.user',
+                'mahasiswa.user',
+                'anggota.user',
+            ])
             ->latest('tanggal_keputusan')
             ->get();
 
