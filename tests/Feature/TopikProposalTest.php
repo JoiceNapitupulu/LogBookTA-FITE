@@ -2,13 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Models\AnggotaTugasAkhir;
 use App\Models\BatchTa;
 use App\Models\DosenProfile;
 use App\Models\MahasiswaProfile;
 use App\Models\ProposalTa;
 use App\Models\TopikTa;
-use App\Models\TugasAkhir;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
@@ -333,5 +331,184 @@ class TopikProposalTest extends TestCase
             : 'dipublikasikan';
 
         $this->assertEquals($expectedStatus, $topik->fresh()->status);
+    }
+
+    /**
+     * Test 6: Dospem melihat proposal masuk untuk topiknya di inbox dosen.
+     */
+    public function test_dosen_melihat_proposal_masuk_topiknya(): void
+    {
+        $dosen = DosenProfile::where('is_koordinator_ta', false)->with('user')->first()
+            ?? DosenProfile::with('user')->first();
+        $this->assertNotNull($dosen);
+
+        $mhs = MahasiswaProfile::first();
+        $this->assertNotNull($mhs);
+
+        $batch = BatchTa::create([
+            'nama' => 'Batch Review Inbox ' . uniqid(),
+            'tahun_ajaran' => '2026/2027',
+            'deskripsi' => 'Batch test inbox dospem.',
+            'status' => 'buka',
+            'created_by' => $dosen->user_id,
+        ]);
+
+        $topik = TopikTa::create([
+            'batch_ta_id' => $batch->id,
+            'dosen_id' => $dosen->id,
+            'judul_topik' => 'Topik Inbox Dospem ' . uniqid(),
+            'prodi' => 'S1 Informatika',
+            'kuota' => 3,
+            'status' => 'dipublikasikan',
+        ]);
+
+        ProposalTa::create([
+            'batch_ta_id' => $batch->id,
+            'topik_ta_id' => $topik->id,
+            'mahasiswa_id' => $mhs->id,
+            'judul_proposal' => 'Proposal Masuk Khusus Inbox Dospem',
+            'status' => ProposalTa::STATUS_DIAJUKAN,
+        ]);
+
+        $response = $this->actingAs($dosen->user)->get('/topik');
+
+        $response->assertStatus(200);
+        $response->assertSee('Proposal Masuk Khusus Inbox Dospem');
+    }
+
+    /**
+     * Test 7: Dospem dapat menolak (reject) proposal dengan catatan opsional.
+     */
+    public function test_dosen_dapat_menolak_proposal_dengan_catatan(): void
+    {
+        $dosen = DosenProfile::where('is_koordinator_ta', false)->with('user')->first()
+            ?? DosenProfile::with('user')->first();
+        $this->assertNotNull($dosen);
+
+        $mhs = MahasiswaProfile::first();
+        $this->assertNotNull($mhs);
+
+        $batch = BatchTa::create([
+            'nama' => 'Batch Reject ' . uniqid(),
+            'tahun_ajaran' => '2026/2027',
+            'deskripsi' => 'Batch test reject.',
+            'status' => 'buka',
+            'created_by' => $dosen->user_id,
+        ]);
+
+        $topik = TopikTa::create([
+            'batch_ta_id' => $batch->id,
+            'dosen_id' => $dosen->id,
+            'judul_topik' => 'Topik Reject Test ' . uniqid(),
+            'prodi' => 'S1 Informatika',
+            'kuota' => 2,
+            'status' => 'dipublikasikan',
+        ]);
+
+        $proposal = ProposalTa::create([
+            'batch_ta_id' => $batch->id,
+            'topik_ta_id' => $topik->id,
+            'mahasiswa_id' => $mhs->id,
+            'judul_proposal' => 'Proposal Yang Akan Ditolak',
+            'status' => ProposalTa::STATUS_DIAJUKAN,
+        ]);
+
+        $response = $this->actingAs($dosen->user)
+            ->withSession(['_token' => 'test-csrf-token'])
+            ->patch("/proposal/{$proposal->id}/keputusan", [
+                '_token' => 'test-csrf-token',
+                'keputusan' => 'ditolak',
+                'catatan_dosen' => 'Ruang lingkup masih terlalu luas.',
+            ]);
+
+        $response->assertSessionHas('success');
+        $this->assertEquals(ProposalTa::STATUS_DITOLAK, $proposal->fresh()->status);
+        $this->assertEquals('Ruang lingkup masih terlalu luas.', $proposal->fresh()->catatan_review);
+        $this->assertEquals($dosen->id, $proposal->fresh()->reviewed_by);
+    }
+
+    /**
+     * Test 8: Kuota dospem maksimal 2 proposal diterima per batch dihormati.
+     */
+    public function test_kuota_dospem_maksimal_dua_proposal_diterima_per_batch(): void
+    {
+        $dosen = DosenProfile::where('is_koordinator_ta', false)->with('user')->first()
+            ?? DosenProfile::with('user')->first();
+        $this->assertNotNull($dosen);
+
+        $mahasiswaList = MahasiswaProfile::limit(3)->get();
+        $this->assertGreaterThanOrEqual(3, $mahasiswaList->count());
+
+        $batch = BatchTa::create([
+            'nama' => 'Batch Kuota 2 ' . uniqid(),
+            'tahun_ajaran' => '2026/2027',
+            'deskripsi' => 'Batch test kuota 2 per dospem.',
+            'status' => 'buka',
+            'created_by' => $dosen->user_id,
+        ]);
+
+        $topik = TopikTa::create([
+            'batch_ta_id' => $batch->id,
+            'dosen_id' => $dosen->id,
+            'judul_topik' => 'Topik Kuota Dospem ' . uniqid(),
+            'prodi' => 'S1 Informatika',
+            'kuota' => 5,
+            'status' => 'dipublikasikan',
+        ]);
+
+        $p1 = ProposalTa::create([
+            'batch_ta_id' => $batch->id,
+            'topik_ta_id' => $topik->id,
+            'mahasiswa_id' => $mahasiswaList[0]->id,
+            'judul_proposal' => 'Proposal Kelompok 1',
+            'status' => ProposalTa::STATUS_DIAJUKAN,
+        ]);
+
+        $p2 = ProposalTa::create([
+            'batch_ta_id' => $batch->id,
+            'topik_ta_id' => $topik->id,
+            'mahasiswa_id' => $mahasiswaList[1]->id,
+            'judul_proposal' => 'Proposal Kelompok 2',
+            'status' => ProposalTa::STATUS_DIAJUKAN,
+        ]);
+
+        $p3 = ProposalTa::create([
+            'batch_ta_id' => $batch->id,
+            'topik_ta_id' => $topik->id,
+            'mahasiswa_id' => $mahasiswaList[2]->id,
+            'judul_proposal' => 'Proposal Kelompok 3 (Melebihi Kuota)',
+            'status' => ProposalTa::STATUS_DIAJUKAN,
+        ]);
+
+        // Accept proposal 1 -> berhasil
+        $this->actingAs($dosen->user)
+            ->withSession(['_token' => 'test-csrf-token'])
+            ->patch("/proposal/{$p1->id}/keputusan", [
+                '_token' => 'test-csrf-token',
+                'keputusan' => 'diterima',
+            ])
+            ->assertSessionHas('success');
+
+        // Accept proposal 2 -> berhasil (kuota 2/2)
+        $this->actingAs($dosen->user)
+            ->withSession(['_token' => 'test-csrf-token'])
+            ->patch("/proposal/{$p2->id}/keputusan", [
+                '_token' => 'test-csrf-token',
+                'keputusan' => 'diterima',
+            ])
+            ->assertSessionHas('success');
+
+        // Accept proposal 3 -> ditolak karena kuota batch sudah penuh (2/2)
+        $this->actingAs($dosen->user)
+            ->withSession(['_token' => 'test-csrf-token'])
+            ->patch("/proposal/{$p3->id}/keputusan", [
+                '_token' => 'test-csrf-token',
+                'keputusan' => 'diterima',
+            ])
+            ->assertSessionHas('error');
+
+        $this->assertEquals(ProposalTa::STATUS_DITERIMA, $p1->fresh()->status);
+        $this->assertEquals(ProposalTa::STATUS_DITERIMA, $p2->fresh()->status);
+        $this->assertEquals(ProposalTa::STATUS_DIAJUKAN, $p3->fresh()->status);
     }
 }

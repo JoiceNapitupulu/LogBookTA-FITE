@@ -112,6 +112,9 @@ class TopikTaController extends Controller
 
             $myTopik = collect();
             $incomingProposals = collect();
+            $kuotaPerBatch = [];
+            $pendingProposalsCount = 0;
+            $maxKuotaDospem = ProposalTaController::MAX_KUOTA_DOSPEM_PER_BATCH;
 
             if ($dosenProfile) {
                 $myTopik = TopikTa::where(function ($query) use ($dosenProfile) {
@@ -129,12 +132,36 @@ class TopikTaController extends Controller
 
                 $incomingProposals = ProposalTa::whereIn('topik_ta_id', $topikIds)
                     ->with([
-                        'topik',
+                        'topik.batchTa',
+                        'batchTa',
                         'mahasiswa.user',
                         'anggota.user',
+                        'reviewer.user',
                     ])
                     ->latest()
                     ->get();
+
+                // Hitung jumlah proposal baru/pending untuk badge notifikasi.
+                $pendingProposalsCount = $incomingProposals
+                    ->filter(fn ($p) => $p->isDiajukan() || $p->isTahap1Direview())
+                    ->count();
+
+                // Hitung kuota terpakai dosen per batch (maksimal 2 per batch).
+                $acceptedByDosen = ProposalTa::query()
+                    ->diterima()
+                    ->where(function ($q) use ($dosenProfile) {
+                        $q->where('reviewed_by', $dosenProfile->id)
+                            ->orWhere(function ($sub) use ($dosenProfile) {
+                                $sub->whereNull('reviewed_by')
+                                    ->whereHas('topik', fn ($tq) => $tq->where('dosen_id', $dosenProfile->id));
+                            });
+                    })
+                    ->get(['id', 'batch_ta_id']);
+
+                foreach ($acceptedByDosen as $accepted) {
+                    $batchKey = $accepted->batch_ta_id ?? 0;
+                    $kuotaPerBatch[$batchKey] = ($kuotaPerBatch[$batchKey] ?? 0) + 1;
+                }
             }
 
             $allPublishedTopik = TopikTa::dipublikasikan()
@@ -147,7 +174,10 @@ class TopikTaController extends Controller
                 'myTopik',
                 'incomingProposals',
                 'allPublishedTopik',
-                'dosenProfile'
+                'dosenProfile',
+                'kuotaPerBatch',
+                'pendingProposalsCount',
+                'maxKuotaDospem'
             ));
         }
 
