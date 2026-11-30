@@ -98,6 +98,8 @@
   <!-- KONDISI 2: MAHASISWA TA AKTIF -->
   <!-- ================================================================= -->
   @if ($user->isMahasiswa() && $mahasiswaProfile && $mahasiswaProfile->is_ta)
+
+    @include('dashboard.partials.batch-list', ['batchTaTerbuka' => $batchTaTerbuka, 'batchTaDiikuti' => $batchTaDiikuti])
     
     <!-- Header Card Judul TA -->
     @if ($tugasAkhir)

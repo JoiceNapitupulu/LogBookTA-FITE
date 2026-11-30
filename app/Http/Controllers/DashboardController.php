@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ArsipTugasAkhir;
+use App\Models\BatchTa;
 use App\Models\DosenProfile;
 use App\Models\JanjiBimbingan;
 use App\Models\Logbook;
@@ -32,10 +33,26 @@ class DashboardController extends Controller
         $janjiBimbingan = collect();
         $ujianTa = null;
         $taSteps = [];
+        $batchTaTerbuka = collect();
+        $batchTaDiikuti = collect();
 
         if ($user->isMahasiswa()) {
             $mahasiswaProfile = $user->mahasiswaProfile;
             $tugasAkhir = $user->tugasAkhir();
+
+            if ($user->isMahasiswaTa() && $mahasiswaProfile) {
+                $batchTaTerbuka = BatchTa::buka()
+                    ->whereDoesntHave('enrollments', fn ($query) => $query->where('mahasiswa_id', $mahasiswaProfile->id))
+                    ->terbaru()
+                    ->get();
+
+                $batchTaDiikuti = BatchTa::whereHas(
+                    'enrollments',
+                    fn ($query) => $query->where('mahasiswa_id', $mahasiswaProfile->id)
+                )
+                    ->terbaru()
+                    ->get();
+            }
 
             if ($tugasAkhir) {
                 $tugasAkhir->loadMissing([
@@ -105,6 +122,8 @@ class DashboardController extends Controller
             'user',
             'mahasiswaProfile',
             'tugasAkhir',
+            'batchTaTerbuka',
+            'batchTaDiikuti',
             'logbooks',
             'janjiBimbingan',
             'ujianTa',

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ArsipController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BatchEnrollmentController;
 use App\Http\Controllers\BatchTaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\JanjiBimbinganController;
@@ -34,6 +35,11 @@ Route::middleware('auth')->group(function () {
     // Pustaka Arsip Tugas Akhir FITE (Boleh diakses semua role termasuk Mahasiswa Non-TA)
     Route::get('/arsip', [ArsipController::class, 'index'])->name('arsip.index');
     Route::post('/arsip', [ArsipController::class, 'store'])->name('arsip.store');
+
+    Route::middleware('ensure.mahasiswa.ta')->group(function () {
+        Route::get('/batch/{batchTa}/enroll', [BatchEnrollmentController::class, 'show'])->name('batch.enroll.form');
+        Route::post('/batch/{batchTa}/enroll', [BatchEnrollmentController::class, 'store'])->name('batch.enroll');
+    });
 
     // Route yang TIDAK BOLEH diakses Mahasiswa Non-TA
     Route::middleware('ensure.mahasiswa.ta')->group(function () {

@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\EnrollBatchRequest;
+use App\Models\BatchEnrollment;
+use App\Models\BatchTa;
+use App\Models\MahasiswaProfile;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+
+class BatchEnrollmentController extends Controller
+{
+    public function show(Request $request, BatchTa $batchTa): View
+    {
+        $mahasiswa = $this->mahasiswaProfile($request);
+        $isEnrolled = $batchTa->enrollments()
+            ->where('mahasiswa_id', $mahasiswa->id)
+            ->exists();
+
+        abort_unless($isEnrolled || $batchTa->isBuka(), 404);
+
+        return view('batch-ta.enroll', compact('batchTa', 'isEnrolled'));
+    }
+
+    public function store(EnrollBatchRequest $request, BatchTa $batchTa): RedirectResponse
+    {
+        $mahasiswa = $this->mahasiswaProfile($request);
+        $validated = $request->validated();
+
+        $enrolled = DB::transaction(function () use ($batchTa, $mahasiswa, $validated): bool {
+            $lockedBatch = BatchTa::query()->lockForUpdate()->findOrFail($batchTa->id);
+
+            if ($lockedBatch->enrollments()->where('mahasiswa_id', $mahasiswa->id)->exists()) {
+                return false;
+            }
+
+            $providedKey = trim($validated['enroll_key']);
+            if (
+                ! $lockedBatch->isBuka()
+                || ! hash_equals((string) $lockedBatch->enroll_key, $providedKey)
+            ) {
+                throw ValidationException::withMessages([
+                    'enroll_key' => 'Enrollment key tidak valid atau pendaftaran telah ditutup.',
+                ]);
+            }
+
+            BatchEnrollment::create([
+                'batch_ta_id' => $lockedBatch->id,
+                'mahasiswa_id' => $mahasiswa->id,
+            ]);
+
+            return true;
+        });
+
+        return redirect()
+            ->route('batch.enroll.form', $batchTa)
+            ->with(
+                'success',
+                $enrolled
+                    ? "Berhasil bergabung ke {$batchTa->nama}."
+                    : "Anda sudah terdaftar di {$batchTa->nama}."
+            );
+    }
+
+    private function mahasiswaProfile(Request $request): MahasiswaProfile
+    {
+        abort_unless($request->user()?->isMahasiswaTa(), 403);
+
+        $mahasiswa = $request->user()->mahasiswaProfile;
+        abort_if(! $mahasiswa, 403);
+
+        return $mahasiswa;
+    }
+}
