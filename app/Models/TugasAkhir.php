@@ -33,7 +33,7 @@ class TugasAkhir extends Model
     }
 
     /**
-     * Relasi ke baris data keanggotaan kelompok Tugas Akhir
+     * Relasi ke baris data keanggotaan kelompok Tugas Akhir.
      */
     public function anggotaKelompok(): HasMany
     {
@@ -41,7 +41,7 @@ class TugasAkhir extends Model
     }
 
     /**
-     * Relasi ke seluruh mahasiswa anggota kelompok Tugas Akhir (1 - 3 mahasiswa)
+     * Relasi ke seluruh mahasiswa anggota kelompok Tugas Akhir (1 - 3 mahasiswa).
      */
     public function anggota(): BelongsToMany
     {
@@ -54,7 +54,7 @@ class TugasAkhir extends Model
     }
 
     /**
-     * Hitung total anggota yang tergabung dalam Tugas Akhir ini (1 - 3 mahasiswa)
+     * Hitung total anggota yang tergabung dalam Tugas Akhir ini (1 - 3 mahasiswa).
      */
     public function jumlahAnggota(): int
     {
@@ -66,7 +66,7 @@ class TugasAkhir extends Model
     }
 
     /**
-     * Cek apakah kelompok Tugas Akhir ini masih dapat menambah anggota (maksimal 3)
+     * Cek apakah kelompok Tugas Akhir ini masih dapat menambah anggota (maksimal 3).
      */
     public function canAddAnggota(): bool
     {
@@ -74,7 +74,7 @@ class TugasAkhir extends Model
     }
 
     /**
-     * Cek apakah mahasiswa tertentu merupakan anggota dari Tugas Akhir ini
+     * Cek apakah mahasiswa tertentu merupakan anggota dari Tugas Akhir ini.
      *
      * @param int|string|\App\Models\MahasiswaProfile|\App\Models\User|null $mahasiswaId
      */
@@ -131,7 +131,7 @@ class TugasAkhir extends Model
     }
 
     /**
-     * Scope filter prodi FITE
+     * Scope filter prodi FITE.
      */
     public function scopeFite(Builder $query, ?string $prodi = null): Builder
     {
@@ -140,5 +140,18 @@ class TugasAkhir extends Model
         }
 
         return $query->whereIn('prodi', ['S1 Informatika', 'S1 Sistem Informasi', 'S1 Teknik Elektro']);
+    }
+
+    /**
+     * Scope Tugas Akhir yang melibatkan mahasiswa tertentu (sebagai ketua maupun anggota).
+     */
+    public function scopeMelibatkan(Builder $query, int|iterable $mahasiswaIds): Builder
+    {
+        $ids = is_iterable($mahasiswaIds) ? $mahasiswaIds : [$mahasiswaIds];
+
+        return $query->where(function ($q) use ($ids) {
+            $q->whereIn('mahasiswa_id', $ids)
+                ->orWhereHas('anggota', fn ($a) => $a->whereIn('mahasiswa_profiles.id', $ids));
+        });
     }
 }
