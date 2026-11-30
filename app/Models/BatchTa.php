@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class BatchTa extends Model
@@ -64,8 +65,20 @@ class BatchTa extends Model
         return $this->hasMany(TugasAkhir::class, 'tahun_ajaran', 'tahun_ajaran');
     }
 
-    // Placeholder relasi F2 (BatchEnrollment):
-    // public function enrollments(): HasMany { return $this->hasMany(BatchEnrollment::class, 'batch_ta_id'); }
+    public function enrollments(): HasMany
+    {
+        return $this->hasMany(BatchEnrollment::class, 'batch_ta_id');
+    }
+
+    public function mahasiswaProfiles(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            MahasiswaProfile::class,
+            'batch_enrollments',
+            'batch_ta_id',
+            'mahasiswa_id'
+        )->withPivot('enrolled_at')->withTimestamps();
+    }
 
     // Placeholder relasi F3 (TopikTa):
     // public function topikTa(): HasMany { return $this->hasMany(TopikTa::class, 'batch_ta_id'); }
