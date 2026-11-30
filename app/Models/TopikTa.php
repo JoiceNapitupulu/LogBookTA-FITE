@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class TopikTa extends Model
@@ -15,6 +16,7 @@ class TopikTa extends Model
     protected $table = 'topik_ta';
 
     protected $fillable = [
+        'batch_ta_id',
         'dosen_id',
         'judul_topik',
         'deskripsi',
@@ -26,12 +28,21 @@ class TopikTa extends Model
     ];
 
     protected $casts = [
+        'batch_ta_id' => 'integer',
         'kuota' => 'integer',
         'tahap1_selesai' => 'boolean',
     ];
 
     /**
-     * Dosen pemilik topik
+     * Batch TA tempat topik dipublikasikan.
+     */
+    public function batchTa(): BelongsTo
+    {
+        return $this->belongsTo(BatchTa::class, 'batch_ta_id');
+    }
+
+    /**
+     * Dosen pemilik topik (kompatibilitas dengan modul lama).
      */
     public function dosen(): BelongsTo
     {
@@ -39,7 +50,20 @@ class TopikTa extends Model
     }
 
     /**
-     * Daftar proposal yang diajukan mahasiswa untuk topik ini
+     * Daftar calon dosen pembimbing untuk topik ini.
+     */
+    public function dosens(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            DosenProfile::class,
+            'topik_ta_dosen',
+            'topik_ta_id',
+            'dosen_id'
+        )->withPivot('urutan')->withTimestamps();
+    }
+
+    /**
+     * Daftar proposal yang diajukan mahasiswa untuk topik ini.
      */
     public function proposals(): HasMany
     {
@@ -47,7 +71,7 @@ class TopikTa extends Model
     }
 
     /**
-     * Scope untuk topik yang sudah dipublikasikan oleh Koordinator
+     * Scope untuk topik yang sudah dipublikasikan oleh Koordinator.
      */
     public function scopeDipublikasikan(Builder $query): Builder
     {
@@ -55,7 +79,7 @@ class TopikTa extends Model
     }
 
     /**
-     * Scope untuk topik dalam draft
+     * Scope untuk topik dalam draft.
      */
     public function scopeDraft(Builder $query): Builder
     {
@@ -63,7 +87,7 @@ class TopikTa extends Model
     }
 
     /**
-     * Scope untuk topik yang sudah ditutup
+     * Scope untuk topik yang sudah ditutup.
      */
     public function scopeDitutup(Builder $query): Builder
     {
@@ -92,7 +116,9 @@ class TopikTa extends Model
 
     public function jumlahLolos(): int
     {
-        return $this->proposals()->where('status', 'lolos')->count();
+        return $this->proposals()
+            ->where('status', 'lolos')
+            ->count();
     }
 
     public function sisaKuota(): int
@@ -103,9 +129,18 @@ class TopikTa extends Model
     public function getStatusBadgeAttribute(): array
     {
         return match ($this->status) {
-            'dipublikasikan' => ['label' => 'Dipublikasikan', 'class' => 'bg-success-subtle text-success border border-success-subtle'],
-            'ditutup' => ['label' => 'Ditutup', 'class' => 'bg-secondary-subtle text-secondary border border-secondary-subtle'],
-            default => ['label' => 'Draft', 'class' => 'bg-warning-subtle text-warning-emphasis border border-warning-subtle'],
+            'dipublikasikan' => [
+                'label' => 'Dipublikasikan',
+                'class' => 'bg-success-subtle text-success border border-success-subtle',
+            ],
+            'ditutup' => [
+                'label' => 'Ditutup',
+                'class' => 'bg-secondary-subtle text-secondary border border-secondary-subtle',
+            ],
+            default => [
+                'label' => 'Draft',
+                'class' => 'bg-warning-subtle text-warning-emphasis border border-warning-subtle',
+            ],
         };
     }
 }

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\AnggotaTugasAkhir;
+use App\Models\BatchTa;
 use App\Models\DosenProfile;
 use App\Models\MahasiswaProfile;
 use App\Models\ProposalTa;
@@ -26,14 +27,49 @@ class TopikProposalTest extends TestCase
     }
 
     /**
-     * Test 1: Mahasiswa TA melihat topik secara BLIND (nama dosen pemilik TIDAK muncul)
+     * Test 1: Mahasiswa TA melihat topik secara BLIND.
+     * Nama dosen pemilik tidak boleh muncul.
      */
     public function test_mahasiswa_ta_melihat_katalog_topik_secara_blind(): void
     {
         $dosen = DosenProfile::with('user')->first();
         $this->assertNotNull($dosen);
 
-        $topik = TopikTa::create([
+        $mhsUser = User::where('email', 'mhs.topik@students.del.ac.id')->first()
+            ?? User::where('role', 'mahasiswa')
+                ->whereHas('mahasiswaProfile', fn ($q) => $q->where('is_ta', true))
+                ->first();
+
+        $this->assertNotNull($mhsUser);
+
+        $mhsProfile = $mhsUser->mahasiswaProfile;
+        $this->assertNotNull($mhsProfile);
+
+        // Ambil batch yang memang diikuti mahasiswa.
+        $batch = $mhsProfile->batchTa()->first();
+
+        // Jika belum terdaftar, gunakan batch yang tersedia.
+        if (! $batch) {
+            $batch = BatchTa::first();
+
+            if (! $batch) {
+                $batch = BatchTa::create([
+                    'nama' => 'Batch Test Topik',
+                    'tahun_ajaran' => '2026/2027',
+                    'deskripsi' => 'Batch untuk pengujian katalog topik.',
+                    'enroll_key' => null,
+                    'status' => 'tutup',
+                    'created_by' => $mhsUser->id,
+                ]);
+            }
+
+            $mhsProfile->batchTa()->syncWithoutDetaching([
+                $batch->id => ['enrolled_at' => now()],
+            ]);
+        }
+
+        TopikTa::create([
+            'batch_ta_id' => $batch->id,
             'dosen_id' => $dosen->id,
             'judul_topik' => 'Topik Blind Test Khusus Mahasiswa',
             'deskripsi' => 'Deskripsi untuk memastikan nama dosen tersembunyi.',
@@ -44,27 +80,54 @@ class TopikProposalTest extends TestCase
             'tahap1_selesai' => false,
         ]);
 
-        $mhsUser = User::where('email', 'mhs.topik@students.del.ac.id')->first()
-            ?? User::where('role', 'mahasiswa')
-                ->whereHas('mahasiswaProfile', fn($q) => $q->where('is_ta', true))
-                ->first();
-        $this->assertNotNull($mhsUser);
-
         $response = $this->actingAs($mhsUser)->get('/topik');
 
         $response->assertStatus(200);
         $response->assertSee('Topik Blind Test Khusus Mahasiswa');
-        // Blind rule: nama dosen pemilik topik TIDAK boleh tampil ke mahasiswa
         $response->assertDontSee($dosen->user->name);
     }
 
     /**
-     * Test 2: Mahasiswa TA yang belum memiliki TA dapat mengajukan proposal baru
+     * Test 2: Mahasiswa TA yang belum memiliki TA dapat mengajukan proposal.
      */
     public function test_mahasiswa_ta_dapat_mengajukan_proposal(): void
     {
         $dosen = DosenProfile::first();
+        $this->assertNotNull($dosen);
+
+        $mhsUser = User::where('email', 'mhs.topik@students.del.ac.id')->first()
+            ?? User::where('role', 'mahasiswa')
+                ->whereHas('mahasiswaProfile', fn ($q) => $q->where('is_ta', true))
+                ->first();
+
+        $this->assertNotNull($mhsUser);
+
+        $mhsProfile = $mhsUser->mahasiswaProfile;
+        $this->assertNotNull($mhsProfile);
+
+        $batch = $mhsProfile->batchTa()->first();
+
+        if (! $batch) {
+            $batch = BatchTa::first();
+
+            if (! $batch) {
+                $batch = BatchTa::create([
+                    'nama' => 'Batch Test Proposal',
+                    'tahun_ajaran' => '2026/2027',
+                    'deskripsi' => 'Batch untuk pengujian proposal.',
+                    'enroll_key' => null,
+                    'status' => 'tutup',
+                    'created_by' => $mhsUser->id,
+                ]);
+            }
+
+            $mhsProfile->batchTa()->syncWithoutDetaching([
+                $batch->id => ['enrolled_at' => now()],
+            ]);
+        }
+
         $topik = TopikTa::create([
+            'batch_ta_id' => $batch->id,
             'dosen_id' => $dosen->id,
             'judul_topik' => 'Topik Pengajuan Proposal Unik ' . uniqid(),
             'deskripsi' => 'Deskripsi topik proposal.',
@@ -75,13 +138,6 @@ class TopikProposalTest extends TestCase
             'tahap1_selesai' => false,
         ]);
 
-        $mhsUser = User::where('email', 'mhs.topik@students.del.ac.id')->first()
-            ?? User::where('role', 'mahasiswa')
-                ->whereHas('mahasiswaProfile', fn($q) => $q->where('is_ta', true))
-                ->first();
-        $mhsProfile = $mhsUser->mahasiswaProfile;
-
-        // Pastikan mahasiswa belum punya proposal lolos pada topik ini
         ProposalTa::where('mahasiswa_id', $mhsProfile->id)
             ->where('topik_ta_id', $topik->id)
             ->delete();
@@ -96,6 +152,7 @@ class TopikProposalTest extends TestCase
             ]);
 
         $response->assertSessionHas('success');
+
         $this->assertDatabaseHas('proposal_ta', [
             'topik_ta_id' => $topik->id,
             'mahasiswa_id' => $mhsProfile->id,
@@ -105,31 +162,29 @@ class TopikProposalTest extends TestCase
     }
 
     /**
-     * Test 2b: Mahasiswa yang SUDAH memiliki Topik/Tugas Akhir TIDAK memiliki bagian mengajukan proposal
+     * Test 2b: Mahasiswa yang sudah memiliki TA tidak dapat mengajukan proposal.
      */
     public function test_mahasiswa_yang_sudah_punya_topik_ta_tidak_memiliki_bagian_mengajukan_proposal(): void
     {
         $mhsSudahTa = User::where('email', 'mhs.ta@students.del.ac.id')->first();
+
         $this->assertNotNull($mhsSudahTa);
         $this->assertNotNull($mhsSudahTa->tugasAkhir());
 
         $response = $this->actingAs($mhsSudahTa)->get('/topik');
 
         $response->assertStatus(200);
-        // Judul halaman disesuaikan untuk mahasiswa yang sudah punya TA
         $response->assertSee('Informasi Topik Tugas Akhir');
         $response->assertSee('Anda Sudah Memiliki Topik Tugas Akhir Resmi');
         $response->assertSee($mhsSudahTa->tugasAkhir()->judul);
 
-        // Tidak boleh ada tombol ajukan proposal dan modal pengajuan
         $response->assertDontSee('Ajukan Proposal Topik Ini');
         $response->assertDontSee('Kirimkan Pengajuan Proposal');
-
-        // Sidebar untuk mahasiswa yang sudah punya TA TIDAK menampilkan menu "Topik & Proposal TA"
         $response->assertDontSee('title="Topik & Proposal TA"', false);
 
-        // Jika mencoba POST pengajuan proposal, harus ditolak
         $topik = TopikTa::first();
+        $this->assertNotNull($topik);
+
         $responsePost = $this->actingAs($mhsSudahTa)
             ->withSession(['_token' => 'test-csrf-token'])
             ->post("/topik/{$topik->id}/proposal", [
@@ -138,27 +193,30 @@ class TopikProposalTest extends TestCase
             ]);
 
         $responsePost->assertSessionHas('error');
+
         $this->assertDatabaseMissing('proposal_ta', [
             'judul_proposal' => 'Pengajuan Ilegal Mahasiswa Sudah Punya TA',
         ]);
     }
 
     /**
-     * Test 3: Mahasiswa Non-TA dilarang mengakses dan diarahkan ke dashboard
+     * Test 3: Mahasiswa Non-TA dilarang mengakses topik dan proposal.
      */
     public function test_mahasiswa_non_ta_dilarang_mengakses_topik_dan_proposal(): void
     {
         $mhsNonTaUser = User::where('role', 'mahasiswa')
-            ->whereHas('mahasiswaProfile', fn($q) => $q->where('is_ta', false))
+            ->whereHas('mahasiswaProfile', fn ($q) => $q->where('is_ta', false))
             ->first();
+
         $this->assertNotNull($mhsNonTaUser);
 
-        // Akses halaman katalog topik harus diredirect ke dashboard dengan pesan error
         $responseGet = $this->actingAs($mhsNonTaUser)->get('/topik');
+
         $responseGet->assertRedirect(route('dashboard'));
         $responseGet->assertSessionHas('error');
 
         $topik = TopikTa::first();
+
         if ($topik) {
             $responsePost = $this->actingAs($mhsNonTaUser)
                 ->withSession(['_token' => 'test-csrf-token'])
@@ -166,17 +224,21 @@ class TopikProposalTest extends TestCase
                     '_token' => 'test-csrf-token',
                     'judul_proposal' => 'Proposal Ilegal Non TA',
                 ]);
+
             $responsePost->assertRedirect(route('dashboard'));
             $responsePost->assertSessionHas('error');
         }
     }
 
     /**
-     * Test 4: Dosen pemilik topik dapat menerima proposal (status lolos) dan otomatis sinkron ke tugas akhir
+     * Test 4: Dosen pemilik topik dapat menerima proposal.
+     * Alur keputusan F5 tetap diuji tanpa diubah.
      */
     public function test_dosen_dapat_menerima_proposal_dan_sinkron_tugas_akhir(): void
     {
         $dosen = DosenProfile::with('user')->first();
+        $this->assertNotNull($dosen);
+
         $topik = TopikTa::create([
             'dosen_id' => $dosen->id,
             'judul_topik' => 'Topik Seleksi Proposal ' . uniqid(),
@@ -190,11 +252,13 @@ class TopikProposalTest extends TestCase
 
         $mhsUser = User::where('email', 'mhs.topik@students.del.ac.id')->first()
             ?? User::where('role', 'mahasiswa')
-                ->whereHas('mahasiswaProfile', fn($q) => $q->where('is_ta', true))
+                ->whereHas('mahasiswaProfile', fn ($q) => $q->where('is_ta', true))
                 ->first();
+
+        $this->assertNotNull($mhsUser);
+
         $mhsProfile = $mhsUser->mahasiswaProfile;
 
-        // Bersihkan data proposal lama mahasiswa jika ada pada topik ini
         ProposalTa::where('mahasiswa_id', $mhsProfile->id)
             ->where('topik_ta_id', $topik->id)
             ->delete();
@@ -207,7 +271,6 @@ class TopikProposalTest extends TestCase
             'status' => 'diajukan',
         ]);
 
-        // Dosen pemilik memberikan keputusan "lolos"
         $response = $this->actingAs($dosen->user)
             ->withSession(['_token' => 'test-csrf-token'])
             ->patch("/proposal/{$proposal->id}/keputusan", [
@@ -218,37 +281,42 @@ class TopikProposalTest extends TestCase
 
         $response->assertSessionHas('success');
 
-        // Pastikan status proposal terupdate
         $this->assertEquals('lolos', $proposal->fresh()->status);
-        $this->assertEquals('Proposal sangat baik dan memenuhi standar.', $proposal->fresh()->catatan_dosen);
+        $this->assertEquals(
+            'Proposal sangat baik dan memenuhi standar.',
+            $proposal->fresh()->catatan_dosen
+        );
 
-        // Pastikan TugasAkhir terbuat/terupdate dengan dosen pemilik sebagai pembimbing 1
         $this->assertDatabaseHas('tugas_akhir', [
             'mahasiswa_id' => $mhsProfile->id,
             'dosen_pembimbing_1_id' => $dosen->id,
             'judul' => 'Proposal Terpilih Mahasiswa',
         ]);
 
-        // Pastikan anggota tugas akhir tercatat
         $this->assertDatabaseHas('anggota_tugas_akhir', [
             'mahasiswa_id' => $mhsProfile->id,
         ]);
     }
 
     /**
-     * Test 5: Koordinator TA dapat melihat rekap proposal lolos dan mengubah publikasi topik
+     * Test 5: Koordinator TA dapat melihat rekap dan mengubah publikasi topik.
      */
     public function test_koordinator_dapat_melihat_rekap_dan_toggle_publikasi(): void
     {
-        $dosenKoor = DosenProfile::where('is_koordinator_ta', true)->with('user')->first();
+        $dosenKoor = DosenProfile::where('is_koordinator_ta', true)
+            ->with('user')
+            ->first();
+
         $this->assertNotNull($dosenKoor);
 
-        // Akses halaman rekap proposal lolos
-        $responseRekap = $this->actingAs($dosenKoor->user)->get('/koordinator/rekap-proposal');
+        $responseRekap = $this->actingAs($dosenKoor->user)
+            ->get('/koordinator/rekap-proposal');
+
         $responseRekap->assertStatus(200);
 
-        // Toggle publikasi topik
         $topik = TopikTa::first();
+        $this->assertNotNull($topik);
+
         $statusAwal = $topik->status;
 
         $responseToggle = $this->actingAs($dosenKoor->user)
@@ -260,7 +328,10 @@ class TopikProposalTest extends TestCase
 
         $responseToggle->assertSessionHas('success');
 
-        $expectedStatus = ($statusAwal === 'dipublikasikan') ? 'draft' : 'dipublikasikan';
+        $expectedStatus = $statusAwal === 'dipublikasikan'
+            ? 'draft'
+            : 'dipublikasikan';
+
         $this->assertEquals($expectedStatus, $topik->fresh()->status);
     }
 }
