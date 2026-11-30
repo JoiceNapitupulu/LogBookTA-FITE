@@ -114,10 +114,13 @@ class TopikTa extends Model
         return $this->proposals()->count();
     }
 
+    /**
+     * Jumlah proposal yang sudah diterima (status baru 'diterima' dan legacy 'lolos').
+     */
     public function jumlahLolos(): int
     {
         return $this->proposals()
-            ->where('status', 'lolos')
+            ->whereIn('status', ['diterima', 'lolos'])
             ->count();
     }
 
