@@ -115,6 +115,7 @@ class TopikTaController extends Controller
 
             $myTopik = collect();
             $incomingProposals = collect();
+            $pendingProposalsCount = 0;
 
             if ($dosenProfile) {
                 $myTopik = TopikTa::where(function ($query) use ($dosenProfile) {
@@ -132,12 +133,19 @@ class TopikTaController extends Controller
 
                 $incomingProposals = ProposalTa::whereIn('topik_ta_id', $topikIds)
                     ->with([
-                        'topik',
+                        'topik.batchTa',
+                        'batchTa',
                         'mahasiswa.user',
                         'anggota.user',
+                        'reviewer.user',
                     ])
                     ->latest()
                     ->get();
+
+                // Hitung jumlah proposal baru/pending untuk badge notifikasi.
+                $pendingProposalsCount = $incomingProposals
+                    ->filter(fn ($p) => $p->isDiajukan() || $p->isTahap1Direview())
+                    ->count();
             }
 
             $allPublishedTopik = TopikTa::dipublikasikan()
@@ -150,7 +158,8 @@ class TopikTaController extends Controller
                 'myTopik',
                 'incomingProposals',
                 'allPublishedTopik',
-                'dosenProfile'
+                'dosenProfile',
+                'pendingProposalsCount'
             ));
         }
 

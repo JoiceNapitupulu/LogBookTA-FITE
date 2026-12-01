@@ -17,6 +17,8 @@ class TugasAkhir extends Model
     protected $table = 'tugas_akhir';
 
     protected $fillable = [
+        'batch_ta_id',
+        'proposal_ta_id',
         'mahasiswa_id',
         'dosen_pembimbing_1_id',
         'dosen_pembimbing_2_id',
@@ -25,6 +27,8 @@ class TugasAkhir extends Model
         'prodi',
         'tahun_ajaran',
         'status',
+        'attempt',
+        'fase',
     ];
 
     public function mahasiswa(): BelongsTo

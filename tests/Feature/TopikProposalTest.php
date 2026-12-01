@@ -277,7 +277,7 @@ class TopikProposalTest extends TestCase
 
         $response->assertSessionHas('success');
 
-        $this->assertEquals('lolos', $proposal->fresh()->status);
+        $this->assertEquals(ProposalTa::STATUS_DITERIMA, $proposal->fresh()->status);
         $this->assertEquals(
             'Proposal sangat baik dan memenuhi standar.',
             $proposal->fresh()->catatan_dosen
@@ -511,6 +511,281 @@ class TopikProposalTest extends TestCase
 
         $this->assertDatabaseMissing('proposal_ta', [
             'judul_proposal' => 'Proposal Ilegal Anggota 2 Sudah Punya TA',
+        ]);
+    }
+
+    /**
+     * Test 8: Dospem melihat proposal masuk untuk topiknya di inbox dosen.
+     */
+    public function test_dosen_melihat_proposal_masuk_topiknya(): void
+    {
+        $dosen = DosenProfile::where('is_koordinator_ta', false)->with('user')->first()
+            ?? DosenProfile::with('user')->first();
+        $this->assertNotNull($dosen);
+
+        $mhs = MahasiswaProfile::first();
+        $this->assertNotNull($mhs);
+
+        $batch = BatchTa::create([
+            'nama' => 'Batch Review Inbox '.uniqid(),
+            'tahun_ajaran' => '2026/2027',
+            'deskripsi' => 'Batch test inbox dospem.',
+            'enroll_key' => 'KEY-'.uniqid(),
+            'status' => 'buka',
+            'created_by' => $dosen->user_id,
+        ]);
+
+        $topik = TopikTa::create([
+            'batch_ta_id' => $batch->id,
+            'dosen_id' => $dosen->id,
+            'judul_topik' => 'Topik Inbox Dospem '.uniqid(),
+            'prodi' => 'S1 Informatika',
+            'kuota' => 3,
+            'status' => 'dipublikasikan',
+        ]);
+
+        ProposalTa::create([
+            'batch_ta_id' => $batch->id,
+            'topik_ta_id' => $topik->id,
+            'mahasiswa_id' => $mhs->id,
+            'judul_proposal' => 'Proposal Masuk Khusus Inbox Dospem',
+            'status' => ProposalTa::STATUS_DIAJUKAN,
+        ]);
+
+        $response = $this->actingAs($dosen->user)->get('/topik');
+
+        $response->assertStatus(200);
+        $response->assertSee('Proposal Masuk Khusus Inbox Dospem');
+    }
+
+    /**
+     * Test 9: Dospem dapat menolak (reject) proposal dengan catatan opsional.
+     */
+    public function test_dosen_dapat_menolak_proposal_dengan_catatan(): void
+    {
+        $dosen = DosenProfile::where('is_koordinator_ta', false)->with('user')->first()
+            ?? DosenProfile::with('user')->first();
+        $this->assertNotNull($dosen);
+
+        $mhs = MahasiswaProfile::first();
+        $this->assertNotNull($mhs);
+
+        $batch = BatchTa::create([
+            'nama' => 'Batch Reject '.uniqid(),
+            'tahun_ajaran' => '2026/2027',
+            'deskripsi' => 'Batch test reject.',
+            'enroll_key' => 'KEY-'.uniqid(),
+            'status' => 'buka',
+            'created_by' => $dosen->user_id,
+        ]);
+
+        $topik = TopikTa::create([
+            'batch_ta_id' => $batch->id,
+            'dosen_id' => $dosen->id,
+            'judul_topik' => 'Topik Reject Test '.uniqid(),
+            'prodi' => 'S1 Informatika',
+            'kuota' => 2,
+            'status' => 'dipublikasikan',
+        ]);
+
+        $proposal = ProposalTa::create([
+            'batch_ta_id' => $batch->id,
+            'topik_ta_id' => $topik->id,
+            'mahasiswa_id' => $mhs->id,
+            'judul_proposal' => 'Proposal Yang Akan Ditolak',
+            'status' => ProposalTa::STATUS_DIAJUKAN,
+        ]);
+
+        $response = $this->actingAs($dosen->user)
+            ->withSession(['_token' => 'test-csrf-token'])
+            ->patch("/proposal/{$proposal->id}/keputusan", [
+                '_token' => 'test-csrf-token',
+                'keputusan' => 'ditolak',
+                'catatan_dosen' => 'Ruang lingkup masih terlalu luas.',
+            ]);
+
+        $response->assertSessionHas('success');
+        $this->assertEquals(ProposalTa::STATUS_DITOLAK, $proposal->fresh()->status);
+        $this->assertEquals('Ruang lingkup masih terlalu luas.', $proposal->fresh()->catatan_review);
+        $this->assertEquals($dosen->id, $proposal->fresh()->reviewed_by);
+    }
+
+    /**
+     * Test 10: Keputusan pertama mengunci proposal & otomatis mengisi dosen_pembimbing_2_id jika topik punya 2 dospem.
+     */
+    public function test_keputusan_pertama_mengunci_proposal(): void
+    {
+        $dosens = DosenProfile::with('user')->limit(2)->get();
+        $this->assertGreaterThanOrEqual(2, $dosens->count());
+
+        $dosenA = $dosens[0];
+        $dosenB = $dosens[1];
+
+        $mhsUser = User::factory()->create(['role' => 'mahasiswa']);
+        $mhs = MahasiswaProfile::create([
+            'user_id' => $mhsUser->id,
+            'nim' => '12S'.random_int(10000, 99999),
+            'prodi' => 'S1 Informatika',
+            'angkatan' => 2023,
+            'is_ta' => true,
+        ]);
+
+        $batch = BatchTa::create([
+            'nama' => 'Batch Lock Decision '.uniqid(),
+            'tahun_ajaran' => '2026/2027',
+            'deskripsi' => 'Batch test single decision lock.',
+            'enroll_key' => 'KEY-'.uniqid(),
+            'status' => 'buka',
+            'created_by' => $dosenA->user_id,
+        ]);
+
+        $topik = TopikTa::create([
+            'batch_ta_id' => $batch->id,
+            'dosen_id' => $dosenA->id,
+            'judul_topik' => 'Topik 2 Calon Dospem '.uniqid(),
+            'prodi' => 'S1 Informatika',
+            'kuota' => 2,
+            'status' => 'dipublikasikan',
+        ]);
+
+        $topik->dosens()->sync([
+            $dosenA->id => ['urutan' => 1],
+            $dosenB->id => ['urutan' => 2],
+        ]);
+
+        $p = ProposalTa::create([
+            'batch_ta_id' => $batch->id,
+            'topik_ta_id' => $topik->id,
+            'mahasiswa_id' => $mhs->id,
+            'attempt' => 1,
+            'judul_proposal' => 'Proposal Uji Single Decision Lock',
+            'status' => ProposalTa::STATUS_DIAJUKAN,
+        ]);
+
+        $this->actingAs($dosenA->user)
+            ->withSession(['_token' => 't'])
+            ->patch("/proposal/{$p->id}/keputusan", [
+                '_token' => 't',
+                'keputusan' => 'diterima',
+            ])
+            ->assertSessionHas('success');
+
+        $this->actingAs($dosenB->user)
+            ->withSession(['_token' => 't'])
+            ->patch("/proposal/{$p->id}/keputusan", [
+                '_token' => 't',
+                'keputusan' => 'ditolak',
+            ])
+            ->assertSessionHas('error');
+
+        $this->assertEquals('diterima', $p->fresh()->status);
+        $this->assertEquals($dosenA->id, $p->fresh()->reviewed_by);
+
+        $this->assertDatabaseHas('tugas_akhir', [
+            'proposal_ta_id' => $p->id,
+            'dosen_pembimbing_1_id' => $dosenA->id,
+            'dosen_pembimbing_2_id' => $dosenB->id,
+        ]);
+    }
+
+    /**
+     * Test 11: Setelah accept, tugas_akhir terisi metadata batch/proposal/fase dan seluruh anggota kelompok tersinkron.
+     */
+    public function test_accept_proposal_mengisi_metadata_tugas_akhir_dan_semua_anggota(): void
+    {
+        $dosen = DosenProfile::with('user')->first();
+        $this->assertNotNull($dosen);
+
+        $ketua = MahasiswaProfile::create([
+            'user_id' => User::factory()->create(['role' => 'mahasiswa'])->id,
+            'nim' => '12S'.random_int(10000, 99999),
+            'prodi' => 'S1 Sistem Informasi',
+            'angkatan' => 2023,
+            'is_ta' => true,
+        ]);
+
+        $anggota2 = MahasiswaProfile::create([
+            'user_id' => User::factory()->create(['role' => 'mahasiswa'])->id,
+            'nim' => '12S'.random_int(10000, 99999),
+            'prodi' => 'S1 Sistem Informasi',
+            'angkatan' => 2023,
+            'is_ta' => true,
+        ]);
+
+        $anggota3 = MahasiswaProfile::create([
+            'user_id' => User::factory()->create(['role' => 'mahasiswa'])->id,
+            'nim' => '12S'.random_int(10000, 99999),
+            'prodi' => 'S1 Sistem Informasi',
+            'angkatan' => 2023,
+            'is_ta' => true,
+        ]);
+
+        $batch = BatchTa::create([
+            'nama' => 'Batch Metadata TA '.uniqid(),
+            'tahun_ajaran' => '2026/2027',
+            'deskripsi' => 'Batch test metadata TA dan 3 anggota.',
+            'enroll_key' => 'KEY-'.uniqid(),
+            'status' => 'buka',
+            'created_by' => $dosen->user_id,
+        ]);
+
+        $topik = TopikTa::create([
+            'batch_ta_id' => $batch->id,
+            'dosen_id' => $dosen->id,
+            'judul_topik' => 'Topik Kelompok 3 Anggota '.uniqid(),
+            'prodi' => 'S1 Sistem Informasi',
+            'kuota' => 2,
+            'status' => 'dipublikasikan',
+        ]);
+
+        $proposal = ProposalTa::create([
+            'batch_ta_id' => $batch->id,
+            'topik_ta_id' => $topik->id,
+            'mahasiswa_id' => $ketua->id,
+            'attempt' => 1,
+            'judul_proposal' => 'Proposal Kelompok Lengkap 3 Anggota',
+            'status' => ProposalTa::STATUS_DIAJUKAN,
+        ]);
+
+        $proposal->anggota()->sync([
+            $ketua->id => ['peran' => 'ketua'],
+            $anggota2->id => ['peran' => 'anggota'],
+            $anggota3->id => ['peran' => 'anggota'],
+        ]);
+
+        $this->actingAs($dosen->user)
+            ->withSession(['_token' => 't'])
+            ->patch("/proposal/{$proposal->id}/keputusan", [
+                '_token' => 't',
+                'keputusan' => 'diterima',
+            ])
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('tugas_akhir', [
+            'mahasiswa_id' => $ketua->id,
+            'dosen_pembimbing_1_id' => $dosen->id,
+            'dosen_pembimbing_2_id' => null,
+            'batch_ta_id' => $batch->id,
+            'proposal_ta_id' => $proposal->id,
+            'attempt' => 1,
+            'fase' => 'pre_ta',
+            'judul' => 'Proposal Kelompok Lengkap 3 Anggota',
+        ]);
+
+        $ta = TugasAkhir::where('proposal_ta_id', $proposal->id)->first();
+        $this->assertNotNull($ta);
+
+        $this->assertDatabaseHas('anggota_tugas_akhir', [
+            'tugas_akhir_id' => $ta->id,
+            'mahasiswa_id' => $ketua->id,
+        ]);
+        $this->assertDatabaseHas('anggota_tugas_akhir', [
+            'tugas_akhir_id' => $ta->id,
+            'mahasiswa_id' => $anggota2->id,
+        ]);
+        $this->assertDatabaseHas('anggota_tugas_akhir', [
+            'tugas_akhir_id' => $ta->id,
+            'mahasiswa_id' => $anggota3->id,
         ]);
     }
 }
