@@ -287,37 +287,45 @@
         <!-- Sidebar Navigation Items with Bootstrap Icons -->
         <nav class="p-2 space-y-3" style="font-size: 12.5px;">
           
-          <!-- Menu Utama -->
+          <!-- Ringkasan -->
           <div class="mb-3">
             <div x-show="sidebarOpen" class="px-2 mb-1 text-secondary text-uppercase fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">
-              Menu Utama
+              Ringkasan
             </div>
             <div class="d-flex flex-column gap-1">
-              <!-- Dashboard -->
               <a href="{{ route('dashboard') }}" 
                  class="nav-link-academic {{ request()->routeIs('dashboard') || request()->routeIs('workspace') ? 'active' : '' }}"
-                 title="Dashboard Utama">
+                 title="Dashboard">
                 <i class="bi bi-grid-1x2 text-center" style="width: 18px;"></i>
-                <span x-show="sidebarOpen" class="text-truncate">Dashboard Utama</span>
+                <span x-show="sidebarOpen" class="text-truncate">Dashboard</span>
               </a>
+            </div>
+          </div>
 
-              @if (auth()->check() && ((auth()->user()->isMahasiswaTa() && !auth()->user()->tugasAkhir()) || (auth()->user()->isDosen() && !auth()->user()->isKoordinator())))
-              <!-- Topik & Proposal TA (Hanya untuk Mahasiswa TA yang BELUM memiliki Topik/Tugas Akhir, dan Dosen non-Koordinator) -->
+          <!-- Pelaksanaan TA (Bimbingan & Seminar) -->
+          @if (auth()->check() && !auth()->user()->isMahasiswaNonTa())
+          <div class="mb-3">
+            <div x-show="sidebarOpen" class="px-2 mb-1 text-secondary text-uppercase fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">
+              Pelaksanaan TA
+            </div>
+            <div class="d-flex flex-column gap-1">
+              @if ((auth()->user()->isMahasiswaTa() && !auth()->user()->tugasAkhir()) || (auth()->user()->isDosen() && !auth()->user()->isKoordinator()))
+              <!-- Topik & Proposal Topik (Mahasiswa TA belum punya TA, dan Dosen non-Koordinator) -->
               <a href="{{ route('topik.index') }}" 
                  class="nav-link-academic {{ request()->routeIs('topik.*') ? 'active' : '' }}"
-                 title="Topik & Proposal TA">
+                 title="Topik & Proposal Topik">
                 <i class="bi bi-lightbulb text-center" style="width: 18px;"></i>
-                <span x-show="sidebarOpen" class="text-truncate">Topik & Proposal TA</span>
+                <span x-show="sidebarOpen" class="text-truncate">Topik &amp; Proposal Topik</span>
               </a>
               @endif
 
-              @if (auth()->check() && (auth()->user()->isMahasiswaTa() || auth()->user()->isDosen()))
-              <!-- Logbook Aktivitas -->
+              @if (auth()->user()->isMahasiswaTa() || auth()->user()->isDosen())
+              <!-- Logbook Bimbingan -->
               <a href="{{ route('logbook.index') }}" 
                  class="nav-link-academic {{ request()->routeIs('logbook.*') ? 'active' : '' }}"
-                 title="Logbook Aktivitas">
+                 title="Logbook Bimbingan">
                 <i class="bi bi-journal-text text-center" style="width: 18px;"></i>
-                <span x-show="sidebarOpen" class="text-truncate">Logbook Aktivitas</span>
+                <span x-show="sidebarOpen" class="text-truncate">Logbook Bimbingan</span>
               </a>
 
               <!-- Janji Bimbingan -->
@@ -329,22 +337,57 @@
               </a>
               @endif
 
-              @if (auth()->check() && !auth()->user()->isMahasiswaNonTa())
-              <!-- Manajemen Seminar TA -->
+              <!-- Seminar & Ujian TA -->
               <a href="{{ route('ujian.index') }}" 
                  class="nav-link-academic {{ request()->routeIs('ujian.*') ? 'active' : '' }}"
-                 title="Manajemen Seminar TA">
+                 title="Seminar & Ujian TA">
                 <i class="bi bi-mortarboard text-center" style="width: 18px;"></i>
-                <span x-show="sidebarOpen" class="text-truncate">Manajemen Seminar TA</span>
+                <span x-show="sidebarOpen" class="text-truncate">Seminar &amp; Ujian TA</span>
               </a>
-              @endif
             </div>
           </div>
+          @endif
 
-          <!-- Pustaka & Repositori -->
+          <!-- Kelola Koordinator TA (Khusus Koordinator TA) -->
+          @if (auth()->check() && auth()->user()->isKoordinator())
           <div class="mb-3">
             <div x-show="sidebarOpen" class="px-2 mb-1 text-secondary text-uppercase fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">
-              Pustaka & Naskah
+              Kelola Koordinator TA
+            </div>
+            <div class="d-flex flex-column gap-1">
+              {{-- === F1: Ruang eCourse TA === --}}
+              <a href="{{ route('koordinator.batch-ta.index') }}" 
+                 class="nav-link-academic {{ request()->routeIs('koordinator.batch-ta.*') ? 'active' : '' }}"
+                 title="Ruang & Periode TA">
+                <i class="bi bi-collection text-center" style="width: 18px;"></i>
+                <span x-show="sidebarOpen" class="text-truncate">Ruang &amp; Periode TA</span>
+              </a>
+              <a href="{{ route('topik.index') }}" 
+                 class="nav-link-academic {{ request()->routeIs('topik.*') && !request()->routeIs('koordinator.rekap*') ? 'active' : '' }}"
+                 title="Kelola Topik & Dospem">
+                <i class="bi bi-lightbulb text-center" style="width: 18px;"></i>
+                <span x-show="sidebarOpen" class="text-truncate">Kelola Topik &amp; Dospem</span>
+              </a>
+              <a href="{{ route('koordinator.index') }}" 
+                 class="nav-link-academic {{ request()->routeIs('koordinator.index') || request()->routeIs('koordinator.assign*') ? 'active' : '' }}"
+                 title="Plot Pembimbing & Kelompok">
+                <i class="bi bi-diagram-3 text-center" style="width: 18px;"></i>
+                <span x-show="sidebarOpen" class="text-truncate">Plot Pembimbing &amp; Kelompok</span>
+              </a>
+              <a href="{{ route('koordinator.rekap-proposal') }}" 
+                 class="nav-link-academic {{ request()->routeIs('koordinator.rekap-proposal') ? 'active' : '' }}"
+                 title="Rekap Proposal Topik">
+                <i class="bi bi-file-earmark-check text-center" style="width: 18px;"></i>
+                <span x-show="sidebarOpen" class="text-truncate">Rekap Proposal Topik</span>
+              </a>
+            </div>
+          </div>
+          @endif
+
+          <!-- Referensi & Arsip -->
+          <div>
+            <div x-show="sidebarOpen" class="px-2 mb-1 text-secondary text-uppercase fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">
+              Referensi
             </div>
             <div class="d-flex flex-column gap-1">
               <!-- Pustaka Arsip TA -->
@@ -356,42 +399,6 @@
               </a>
             </div>
           </div>
-
-          <!-- Otoritas Program Studi (Koordinator TA) -->
-          @if (auth()->check() && auth()->user()->isKoordinator())
-          <div>
-            <div x-show="sidebarOpen" class="px-2 mb-1 text-secondary text-uppercase fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">
-              Program Studi
-            </div>
-            <div class="d-flex flex-column gap-1">
-              {{-- === F1: Ruang eCourse TA === --}}
-              <a href="{{ route('koordinator.batch-ta.index') }}" 
-                 class="nav-link-academic {{ request()->routeIs('koordinator.batch-ta.*') ? 'active' : '' }}"
-                 title="Daftar TA">
-                <i class="bi bi-collection text-center" style="width: 18px;"></i>
-                <span x-show="sidebarOpen" class="text-truncate">Daftar TA</span>
-              </a>
-              <a href="{{ route('koordinator.index') }}" 
-                 class="nav-link-academic {{ request()->routeIs('koordinator.index') || request()->routeIs('koordinator.assign*') ? 'active' : '' }}"
-                 title="Panel Koordinator TA">
-                <i class="bi bi-diagram-3 text-center" style="width: 18px;"></i>
-                <span x-show="sidebarOpen" class="text-truncate">Koordinator TA</span>
-              </a>
-              <a href="{{ route('topik.index') }}" 
-                 class="nav-link-academic {{ request()->routeIs('topik.*') && !request()->routeIs('koordinator.rekap*') ? 'active' : '' }}"
-                 title="Kelola Topik TA">
-                <i class="bi bi-lightbulb text-center" style="width: 18px;"></i>
-                <span x-show="sidebarOpen" class="text-truncate">Kelola Topik TA</span>
-              </a>
-              <a href="{{ route('koordinator.rekap-proposal') }}" 
-                 class="nav-link-academic {{ request()->routeIs('koordinator.rekap-proposal') ? 'active' : '' }}"
-                 title="Rekap Proposal Lolos">
-                <i class="bi bi-file-earmark-check text-center" style="width: 18px;"></i>
-                <span x-show="sidebarOpen" class="text-truncate">Rekap Proposal Lolos</span>
-              </a>
-            </div>
-          </div>
-          @endif
 
         </nav>
       </div>
