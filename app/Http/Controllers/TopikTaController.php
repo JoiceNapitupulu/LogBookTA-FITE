@@ -228,7 +228,7 @@ class TopikTaController extends Controller
                 'deskripsi' => ['nullable', 'string'],
                 'bidang' => ['nullable', 'string', 'max:100'],
                 'prodi' => ['required', 'string', 'max:100'],
-                'kuota' => ['required', 'integer', 'min:1', 'max:10'],
+                'kuota' => ['nullable', 'integer', 'min:1', 'max:100'],
                 'batch_ta_id' => ['required', 'exists:batch_ta,id'],
                 'dosen_ids' => ['required', 'array', 'min:1'],
                 'dosen_ids.*' => [
@@ -250,7 +250,7 @@ class TopikTaController extends Controller
                 'deskripsi' => ['nullable', 'string'],
                 'bidang' => ['nullable', 'string', 'max:100'],
                 'prodi' => ['required', 'string', 'max:100'],
-                'kuota' => ['required', 'integer', 'min:1', 'max:10'],
+                'kuota' => ['nullable', 'integer', 'min:1', 'max:100'],
             ]);
 
             $dosenIds = [$user->dosenProfile->id];
@@ -273,7 +273,7 @@ class TopikTaController extends Controller
                 'deskripsi' => $validated['deskripsi'] ?? null,
                 'bidang' => $validated['bidang'] ?? null,
                 'prodi' => $validated['prodi'],
-                'kuota' => $validated['kuota'],
+                'kuota' => $validated['kuota'] ?? 99,
                 'status' => $status,
             ]);
 
@@ -320,7 +320,7 @@ class TopikTaController extends Controller
             'deskripsi' => ['nullable', 'string'],
             'bidang' => ['nullable', 'string', 'max:100'],
             'prodi' => ['required', 'string', 'max:100'],
-            'kuota' => ['required', 'integer', 'min:1', 'max:10'],
+            'kuota' => ['nullable', 'integer', 'min:1', 'max:100'],
             'batch_ta_id' => [
                 $isKoordinator ? 'required' : 'nullable',
                 'exists:batch_ta,id',
@@ -344,7 +344,7 @@ class TopikTaController extends Controller
             'deskripsi' => $validated['deskripsi'] ?? null,
             'bidang' => $validated['bidang'] ?? null,
             'prodi' => $validated['prodi'],
-            'kuota' => $validated['kuota'],
+            'kuota' => $validated['kuota'] ?? $topik->kuota ?? 99,
         ];
 
         if ($isKoordinator) {

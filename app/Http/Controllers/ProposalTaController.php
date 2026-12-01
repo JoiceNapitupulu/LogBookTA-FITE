@@ -48,12 +48,7 @@ class ProposalTaController extends Controller
             return back()->with('error', 'Anda belum terdaftar pada batch topik ini.');
         }
 
-        // 4. Periksa kuota topik (fast-fail sebelum validasi form).
-        if ($topik->sisaKuota() <= 0) {
-            return back()->with('error', 'Kuota topik sudah penuh.');
-        }
-
-        // 5. Mahasiswa yang sudah mempunyai TA (ketua/anggota) tidak dapat mengajukan lagi.
+        // 4. Mahasiswa yang sudah mempunyai TA (ketua/anggota) tidak dapat mengajukan lagi.
         if (TugasAkhir::melibatkan($mahasiswa->id)->exists()) {
             return back()->with('error', 'Anda sudah memiliki Tugas Akhir resmi.');
         }
@@ -125,8 +120,8 @@ class ProposalTaController extends Controller
                 ->get();
 
             $topikTerkunci = TopikTa::lockForUpdate()->find($topik->id);
-            if ($topikTerkunci->sisaKuota() <= 0) {
-                return 'Kuota topik sudah penuh.';
+            if (! $topikTerkunci || ! $topikTerkunci->isDipublikasikan()) {
+                return 'Topik belum tersedia untuk pengajuan.';
             }
 
             // Sudah punya TA (termasuk anggota 2 & 3 yang hanya ada di pivot).
@@ -189,16 +184,14 @@ class ProposalTaController extends Controller
         $dosen = $user->dosenProfile;
         $topik = $proposal->topik;
 
-        // 1. Otorisasi: Dosen pemilik topik, calon pembimbing di topik_ta_dosen, atau Koordinator TA.
+        // 1. Otorisasi: Hanya dosen calon pembimbing yang terkait dengan topik ini.
         $isOwner = $user->isDosen() && $dosen && (
             $dosen->id === $topik->dosen_id
             || $topik->dosens()->where('dosen_profiles.id', $dosen->id)->exists()
         );
 
-        $isKoor = $user->isKoordinator();
-
-        if (! $isOwner && ! $isKoor) {
-            abort(403, 'Akses ditolak: Hanya dosen pembimbing topik ini atau Koordinator TA yang dapat mengevaluasi proposal.');
+        if (! $isOwner) {
+            abort(403, 'Akses ditolak: Hanya dosen calon pembimbing pada topik ini yang dapat menerima atau menolak proposal.');
         }
 
         // Mendukung nilai status baru (diterima/ditolak) dan legacy (lolos/tidak_lolos).
