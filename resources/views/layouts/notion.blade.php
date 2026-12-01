@@ -301,8 +301,8 @@
                 <span x-show="sidebarOpen" class="text-truncate">Dashboard Utama</span>
               </a>
 
-              @if (auth()->check() && ((auth()->user()->isMahasiswaTa() && !auth()->user()->tugasAkhir()) || auth()->user()->isDosen()))
-              <!-- Topik & Proposal TA (Hanya untuk Mahasiswa TA yang BELUM memiliki Topik/Tugas Akhir, dan Dosen) -->
+              @if (auth()->check() && ((auth()->user()->isMahasiswaTa() && !auth()->user()->tugasAkhir()) || (auth()->user()->isDosen() && !auth()->user()->isKoordinator())))
+              <!-- Topik & Proposal TA (Hanya untuk Mahasiswa TA yang BELUM memiliki Topik/Tugas Akhir, dan Dosen non-Koordinator) -->
               <a href="{{ route('topik.index') }}" 
                  class="nav-link-academic {{ request()->routeIs('topik.*') ? 'active' : '' }}"
                  title="Topik & Proposal TA">
