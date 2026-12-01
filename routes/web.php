@@ -8,6 +8,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\JanjiBimbinganController;
 use App\Http\Controllers\KoordinatorController;
 use App\Http\Controllers\LogbookController;
+use App\Http\Controllers\PreTaController;
 use App\Http\Controllers\ProposalTaController;
 use App\Http\Controllers\TopikTaController;
 use App\Http\Controllers\UjianController;
@@ -69,6 +70,9 @@ Route::middleware('auth')->group(function () {
         Route::patch('/ujian/{ujian}/verifikasi', [UjianController::class, 'verifikasiDokumen'])->name('ujian.verifikasi');
         Route::patch('/ujian/{ujian}/jadwal', [UjianController::class, 'tetapkanJadwal'])->name('ujian.jadwal');
         Route::patch('/ujian/{ujian}/fasilitas', [UjianController::class, 'alokasiFasilitas'])->name('ujian.fasilitas');
+
+        // === F6: Pre-TA Shell ===
+        Route::get('/pre-ta/{tahap}', [PreTaController::class, 'show'])->name('pre-ta.show');
     });
 
     // Panel Koordinator TA (Hanya Koordinator TA, Mahasiswa dilarang keras)

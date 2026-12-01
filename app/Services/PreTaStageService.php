@@ -1,0 +1,208 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\TugasAkhir;
+use App\Models\UjianTa;
+
+class PreTaStageService
+{
+    /**
+     * Definisi 4 tahap formal Pre-TA berurutan.
+     */
+    public const STAGES = [
+        'sempro' => [
+            'order' => 1,
+            'title' => 'Sempro',
+            'full_title' => 'Seminar Proposal',
+            'jenis_ujian' => 'seminar_proposal',
+            'fase_key' => 'sempro',
+            'doc_label' => 'Proposal Formal',
+            'icon' => 'bi-file-earmark-text',
+            'description' => 'Unggah Proposal Formal dan lengkapi pendaftaran Seminar Proposal.',
+            'related_babs' => ['BAB 1', 'BAB 2', 'BAB 3'],
+            'passed_statuses' => ['seminar_ta', 'seminar_ta_1', 'seminar_hasil', 'sidang_akhir', 'selesai'],
+            'passed_fases' => ['ta_1', 'semhas', 'sidang_akhir', 'selesai'],
+            'active_statuses' => ['sempro'],
+        ],
+        'ta-1' => [
+            'order' => 2,
+            'title' => 'TA 1',
+            'full_title' => 'Seminar Tugas Akhir 1',
+            'jenis_ujian' => 'seminar_ta_1',
+            'fase_key' => 'ta_1',
+            'doc_label' => 'Laporan TA 1',
+            'icon' => 'bi-journal-code',
+            'description' => 'Evaluasi progres perancangan, metodologi, dan implementasi awal (Bab 1 - Bab 3).',
+            'related_babs' => ['BAB 1', 'BAB 2', 'BAB 3'],
+            'passed_statuses' => ['seminar_hasil', 'sidang_akhir', 'selesai'],
+            'passed_fases' => ['semhas', 'sidang_akhir', 'selesai'],
+            'active_statuses' => ['seminar_ta', 'seminar_ta_1'],
+        ],
+        'semhas' => [
+            'order' => 3,
+            'title' => 'Semhas',
+            'full_title' => 'Seminar Hasil',
+            'jenis_ujian' => 'seminar_hasil',
+            'fase_key' => 'semhas',
+            'doc_label' => 'Naskah Seminar Hasil',
+            'icon' => 'bi-easel2',
+            'description' => 'Presentasi hasil implementasi dan evaluasi pengujian sistem (Bab 5 - Bab 6).',
+            'related_babs' => ['BAB 5', 'BAB 6'],
+            'passed_statuses' => ['sidang_akhir', 'selesai'],
+            'passed_fases' => ['sidang_akhir', 'selesai'],
+            'active_statuses' => ['seminar_hasil'],
+        ],
+        'sidang-akhir' => [
+            'order' => 4,
+            'title' => 'Sidang Akhir',
+            'full_title' => 'Sidang Akhir Skripsi / TA',
+            'jenis_ujian' => 'seminar_skripsi',
+            'fase_key' => 'sidang_akhir',
+            'doc_label' => 'Naskah Sidang Akhir',
+            'icon' => 'bi-mortarboard',
+            'description' => 'Sidang akhir Tugas Akhir dan finalisasi dokumen naskah (Bab 7).',
+            'related_babs' => ['BAB 7'],
+            'passed_statuses' => ['selesai'],
+            'passed_fases' => ['selesai'],
+            'active_statuses' => ['sidang_akhir'],
+        ],
+    ];
+
+    /**
+     * Menyusun 4 card tahap formal beserta status ringkas aktual dari database.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function buildStages(TugasAkhir $tugasAkhir): array
+    {
+        $tugasAkhir->loadMissing('ujianTa');
+        $ujianList = $tugasAkhir->ujianTa;
+
+        $result = [];
+
+        foreach (self::STAGES as $slug => $cfg) {
+            $latestUjian = $ujianList
+                ->where('jenis_ujian', $cfg['jenis_ujian'])
+                ->sortByDesc('id')
+                ->first();
+
+            $status = $this->resolveStageStatus($tugasAkhir, $latestUjian, $cfg);
+
+            $result[$slug] = [
+                'slug' => $slug,
+                'order' => $cfg['order'],
+                'title' => $cfg['title'],
+                'full_title' => $cfg['full_title'],
+                'jenis_ujian' => $cfg['jenis_ujian'],
+                'fase_key' => $cfg['fase_key'],
+                'doc_label' => $cfg['doc_label'],
+                'icon' => $cfg['icon'],
+                'description' => $cfg['description'],
+                'related_babs' => $cfg['related_babs'],
+                'status' => $status,
+                'status_label' => match ($status) {
+                    'selesai' => 'Selesai',
+                    'proses' => 'Proses',
+                    default => 'Belum',
+                },
+                'summary' => $this->resolveSummary($cfg, $status, $latestUjian),
+                'url' => route('pre-ta.show', $slug),
+                'latest_ujian' => $latestUjian,
+            ];
+        }
+
+        return $result;
+    }
+
+    /**
+     * Mengambil satu tahap formal berdasarkan slug atau null bila tidak valid.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function findStage(TugasAkhir $tugasAkhir, string $slug): ?array
+    {
+        if (! array_key_exists($slug, self::STAGES)) {
+            return null;
+        }
+
+        return $this->buildStages($tugasAkhir)[$slug] ?? null;
+    }
+
+    /**
+     * Menentukan status ringkas (selesai / proses / belum) dari data aktual.
+     *
+     * @param  array<string, mixed>  $cfg
+     */
+    private function resolveStageStatus(TugasAkhir $tugasAkhir, ?UjianTa $latestUjian, array $cfg): string
+    {
+        if (
+            $latestUjian?->status_ujian === 'lulus'
+            || in_array($tugasAkhir->status, $cfg['passed_statuses'], true)
+            || in_array($tugasAkhir->fase, $cfg['passed_fases'], true)
+        ) {
+            return 'selesai';
+        }
+
+        if (
+            $latestUjian !== null
+            || $tugasAkhir->fase === $cfg['fase_key']
+            || in_array($tugasAkhir->status, $cfg['active_statuses'], true)
+        ) {
+            return 'proses';
+        }
+
+        return 'belum';
+    }
+
+    /**
+     * Menyusun ringkasan status kontekstual tanpa teks dummy.
+     *
+     * @param  array<string, mixed>  $cfg
+     */
+    private function resolveSummary(array $cfg, string $status, ?UjianTa $latestUjian): string
+    {
+        if ($status === 'selesai') {
+            if ($latestUjian?->tanggal_ujian) {
+                return "Lulus tahap {$cfg['title']} (" . $latestUjian->tanggal_ujian->format('d M Y') . ').';
+            }
+
+            return "Tahap {$cfg['title']} telah diselesaikan.";
+        }
+
+        if ($status === 'proses') {
+            if ($latestUjian) {
+                if ($latestUjian->status_ujian === 'revisi') {
+                    return 'Perlu revisi dokumen atau perbaikan pasca-evaluasi.';
+                }
+
+                if ($latestUjian->status_ujian === 'terjadwal') {
+                    $jadwal = $latestUjian->tanggal_ujian
+                        ? $latestUjian->tanggal_ujian->format('d M Y')
+                        : 'Jadwal ditetapkan';
+                    $ruangan = $latestUjian->ruangan ? " · {$latestUjian->ruangan}" : '';
+
+                    return "Terjadwal {$jadwal}{$ruangan}";
+                }
+
+                if ($latestUjian->status_dokumen === 'berkas_kurang') {
+                    return 'Berkas persyaratan perlu dilengkapi kembali.';
+                }
+
+                if ($latestUjian->status_persetujuan_pembimbing === 'tidak_diizinkan') {
+                    return 'Menunggu persetujuan ulang dosen pembimbing.';
+                }
+
+                if ($latestUjian->status_dokumen === 'berkas_lengkap') {
+                    return 'Berkas lengkap, menunggu penjadwalan.';
+                }
+
+                return 'Pengajuan sedang dalam proses verifikasi.';
+            }
+
+            return "Sedang berada pada tahap {$cfg['title']}; siapkan {$cfg['doc_label']}.";
+        }
+
+        return "Belum ada pengajuan {$cfg['doc_label']}.";
+    }
+}

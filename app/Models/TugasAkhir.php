@@ -36,6 +36,16 @@ class TugasAkhir extends Model
         return $this->belongsTo(MahasiswaProfile::class, 'mahasiswa_id');
     }
 
+    public function batchTa(): BelongsTo
+    {
+        return $this->belongsTo(BatchTa::class, 'batch_ta_id');
+    }
+
+    public function proposalTa(): BelongsTo
+    {
+        return $this->belongsTo(ProposalTa::class, 'proposal_ta_id');
+    }
+
     /**
      * Relasi ke baris data keanggotaan kelompok Tugas Akhir.
      */
