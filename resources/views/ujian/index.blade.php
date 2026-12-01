@@ -5,7 +5,7 @@
 
 @section('content')
 <div class="d-flex flex-column gap-3" x-data="{ 
-  activeTab: '{{ auth()->user()->isBaak() ? 'baak' : (auth()->user()->isKoordinator() ? 'koordinator' : (auth()->user()->isTA() ? 'ta' : 'mahasiswa')) }}',
+  activeTab: '{{ auth()->user()->isBaak() ? 'baak' : (auth()->user()->isKoordinator() ? 'koordinator' : (auth()->user()->isMahasiswa() ? 'mahasiswa' : 'ta')) }}',
   selectedUjian: null,
   verifyModalOpen: false,
   scheduleModalOpen: false,
@@ -28,19 +28,25 @@
 
     <!-- Tab Switcher ala Bootstrap Nav Pills -->
     <div class="nav nav-pills bg-light p-1 rounded border gap-1" style="font-size: 0.8125rem;">
+      @if (auth()->user()->isMahasiswa())
       <button @click="activeTab = 'mahasiswa'" :class="activeTab === 'mahasiswa' ? 'active bg-white text-dark shadow-sm fw-semibold' : 'text-secondary'" class="nav-link py-1 px-3 border-0">
         1. Mahasiswa TA
       </button>
+      @endif
       @if (!auth()->user()->isMahasiswa())
-      <button @click="activeTab = 'koordinator'" :class="activeTab === 'koordinator' ? 'active bg-white text-dark shadow-sm fw-semibold' : 'text-secondary'" class="nav-link py-1 px-3 border-0">
-        2. Koordinator TA
-      </button>
-      <button @click="activeTab = 'baak'" :class="activeTab === 'baak' ? 'active bg-white text-dark shadow-sm fw-semibold' : 'text-secondary'" class="nav-link py-1 px-3 border-0">
-        3. BAAK
-      </button>
-      <button @click="activeTab = 'ta'" :class="activeTab === 'ta' ? 'active bg-white text-dark shadow-sm fw-semibold' : 'text-secondary'" class="nav-link py-1 px-3 border-0">
-        4. Pantauan Staf / TA
-      </button>
+        @if (auth()->user()->isKoordinator())
+        <button @click="activeTab = 'koordinator'" :class="activeTab === 'koordinator' ? 'active bg-white text-dark shadow-sm fw-semibold' : 'text-secondary'" class="nav-link py-1 px-3 border-0">
+          Koordinator TA
+        </button>
+        @endif
+        @if (auth()->user()->isBaak())
+        <button @click="activeTab = 'baak'" :class="activeTab === 'baak' ? 'active bg-white text-dark shadow-sm fw-semibold' : 'text-secondary'" class="nav-link py-1 px-3 border-0">
+          BAAK
+        </button>
+        @endif
+        <button @click="activeTab = 'ta'" :class="activeTab === 'ta' ? 'active bg-white text-dark shadow-sm fw-semibold' : 'text-secondary'" class="nav-link py-1 px-3 border-0">
+          Pantauan Administrasi &amp; Jadwal
+        </button>
       @endif
     </div>
   </div>
@@ -48,7 +54,8 @@
   <!-- ================================================================= -->
   <!-- TAB 1: MAHASISWA TA -->
   <!-- ================================================================= -->
-  <div x-show="activeTab === 'mahasiswa'" class="d-flex flex-column gap-3">
+  <div x-show="activeTab === 'mahasiswa'" x-cloak>
+    <div class="d-flex flex-column gap-3">
     
     <!-- Status Alur Verifikasi Terkini -->
     @if ($myUjian)
@@ -322,13 +329,16 @@
       </div>
     @endif
 
+    </div>
   </div>
 
   @if (!auth()->user()->isMahasiswa() && isset($allUjian))
   <!-- ================================================================= -->
   <!-- TAB 2: KOORDINATOR TA (VERIFIKASI BERKAS PENDAFTARAN) -->
   <!-- ================================================================= -->
-  <div x-show="activeTab === 'koordinator'" class="d-flex flex-column gap-3">
+  @if (auth()->user()->isKoordinator())
+  <div x-show="activeTab === 'koordinator'" x-cloak>
+    <div class="d-flex flex-column gap-3">
     <div class="card shadow-sm border-light-subtle">
       <div class="card-header bg-white py-3">
         <h2 class="h6 fw-bold text-dark mb-0">Verifikasi Berkas Pendaftaran Ujian (Wewenang Koordinator TA)</h2>
@@ -421,12 +431,16 @@
         </table>
       </div>
     </div>
+    </div>
   </div>
+  @endif
 
   <!-- ================================================================= -->
   <!-- TAB 3: BAAK (JADWAL, 2 PENGUJI & FASILITAS RUANGAN) -->
   <!-- ================================================================= -->
-  <div x-show="activeTab === 'baak'" class="d-flex flex-column gap-3">
+  @if (auth()->user()->isBaak())
+  <div x-show="activeTab === 'baak'" x-cloak>
+    <div class="d-flex flex-column gap-3">
     <div class="card shadow-sm border-light-subtle">
       <div class="card-header bg-white py-3">
         <h2 class="h6 fw-bold text-dark mb-0">Penetapan Tanggal, Tim Penguji & Fasilitas Ruangan (BAAK IT Del)</h2>
@@ -523,12 +537,15 @@
         </table>
       </div>
     </div>
+    </div>
   </div>
+  @endif
 
   <!-- ================================================================= -->
   <!-- TAB 4: TEACHING ASSISTANT / PANTAUAN STAF (READ-ONLY) -->
   <!-- ================================================================= -->
-  <div x-show="activeTab === 'ta'" class="d-flex flex-column gap-3">
+  <div x-show="activeTab === 'ta'" x-cloak>
+    <div class="d-flex flex-column gap-3">
     <div class="card shadow-sm border-light-subtle">
       <div class="card-header bg-white py-3">
         <h2 class="h6 fw-bold text-dark mb-0">Pantauan Administrasi & Jadwal Seminar TA (Monitoring)</h2>
@@ -610,6 +627,7 @@
           </tbody>
         </table>
       </div>
+    </div>
     </div>
   </div>
   @endif
