@@ -14,8 +14,6 @@ use Illuminate\Support\Facades\DB;
 
 class ProposalTaController extends Controller
 {
-    public const MAX_KUOTA_DOSPEM_PER_BATCH = 2;
-
     /**
      * Mahasiswa TA mengajukan Proposal Topik untuk batch yang diikuti.
      */
@@ -218,6 +216,14 @@ class ProposalTaController extends Controller
             abort(403, 'Akses ditolak: Hanya dosen pembimbing topik ini atau Koordinator TA yang dapat mengevaluasi proposal.');
         }
 
+        // 2. Keputusan pertama mengunci proposal (tidak dapat diubah lagi setelah diterima/ditolak).
+        if ($proposal->isDiterima() || $proposal->isDitolak()) {
+            return redirect()->back()->with(
+                'error',
+                'Proposal ini sudah memiliki keputusan final dan tidak dapat diubah lagi.'
+            );
+        }
+
         // Mendukung nilai status baru (diterima/ditolak) dan legacy (lolos/tidak_lolos).
         $validated = $request->validate([
             'keputusan' => ['required', 'in:diterima,ditolak,lolos,tidak_lolos'],
@@ -230,40 +236,10 @@ class ProposalTaController extends Controller
         $catatan = $validated['catatan_review'] ?? $validated['catatan_dosen'] ?? null;
         $reviewerId = $dosen?->id ?? $topik->dosen_id;
 
-        // 2. Validasi kuota dospem: maksimal 2 proposal accepted per dospem per batch.
-        if ($isAccept && $reviewerId) {
-            $kuotaTerpakai = ProposalTa::query()
-                ->diterima()
-                ->where('id', '!=', $proposal->id)
-                ->when($proposal->batch_ta_id, fn ($q) => $q->where('batch_ta_id', $proposal->batch_ta_id))
-                ->where(function ($q) use ($reviewerId) {
-                    $q->where('reviewed_by', $reviewerId)
-                        ->orWhere(function ($sub) use ($reviewerId) {
-                            $sub->whereNull('reviewed_by')
-                                ->whereHas('topik', fn ($tq) => $tq->where('dosen_id', $reviewerId));
-                        });
-                })
-                ->count();
+        $mahasiswa = $proposal->mahasiswa;
 
-            if ($kuotaTerpakai >= self::MAX_KUOTA_DOSPEM_PER_BATCH) {
-                return redirect()->back()->with(
-                    'error',
-                    'Kuota bimbingan Anda pada batch ini sudah penuh (maksimal ' . self::MAX_KUOTA_DOSPEM_PER_BATCH . ' proposal diterima).'
-                );
-            }
-        }
-
-        $hasil = DB::transaction(function () use ($proposal, $status, $isAccept, $catatan, $reviewerId) {
-            // Single-decision lock: kunci baris, lalu cek status TERBARU dari DB.
-            $locked = ProposalTa::with(['anggota', 'batchTa', 'mahasiswa.user'])
-                ->lockForUpdate()
-                ->find($proposal->id);
-
-            if (! in_array($locked->status, [ProposalTa::STATUS_DIAJUKAN, ProposalTa::STATUS_TAHAP1_DIREVIEW], true)) {
-                return ['ok' => false, 'pesan' => 'Proposal ini sudah diputuskan dan tidak dapat diubah.'];
-            }
-
-            $locked->update([
+        DB::transaction(function () use ($proposal, $mahasiswa, $status, $isAccept, $catatan, $reviewerId) {
+            $proposal->update([
                 'status' => $status,
                 'reviewed_by' => $reviewerId,
                 'catatan_dosen' => $catatan,
@@ -271,62 +247,83 @@ class ProposalTaController extends Controller
                 'tanggal_keputusan' => now(),
             ]);
 
+            // Jika diterima: kaitkan ke tugas_akhir & seluruh anggota kelompok.
             if ($isAccept) {
-                $ketua = $locked->mahasiswa;
-                $anggotaIds = $locked->anggota->pluck('id');
-                if ($anggotaIds->isEmpty()) {
-                    $anggotaIds = collect([$ketua->id]);
-                }
+                $ta = TugasAkhir::where('mahasiswa_id', $mahasiswa->id)->first();
 
-                $ta = TugasAkhir::where('mahasiswa_id', $ketua->id)->first();
-                $dataTa = [
+                $taData = [
                     'dosen_pembimbing_1_id' => $reviewerId,
-                    'judul' => $locked->judul_proposal,
-                    'batch_ta_id' => $locked->batch_ta_id,
-                    'proposal_ta_id' => $locked->id,
-                    'attempt' => $locked->attempt ?? 1,
+                    'batch_ta_id' => $proposal->batch_ta_id,
+                    'proposal_ta_id' => $proposal->id,
+                    'attempt' => $proposal->attempt ?? 1,
+                    'fase' => 'pre_ta',
+                    'judul' => $proposal->judul_proposal,
                 ];
 
                 if ($ta) {
-                    $ta->update($dataTa);
+                    $ta->update($taData);
                 } else {
-                    $ta = TugasAkhir::create($dataTa + [
-                        'mahasiswa_id' => $ketua->id,
-                        'prodi' => $ketua->prodi,
-                        'tahun_ajaran' => $locked->batchTa?->tahun_ajaran ?? '2025/2026',
+                    $ta = TugasAkhir::create(array_merge($taData, [
+                        'mahasiswa_id' => $mahasiswa->id,
+                        'prodi' => $mahasiswa->prodi,
+                        'tahun_ajaran' => $proposal->batchTa?->tahun_ajaran ?? '2025/2026',
                         'status' => 'proposal',
-                        'fase' => 'pre_ta',
-                    ]);
+                    ]));
                 }
 
-                foreach ($anggotaIds as $anggotaId) {
-                    AnggotaTugasAkhir::firstOrCreate([
-                        'tugas_akhir_id' => $ta->id,
-                        'mahasiswa_id' => $anggotaId,
-                    ]);
+                // Sinkronkan ketua & anggota kelompok dari proposal ke anggota_tugas_akhir.
+                $anggotaProposal = $proposal->anggota()->get();
+                $anggotaIds = $anggotaProposal->pluck('id')
+                    ->push($mahasiswa->id)
+                    ->unique()
+                    ->values();
+
+                if ($anggotaProposal->isNotEmpty()) {
+                    foreach ($anggotaProposal as $anggota) {
+                        AnggotaTugasAkhir::firstOrCreate(
+                            [
+                                'tugas_akhir_id' => $ta->id,
+                                'mahasiswa_id' => $anggota->id,
+                            ],
+                            [
+                                'peran' => $anggota->pivot->peran ?? ($anggota->id === $mahasiswa->id ? 'ketua' : 'anggota'),
+                            ]
+                        );
+                    }
+                } else {
+                    AnggotaTugasAkhir::firstOrCreate(
+                        [
+                            'tugas_akhir_id' => $ta->id,
+                            'mahasiswa_id' => $mahasiswa->id,
+                        ],
+                        [
+                            'peran' => 'ketua',
+                        ]
+                    );
                 }
 
-                // Tolak otomatis proposal lain yang masih berjalan milik SELURUH anggota.
-                ProposalTa::where('id', '!=', $locked->id)
-                    ->whereIn('status', [ProposalTa::STATUS_DIAJUKAN, ProposalTa::STATUS_TAHAP1_DIREVIEW])
-                    ->melibatkan($anggotaIds)
+                // Tandai proposal lain yang melibatkan anggota kelompok ini dan belum diterima menjadi ditolak.
+                ProposalTa::where('id', '!=', $proposal->id)
+                    ->whereNotIn('status', [ProposalTa::STATUS_DITERIMA, 'lolos'])
+                    ->where(function ($query) use ($anggotaIds) {
+                        $query->whereIn('mahasiswa_id', $anggotaIds)
+                            ->orWhereHas('anggota', function ($anggotaQuery) use ($anggotaIds) {
+                                $anggotaQuery->whereIn('mahasiswa_profiles.id', $anggotaIds);
+                            });
+                    })
                     ->update([
                         'status' => ProposalTa::STATUS_DITOLAK,
-                        'catatan_dosen' => 'Kelompok telah diterima pada topik lain.',
-                        'catatan_review' => 'Kelompok telah diterima pada topik lain.',
+                        'catatan_dosen' => 'Mahasiswa telah diterima pada topik lain.',
+                        'catatan_review' => 'Mahasiswa telah diterima pada topik lain.',
                         'tanggal_keputusan' => now(),
                     ]);
             }
-
-            return ['ok' => true, 'nama' => $locked->mahasiswa->user->name ?? 'mahasiswa'];
         });
 
-        if (! $hasil['ok']) {
-            return redirect()->back()->with('error', $hasil['pesan']);
-        }
+        $statusMsg = $isAccept
+            ? "Proposal mahasiswa {$mahasiswa->user->name} berhasil DITERIMA. Pembimbing resmi telah ditetapkan."
+            : "Proposal mahasiswa {$mahasiswa->user->name} dinyatakan DITOLAK.";
 
-        return redirect()->back()->with('success', $isAccept
-            ? "Proposal {$hasil['nama']} berhasil DITERIMA. Pembimbing resmi telah ditetapkan."
-            : "Proposal {$hasil['nama']} dinyatakan DITOLAK.");
+        return redirect()->back()->with('success', $statusMsg);
     }
 }
