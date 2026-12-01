@@ -541,10 +541,9 @@
                       </div>
                     </div>
                     <template x-if="selectedDosens.includes('{{ $dosen->id }}')">
-                      <span class="badge shrink-0"
-                            :class="selectedDosens.indexOf('{{ $dosen->id }}') === 0 ? 'bg-dark text-white' : 'bg-secondary-subtle text-secondary border'"
-                            style="font-size: 0.6875rem;"
-                            x-text="selectedDosens.indexOf('{{ $dosen->id }}') === 0 ? 'Calon 1 (Utama)' : 'Calon ' + (selectedDosens.indexOf('{{ $dosen->id }}') + 1)">
+                      <span class="badge bg-dark text-white shrink-0"
+                            style="font-size: 0.6875rem;">
+                        Dipilih
                       </span>
                     </template>
                   </label>
@@ -560,7 +559,7 @@
               </div>
 
               <small class="text-secondary d-block mt-1">
-                Klik untuk memilih satu atau beberapa dosen (tidak perlu tahan Ctrl). Urutan klik menentukan Calon 1 (Utama) dan seterusnya.
+                Klik untuk memilih satu atau beberapa calon dosen pembimbing untuk topik ini.
               </small>
             </div>
 
