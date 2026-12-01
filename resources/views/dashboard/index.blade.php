@@ -198,7 +198,7 @@
     
     <!-- Quick Stats Cards Dosen -->
     <div class="row g-3 mb-4">
-      <div class="col-6 col-md-3">
+      <div class="col-12 col-md-4">
         <div class="card shadow-sm border-light-subtle h-100 p-3 bg-white">
           <div class="d-flex align-items-center justify-content-between text-secondary mb-1">
             <span class="small">Mahasiswa Bimbingan</span>
@@ -209,7 +209,7 @@
         </div>
       </div>
 
-      <div class="col-6 col-md-3">
+      <div class="col-12 col-md-4">
         <div class="card shadow-sm border-warning-subtle h-100 p-3 bg-warning-subtle/30">
           <div class="d-flex align-items-center justify-content-between text-warning-emphasis mb-1">
             <span class="small">Menunggu Evaluasi</span>
@@ -220,7 +220,7 @@
         </div>
       </div>
 
-      <div class="col-6 col-md-3">
+      <div class="col-12 col-md-4">
         <div class="card shadow-sm border-success-subtle h-100 p-3 bg-success-subtle/30">
           <div class="d-flex align-items-center justify-content-between text-success-emphasis mb-1">
             <span class="small">Pertemuan Minggu Ini</span>
@@ -228,17 +228,6 @@
           </div>
           <p class="h4 fw-bold text-success mt-1 mb-0">{{ $upcomingMeetingsCount }}</p>
           <span class="text-success small">Asistensi terjadwal</span>
-        </div>
-      </div>
-
-      <div class="col-6 col-md-3">
-        <div class="card shadow-sm border-light-subtle h-100 p-3 bg-white">
-          <div class="d-flex align-items-center justify-content-between text-secondary mb-1">
-            <span class="small">Total TA FITE Aktif</span>
-            <i class="bi bi-folder2-open text-secondary"></i>
-          </div>
-          <p class="h4 fw-bold text-dark mt-1 mb-0">{{ $totalTaAktif }}</p>
-          <span class="text-secondary small">3 Program Studi</span>
         </div>
       </div>
     </div>
