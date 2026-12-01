@@ -145,4 +145,17 @@ class TugasAkhir extends Model
 
         return $query->whereIn('prodi', ['S1 Informatika', 'S1 Sistem Informasi', 'S1 Teknik Elektro']);
     }
+
+    /**
+     * Scope Tugas Akhir yang melibatkan mahasiswa tertentu (sebagai ketua maupun anggota).
+     */
+    public function scopeMelibatkan(Builder $query, int|iterable $mahasiswaIds): Builder
+    {
+        $ids = is_iterable($mahasiswaIds) ? $mahasiswaIds : [$mahasiswaIds];
+
+        return $query->where(function ($q) use ($ids) {
+            $q->whereIn('mahasiswa_id', $ids)
+                ->orWhereHas('anggota', fn ($a) => $a->whereIn('mahasiswa_profiles.id', $ids));
+        });
+    }
 }

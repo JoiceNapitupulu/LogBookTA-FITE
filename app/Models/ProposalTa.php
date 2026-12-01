@@ -20,6 +20,13 @@ class ProposalTa extends Model
 
     public const STATUS_TAHAP1_DIREVIEW = 'tahap1_direview';
 
+    public const STATUS_AKTIF = [
+        self::STATUS_DIAJUKAN,
+        self::STATUS_TAHAP1_DIREVIEW,
+        self::STATUS_DITERIMA,
+        'lolos',
+    ];
+
     protected $table = 'proposal_ta';
 
     protected $fillable = [
@@ -87,6 +94,27 @@ class ProposalTa extends Model
             'proposal_ta_id',
             'mahasiswa_id'
         )->withPivot('peran')->withTimestamps();
+    }
+
+    /**
+     * Scope proposal yang masih aktif (diajukan, direview, atau diterima/lolos).
+     */
+    public function scopeAktif(Builder $query): Builder
+    {
+        return $query->whereIn('status', self::STATUS_AKTIF);
+    }
+
+    /**
+     * Scope proposal yang melibatkan mahasiswa tertentu (sebagai ketua maupun anggota).
+     */
+    public function scopeMelibatkan(Builder $query, int|iterable $mahasiswaIds): Builder
+    {
+        $ids = is_iterable($mahasiswaIds) ? $mahasiswaIds : [$mahasiswaIds];
+
+        return $query->where(function ($q) use ($ids) {
+            $q->whereIn('mahasiswa_id', $ids)
+                ->orWhereHas('anggota', fn ($a) => $a->whereIn('mahasiswa_profiles.id', $ids));
+        });
     }
 
     /**
