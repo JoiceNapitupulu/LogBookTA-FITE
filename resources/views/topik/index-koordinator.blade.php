@@ -447,11 +447,33 @@
           </button>
         </div>
 
-        <form action="{{ route('topik.store') }}" method="POST">
+        <form action="{{ route('topik.store') }}"
+              method="POST"
+              x-data="{
+                selectedDosens: @js(collect(old('dosen_ids', []))->map(fn ($id) => (string) $id)->values()->all()),
+                searchDosen: '',
+                dosenError: false,
+                toggleDosen(id) {
+                  const idx = this.selectedDosens.indexOf(id);
+                  if (idx === -1) {
+                    this.selectedDosens.push(id);
+                  } else {
+                    this.selectedDosens.splice(idx, 1);
+                  }
+                  this.dosenError = this.selectedDosens.length === 0;
+                },
+                submitCheck(e) {
+                  if (this.selectedDosens.length === 0) {
+                    this.dosenError = true;
+                    e.preventDefault();
+                  }
+                }
+              }"
+              @submit="submitCheck($event)">
           @csrf
 
           <div class="modal-body p-4 d-flex flex-column gap-3"
-               style="font-size: 0.8125rem;">
+               style="font-size: 0.8125rem; max-height: 75vh; overflow-y: auto;">
 
             <!-- Batch TA -->
             <div>
@@ -476,31 +498,69 @@
               </select>
             </div>
 
-            <!-- Dosen Pembimbing -->
+            <!-- Dosen Pembimbing (Checkbox Multi-Select dengan Urutan Klik) -->
             <div>
-              <label class="form-label fw-semibold text-dark small mb-1">
-                Dosen Pembimbing <span class="text-danger">*</span>
-              </label>
+              <div class="d-flex align-items-center justify-content-between mb-1">
+                <label class="form-label fw-semibold text-dark small mb-0">
+                  Calon Dosen Pembimbing <span class="text-danger">*</span>
+                </label>
+                <span class="badge bg-light text-dark border" style="font-size: 0.7rem;"
+                      x-text="selectedDosens.length + ' dipilih'"></span>
+              </div>
 
-              <select name="dosen_ids[]"
-                      required
-                      multiple
-                      class="form-select form-select-sm"
-                      style="min-height: 120px;">
+              <div class="input-group input-group-sm mb-2">
+                <span class="input-group-text bg-light border-end-0">
+                  <i class="bi bi-search text-secondary"></i>
+                </span>
+                <input type="text"
+                       x-model="searchDosen"
+                       placeholder="Cari nama, kode dosen, atau prodi..."
+                       class="form-control border-start-0">
+              </div>
 
+              <div class="border rounded bg-light-subtle overflow-y-auto p-1.5 d-flex flex-column gap-1"
+                   :class="dosenError ? 'border-danger' : ''"
+                   style="max-height: 170px;">
                 @foreach ($dosenList as $dosen)
-                  <option value="{{ $dosen->id }}">
-                    {{ $dosen->user->name ?? 'Nama tidak tersedia' }}
-                    ({{ $dosen->kode_dosen ?? '-' }})
-                    - {{ $dosen->prodi ?? '-' }}
-                  </option>
+                  @php
+                    $dosenSearchText = strtolower(
+                        ($dosen->user->name ?? '') . ' ' . ($dosen->kode_dosen ?? '') . ' ' . ($dosen->prodi ?? '')
+                    );
+                  @endphp
+                  <label x-show="!searchDosen || @js($dosenSearchText).includes(searchDosen.toLowerCase())"
+                         class="d-flex align-items-center justify-content-between gap-2 px-2.5 py-1.5 rounded border bg-white cursor-pointer mb-0"
+                         :class="selectedDosens.includes('{{ $dosen->id }}') ? 'border-dark bg-light' : 'border-light-subtle'">
+                    <div class="d-flex align-items-center gap-2 min-w-0">
+                      <input type="checkbox"
+                             class="form-check-input mt-0 shrink-0"
+                             :checked="selectedDosens.includes('{{ $dosen->id }}')"
+                             @change="toggleDosen('{{ $dosen->id }}')">
+                      <div class="text-truncate">
+                        <span class="fw-semibold text-dark">{{ $dosen->user->name ?? 'Nama tidak tersedia' }}</span>
+                        <span class="text-secondary">({{ $dosen->kode_dosen ?? '-' }}) · {{ $dosen->prodi ?? '-' }}</span>
+                      </div>
+                    </div>
+                    <template x-if="selectedDosens.includes('{{ $dosen->id }}')">
+                      <span class="badge shrink-0"
+                            :class="selectedDosens.indexOf('{{ $dosen->id }}') === 0 ? 'bg-dark text-white' : 'bg-secondary-subtle text-secondary border'"
+                            style="font-size: 0.6875rem;"
+                            x-text="selectedDosens.indexOf('{{ $dosen->id }}') === 0 ? 'Calon 1 (Utama)' : 'Calon ' + (selectedDosens.indexOf('{{ $dosen->id }}') + 1)">
+                      </span>
+                    </template>
+                  </label>
                 @endforeach
+              </div>
 
-              </select>
+              <template x-for="id in selectedDosens" :key="id">
+                <input type="hidden" name="dosen_ids[]" :value="id">
+              </template>
 
-              <small class="text-secondary">
-                Pilih satu atau beberapa dosen pembimbing.
-                Dosen utama mengikuti urutan pilihan yang dikirimkan.
+              <div x-show="dosenError" x-cloak class="text-danger small mt-1">
+                Pilih minimal 1 calon dosen pembimbing.
+              </div>
+
+              <small class="text-secondary d-block mt-1">
+                Klik untuk memilih satu atau beberapa dosen (tidak perlu tahan Ctrl). Urutan klik menentukan Calon 1 (Utama) dan seterusnya.
               </small>
             </div>
 
