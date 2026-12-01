@@ -27,25 +27,29 @@
     </div>
 
     <!-- Tab Switcher ala Bootstrap Nav Pills -->
-    <div class="nav nav-pills bg-light p-1 rounded border gap-1" style="font-size: 0.8125rem;">
+    <div class="nav nav-pills bg-light p-1 rounded border gap-1 flex-nowrap" style="font-size: 0.8125rem;">
       @if (auth()->user()->isMahasiswa())
-      <button @click="activeTab = 'mahasiswa'" :class="activeTab === 'mahasiswa' ? 'active bg-white text-dark shadow-sm fw-semibold' : 'text-secondary'" class="nav-link py-1 px-3 border-0">
-        1. Mahasiswa TA
+      <button @click="activeTab = 'mahasiswa'" :class="activeTab === 'mahasiswa' ? 'active bg-white text-dark shadow-sm fw-semibold' : 'text-secondary'" class="nav-link py-1.5 px-3 border-0 d-inline-flex align-items-center gap-1.5 text-nowrap">
+        <i class="bi bi-send"></i>
+        <span>Pendaftaran Ujian</span>
       </button>
       @endif
       @if (!auth()->user()->isMahasiswa())
         @if (auth()->user()->isKoordinator())
-        <button @click="activeTab = 'koordinator'" :class="activeTab === 'koordinator' ? 'active bg-white text-dark shadow-sm fw-semibold' : 'text-secondary'" class="nav-link py-1 px-3 border-0">
-          Koordinator TA
+        <button @click="activeTab = 'koordinator'" :class="activeTab === 'koordinator' ? 'active bg-white text-dark shadow-sm fw-semibold' : 'text-secondary'" class="nav-link py-1.5 px-3 border-0 d-inline-flex align-items-center gap-1.5 text-nowrap">
+          <i class="bi bi-file-earmark-check"></i>
+          <span>Verifikasi Berkas</span>
         </button>
         @endif
         @if (auth()->user()->isBaak())
-        <button @click="activeTab = 'baak'" :class="activeTab === 'baak' ? 'active bg-white text-dark shadow-sm fw-semibold' : 'text-secondary'" class="nav-link py-1 px-3 border-0">
-          BAAK
+        <button @click="activeTab = 'baak'" :class="activeTab === 'baak' ? 'active bg-white text-dark shadow-sm fw-semibold' : 'text-secondary'" class="nav-link py-1.5 px-3 border-0 d-inline-flex align-items-center gap-1.5 text-nowrap">
+          <i class="bi bi-calendar-event"></i>
+          <span>Penjadwalan &amp; Ruangan</span>
         </button>
         @endif
-        <button @click="activeTab = 'ta'" :class="activeTab === 'ta' ? 'active bg-white text-dark shadow-sm fw-semibold' : 'text-secondary'" class="nav-link py-1 px-3 border-0">
-          Pantauan Administrasi &amp; Jadwal
+        <button @click="activeTab = 'ta'" :class="activeTab === 'ta' ? 'active bg-white text-dark shadow-sm fw-semibold' : 'text-secondary'" class="nav-link py-1.5 px-3 border-0 d-inline-flex align-items-center gap-1.5 text-nowrap">
+          <i class="bi bi-eye"></i>
+          <span>Monitoring Jadwal &amp; Status</span>
         </button>
       @endif
     </div>
@@ -548,8 +552,8 @@
     <div class="d-flex flex-column gap-3">
     <div class="card shadow-sm border-light-subtle">
       <div class="card-header bg-white py-3">
-        <h2 class="h6 fw-bold text-dark mb-0">Pantauan Administrasi & Jadwal Seminar TA (Monitoring)</h2>
-        <p class="text-secondary small mb-0">Pemantauan menyeluruh alur pendaftaran ujian seluruh mahasiswa FITE (Read-only).</p>
+        <h2 class="h6 fw-bold text-dark mb-0">Monitoring Jadwal &amp; Status Seminar TA</h2>
+        <p class="text-secondary small mb-0">Daftar status verifikasi berkas, tanggal pelaksanaan, dan ruangan seminar seluruh mahasiswa FITE (Read-only).</p>
       </div>
 
       <div class="table-responsive">
