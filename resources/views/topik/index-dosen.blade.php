@@ -9,24 +9,15 @@
     createTopikModal: false,
     evalModalOpen: false,
     selectedProposal: null,
-    selectedKuotaTerpakai: 0,
-    maxKuotaDospem: {{ $maxKuotaDospem ?? 2 }},
     editTopikModal: false,
     selectedTopik: null,
-    openEval(proposal, kuotaTerpakai) {
+    openEval(proposal) {
         this.selectedProposal = proposal;
-        this.selectedKuotaTerpakai = kuotaTerpakai;
         this.evalModalOpen = true;
     },
     openEdit(topik) {
         this.selectedTopik = topik;
         this.editTopikModal = true;
-    },
-    isSelectedAccepted() {
-        return this.selectedProposal && ['diterima', 'lolos'].includes(this.selectedProposal.status);
-    },
-    isKuotaPenuh() {
-        return this.selectedKuotaTerpakai >= this.maxKuotaDospem && !this.isSelectedAccepted();
     }
 }">
 
@@ -34,7 +25,7 @@
   <div class="d-flex flex-column flex-md-row md:align-items-center justify-content-between gap-3 pb-3 border-bottom">
     <div>
       <h1 class="h4 fw-bold text-dark mb-1">Manajemen Topik & Seleksi Proposal Mahasiswa</h1>
-      <p class="text-secondary small mb-0">Ajukan topik tugas akhir yang Anda tawarkan dan seleksi proposal mahasiswa bimbingan Anda (maks. {{ $maxKuotaDospem ?? 2 }} proposal diterima per batch).</p>
+      <p class="text-secondary small mb-0">Ajukan topik tugas akhir yang Anda tawarkan dan seleksi proposal mahasiswa bimbingan Anda.</p>
     </div>
 
     <div class="d-flex flex-wrap align-items-center gap-2">
@@ -105,7 +96,7 @@
       <div class="card shadow-sm border-success-subtle h-100 p-3 bg-success-subtle/30">
         <span class="text-success-emphasis small fw-semibold text-uppercase d-block mb-1" style="font-size: 0.7rem;">Proposal Diterima</span>
         <p class="h4 fw-bold text-success mb-0">{{ $totalDiterima }}</p>
-        <span class="text-success small" style="font-size: 0.75rem;">Kuota maks. {{ $maxKuotaDospem ?? 2 }} / batch</span>
+        <span class="text-success small" style="font-size: 0.75rem;">Terhubung ke Bimbingan TA</span>
       </div>
     </div>
   </div>
@@ -142,8 +133,6 @@
             @forelse ($incomingProposals as $proposal)
               @php
                 $badge = $proposal->status_badge;
-                $batchKey = $proposal->batch_ta_id ?? 0;
-                $kuotaTerpakai = $kuotaPerBatch[$batchKey] ?? 0;
                 $catatanTampil = $proposal->catatan_review ?? $proposal->catatan_dosen;
               @endphp
               <tr class="{{ $proposal->isDiterima() ? 'table-success' : ($proposal->isDitolak() ? 'table-danger' : '') }}">
@@ -164,9 +153,6 @@
                     @if ($proposal->batchTa)
                       <span class="badge bg-primary-subtle text-primary" style="font-size: 0.65rem;">{{ $proposal->batchTa->nama_batch }}</span>
                     @endif
-                    <span class="badge {{ $kuotaTerpakai >= ($maxKuotaDospem ?? 2) ? 'bg-danger-subtle text-danger' : 'bg-light text-dark border' }}" style="font-size: 0.65rem;">
-                      Kuota: {{ $kuotaTerpakai }}/{{ $maxKuotaDospem ?? 2 }}
-                    </span>
                   </div>
                 </td>
                 <td class="px-3 py-3">
@@ -204,12 +190,18 @@
                   @endif
                 </td>
                 <td class="px-3 py-3 text-end text-nowrap">
-                  <button type="button" 
-                          @click="openEval({{ json_encode($proposal) }}, {{ $kuotaTerpakai }})" 
-                          class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1">
-                    <i class="bi bi-clipboard-check"></i>
-                    <span>{{ $proposal->isDiajukan() || $proposal->isTahap1Direview() ? 'Review Proposal' : 'Ubah Keputusan' }}</span>
-                  </button>
+                  @if ($proposal->isDiajukan() || $proposal->isTahap1Direview())
+                    <button type="button"
+                            @click="openEval({{ json_encode($proposal) }})"
+                            class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1">
+                      <i class="bi bi-clipboard-check"></i>
+                      <span>Review Proposal</span>
+                    </button>
+                  @else
+                    <span class="text-secondary small">
+                      Diputuskan{{ $proposal->reviewer?->user?->name ? ' oleh ' . $proposal->reviewer->user->name : '' }}
+                    </span>
+                  @endif
                 </td>
               </tr>
             @empty
@@ -448,34 +440,22 @@
                     <p class="fw-bold text-dark mb-0" x-text="selectedProposal.mahasiswa?.user?.name ?? 'Mahasiswa'"></p>
                     <p class="text-secondary small mb-2" x-text="(selectedProposal.mahasiswa?.nim ?? '-') + ' · ' + (selectedProposal.mahasiswa?.prodi ?? '-')"></p>
                   </div>
-                  <span class="badge"
-                        :class="isKuotaPenuh() ? 'bg-danger-subtle text-danger' : 'bg-primary-subtle text-primary'"
-                        x-text="'Kuota Batch: ' + selectedKuotaTerpakai + '/' + maxKuotaDospem"></span>
                 </div>
 
                 <span class="text-secondary small fw-bold text-uppercase d-block mb-1" style="font-size: 0.65rem;">Judul Proposal:</span>
                 <p class="text-dark small fw-medium mb-0" x-text="selectedProposal.judul_proposal"></p>
               </div>
 
-              <!-- Peringatan Kuota Penuh -->
-              <template x-if="isKuotaPenuh()">
-                <div class="alert alert-danger py-2 px-3 mb-0 small">
-                  <i class="bi bi-exclamation-triangle-fill me-1"></i>
-                  Kuota bimbingan Anda pada batch ini sudah penuh (<span x-text="maxKuotaDospem"></span>/<span x-text="maxKuotaDospem"></span>). Anda hanya dapat menolak proposal ini.
-                </div>
-              </template>
-
               <!-- Pilihan Keputusan -->
               <div>
                 <label class="form-label fw-semibold text-dark small mb-2">Keputusan Seleksi <span class="text-danger">*</span></label>
                 <div class="d-flex gap-2">
-                  <label class="btn btn-outline-success btn-sm flex-fill d-flex align-items-center justify-content-center gap-2 py-2"
-                         :class="isKuotaPenuh() ? 'disabled opacity-50' : 'cursor-pointer'">
-                    <input type="radio" name="keputusan" value="diterima" :disabled="isKuotaPenuh()" :checked="!isKuotaPenuh()" class="form-check-input mt-0">
+                  <label class="btn btn-outline-success btn-sm flex-fill d-flex align-items-center justify-content-center gap-2 py-2 cursor-pointer">
+                    <input type="radio" name="keputusan" value="diterima" checked class="form-check-input mt-0">
                     <span class="fw-semibold">Accept / Terima</span>
                   </label>
                   <label class="btn btn-outline-danger btn-sm flex-fill d-flex align-items-center justify-content-center gap-2 py-2 cursor-pointer">
-                    <input type="radio" name="keputusan" value="ditolak" :checked="isKuotaPenuh()" class="form-check-input mt-0">
+                    <input type="radio" name="keputusan" value="ditolak" class="form-check-input mt-0">
                     <span class="fw-semibold">Reject / Tolak</span>
                   </label>
                 </div>
