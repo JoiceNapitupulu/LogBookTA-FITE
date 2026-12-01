@@ -82,10 +82,11 @@ class PreTaStageService
         $result = [];
 
         foreach (self::STAGES as $slug => $cfg) {
-            $latestUjian = $ujianList
+            $exams = $ujianList
                 ->where('jenis_ujian', $cfg['jenis_ujian'])
                 ->sortByDesc('id')
-                ->first();
+                ->values();
+            $latestUjian = $exams->first();
 
             $status = $this->resolveStageStatus($tugasAkhir, $latestUjian, $cfg);
 
@@ -109,6 +110,7 @@ class PreTaStageService
                 'summary' => $this->resolveSummary($cfg, $status, $latestUjian),
                 'url' => route('pre-ta.show', $slug),
                 'latest_ujian' => $latestUjian,
+                'ujian_count' => $exams->count(),
             ];
         }
 
