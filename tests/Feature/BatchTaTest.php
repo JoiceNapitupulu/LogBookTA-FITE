@@ -275,6 +275,7 @@ class BatchTaTest extends TestCase
         $ta2526->anggota()->attach($mhs->mahasiswaProfile->id);
 
         TopikTa::create([
+            'batch_ta_id' => $archiveCard->id,
             'dosen_id' => $koordinator->dosenProfile->id,
             'judul_topik' => 'Topik Riset Periode 25/26',
             'bidang' => 'Software Engineering',
