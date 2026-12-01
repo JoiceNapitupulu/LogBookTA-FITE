@@ -38,6 +38,7 @@ class PreTaShellTest extends TestCase
         return DosenProfile::create([
             'user_id' => $user->id,
             'nidn' => $nidn,
+            'kode_dosen' => 'DSN-' . substr($nidn, -4),
             'prodi' => 'S1 Informatika',
             'is_koordinator_ta' => false,
         ]);
