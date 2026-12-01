@@ -53,7 +53,7 @@
                   <div>
                     <div class="d-flex align-items-center justify-content-between mb-2">
                       <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
-                        Inisiator: {{ ucfirst($item->inisiator) }}
+                        Diajukan oleh: {{ ucfirst($item->inisiator) }}
                       </span>
                       <span class="small fw-bold text-dark">
                         <i class="bi bi-clock me-1 text-secondary"></i>{{ $item->tanggal_waktu->format('d M Y, H:i') }} WIB
