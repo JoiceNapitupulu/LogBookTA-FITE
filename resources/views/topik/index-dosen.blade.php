@@ -235,7 +235,7 @@
             <tr>
               <th class="py-2.5 px-3">Judul Topik & Bidang</th>
               <th class="py-2.5 px-3">Program Studi</th>
-              <th class="py-2.5 px-3">Kuota & Pelamar</th>
+              <th class="py-2.5 px-3">Pelamar</th>
               <th class="py-2.5 px-3">Status Topik</th>
               <th class="py-2.5 px-3 text-end">Aksi</th>
             </tr>
@@ -259,7 +259,7 @@
                   <span class="badge bg-secondary-subtle text-secondary">{{ $topik->prodi }}</span>
                 </td>
                 <td class="px-3 py-3 text-nowrap">
-                  <span class="fw-bold text-dark">{{ $topik->proposals_count }}</span> Pelamar / Kuota {{ $topik->kuota }} Mhs
+                  <span class="fw-bold text-dark">{{ $topik->proposals_count }}</span> Pelamar
                 </td>
                 <td class="px-3 py-3 text-nowrap">
                   <span class="badge {{ $badge['class'] }} py-1 px-2">
@@ -391,12 +391,6 @@
             <div>
               <label class="form-label fw-semibold text-dark small mb-1">Deskripsi Ringkas & Ruang Lingkup Topik</label>
               <textarea name="deskripsi" rows="3" placeholder="Jelaskan gambaran umum penelitian, teknologi yang digunakan, serta kualifikasi mahasiswa yang diharapkan..." class="form-control form-control-sm"></textarea>
-            </div>
-
-            <div>
-              <label class="form-label fw-semibold text-dark small mb-1">Kapasitas Kuota Mahasiswa (Kelompok) <span class="text-danger">*</span></label>
-              <input type="number" name="kuota" value="1" min="1" max="5" required class="form-control form-control-sm" style="max-width: 140px;">
-              <span class="text-secondary small d-block mt-0.5" style="font-size: 0.72rem;">Jumlah maksimum mahasiswa/kelompok yang akan diterima pada topik ini.</span>
             </div>
           </div>
 
@@ -532,19 +526,13 @@
                 <textarea name="deskripsi" rows="3" :value="selectedTopik.deskripsi ?? ''" class="form-control form-control-sm"></textarea>
               </div>
 
-              <div class="row g-2">
-                <div class="col-6">
-                  <label class="form-label fw-semibold text-dark small mb-1">Kapasitas Kuota Mahasiswa</label>
-                  <input type="number" name="kuota" :value="selectedTopik.kuota" min="1" max="10" required class="form-control form-control-sm">
-                </div>
-                <div class="col-6">
-                  <label class="form-label fw-semibold text-dark small mb-1">Status Publikasi</label>
-                  <select name="status" class="form-select form-select-sm">
-                    <option value="draft" :selected="selectedTopik.status === 'draft'">Draft</option>
-                    <option value="dipublikasikan" :selected="selectedTopik.status === 'dipublikasikan'">Dipublikasikan</option>
-                    <option value="ditutup" :selected="selectedTopik.status === 'ditutup'">Ditutup</option>
-                  </select>
-                </div>
+              <div>
+                <label class="form-label fw-semibold text-dark small mb-1">Status Publikasi</label>
+                <select name="status" class="form-select form-select-sm">
+                  <option value="draft" :selected="selectedTopik.status === 'draft'">Draft</option>
+                  <option value="dipublikasikan" :selected="selectedTopik.status === 'dipublikasikan'">Dipublikasikan</option>
+                  <option value="ditutup" :selected="selectedTopik.status === 'ditutup'">Ditutup</option>
+                </select>
               </div>
             </div>
 

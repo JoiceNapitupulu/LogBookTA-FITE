@@ -216,7 +216,7 @@
                   Masuk
 
                   <span class="text-success small d-block">
-                    ({{ $topik->lolos_count }} Lolos / Kuota {{ $topik->kuota }})
+                    ({{ $topik->lolos_count }} Diterima)
                   </span>
                 </td>
 
@@ -620,22 +620,6 @@
                         rows="3"
                         placeholder="Uraian gambaran topik penelitian..."
                         class="form-control form-control-sm"></textarea>
-            </div>
-
-            <!-- Kuota -->
-            <div>
-              <label class="form-label fw-semibold text-dark small mb-1">
-                Kapasitas Kuota Mahasiswa <span class="text-danger">*</span>
-              </label>
-
-              <input type="number"
-                     name="kuota"
-                     value="1"
-                     min="1"
-                     max="10"
-                     required
-                     class="form-control form-control-sm"
-                     style="max-width: 140px;">
             </div>
 
           </div>

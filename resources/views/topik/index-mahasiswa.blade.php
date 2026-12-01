@@ -234,7 +234,6 @@
             @forelse ($topikList as $topik)
                 @php
                     $alreadyApplied = $myProposals->contains(fn ($p) => $p->topik_ta_id === $topik->id);
-                    $isFull = $topik->sisaKuota() <= 0;
                 @endphp
 
                 <div class="col-12 col-md-6 col-lg-4">
@@ -263,9 +262,9 @@
 
                             <div class="border-top pt-2.5 mt-auto mb-3" style="font-size: 0.75rem;">
                                 <div class="d-flex align-items-center justify-content-between text-secondary mb-1">
-                                    <span>Sisa Kuota:</span>
-                                    <strong class="{{ $isFull ? 'text-danger' : 'text-dark' }}">
-                                        {{ $topik->sisaKuota() }} / {{ $topik->kuota }} Mahasiswa
+                                    <span>Kelompok Diterima:</span>
+                                    <strong class="text-dark">
+                                        {{ $topik->jumlahLolos() }} Kelompok
                                     </strong>
                                 </div>
 
@@ -289,10 +288,6 @@
                                 @elseif ($alreadyApplied)
                                     <button type="button" disabled class="btn btn-primary-subtle text-primary border border-primary-subtle btn-sm w-100" style="font-size: 0.8125rem;">
                                         <i class="bi bi-check-circle me-1"></i> Proposal Sudah Diajukan
-                                    </button>
-                                @elseif ($isFull)
-                                    <button type="button" disabled class="btn btn-light border text-secondary btn-sm w-100" style="font-size: 0.8125rem;">
-                                        <i class="bi bi-dash-circle me-1"></i> Kuota Topik Penuh
                                     </button>
                                 @else
                                     <button type="button"
