@@ -788,4 +788,152 @@ class TopikProposalTest extends TestCase
             'mahasiswa_id' => $anggota3->id,
         ]);
     }
+
+    /**
+     * Test 12: Topik tidak dibatasi kuota mahasiswa; dosen pembimbing bebas menerima lebih dari 1 kelompok.
+     */
+    public function test_topik_tanpa_batas_kuota_bisa_dilamar_dan_diaccept_lebih_dari_satu_kelompok(): void
+    {
+        $koor = DosenProfile::where('is_koordinator_ta', true)->with('user')->first();
+        $dosen = DosenProfile::where('is_koordinator_ta', false)->with('user')->first()
+            ?? $koor;
+        $this->assertNotNull($koor);
+
+        $batch = BatchTa::create([
+            'nama' => 'Batch Unlimited Kuota '.uniqid(),
+            'tahun_ajaran' => '2026/2027',
+            'enroll_key' => 'UNLIM-'.uniqid(),
+            'status' => 'buka',
+            'created_by' => $koor->user_id,
+        ]);
+
+        // Koordinator membuat topik tanpa mengirim field kuota.
+        $this->actingAs($koor->user)
+            ->withSession(['_token' => 't'])
+            ->post('/topik', [
+                '_token' => 't',
+                'batch_ta_id' => $batch->id,
+                'dosen_ids' => [$dosen->id],
+                'judul_topik' => 'Topik Tanpa Batasan Kuota',
+                'prodi' => 'S1 Informatika',
+            ])
+            ->assertSessionHas('success');
+
+        $topik = TopikTa::where('judul_topik', 'Topik Tanpa Batasan Kuota')->firstOrFail();
+        // Simulasikan kuota lama bernilai 1; sistem tetap tidak memblokir pengajuan kedua.
+        $topik->update(['kuota' => 1]);
+
+        $mhs1 = MahasiswaProfile::create([
+            'user_id' => User::factory()->create(['role' => 'mahasiswa'])->id,
+            'nim' => '11S'.random_int(10000, 99999),
+            'prodi' => 'S1 Informatika',
+            'angkatan' => 2023,
+            'is_ta' => true,
+        ]);
+        $mhs2 = MahasiswaProfile::create([
+            'user_id' => User::factory()->create(['role' => 'mahasiswa'])->id,
+            'nim' => '11S'.random_int(10000, 99999),
+            'prodi' => 'S1 Informatika',
+            'angkatan' => 2023,
+            'is_ta' => true,
+        ]);
+        $mhs1->batchTa()->attach($batch->id);
+        $mhs2->batchTa()->attach($batch->id);
+
+        $this->actingAs($mhs1->user)
+            ->withSession(['_token' => 't'])
+            ->post("/topik/{$topik->id}/proposal", [
+                '_token' => 't',
+                'judul_proposal' => 'Proposal Kelompok 1 Unlimited',
+            ])
+            ->assertSessionHas('success');
+
+        $p1 = ProposalTa::where('judul_proposal', 'Proposal Kelompok 1 Unlimited')->firstOrFail();
+
+        $this->actingAs($dosen->user)
+            ->withSession(['_token' => 't'])
+            ->patch("/proposal/{$p1->id}/keputusan", [
+                '_token' => 't',
+                'keputusan' => 'diterima',
+            ])
+            ->assertSessionHas('success');
+
+        // Kelompok ke-2 tetap bisa mengajukan dan diterima dosen pada topik yang sama.
+        $this->actingAs($mhs2->user)
+            ->withSession(['_token' => 't'])
+            ->post("/topik/{$topik->id}/proposal", [
+                '_token' => 't',
+                'judul_proposal' => 'Proposal Kelompok 2 Unlimited',
+            ])
+            ->assertSessionHas('success');
+
+        $p2 = ProposalTa::where('judul_proposal', 'Proposal Kelompok 2 Unlimited')->firstOrFail();
+
+        $this->actingAs($dosen->user)
+            ->withSession(['_token' => 't'])
+            ->patch("/proposal/{$p2->id}/keputusan", [
+                '_token' => 't',
+                'keputusan' => 'diterima',
+            ])
+            ->assertSessionHas('success');
+
+        $this->assertEquals(ProposalTa::STATUS_DITERIMA, $p1->fresh()->status);
+        $this->assertEquals(ProposalTa::STATUS_DITERIMA, $p2->fresh()->status);
+    }
+
+    /**
+     * Test 13: Hanya dosen calon pembimbing topik tersebut yang boleh menerima/menolak proposal (Koordinator non-pemilik ditolak 403).
+     */
+    public function test_koordinator_bukan_dospem_topik_tidak_bisa_memutuskan_proposal(): void
+    {
+        $koor = DosenProfile::where('is_koordinator_ta', true)->with('user')->first();
+        $dosenPemilik = DosenProfile::where('is_koordinator_ta', false)->with('user')->first();
+        $this->assertNotNull($koor);
+        $this->assertNotNull($dosenPemilik);
+
+        $batch = BatchTa::create([
+            'nama' => 'Batch Auth Dospem Only '.uniqid(),
+            'tahun_ajaran' => '2026/2027',
+            'enroll_key' => 'AUTH-'.uniqid(),
+            'status' => 'buka',
+            'created_by' => $koor->user_id,
+        ]);
+
+        $topik = TopikTa::create([
+            'batch_ta_id' => $batch->id,
+            'dosen_id' => $dosenPemilik->id,
+            'judul_topik' => 'Topik Khusus Dosen Pemilik '.uniqid(),
+            'prodi' => 'S1 Informatika',
+            'kuota' => 99,
+            'status' => 'dipublikasikan',
+        ]);
+        $topik->dosens()->sync([$dosenPemilik->id => ['urutan' => 1]]);
+
+        $mhs = MahasiswaProfile::create([
+            'user_id' => User::factory()->create(['role' => 'mahasiswa'])->id,
+            'nim' => '11S'.random_int(10000, 99999),
+            'prodi' => 'S1 Informatika',
+            'angkatan' => 2023,
+            'is_ta' => true,
+        ]);
+
+        $proposal = ProposalTa::create([
+            'batch_ta_id' => $batch->id,
+            'topik_ta_id' => $topik->id,
+            'mahasiswa_id' => $mhs->id,
+            'attempt' => 1,
+            'judul_proposal' => 'Proposal Uji Otorisasi Dospem',
+            'status' => ProposalTa::STATUS_DIAJUKAN,
+        ]);
+
+        $this->actingAs($koor->user)
+            ->withSession(['_token' => 't'])
+            ->patch("/proposal/{$proposal->id}/keputusan", [
+                '_token' => 't',
+                'keputusan' => 'diterima',
+            ])
+            ->assertForbidden();
+
+        $this->assertEquals(ProposalTa::STATUS_DIAJUKAN, $proposal->fresh()->status);
+    }
 }
