@@ -10,6 +10,7 @@ use App\Models\Logbook;
 use App\Models\MahasiswaProfile;
 use App\Models\TugasAkhir;
 use App\Models\UjianTa;
+use App\Services\PreTaStageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -17,7 +18,7 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request): View|RedirectResponse
+    public function index(Request $request, PreTaStageService $preTaStageService): View|RedirectResponse
     {
         $user = Auth::user();
 
@@ -33,6 +34,10 @@ class DashboardController extends Controller
         $janjiBimbingan = collect();
         $ujianTa = null;
         $taSteps = [];
+        $formalStages = [];
+        $activeWorkspaceTab = in_array($request->query('tab'), ['kelola', 'progres'], true)
+            ? $request->query('tab')
+            : 'kelola';
         $batchTaTerbuka = collect();
         $batchTaDiikuti = collect();
 
@@ -59,15 +64,17 @@ class DashboardController extends Controller
                     'pembimbing1.user',
                     'pembimbing2.user',
                     'anggota.user',
+                    'batchTa',
                     'logbooks' => fn ($q) => $q->with('verifiedBy.user')->latest('tanggal'),
                     'janjiBimbingan' => fn ($q) => $q->with('dosen.user')->latest('tanggal_waktu'),
-                    'ujianTa' => fn ($q) => $q->with('verifiedByTa')->latest(),
+                    'ujianTa' => fn ($q) => $q->with(['verifiedByTa', 'penguji1.user', 'penguji2.user'])->latest(),
                 ]);
 
                 $logbooks = $tugasAkhir->logbooks;
                 $janjiBimbingan = $tugasAkhir->janjiBimbingan;
                 $ujianTa = $tugasAkhir->ujianTa->first();
                 $taSteps = $this->buildOfficialTaSteps($tugasAkhir, $logbooks);
+                $formalStages = $preTaStageService->buildStages($tugasAkhir);
             }
         }
 
@@ -128,6 +135,8 @@ class DashboardController extends Controller
             'janjiBimbingan',
             'ujianTa',
             'taSteps',
+            'formalStages',
+            'activeWorkspaceTab',
             'dosenProfile',
             'mahasiswaBimbingan',
             'pendingReviewsCount',
@@ -163,9 +172,9 @@ class DashboardController extends Controller
         $memberIds = $tugasAkhir->anggota->pluck('id')->push($tugasAkhir->mahasiswa_id)->filter()->unique();
 
         // 1. Status Proposal
-        // Selesai jika proposal kelompok lolos, dospem sudah ditugaskan, atau status TA sudah melewati proposal
+        // Selesai jika proposal kelompok diterima/lolos, dospem sudah ditugaskan, atau status TA sudah melewati proposal
         $hasLolosProposal = \App\Models\ProposalTa::whereIn('mahasiswa_id', $memberIds)
-            ->where('status', 'lolos')
+            ->whereIn('status', [\App\Models\ProposalTa::STATUS_DITERIMA, 'lolos'])
             ->exists();
 
         $hasSubmittedProposal = \App\Models\ProposalTa::whereIn('mahasiswa_id', $memberIds)
