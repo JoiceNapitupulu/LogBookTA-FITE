@@ -369,10 +369,10 @@
                 <span x-show="sidebarOpen" class="text-truncate">Kelola Topik &amp; Dospem</span>
               </a>
               <a href="{{ route('koordinator.index') }}" 
-                 class="nav-link-academic {{ request()->routeIs('koordinator.index') || request()->routeIs('koordinator.assign*') ? 'active' : '' }}"
-                 title="Plot Pembimbing & Kelompok">
+                 class="nav-link-academic {{ request()->routeIs('koordinator.index') ? 'active' : '' }}"
+                 title="Monitoring Kelompok TA">
                 <i class="bi bi-diagram-3 text-center" style="width: 18px;"></i>
-                <span x-show="sidebarOpen" class="text-truncate">Plot Pembimbing &amp; Kelompok</span>
+                <span x-show="sidebarOpen" class="text-truncate">Monitoring Kelompok TA</span>
               </a>
               <a href="{{ route('koordinator.rekap-proposal') }}" 
                  class="nav-link-academic {{ request()->routeIs('koordinator.rekap-proposal') ? 'active' : '' }}"

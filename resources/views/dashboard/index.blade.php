@@ -242,7 +242,7 @@
             </div>
             <div>
               <h3 class="h6 fw-bold text-dark mb-0">Ringkasan Operasional Koordinator TA</h3>
-              <p class="text-secondary small mb-0">Penetapan pembimbing dan penjadwalan ujian program studi FITE</p>
+              <p class="text-secondary small mb-0">Monitoring kelompok Tugas Akhir, pengajuan Proposal Topik, dan kesiapan seminar FITE</p>
             </div>
           </div>
           <div class="d-flex flex-wrap align-items-center gap-2">
@@ -255,7 +255,7 @@
               <span>New TA</span>
             </a>
             <a href="{{ route('koordinator.index') }}" class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1">
-              <span>Buka Panel Koordinator</span>
+              <span>Monitoring Kelompok TA</span>
               <i class="bi bi-arrow-right"></i>
             </a>
           </div>
@@ -266,14 +266,15 @@
             <div class="col-12 col-md-6">
               <div class="card h-100 border border-light-subtle bg-light shadow-xs d-flex flex-column">
                 <div class="card-body d-flex flex-column flex-grow-1 p-3">
-                  <span class="text-uppercase text-muted small fw-semibold d-block mb-1">Menunggu Penunjukan Pembimbing</span>
-                  <div class="d-flex align-items-baseline gap-1 mb-2">
-                    <span class="h3 fw-bold text-dark mb-0">{{ $menungguAssignCount }}</span>
+                  <span class="text-uppercase text-muted small fw-semibold d-block mb-1">Belum Mengajukan Proposal Topik</span>
+                  <div class="d-flex align-items-baseline gap-1 mb-1">
+                    <span class="h3 fw-bold text-dark mb-0">{{ $belumEntryCount }}</span>
                     <span class="text-muted small">Mahasiswa</span>
                   </div>
+                  <span class="text-secondary small">{{ $menungguReviewProposalCount }} proposal sedang menunggu review dosen pembimbing</span>
                   <div class="mt-auto pt-3">
                     <a href="{{ route('koordinator.index') }}" class="btn btn-dark btn-sm d-inline-flex align-items-center justify-content-center gap-1.5 w-100">
-                      <span>Plot Pembimbing</span>
+                      <span>Monitoring Kelompok TA</span>
                       <i class="bi bi-arrow-right"></i>
                     </a>
                   </div>
