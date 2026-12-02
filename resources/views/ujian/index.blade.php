@@ -271,6 +271,14 @@
               @else
                 Formulir Proposal Formal (Sempro)
               @endif
+            @elseif ($isTa1Flow)
+              @if ($myUjian && $myUjian->status_persetujuan_pembimbing === 'tidak_diizinkan')
+                Formulir Pengajuan Ulang Laporan TA 1 · Batch {{ $myUjian->batch_pengajuan + 1 }}
+              @elseif ($myUjian && $myUjian->status_dokumen === 'berkas_kurang')
+                Formulir Perbaikan Berkas Laporan TA 1
+              @else
+                Formulir Laporan TA 1
+              @endif
             @else
               @if ($myUjian && $myUjian->status_persetujuan_pembimbing === 'tidak_diizinkan')
                 Formulir Pengajuan Ulang Form Siap Maju · Batch {{ $myUjian->batch_pengajuan + 1 }}
@@ -289,6 +297,14 @@
                 Unggah ulang Proposal Formal Sempro dan berkas pendukung sesuai catatan evaluasi Koordinator TA.
               @else
                 Unggah Proposal Formal untuk Seminar Proposal. Dokumen akan disimpan pada pengajuan ujian Sempro yang sudah ada.
+              @endif
+            @elseif ($isTa1Flow)
+              @if ($myUjian && $myUjian->status_persetujuan_pembimbing === 'tidak_diizinkan')
+                Unggah ulang Laporan TA 1 dan berkas persyaratan yang telah diperbaiki. Pengajuan ulang dibuka setelah masa jeda 1 minggu.
+              @elseif ($myUjian && $myUjian->status_dokumen === 'berkas_kurang')
+                Unggah ulang Laporan TA 1 beserta berkas pendukung sesuai catatan evaluasi Koordinator TA.
+              @else
+                Unggah Laporan TA 1 melalui pendaftaran Seminar TA 1. Berkas akan disimpan pada pengajuan ujian TA 1.
               @endif
             @else
               @if ($myUjian && $myUjian->status_persetujuan_pembimbing === 'tidak_diizinkan')
@@ -313,6 +329,10 @@
                   <label class="form-label fw-semibold text-secondary small mb-1">Tahap Ujian</label>
                   <input type="hidden" name="jenis_ujian" value="{{ \App\Models\UjianTa::JENIS_UJIAN_SEMINAR_PROPOSAL }}">
                   <div class="form-control form-control-sm bg-light">Seminar Proposal (Sempro)</div>
+                @elseif ($isTa1Flow)
+                  <label class="form-label fw-semibold text-secondary small mb-1">Tahap Ujian</label>
+                  <input type="hidden" name="jenis_ujian" value="{{ \App\Models\UjianTa::JENIS_UJIAN_TA_1 }}">
+                  <div class="form-control form-control-sm bg-light">Seminar TA 1</div>
                 @else
                   <label class="form-label fw-semibold text-secondary small mb-1">Pilih Tahap Ujian Resmi</label>
                   <select name="jenis_ujian" required class="form-select form-select-sm">
@@ -339,6 +359,8 @@
               <label class="form-label fw-semibold text-secondary small mb-1">
                 @if ($isSemproFlow)
                   Unggah Proposal Formal Sempro beserta berkas persyaratan (PDF/ZIP/RAR, maks 35MB)
+                @elseif ($isTa1Flow)
+                  Unggah Laporan TA 1 beserta berkas persyaratan (PDF/ZIP/RAR, maks 35MB)
                 @else
                   Unggah Bundel Persyaratan (Naskah, Form Siap Maju yang disetujui pembimbing, Bukti Logbook - PDF/ZIP, maks 35MB)
                 @endif
@@ -358,11 +380,25 @@
                 <i class="bi bi-send"></i>
                 <span>
                   @if ($myUjian && $myUjian->status_persetujuan_pembimbing === 'tidak_diizinkan')
-                    {{ $isSemproFlow ? 'Kirim Ulang Proposal Formal Sempro' : 'Kirim Ulang Form Siap Maju' }}
+                    @if ($isSemproFlow)
+                      Kirim Ulang Proposal Formal Sempro
+                    @elseif ($isTa1Flow)
+                      Kirim Ulang Laporan TA 1
+                    @else
+                      Kirim Ulang Form Siap Maju
+                    @endif
                   @elseif ($myUjian && $myUjian->status_dokumen === 'berkas_kurang')
-                    {{ $isSemproFlow ? 'Kirim Ulang Proposal Formal Sempro' : 'Kirim Ulang Pendaftaran Ujian' }}
+                    @if ($isSemproFlow)
+                      Kirim Ulang Proposal Formal Sempro
+                    @elseif ($isTa1Flow)
+                      Kirim Ulang Laporan TA 1
+                    @else
+                      Kirim Ulang Pendaftaran Ujian
+                    @endif
                   @elseif ($isSemproFlow)
                     Kirim Proposal Formal ke Koordinator TA
+                  @elseif ($isTa1Flow)
+                    Kirim Laporan TA 1 ke Koordinator TA
                   @else
                     Kirim Pendaftaran Ujian ke Koordinator TA
                   @endif

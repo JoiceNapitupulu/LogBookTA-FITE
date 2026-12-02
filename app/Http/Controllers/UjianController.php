@@ -22,6 +22,7 @@ class UjianController extends Controller
         $myTugasAkhir = null;
         if ($user->isMahasiswa()) {
             $isSemproFlow = $request->query('jenis_ujian') === UjianTa::JENIS_UJIAN_SEMINAR_PROPOSAL;
+            $isTa1Flow = $request->query('jenis_ujian') === UjianTa::JENIS_UJIAN_TA_1;
             $myTugasAkhir = $user->tugasAkhir();
             if ($myTugasAkhir) {
                 $myTugasAkhir->loadMissing('anggota.user');
@@ -38,13 +39,15 @@ class UjianController extends Controller
 
                 if ($isSemproFlow) {
                     $ujianQuery->where('jenis_ujian', UjianTa::JENIS_UJIAN_SEMINAR_PROPOSAL);
+                } elseif ($isTa1Flow) {
+                    $ujianQuery->where('jenis_ujian', UjianTa::JENIS_UJIAN_TA_1);
                 }
 
                 $myUjian = $ujianQuery->latest()->first();
             }
 
             // Mahasiswa (baik TA maupun Non-TA) hanya menerima myUjian dan myTugasAkhir
-            return view('ujian.index', compact('myUjian', 'myTugasAkhir', 'isSemproFlow'));
+            return view('ujian.index', compact('myUjian', 'myTugasAkhir', 'isSemproFlow', 'isTa1Flow'));
         }
 
         // 2. Data khusus Staf (Teaching Assistant, Koordinator, BAAK, atau Dosen)

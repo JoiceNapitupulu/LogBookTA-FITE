@@ -184,9 +184,17 @@
           @endif
 
           <div class="d-flex flex-wrap align-items-center gap-2">
-            <a href="{{ route('ujian.index', $stage['slug'] === 'sempro' ? ['jenis_ujian' => $stage['jenis_ujian']] : []) }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
+            <a href="{{ route('ujian.index', in_array($stage['slug'], ['sempro', 'ta-1'], true) ? ['jenis_ujian' => $stage['jenis_ujian']] : []) }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
               <i class="bi bi-mortarboard"></i>
-              <span>{{ $stage['slug'] === 'sempro' ? 'Unggah Proposal Formal Sempro' : 'Kelola Pendaftaran & Berkas Seminar' }}</span>
+              <span>
+                @if ($stage['slug'] === 'sempro')
+                  Unggah Proposal Formal Sempro
+                @elseif ($stage['slug'] === 'ta-1')
+                  Unggah Laporan TA 1
+                @else
+                  Kelola Pendaftaran & Berkas Seminar
+                @endif
+              </span>
             </a>
           </div>
         </div>

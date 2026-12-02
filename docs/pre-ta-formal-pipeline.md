@@ -19,7 +19,7 @@ Audit ini mencatat perilaku yang sudah ada pada branch `feature/pre-ta-formal-pi
 
 ## 2. Alur status seminar saat ini
 
-Keempat tahap menggunakan satu tabel `ujian_ta` dan satu form pendaftaran bersama. `jenis_ujian` membedakan `seminar_proposal` (Sempro), `seminar_ta_1` (TA 1), `seminar_hasil` (Semhas), dan `seminar_skripsi` (Sidang Akhir). Dari detail card Sempro, tautan membuka form existing dengan `jenis_ujian=seminar_proposal` terkunci dan label unggahan Proposal Formal; berkas tetap disimpan melalui `file_persyaratan` pada rekaman `UjianTa` Sempro. Tidak ada field unggahan Proposal Formal terpisah. Form umum untuk tahap lain tidak berubah. Persetujuan Form Siap Maju yang dikirim dari browser bukan keputusan otoritatif: server selalu memulai `status_persetujuan_pembimbing` sebagai `menunggu_verifikasi`.
+Keempat tahap menggunakan satu tabel `ujian_ta` dan satu form pendaftaran bersama. `jenis_ujian` membedakan `seminar_proposal` (Sempro), `seminar_ta_1` (TA 1), `seminar_hasil` (Semhas), dan `seminar_skripsi` (Sidang Akhir). Dari detail card Sempro dan TA 1, tautan membuka form existing dengan jenis ujian masing-masing terkunci dan label unggahan Proposal Formal atau Laporan TA 1; berkas tetap disimpan melalui `file_persyaratan` pada rekaman `UjianTa` tahap terkait. Form umum Semhas dan Sidang tidak berubah. Persetujuan Form Siap Maju yang dikirim dari browser bukan keputusan otoritatif: server selalu memulai `status_persetujuan_pembimbing` sebagai `menunggu_verifikasi`.
 
 Model menyediakan klasifikasi virtual `jenis_dokumen`: `ProposalTa` diklasifikasikan sebagai `proposal_topik`, sedangkan `UjianTa` dengan `jenis_ujian=seminar_proposal` diklasifikasikan sebagai `proposal_formal`; jenis ujian lain tidak diklasifikasikan sebagai proposal (`null`). Klasifikasi ini tidak menambah kolom atau mengubah isi rekaman lama.
 
@@ -60,7 +60,7 @@ Skema `ujian_ta.status_ujian` menyediakan `diajukan`, `terjadwal`, `lulus`, `rev
 
 ## 4. Rencana singkat titik sambung tahap formal
 
-1. Detail card Sempro mengarahkan mahasiswa ke pengajuan `ujian_ta` existing dengan jenis ujian Sempro dan label **Proposal Formal**, tetap terpisah dari Proposal Topik. File tetap memakai kolom `file_persyaratan`; unggahan khusus/terpisah dari field bundel belum ditambahkan.
+1. Detail card Sempro dan TA 1 mengarahkan mahasiswa ke pengajuan `ujian_ta` existing dengan jenis tahap masing-masing terkunci. Label Sempro **Proposal Formal** tetap terpisah dari Proposal Topik; TA 1 menggunakan **Laporan TA 1**. File tetap memakai kolom `file_persyaratan`; unggahan khusus/terpisah dari field bundel belum ditambahkan.
 2. Pertahankan jalur keputusan yang ada: izin oleh pembimbing yang ditugaskan, verifikasi berkas oleh Koordinator, lalu jadwal/penguji/fasilitas oleh BAAK. Jangan memajukan tahap hanya karena dokumen lengkap atau jadwal telah terbit.
 3. Tentukan sumber pencatatan hasil ujian dan aturan transisi formal; gunakan hasil lulus untuk menyelesaikan tahap dan sinkronkan `TugasAkhir.fase` secara konsisten dengan kompatibilitas status TA lama. Pastikan revisi/tidak lulus tidak tampak sebagai kelulusan pada card.
 4. Pertahankan tampilan data aktual dan cakupan kelompok, lalu tambah/uji integrasi per tahap dengan kasus izin pembimbing, berkas Koordinator, prasyarat BAAK, hasil ujian, dan akses role. Pertahankan test gate existing sebagai regresi.

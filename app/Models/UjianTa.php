@@ -12,6 +12,8 @@ class UjianTa extends Model
 
     public const JENIS_UJIAN_SEMINAR_PROPOSAL = 'seminar_proposal';
 
+    public const JENIS_UJIAN_TA_1 = 'seminar_ta_1';
+
     public const DOKUMEN_PROPOSAL_FORMAL = 'proposal_formal';
 
     protected $table = 'ujian_ta';
@@ -74,7 +76,7 @@ class UjianTa extends Model
     {
         return match ($this->jenis_ujian) {
             self::JENIS_UJIAN_SEMINAR_PROPOSAL => 'Seminar Proposal',
-            'seminar_ta_1' => 'Seminar TA 1',
+            self::JENIS_UJIAN_TA_1 => 'Seminar TA 1',
             'seminar_hasil' => 'Seminar Hasil',
             'seminar_skripsi' => 'Seminar Tugas Akhir / Skripsi',
             default => str_replace('_', ' ', (string) $this->jenis_ujian),
