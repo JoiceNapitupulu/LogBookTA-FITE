@@ -279,6 +279,14 @@
               @else
                 Formulir Laporan TA 1
               @endif
+            @elseif ($isSemhasFlow)
+              @if ($myUjian && $myUjian->status_persetujuan_pembimbing === 'tidak_diizinkan')
+                Formulir Pengajuan Ulang Naskah Semhas · Batch {{ $myUjian->batch_pengajuan + 1 }}
+              @elseif ($myUjian && $myUjian->status_dokumen === 'berkas_kurang')
+                Formulir Perbaikan Berkas Naskah Semhas
+              @else
+                Formulir Naskah Seminar Hasil (Semhas)
+              @endif
             @else
               @if ($myUjian && $myUjian->status_persetujuan_pembimbing === 'tidak_diizinkan')
                 Formulir Pengajuan Ulang Form Siap Maju · Batch {{ $myUjian->batch_pengajuan + 1 }}
@@ -305,6 +313,14 @@
                 Unggah ulang Laporan TA 1 beserta berkas pendukung sesuai catatan evaluasi Koordinator TA.
               @else
                 Unggah Laporan TA 1 melalui pendaftaran Seminar TA 1. Berkas akan disimpan pada pengajuan ujian TA 1.
+              @endif
+            @elseif ($isSemhasFlow)
+              @if ($myUjian && $myUjian->status_persetujuan_pembimbing === 'tidak_diizinkan')
+                Unggah ulang Naskah Semhas beserta berkas persyaratan yang telah diperbaiki. Pengajuan ulang dibuka setelah masa jeda 1 minggu.
+              @elseif ($myUjian && $myUjian->status_dokumen === 'berkas_kurang')
+                Unggah ulang Naskah Semhas dan berkas pendukung sesuai catatan evaluasi Koordinator TA.
+              @else
+                Unggah Naskah Seminar Hasil melalui pengajuan Semhas yang ada.
               @endif
             @else
               @if ($myUjian && $myUjian->status_persetujuan_pembimbing === 'tidak_diizinkan')
@@ -333,6 +349,10 @@
                   <label class="form-label fw-semibold text-secondary small mb-1">Tahap Ujian</label>
                   <input type="hidden" name="jenis_ujian" value="{{ \App\Models\UjianTa::JENIS_UJIAN_TA_1 }}">
                   <div class="form-control form-control-sm bg-light">Seminar TA 1</div>
+                @elseif ($isSemhasFlow)
+                  <label class="form-label fw-semibold text-secondary small mb-1">Tahap Ujian</label>
+                  <input type="hidden" name="jenis_ujian" value="{{ \App\Models\UjianTa::JENIS_UJIAN_SEMHAS }}">
+                  <div class="form-control form-control-sm bg-light">Seminar Hasil (Semhas)</div>
                 @else
                   <label class="form-label fw-semibold text-secondary small mb-1">Pilih Tahap Ujian Resmi</label>
                   <select name="jenis_ujian" required class="form-select form-select-sm">
@@ -361,6 +381,8 @@
                   Unggah Proposal Formal Sempro beserta berkas persyaratan (PDF/ZIP/RAR, maks 35MB)
                 @elseif ($isTa1Flow)
                   Unggah Laporan TA 1 beserta berkas persyaratan (PDF/ZIP/RAR, maks 35MB)
+                @elseif ($isSemhasFlow)
+                  Unggah Naskah Seminar Hasil beserta berkas persyaratan (PDF/ZIP/RAR, maks 35MB)
                 @else
                   Unggah Bundel Persyaratan (Naskah, Form Siap Maju yang disetujui pembimbing, Bukti Logbook - PDF/ZIP, maks 35MB)
                 @endif
@@ -384,6 +406,8 @@
                       Kirim Ulang Proposal Formal Sempro
                     @elseif ($isTa1Flow)
                       Kirim Ulang Laporan TA 1
+                    @elseif ($isSemhasFlow)
+                      Kirim Ulang Naskah Semhas
                     @else
                       Kirim Ulang Form Siap Maju
                     @endif
@@ -392,6 +416,8 @@
                       Kirim Ulang Proposal Formal Sempro
                     @elseif ($isTa1Flow)
                       Kirim Ulang Laporan TA 1
+                    @elseif ($isSemhasFlow)
+                      Kirim Ulang Naskah Semhas
                     @else
                       Kirim Ulang Pendaftaran Ujian
                     @endif
@@ -399,6 +425,8 @@
                     Kirim Proposal Formal ke Koordinator TA
                   @elseif ($isTa1Flow)
                     Kirim Laporan TA 1 ke Koordinator TA
+                  @elseif ($isSemhasFlow)
+                    Kirim Naskah Semhas ke Koordinator TA
                   @else
                     Kirim Pendaftaran Ujian ke Koordinator TA
                   @endif
