@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\DosenProfile;
+use App\Models\MahasiswaProfile;
 use App\Models\User;
 use Tests\TestCase;
 
@@ -68,5 +69,42 @@ class KaprodiKoordinatorTest extends TestCase
 
         // Kembalikan Marlina sebagai koordinator SI
         $dosenMarlinaSi->tetapkanSebagaiKoordinator();
+    }
+
+    /**
+     * Test 4: Panel Koordinator bersifat monitoring (tanpa plot manual) dan membedakan Belum Entry vs Menunggu Review Dospem
+     */
+    public function test_panel_koordinator_tanpa_tombol_plot_manual_dan_membedakan_belum_entry_vs_menunggu_review(): void
+    {
+        $dosenKoor = DosenProfile::where('is_koordinator_ta', true)->with('user')->first();
+        $this->assertNotNull($dosenKoor);
+
+        $mhsUser = User::factory()->create([
+            'name' => 'Budi Belum Entry',
+            'role' => 'mahasiswa',
+        ]);
+        MahasiswaProfile::create([
+            'user_id' => $mhsUser->id,
+            'nim' => '11S29999',
+            'prodi' => 'S1 Informatika',
+            'angkatan' => 2023,
+            'is_ta' => true,
+        ]);
+
+        // Route plot pembimbing manual sudah dihapus (404).
+        $this->actingAs($dosenKoor->user)
+            ->withSession(['_token' => 'test-csrf-token'])
+            ->post('/koordinator/assign-pembimbing', ['_token' => 'test-csrf-token'])
+            ->assertStatus(404);
+
+        $response = $this->actingAs($dosenKoor->user)->get('/koordinator');
+        $response->assertStatus(200)
+            ->assertSee('Belum Mengajukan Proposal Topik')
+            ->assertSee('Budi Belum Entry')
+            ->assertSee('Menunggu Keputusan Calon Dosen Pembimbing')
+            ->assertSee('Willem Sinaga')
+            ->assertSee('Nia Silalahi')
+            ->assertDontSee('Atur Pembimbing')
+            ->assertDontSee('Plot Pembimbing');
     }
 }
