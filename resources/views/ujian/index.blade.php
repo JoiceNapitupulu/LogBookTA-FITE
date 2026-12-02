@@ -263,21 +263,41 @@
       <div class="card shadow-sm border-light-subtle">
         <div class="card-header bg-white py-3">
           <h2 class="h6 fw-bold text-dark mb-0">
-            @if ($myUjian && $myUjian->status_persetujuan_pembimbing === 'tidak_diizinkan')
-              Formulir Pengajuan Ulang Form Siap Maju · Batch {{ $myUjian->batch_pengajuan + 1 }}
-            @elseif ($myUjian && $myUjian->status_dokumen === 'berkas_kurang')
-              Formulir Pendaftaran Ulang / Revisi Berkas Ujian TA
+            @if ($isSemproFlow)
+              @if ($myUjian && $myUjian->status_persetujuan_pembimbing === 'tidak_diizinkan')
+                Formulir Pengajuan Ulang Proposal Formal Sempro · Batch {{ $myUjian->batch_pengajuan + 1 }}
+              @elseif ($myUjian && $myUjian->status_dokumen === 'berkas_kurang')
+                Formulir Perbaikan Berkas Proposal Formal Sempro
+              @else
+                Formulir Proposal Formal (Sempro)
+              @endif
             @else
-              Formulir Pendaftaran Ujian Tugas Akhir FITE
+              @if ($myUjian && $myUjian->status_persetujuan_pembimbing === 'tidak_diizinkan')
+                Formulir Pengajuan Ulang Form Siap Maju · Batch {{ $myUjian->batch_pengajuan + 1 }}
+              @elseif ($myUjian && $myUjian->status_dokumen === 'berkas_kurang')
+                Formulir Pendaftaran Ulang / Revisi Berkas Ujian TA
+              @else
+                Formulir Pendaftaran Ujian Tugas Akhir FITE
+              @endif
             @endif
           </h2>
           <p class="text-secondary small mb-0">
-            @if ($myUjian && $myUjian->status_persetujuan_pembimbing === 'tidak_diizinkan')
-              Unggah kembali bundel persyaratan dengan Form Siap Maju yang telah diperbaiki sesuai feedback pembimbing. Pengajuan ulang dibuka setelah masa jeda 1 minggu.
-            @elseif ($myUjian && $myUjian->status_dokumen === 'berkas_kurang')
-              Unggah berkas bundel yang telah diperbaiki sesuai catatan evaluasi Koordinator TA.
+            @if ($isSemproFlow)
+              @if ($myUjian && $myUjian->status_persetujuan_pembimbing === 'tidak_diizinkan')
+                Unggah ulang Proposal Formal Sempro beserta bundel persyaratan yang telah diperbaiki. Pengajuan ulang dibuka setelah masa jeda 1 minggu.
+              @elseif ($myUjian && $myUjian->status_dokumen === 'berkas_kurang')
+                Unggah ulang Proposal Formal Sempro dan berkas pendukung sesuai catatan evaluasi Koordinator TA.
+              @else
+                Unggah Proposal Formal untuk Seminar Proposal. Dokumen akan disimpan pada pengajuan ujian Sempro yang sudah ada.
+              @endif
             @else
-              Pilih tahapan ujian resmi dan unggah bundel naskah serta berkas persyaratan.
+              @if ($myUjian && $myUjian->status_persetujuan_pembimbing === 'tidak_diizinkan')
+                Unggah kembali bundel persyaratan dengan Form Siap Maju yang telah diperbaiki sesuai feedback pembimbing. Pengajuan ulang dibuka setelah masa jeda 1 minggu.
+              @elseif ($myUjian && $myUjian->status_dokumen === 'berkas_kurang')
+                Unggah berkas bundel yang telah diperbaiki sesuai catatan evaluasi Koordinator TA.
+              @else
+                Pilih tahapan ujian resmi dan unggah bundel naskah serta berkas persyaratan.
+              @endif
             @endif
           </p>
         </div>
@@ -289,13 +309,19 @@
 
             <div class="row g-3">
               <div class="col-12 col-md-6">
-                <label class="form-label fw-semibold text-secondary small mb-1">Pilih Tahap Ujian Resmi</label>
-                <select name="jenis_ujian" required class="form-select form-select-sm">
-                  <option value="seminar_proposal" {{ ($myUjian && $myUjian->jenis_ujian === 'seminar_proposal') ? 'selected' : '' }}>1. Seminar Proposal (BAB 1–3)</option>
-                  <option value="seminar_ta_1" {{ (!$myUjian || $myUjian->jenis_ujian === 'seminar_ta_1') ? 'selected' : '' }}>2. Seminar TA 1</option>
-                  <option value="seminar_hasil" {{ ($myUjian && $myUjian->jenis_ujian === 'seminar_hasil') ? 'selected' : '' }}>3. Seminar Hasil</option>
-                  <option value="seminar_skripsi" {{ ($myUjian && $myUjian->jenis_ujian === 'seminar_skripsi') ? 'selected' : '' }}>4. Seminar Tugas Akhir / Skripsi</option>
-                </select>
+                @if ($isSemproFlow)
+                  <label class="form-label fw-semibold text-secondary small mb-1">Tahap Ujian</label>
+                  <input type="hidden" name="jenis_ujian" value="{{ \App\Models\UjianTa::JENIS_UJIAN_SEMINAR_PROPOSAL }}">
+                  <div class="form-control form-control-sm bg-light">Seminar Proposal (Sempro)</div>
+                @else
+                  <label class="form-label fw-semibold text-secondary small mb-1">Pilih Tahap Ujian Resmi</label>
+                  <select name="jenis_ujian" required class="form-select form-select-sm">
+                    <option value="seminar_proposal" {{ ($myUjian && $myUjian->jenis_ujian === 'seminar_proposal') ? 'selected' : '' }}>1. Seminar Proposal (BAB 1–3)</option>
+                    <option value="seminar_ta_1" {{ (!$myUjian || $myUjian->jenis_ujian === 'seminar_ta_1') ? 'selected' : '' }}>2. Seminar TA 1</option>
+                    <option value="seminar_hasil" {{ ($myUjian && $myUjian->jenis_ujian === 'seminar_hasil') ? 'selected' : '' }}>3. Seminar Hasil</option>
+                    <option value="seminar_skripsi" {{ ($myUjian && $myUjian->jenis_ujian === 'seminar_skripsi') ? 'selected' : '' }}>4. Seminar Tugas Akhir / Skripsi</option>
+                  </select>
+                @endif
               </div>
 
               <div class="col-12 col-md-6">
@@ -310,7 +336,13 @@
             </div>
 
             <div>
-              <label class="form-label fw-semibold text-secondary small mb-1">Unggah Bundel Persyaratan (Naskah, Form Siap Maju yang disetujui pembimbing, Bukti Logbook - PDF/ZIP, maks 35MB)</label>
+              <label class="form-label fw-semibold text-secondary small mb-1">
+                @if ($isSemproFlow)
+                  Unggah Proposal Formal Sempro beserta berkas persyaratan (PDF/ZIP/RAR, maks 35MB)
+                @else
+                  Unggah Bundel Persyaratan (Naskah, Form Siap Maju yang disetujui pembimbing, Bukti Logbook - PDF/ZIP, maks 35MB)
+                @endif
+              </label>
               <input type="file" name="file_persyaratan" required accept=".pdf,.zip,.rar" class="form-control form-control-sm">
             </div>
 
@@ -326,9 +358,11 @@
                 <i class="bi bi-send"></i>
                 <span>
                   @if ($myUjian && $myUjian->status_persetujuan_pembimbing === 'tidak_diizinkan')
-                    Kirim Ulang Form Siap Maju
+                    {{ $isSemproFlow ? 'Kirim Ulang Proposal Formal Sempro' : 'Kirim Ulang Form Siap Maju' }}
                   @elseif ($myUjian && $myUjian->status_dokumen === 'berkas_kurang')
-                    Kirim Ulang Pendaftaran Ujian
+                    {{ $isSemproFlow ? 'Kirim Ulang Proposal Formal Sempro' : 'Kirim Ulang Pendaftaran Ujian' }}
+                  @elseif ($isSemproFlow)
+                    Kirim Proposal Formal ke Koordinator TA
                   @else
                     Kirim Pendaftaran Ujian ke Koordinator TA
                   @endif

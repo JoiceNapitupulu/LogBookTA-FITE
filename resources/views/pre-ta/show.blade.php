@@ -184,9 +184,9 @@
           @endif
 
           <div class="d-flex flex-wrap align-items-center gap-2">
-            <a href="{{ route('ujian.index') }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
+            <a href="{{ route('ujian.index', $stage['slug'] === 'sempro' ? ['jenis_ujian' => $stage['jenis_ujian']] : []) }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
               <i class="bi bi-mortarboard"></i>
-              <span>Kelola Pendaftaran &amp; Berkas Seminar</span>
+              <span>{{ $stage['slug'] === 'sempro' ? 'Unggah Proposal Formal Sempro' : 'Kelola Pendaftaran & Berkas Seminar' }}</span>
             </a>
           </div>
         </div>
