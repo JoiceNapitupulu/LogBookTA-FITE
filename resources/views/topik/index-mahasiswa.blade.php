@@ -235,7 +235,7 @@
         <div class="row g-3">
             @forelse ($topikList as $topik)
                 @php
-                    $alreadyApplied = $myProposals->contains(fn ($p) => $p->topik_ta_id === $topik->id);
+                    $alreadyApplied = ($proposalsAttemptIni ?? $myProposals)->contains(fn ($p) => $p->topik_ta_id === $topik->id);
                 @endphp
 
                 <div class="col-12 col-md-6 col-lg-4">

@@ -26,6 +26,7 @@ class TopikTaController extends Controller
         // MAHASISWA
         // ==========================================
         if ($user->isMahasiswa()) {
+            // TA aktif (TA 'gagal_batch_1' tidak dihitung, lihat User::tugasAkhir()).
             $tugasAkhir = $user->tugasAkhir();
             $hasTugasAkhir = $tugasAkhir !== null;
 
@@ -61,7 +62,7 @@ class TopikTaController extends Controller
 
             $topikList = $query->latest()->paginate(12)->withQueryString();
 
-            // Riwayat proposal mahasiswa (sebagai ketua maupun anggota).
+            // Riwayat proposal mahasiswa (sebagai ketua maupun anggota), semua attempt.
             $myProposals = collect();
 
             if ($mahasiswa) {
@@ -73,6 +74,17 @@ class TopikTaController extends Controller
                     ->latest()
                     ->get();
             }
+
+            // Attempt saat ini: 1, atau (attempt TA gagal + 1) jika TA sebelumnya
+            // ditolak formal oleh Koordinator (Batch 2).
+            $taGagal = $user->tugasAkhirGagal();
+            $attemptSaatIni = 1 + (int) ($taGagal?->attempt ?? 0);
+
+            // Hanya proposal pada attempt saat ini yang dipakai untuk status tombol
+            // "Ajukan" di katalog. Proposal attempt sebelumnya tetap tampil di Riwayat.
+            $proposalsAttemptIni = $myProposals->filter(
+                fn ($proposal) => (int) ($proposal->attempt ?? 1) === $attemptSaatIni
+            )->values();
 
             // Daftar calon anggota kelompok dari batch yang sama.
             $mahasiswaList = collect();
@@ -89,7 +101,7 @@ class TopikTaController extends Controller
             }
 
             $hasAcceptedProposal = $hasTugasAkhir
-                || $myProposals->contains(
+                || $proposalsAttemptIni->contains(
                     fn ($proposal) => in_array(
                         $proposal->status,
                         ['diterima', 'lolos'],
@@ -100,6 +112,8 @@ class TopikTaController extends Controller
             return view('topik.index-mahasiswa', compact(
                 'topikList',
                 'myProposals',
+                'proposalsAttemptIni',
+                'attemptSaatIni',
                 'mahasiswaList',
                 'hasAcceptedProposal',
                 'tugasAkhir',
