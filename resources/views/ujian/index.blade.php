@@ -263,29 +263,13 @@
       <div class="card shadow-sm border-light-subtle">
         <div class="card-header bg-white py-3">
           <h2 class="h6 fw-bold text-dark mb-0">
-            @if ($isSemproFlow)
+            @if ($formStage)
               @if ($myUjian && $myUjian->status_persetujuan_pembimbing === 'tidak_diizinkan')
-                Formulir Pengajuan Ulang Proposal Formal Sempro · Batch {{ $myUjian->batch_pengajuan + 1 }}
+                Formulir Pengajuan Ulang {{ $formStage['doc_label'] }} · Batch {{ $myUjian->batch_pengajuan + 1 }}
               @elseif ($myUjian && $myUjian->status_dokumen === 'berkas_kurang')
-                Formulir Perbaikan Berkas Proposal Formal Sempro
+                Formulir Perbaikan Berkas {{ $formStage['doc_label'] }}
               @else
-                Formulir Proposal Formal (Sempro)
-              @endif
-            @elseif ($isTa1Flow)
-              @if ($myUjian && $myUjian->status_persetujuan_pembimbing === 'tidak_diizinkan')
-                Formulir Pengajuan Ulang Laporan TA 1 · Batch {{ $myUjian->batch_pengajuan + 1 }}
-              @elseif ($myUjian && $myUjian->status_dokumen === 'berkas_kurang')
-                Formulir Perbaikan Berkas Laporan TA 1
-              @else
-                Formulir Laporan TA 1
-              @endif
-            @elseif ($isSemhasFlow)
-              @if ($myUjian && $myUjian->status_persetujuan_pembimbing === 'tidak_diizinkan')
-                Formulir Pengajuan Ulang Naskah Semhas · Batch {{ $myUjian->batch_pengajuan + 1 }}
-              @elseif ($myUjian && $myUjian->status_dokumen === 'berkas_kurang')
-                Formulir Perbaikan Berkas Naskah Semhas
-              @else
-                Formulir Naskah Seminar Hasil (Semhas)
+                Formulir {{ $formStage['doc_label'] }}
               @endif
             @else
               @if ($myUjian && $myUjian->status_persetujuan_pembimbing === 'tidak_diizinkan')
@@ -298,29 +282,13 @@
             @endif
           </h2>
           <p class="text-secondary small mb-0">
-            @if ($isSemproFlow)
+            @if ($formStage)
               @if ($myUjian && $myUjian->status_persetujuan_pembimbing === 'tidak_diizinkan')
-                Unggah ulang Proposal Formal Sempro beserta bundel persyaratan yang telah diperbaiki. Pengajuan ulang dibuka setelah masa jeda 1 minggu.
+                Unggah ulang {{ $formStage['doc_label'] }} beserta berkas persyaratan yang telah diperbaiki. Pengajuan ulang dibuka setelah masa jeda 1 minggu.
               @elseif ($myUjian && $myUjian->status_dokumen === 'berkas_kurang')
-                Unggah ulang Proposal Formal Sempro dan berkas pendukung sesuai catatan evaluasi Koordinator TA.
+                Unggah ulang {{ $formStage['doc_label'] }} dan berkas pendukung sesuai catatan evaluasi Koordinator TA.
               @else
-                Unggah Proposal Formal untuk Seminar Proposal. Dokumen akan disimpan pada pengajuan ujian Sempro yang sudah ada.
-              @endif
-            @elseif ($isTa1Flow)
-              @if ($myUjian && $myUjian->status_persetujuan_pembimbing === 'tidak_diizinkan')
-                Unggah ulang Laporan TA 1 dan berkas persyaratan yang telah diperbaiki. Pengajuan ulang dibuka setelah masa jeda 1 minggu.
-              @elseif ($myUjian && $myUjian->status_dokumen === 'berkas_kurang')
-                Unggah ulang Laporan TA 1 beserta berkas pendukung sesuai catatan evaluasi Koordinator TA.
-              @else
-                Unggah Laporan TA 1 melalui pendaftaran Seminar TA 1. Berkas akan disimpan pada pengajuan ujian TA 1.
-              @endif
-            @elseif ($isSemhasFlow)
-              @if ($myUjian && $myUjian->status_persetujuan_pembimbing === 'tidak_diizinkan')
-                Unggah ulang Naskah Semhas beserta berkas persyaratan yang telah diperbaiki. Pengajuan ulang dibuka setelah masa jeda 1 minggu.
-              @elseif ($myUjian && $myUjian->status_dokumen === 'berkas_kurang')
-                Unggah ulang Naskah Semhas dan berkas pendukung sesuai catatan evaluasi Koordinator TA.
-              @else
-                Unggah Naskah Seminar Hasil melalui pengajuan Semhas yang ada.
+                Unggah {{ $formStage['doc_label'] }} untuk {{ $formStage['full_title'] }}. Berkas disimpan pada pengajuan ujian tahap tersebut.
               @endif
             @else
               @if ($myUjian && $myUjian->status_persetujuan_pembimbing === 'tidak_diizinkan')
@@ -341,18 +309,10 @@
 
             <div class="row g-3">
               <div class="col-12 col-md-6">
-                @if ($isSemproFlow)
+                @if ($formStage)
                   <label class="form-label fw-semibold text-secondary small mb-1">Tahap Ujian</label>
-                  <input type="hidden" name="jenis_ujian" value="{{ \App\Models\UjianTa::JENIS_UJIAN_SEMINAR_PROPOSAL }}">
-                  <div class="form-control form-control-sm bg-light">Seminar Proposal (Sempro)</div>
-                @elseif ($isTa1Flow)
-                  <label class="form-label fw-semibold text-secondary small mb-1">Tahap Ujian</label>
-                  <input type="hidden" name="jenis_ujian" value="{{ \App\Models\UjianTa::JENIS_UJIAN_TA_1 }}">
-                  <div class="form-control form-control-sm bg-light">Seminar TA 1</div>
-                @elseif ($isSemhasFlow)
-                  <label class="form-label fw-semibold text-secondary small mb-1">Tahap Ujian</label>
-                  <input type="hidden" name="jenis_ujian" value="{{ \App\Models\UjianTa::JENIS_UJIAN_SEMHAS }}">
-                  <div class="form-control form-control-sm bg-light">Seminar Hasil (Semhas)</div>
+                  <input type="hidden" name="jenis_ujian" value="{{ $formStage['jenis_ujian'] }}">
+                  <div class="form-control form-control-sm bg-light">{{ $formStage['full_title'] }}</div>
                 @else
                   <label class="form-label fw-semibold text-secondary small mb-1">Pilih Tahap Ujian Resmi</label>
                   <select name="jenis_ujian" required class="form-select form-select-sm">
@@ -377,12 +337,8 @@
 
             <div>
               <label class="form-label fw-semibold text-secondary small mb-1">
-                @if ($isSemproFlow)
-                  Unggah Proposal Formal Sempro beserta berkas persyaratan (PDF/ZIP/RAR, maks 35MB)
-                @elseif ($isTa1Flow)
-                  Unggah Laporan TA 1 beserta berkas persyaratan (PDF/ZIP/RAR, maks 35MB)
-                @elseif ($isSemhasFlow)
-                  Unggah Naskah Seminar Hasil beserta berkas persyaratan (PDF/ZIP/RAR, maks 35MB)
+                @if ($formStage)
+                  Unggah {{ $formStage['doc_label'] }} beserta berkas persyaratan (PDF/ZIP/RAR, maks 35MB)
                 @else
                   Unggah Bundel Persyaratan (Naskah, Form Siap Maju yang disetujui pembimbing, Bukti Logbook - PDF/ZIP, maks 35MB)
                 @endif
@@ -402,31 +358,19 @@
                 <i class="bi bi-send"></i>
                 <span>
                   @if ($myUjian && $myUjian->status_persetujuan_pembimbing === 'tidak_diizinkan')
-                    @if ($isSemproFlow)
-                      Kirim Ulang Proposal Formal Sempro
-                    @elseif ($isTa1Flow)
-                      Kirim Ulang Laporan TA 1
-                    @elseif ($isSemhasFlow)
-                      Kirim Ulang Naskah Semhas
+                    @if ($formStage)
+                      Kirim Ulang {{ $formStage['doc_label'] }}
                     @else
                       Kirim Ulang Form Siap Maju
                     @endif
                   @elseif ($myUjian && $myUjian->status_dokumen === 'berkas_kurang')
-                    @if ($isSemproFlow)
-                      Kirim Ulang Proposal Formal Sempro
-                    @elseif ($isTa1Flow)
-                      Kirim Ulang Laporan TA 1
-                    @elseif ($isSemhasFlow)
-                      Kirim Ulang Naskah Semhas
+                    @if ($formStage)
+                      Kirim Ulang {{ $formStage['doc_label'] }}
                     @else
                       Kirim Ulang Pendaftaran Ujian
                     @endif
-                  @elseif ($isSemproFlow)
-                    Kirim Proposal Formal ke Koordinator TA
-                  @elseif ($isTa1Flow)
-                    Kirim Laporan TA 1 ke Koordinator TA
-                  @elseif ($isSemhasFlow)
-                    Kirim Naskah Semhas ke Koordinator TA
+                  @elseif ($formStage)
+                    Kirim {{ $formStage['doc_label'] }} ke Koordinator TA
                   @else
                     Kirim Pendaftaran Ujian ke Koordinator TA
                   @endif

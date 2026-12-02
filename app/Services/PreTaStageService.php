@@ -15,7 +15,7 @@ class PreTaStageService
             'order' => 1,
             'title' => 'Sempro',
             'full_title' => 'Seminar Proposal',
-            'jenis_ujian' => 'seminar_proposal',
+            'jenis_ujian' => UjianTa::JENIS_UJIAN_SEMINAR_PROPOSAL,
             'fase_key' => 'sempro',
             'doc_label' => 'Proposal Formal',
             'icon' => 'bi-file-earmark-text',
@@ -29,7 +29,7 @@ class PreTaStageService
             'order' => 2,
             'title' => 'TA 1',
             'full_title' => 'Seminar Tugas Akhir 1',
-            'jenis_ujian' => 'seminar_ta_1',
+            'jenis_ujian' => UjianTa::JENIS_UJIAN_TA_1,
             'fase_key' => 'ta_1',
             'doc_label' => 'Laporan TA 1',
             'icon' => 'bi-journal-code',
@@ -43,7 +43,7 @@ class PreTaStageService
             'order' => 3,
             'title' => 'Semhas',
             'full_title' => 'Seminar Hasil',
-            'jenis_ujian' => 'seminar_hasil',
+            'jenis_ujian' => UjianTa::JENIS_UJIAN_SEMHAS,
             'fase_key' => 'semhas',
             'doc_label' => 'Naskah Seminar Hasil',
             'icon' => 'bi-easel2',
@@ -57,7 +57,7 @@ class PreTaStageService
             'order' => 4,
             'title' => 'Sidang Akhir',
             'full_title' => 'Sidang Akhir Skripsi / TA',
-            'jenis_ujian' => 'seminar_skripsi',
+            'jenis_ujian' => UjianTa::JENIS_UJIAN_SIDANG_AKHIR,
             'fase_key' => 'sidang_akhir',
             'doc_label' => 'Naskah Sidang Akhir',
             'icon' => 'bi-mortarboard',
@@ -138,17 +138,23 @@ class PreTaStageService
      */
     private function resolveStageStatus(TugasAkhir $tugasAkhir, ?UjianTa $latestUjian, array $cfg): string
     {
+        if ($latestUjian !== null) {
+            if ($latestUjian->hasPassedFormalStage()) {
+                return 'selesai';
+            }
+
+            return 'proses';
+        }
+
         if (
-            $latestUjian?->status_ujian === 'lulus'
-            || in_array($tugasAkhir->status, $cfg['passed_statuses'], true)
+            in_array($tugasAkhir->status, $cfg['passed_statuses'], true)
             || in_array($tugasAkhir->fase, $cfg['passed_fases'], true)
         ) {
             return 'selesai';
         }
 
         if (
-            $latestUjian !== null
-            || $tugasAkhir->fase === $cfg['fase_key']
+            $tugasAkhir->fase === $cfg['fase_key']
             || in_array($tugasAkhir->status, $cfg['active_statuses'], true)
         ) {
             return 'proses';
@@ -178,13 +184,8 @@ class PreTaStageService
                     return 'Perlu revisi dokumen atau perbaikan pasca-evaluasi.';
                 }
 
-                if ($latestUjian->status_ujian === 'terjadwal') {
-                    $jadwal = $latestUjian->tanggal_ujian
-                        ? $latestUjian->tanggal_ujian->format('d M Y')
-                        : 'Jadwal ditetapkan';
-                    $ruangan = $latestUjian->ruangan ? " · {$latestUjian->ruangan}" : '';
-
-                    return "Terjadwal {$jadwal}{$ruangan}";
+                if ($latestUjian->status_ujian === 'tidak_lulus') {
+                    return 'Belum lulus tahap ini; tindak lanjuti hasil evaluasi.';
                 }
 
                 if ($latestUjian->status_dokumen === 'berkas_kurang') {
@@ -193,6 +194,23 @@ class PreTaStageService
 
                 if ($latestUjian->status_persetujuan_pembimbing === 'tidak_diizinkan') {
                     return 'Menunggu persetujuan ulang dosen pembimbing.';
+                }
+
+                if ($latestUjian->status_dokumen !== 'berkas_lengkap') {
+                    return 'Menunggu verifikasi berkas oleh Koordinator TA.';
+                }
+
+                if ($latestUjian->status_persetujuan_pembimbing !== 'diizinkan') {
+                    return 'Berkas lengkap, menunggu persetujuan dosen pembimbing.';
+                }
+
+                if ($latestUjian->status_ujian === 'terjadwal') {
+                    $jadwal = $latestUjian->tanggal_ujian
+                        ? $latestUjian->tanggal_ujian->format('d M Y')
+                        : 'Jadwal ditetapkan';
+                    $ruangan = $latestUjian->ruangan ? " · {$latestUjian->ruangan}" : '';
+
+                    return "Terjadwal {$jadwal}{$ruangan}";
                 }
 
                 if ($latestUjian->status_dokumen === 'berkas_lengkap') {

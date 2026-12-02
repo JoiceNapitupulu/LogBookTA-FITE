@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreUjianTaRequest;
 use App\Models\DosenProfile;
 use App\Models\UjianTa;
+use App\Services\PreTaStageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -21,9 +22,14 @@ class UjianController extends Controller
         $myUjian = null;
         $myTugasAkhir = null;
         if ($user->isMahasiswa()) {
-            $isSemproFlow = $request->query('jenis_ujian') === UjianTa::JENIS_UJIAN_SEMINAR_PROPOSAL;
-            $isTa1Flow = $request->query('jenis_ujian') === UjianTa::JENIS_UJIAN_TA_1;
-            $isSemhasFlow = $request->query('jenis_ujian') === UjianTa::JENIS_UJIAN_SEMHAS;
+            $formStage = null;
+            foreach (PreTaStageService::STAGES as $slug => $stage) {
+                if ($request->query('jenis_ujian') === $stage['jenis_ujian']) {
+                    $formStage = $stage + ['slug' => $slug];
+                    break;
+                }
+            }
+
             $myTugasAkhir = $user->tugasAkhir();
             if ($myTugasAkhir) {
                 $myTugasAkhir->loadMissing('anggota.user');
@@ -38,19 +44,15 @@ class UjianController extends Controller
                         'penguji2.user',
                     ]);
 
-                if ($isSemproFlow) {
-                    $ujianQuery->where('jenis_ujian', UjianTa::JENIS_UJIAN_SEMINAR_PROPOSAL);
-                } elseif ($isTa1Flow) {
-                    $ujianQuery->where('jenis_ujian', UjianTa::JENIS_UJIAN_TA_1);
-                } elseif ($isSemhasFlow) {
-                    $ujianQuery->where('jenis_ujian', UjianTa::JENIS_UJIAN_SEMHAS);
+                if ($formStage !== null) {
+                    $ujianQuery->where('jenis_ujian', $formStage['jenis_ujian']);
                 }
 
                 $myUjian = $ujianQuery->latest()->first();
             }
 
             // Mahasiswa (baik TA maupun Non-TA) hanya menerima myUjian dan myTugasAkhir
-            return view('ujian.index', compact('myUjian', 'myTugasAkhir', 'isSemproFlow', 'isTa1Flow', 'isSemhasFlow'));
+            return view('ujian.index', compact('myUjian', 'myTugasAkhir', 'formStage'));
         }
 
         // 2. Data khusus Staf (Teaching Assistant, Koordinator, BAAK, atau Dosen)

@@ -16,6 +16,8 @@ class UjianTa extends Model
 
     public const JENIS_UJIAN_SEMHAS = 'seminar_hasil';
 
+    public const JENIS_UJIAN_SIDANG_AKHIR = 'seminar_skripsi';
+
     public const DOKUMEN_PROPOSAL_FORMAL = 'proposal_formal';
 
     protected $table = 'ujian_ta';
@@ -59,6 +61,17 @@ class UjianTa extends Model
             : null;
     }
 
+    public function isReadyForScheduling(): bool
+    {
+        return $this->status_dokumen === 'berkas_lengkap'
+            && $this->status_persetujuan_pembimbing === 'diizinkan';
+    }
+
+    public function hasPassedFormalStage(): bool
+    {
+        return $this->status_ujian === 'lulus' && $this->isReadyForScheduling();
+    }
+
     public function tugasAkhir(): BelongsTo
     {
         return $this->belongsTo(TugasAkhir::class, 'tugas_akhir_id');
@@ -80,7 +93,7 @@ class UjianTa extends Model
             self::JENIS_UJIAN_SEMINAR_PROPOSAL => 'Seminar Proposal',
             self::JENIS_UJIAN_TA_1 => 'Seminar TA 1',
             self::JENIS_UJIAN_SEMHAS => 'Seminar Hasil',
-            'seminar_skripsi' => 'Seminar Tugas Akhir / Skripsi',
+            self::JENIS_UJIAN_SIDANG_AKHIR => 'Seminar Tugas Akhir / Skripsi',
             default => str_replace('_', ' ', (string) $this->jenis_ujian),
         };
     }

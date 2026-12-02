@@ -19,7 +19,7 @@ Audit ini mencatat perilaku yang sudah ada pada branch `feature/pre-ta-formal-pi
 
 ## 2. Alur status seminar saat ini
 
-Keempat tahap menggunakan satu tabel `ujian_ta` dan satu form pendaftaran bersama. `jenis_ujian` membedakan `seminar_proposal` (Sempro), `seminar_ta_1` (TA 1), `seminar_hasil` (Semhas), dan `seminar_skripsi` (Sidang Akhir). Dari detail card Sempro, TA 1, dan Semhas, tautan membuka form existing dengan jenis ujian masing-masing terkunci dan label unggahan Proposal Formal, Laporan TA 1, atau Naskah Semhas; berkas tetap disimpan melalui `file_persyaratan` pada rekaman `UjianTa` tahap terkait. Form umum Sidang tidak berubah. Persetujuan Form Siap Maju yang dikirim dari browser bukan keputusan otoritatif: server selalu memulai `status_persetujuan_pembimbing` sebagai `menunggu_verifikasi`.
+Keempat tahap menggunakan satu tabel `ujian_ta` dan satu form pendaftaran bersama. `jenis_ujian` membedakan `seminar_proposal` (Sempro), `seminar_ta_1` (TA 1), `seminar_hasil` (Semhas), dan `seminar_skripsi` (Sidang Akhir). Detail setiap tahap membuka form existing dengan jenis ujian terkunci dan label dokumen yang sesuai: Proposal Formal, Laporan TA 1, Naskah Seminar Hasil, atau Naskah Sidang Akhir. Berkas tetap disimpan melalui `file_persyaratan` pada rekaman `UjianTa` tahap terkait; tidak ada tabel atau form pendaftaran baru. Persetujuan Form Siap Maju yang dikirim dari browser bukan keputusan otoritatif: server selalu memulai `status_persetujuan_pembimbing` sebagai `menunggu_verifikasi`.
 
 Model menyediakan klasifikasi virtual `jenis_dokumen`: `ProposalTa` diklasifikasikan sebagai `proposal_topik`, sedangkan `UjianTa` dengan `jenis_ujian=seminar_proposal` diklasifikasikan sebagai `proposal_formal`; jenis ujian lain tidak diklasifikasikan sebagai proposal (`null`). Klasifikasi ini tidak menambah kolom atau mengubah isi rekaman lama.
 
@@ -36,16 +36,16 @@ Pemeriksaan tersebut merupakan syarat per jenis ujian, bukan satu aturan urutan 
 
 ### Arti status tahap di workspace F6
 
-`PreTaStageService` mengambil pengajuan terbaru per jenis ujian:
+`PreTaStageService` mengambil pengajuan terbaru per jenis ujian. Jika ada pengajuan tahap itu, status lama pada `TugasAkhir` tidak dapat membuat card melompati verifikasi atau hasil pengajuan terbaru:
 
 | Tahap | Ditandai selesai jika | Ditandai proses jika belum selesai dan |
 | --- | --- | --- |
-| Sempro | `status_ujian=lulus`, atau `TugasAkhir.status` sudah `seminar_ta`, `seminar_ta_1`, `seminar_hasil`, `sidang_akhir`, `selesai`, atau `fase` sudah tahap sesudah Sempro. | Ada pengajuan Sempro terbaru, `fase=sempro`, atau status TA `sempro`. |
-| TA 1 | `status_ujian=lulus`, atau status/fase TA menunjukkan Semhas atau tahap sesudahnya. | Ada pengajuan TA 1 terbaru, `fase=ta_1`, atau status TA `seminar_ta` / `seminar_ta_1`. |
-| Semhas | `status_ujian=lulus`, atau status/fase TA menunjukkan Sidang Akhir atau `selesai`. | Ada pengajuan Semhas terbaru, `fase=semhas`, atau status TA `seminar_hasil`. |
-| Sidang Akhir | `status_ujian=lulus`, atau status/fase TA `selesai`. | Ada pengajuan Sidang terbaru, `fase=sidang_akhir`, atau status TA `sidang_akhir`. |
+| Sempro | Pengajuan terbaru berstatus `lulus`, berkas `berkas_lengkap`, dan persetujuan pembimbing `diizinkan`. Jika belum ada pengajuan Sempro, status/fase TA lama yang sudah melewati Sempro tetap menjadi fallback kompatibilitas. | Ada pengajuan Sempro terbaru yang belum lulus; jika belum ada pengajuan, `fase=sempro` atau status TA `sempro`. |
+| TA 1 | Pengajuan terbaru berstatus `lulus`, berkas `berkas_lengkap`, dan persetujuan pembimbing `diizinkan`. Jika belum ada pengajuan TA 1, status/fase TA lama yang sudah melewati TA 1 tetap menjadi fallback kompatibilitas. | Ada pengajuan TA 1 terbaru yang belum lulus; jika belum ada pengajuan, `fase=ta_1` atau status TA `seminar_ta` / `seminar_ta_1`. |
+| Semhas | Pengajuan terbaru berstatus `lulus`, berkas `berkas_lengkap`, dan persetujuan pembimbing `diizinkan`. Jika belum ada pengajuan Semhas, status/fase TA lama yang sudah melewati Semhas tetap menjadi fallback kompatibilitas. | Ada pengajuan Semhas terbaru yang belum lulus; jika belum ada pengajuan, `fase=semhas` atau status TA `seminar_hasil`. |
+| Sidang Akhir | Pengajuan terbaru berstatus `lulus`, berkas `berkas_lengkap`, dan persetujuan pembimbing `diizinkan`. Jika belum ada pengajuan Sidang, status/fase TA lama `selesai` tetap menjadi fallback kompatibilitas. | Ada pengajuan Sidang terbaru yang belum lulus; jika belum ada pengajuan, `fase=sidang_akhir` atau status TA `sidang_akhir`. |
 
-Status card adalah ringkasan heuristik dari pengajuan terbaru dan status/fase TA, bukan status verifikasi. Stepper legacy di `DashboardController` memakai aturan berbeda: `berkas_lengkap`, izin pembimbing, atau status `terjadwal` dapat dilabeli “Disetujui” untuk step seminar. Label stepper tersebut tidak selalu berarti ujian sudah lulus. Saat menyambungkan tahap formal, jangan menyamakan kelengkapan dokumen/izin/jadwal dengan hasil lulus.
+Status `Selesai` pada card hanya berasal dari hasil `lulus` dengan kedua gate verifikasi terpenuhi, atau fallback status/fase legacy bila belum ada pengajuan tahap itu. `revisi`, `tidak_lulus`, dokumen lengkap saja, izin pembimbing saja, dan jadwal saja tidak menyelesaikan card. Stepper legacy di `DashboardController` mengambil pengajuan terbaru per tahap; label “Disetujui” berarti sudah siap dijadwalkan setelah berkas Koordinator `berkas_lengkap` **dan** Form Siap Maju `diizinkan`, bukan berarti hasil ujian `lulus`. Jika belum ada record ujian, status/fase TA yang lebih lanjut tetap dipakai sebagai fallback legacy.
 
 Skema `ujian_ta.status_ujian` menyediakan `diajukan`, `terjadwal`, `lulus`, `revisi`, dan `tidak_lulus`. Controller yang diaudit mengatur `terjadwal` saat BAAK menetapkan jadwal, tetapi belum menyediakan aksi pencatatan hasil ujian. `PreTaStageService` sudah membaca nilai `lulus`/`revisi`; sumber dan proses pencatatan hasil perlu diperjelas pada langkah implementasi terkait, bukan diasumsikan sebagai perilaku yang sudah tersedia.
 
@@ -60,7 +60,7 @@ Skema `ujian_ta.status_ujian` menyediakan `diajukan`, `terjadwal`, `lulus`, `rev
 
 ## 4. Rencana singkat titik sambung tahap formal
 
-1. Detail card Sempro, TA 1, dan Semhas mengarahkan mahasiswa ke pengajuan `ujian_ta` existing dengan jenis tahap masing-masing terkunci. Label Sempro **Proposal Formal** tetap terpisah dari Proposal Topik; TA 1 menggunakan **Laporan TA 1**, dan Semhas menggunakan **Naskah Seminar Hasil**. File tetap memakai kolom `file_persyaratan`; unggahan khusus/terpisah dari field bundel belum ditambahkan.
-2. Pertahankan jalur keputusan yang ada: izin oleh pembimbing yang ditugaskan, verifikasi berkas oleh Koordinator, lalu jadwal/penguji/fasilitas oleh BAAK. Jangan memajukan tahap hanya karena dokumen lengkap atau jadwal telah terbit.
-3. Tentukan sumber pencatatan hasil ujian dan aturan transisi formal; gunakan hasil lulus untuk menyelesaikan tahap dan sinkronkan `TugasAkhir.fase` secara konsisten dengan kompatibilitas status TA lama. Pastikan revisi/tidak lulus tidak tampak sebagai kelulusan pada card.
-4. Pertahankan tampilan data aktual dan cakupan kelompok, lalu tambah/uji integrasi per tahap dengan kasus izin pembimbing, berkas Koordinator, prasyarat BAAK, hasil ujian, dan akses role. Pertahankan test gate existing sebagai regresi.
+1. Keempat card mengarahkan mahasiswa ke satu form `ujian_ta` existing dengan `jenis_ujian` tahap terkait terkunci. Form bersama memparameterkan judul, tahap, label dokumen, dan tombol tanpa menggandakan Form Siap Maju.
+2. Jalur keputusan existing tetap dipertahankan: izin oleh pembimbing yang ditugaskan, verifikasi berkas oleh Koordinator, lalu jadwal/penguji/fasilitas oleh BAAK. `UjianTa::isReadyForScheduling()` menjadi definisi bersama dua gate; controller aksi Koordinator/BAAK tidak diubah.
+3. `PreTaStageService` hanya menyelesaikan card dari hasil `lulus` yang lolos kedua gate. Tidak ada aksi pencatatan hasil ujian yang ditambahkan pada langkah ini; status hasil tetap bersumber dari `ujian_ta.status_ujian`.
+4. Status gate Koordinator dan pembimbing juga diselaraskan pada stepper legacy, yang memeriksa record terbaru dan tidak menganggap berkas lengkap atau izin saja sebagai kesiapan.
