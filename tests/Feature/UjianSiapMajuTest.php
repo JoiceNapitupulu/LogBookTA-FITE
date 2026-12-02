@@ -21,6 +21,7 @@ class UjianSiapMajuTest extends TestCase
     {
         [, $ta] = $this->createStudentWithTa();
         $coordinator = $this->createCoordinator();
+        $ta->update(['dosen_pembimbing_1_id' => $coordinator->dosenProfile->id]);
         $baak = User::factory()->create(['role' => 'baak']);
         $ujian = $this->createExam($ta);
 
@@ -73,6 +74,7 @@ class UjianSiapMajuTest extends TestCase
     {
         [, $ta] = $this->createStudentWithTa();
         $coordinator = $this->createCoordinator();
+        $ta->update(['dosen_pembimbing_1_id' => $coordinator->dosenProfile->id]);
         $secondExaminer = $this->createLecturer();
         $baak = User::factory()->create(['role' => 'baak']);
         $ujian = $this->createExam($ta);
@@ -113,7 +115,68 @@ class UjianSiapMajuTest extends TestCase
         $this->actingAs($coordinator)->get(route('ujian.index'))
             ->assertOk()
             ->assertSee('Keputusan Form Siap Maju (Persetujuan Pembimbing)')
-            ->assertSee('Menunggu izin pembimbing');
+            ->assertSee('Menunggu izin pembimbing')
+            ->assertSee('Peran Anda: Koordinator TA');
+    }
+
+    public function test_coordinator_who_is_not_supervisor_cannot_modify_supervisor_approval(): void
+    {
+        $this->withoutVite();
+        [, $ta] = $this->createStudentWithTa();
+        $supervisor = $this->createLecturer();
+        $coordinator = $this->createCoordinator();
+        $ta->update(['dosen_pembimbing_1_id' => $supervisor->id]);
+        $ujian = $this->createExam($ta);
+
+        $this->actingAs($coordinator)->get(route('ujian.index'))
+            ->assertOk()
+            ->assertSee('Peran Anda: Koordinator TA')
+            ->assertSee('Keputusan Form Siap Maju hanya dapat diisi oleh Dosen Pembimbing tim ini.');
+
+        // Meskipun Koordinator TA mengirimkan field status_persetujuan_pembimbing,
+        // backend hanya boleh memperbarui status_dokumen karena dia bukan pembimbing tim ini.
+        $this->actingAs($coordinator)->patch(route('ujian.verifikasi', $ujian), [
+            'status_dokumen' => 'berkas_lengkap',
+            'status_persetujuan_pembimbing' => 'diizinkan',
+            'catatan_persetujuan_pembimbing' => 'Percobaan bypass pembimbing',
+            'catatan_verifikasi_ta' => 'Berkas fisik dan digital lengkap.',
+        ])->assertSessionHas('success');
+
+        $ujian->refresh();
+        $this->assertSame('berkas_lengkap', $ujian->status_dokumen);
+        $this->assertSame('Berkas fisik dan digital lengkap.', $ujian->catatan_verifikasi_ta);
+        $this->assertSame('menunggu_verifikasi', $ujian->status_persetujuan_pembimbing);
+        $this->assertNull($ujian->catatan_persetujuan_pembimbing);
+    }
+
+    public function test_supervisor_who_is_not_coordinator_can_approve_form_siap_maju_only(): void
+    {
+        [, $ta] = $this->createStudentWithTa();
+        [, $otherTa] = $this->createStudentWithTa();
+        $supervisor = $this->createLecturer();
+        $otherSupervisor = $this->createLecturer();
+        $ta->update(['dosen_pembimbing_1_id' => $supervisor->id]);
+        $otherTa->update(['dosen_pembimbing_1_id' => $otherSupervisor->id]);
+
+        $ujian = $this->createExam($ta);
+        $otherUjian = $this->createExam($otherTa);
+
+        // Dosen pembimbing tim ini hanya bisa menyetujui Form Siap Maju, tidak bisa mengubah status_dokumen.
+        $this->actingAs($supervisor->user)->patch(route('ujian.verifikasi', $ujian), [
+            'status_dokumen' => 'berkas_lengkap',
+            'status_persetujuan_pembimbing' => 'diizinkan',
+            'catatan_persetujuan_pembimbing' => 'Siap maju seminar.',
+        ])->assertSessionHas('success');
+
+        $ujian->refresh();
+        $this->assertSame('diizinkan', $ujian->status_persetujuan_pembimbing);
+        $this->assertSame('Siap maju seminar.', $ujian->catatan_persetujuan_pembimbing);
+        $this->assertSame('menunggu_verifikasi', $ujian->status_dokumen);
+
+        // Ditolak 403 untuk tim lain yang bukan bimbingannya.
+        $this->actingAs($supervisor->user)->patch(route('ujian.verifikasi', $otherUjian), [
+            'status_persetujuan_pembimbing' => 'diizinkan',
+        ])->assertForbidden();
     }
 
     private function createStudentWithTa(): array
