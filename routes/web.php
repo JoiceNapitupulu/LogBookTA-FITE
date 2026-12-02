@@ -3,6 +3,7 @@
 use App\Http\Controllers\ArsipController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BatchEnrollmentController;
+use App\Http\Controllers\BatchRestartController;
 use App\Http\Controllers\BatchTaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\JanjiBimbinganController;
@@ -99,5 +100,9 @@ Route::middleware('auth')->group(function () {
             Route::post('/{batchTa}/regenerate-key', [BatchTaController::class, 'regenerateKey'])->name('regenerate-key');
             Route::delete('/{batchTa}', [BatchTaController::class, 'destroy'])->name('destroy');
         });
+
+        // === F8: Batch 2 Restart ===
+        Route::get('/koordinator/batch-2-restart', [BatchRestartController::class, 'index'])->name('koordinator.batch2.index');
+        Route::post('/koordinator/batch-2-restart/{tugasAkhir}', [BatchRestartController::class, 'store'])->name('koordinator.batch2.store');
     });
 });

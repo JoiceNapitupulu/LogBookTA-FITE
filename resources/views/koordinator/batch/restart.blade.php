@@ -1,0 +1,131 @@
+@extends('layouts.notion')
+
+@section('title', 'Batch 2 / Tolak Formal')
+@section('breadcrumb', 'Koordinator TA / Batch 2')
+
+@section('content')
+<div class="d-flex flex-column gap-3">
+
+  <!-- Header -->
+  <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 pb-3 border-bottom">
+    <div>
+      <h1 class="h4 fw-bold text-dark mb-1">Tolak Formal → Batch 2</h1>
+      <p class="text-secondary small mb-0">
+        Menandai TA attempt 1 gagal di fase formal. Riwayat Batch 1 tetap tersimpan; mahasiswa mengulang dari pilih topik.
+      </p>
+    </div>
+    <a href="{{ route('koordinator.index') }}" class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1.5">
+      <i class="bi bi-arrow-left"></i>
+      <span>Kembali ke Panel Koordinator</span>
+    </a>
+  </div>
+
+  <!-- Notifikasi -->
+  @if (session('success'))
+    <div class="alert alert-success small mb-0">{{ session('success') }}</div>
+  @endif
+  @if (session('error'))
+    <div class="alert alert-danger small mb-0">{{ session('error') }}</div>
+  @endif
+  @if ($errors->any())
+    <div class="alert alert-danger small mb-0">{{ $errors->first() }}</div>
+  @endif
+
+  <!-- Kandidat: TA attempt 1 yang masih aktif -->
+  <div class="card shadow-sm border-light-subtle">
+    <div class="card-header bg-white py-3">
+      <h2 class="h6 fw-bold text-dark mb-0">TA aktif attempt 1</h2>
+      <p class="text-secondary small mb-0">Hanya TA attempt 1 pada fase pre-TA sampai sidang akhir yang dapat ditolak formal.</p>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0" style="font-size: 0.8125rem;">
+        <thead class="table-light">
+          <tr>
+            <th class="py-2.5 px-3">Batch</th>
+            <th class="py-2.5 px-3">Judul</th>
+            <th class="py-2.5 px-3">Kelompok</th>
+            <th class="py-2.5 px-3">Fase</th>
+            <th class="py-2.5 px-3" style="min-width: 320px;">Tolak formal</th>
+          </tr>
+        </thead>
+        <tbody>
+          @forelse ($kandidat as $ta)
+            <tr>
+              <td class="px-3 py-3 text-nowrap">{{ $ta->batchTa?->nama ?? '-' }}</td>
+              <td class="px-3 py-3" style="max-width: 260px;">
+                <span class="fw-medium text-dark">{{ $ta->judul }}</span>
+              </td>
+              <td class="px-3 py-3">
+                {{ $ta->anggota->map(fn ($a) => $a->user->name ?? '-')->join(', ') ?: ($ta->mahasiswa?->user?->name ?? '-') }}
+              </td>
+              <td class="px-3 py-3 text-nowrap">
+                <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle text-uppercase">
+                  {{ str_replace('_', ' ', $ta->fase) }}
+                </span>
+              </td>
+              <td class="px-3 py-3">
+                <form method="POST"
+                      action="{{ route('koordinator.batch2.store', $ta) }}"
+                      onsubmit="return confirm('Tolak formal TA ini dan mulai Batch 2? Riwayat Batch 1 tetap tersimpan.')"
+                      class="d-flex gap-2">
+                  @csrf
+                  <input type="text"
+                         name="catatan"
+                         class="form-control form-control-sm"
+                         placeholder="Alasan penolakan formal"
+                         maxlength="1000"
+                         required>
+                  <button type="submit" class="btn btn-sm btn-outline-danger text-nowrap">Tolak formal</button>
+                </form>
+              </td>
+            </tr>
+          @empty
+            <tr>
+              <td colspan="5" class="py-4 text-center text-secondary">Tidak ada TA attempt 1 yang aktif.</td>
+            </tr>
+          @endforelse
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Riwayat audit -->
+  <div class="card shadow-sm border-light-subtle">
+    <div class="card-header bg-white py-3">
+      <h2 class="h6 fw-bold text-dark mb-0">Riwayat gagal Batch 1 (audit)</h2>
+      <p class="text-secondary small mb-0">Data Batch 1 tidak dihapus; tercatat di sini sebagai riwayat.</p>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0" style="font-size: 0.8125rem;">
+        <thead class="table-light">
+          <tr>
+            <th class="py-2.5 px-3">Batch</th>
+            <th class="py-2.5 px-3">Judul</th>
+            <th class="py-2.5 px-3">Kelompok</th>
+            <th class="py-2.5 px-3">Tanggal</th>
+            <th class="py-2.5 px-3">Catatan</th>
+          </tr>
+        </thead>
+        <tbody>
+          @forelse ($riwayat as $ta)
+            <tr>
+              <td class="px-3 py-3 text-nowrap">{{ $ta->batchTa?->nama ?? '-' }}</td>
+              <td class="px-3 py-3" style="max-width: 260px;">{{ $ta->judul }}</td>
+              <td class="px-3 py-3">
+                {{ $ta->anggota->map(fn ($a) => $a->user->name ?? '-')->join(', ') ?: ($ta->mahasiswa?->user?->name ?? '-') }}
+              </td>
+              <td class="px-3 py-3 text-nowrap">{{ $ta->batch_restart_at?->format('d M Y H:i') ?? '-' }}</td>
+              <td class="px-3 py-3">{{ $ta->batch_restart_catatan ?? '-' }}</td>
+            </tr>
+          @empty
+            <tr>
+              <td colspan="5" class="py-4 text-center text-secondary">Belum ada TA yang ditolak formal.</td>
+            </tr>
+          @endforelse
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+@endsection

@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\TugasAkhir;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
+
+class BatchRestartController extends Controller
+{
+    /** Fase yang boleh ditolak formal (bukan 'selesai' dan bukan yang sudah gagal). */
+    private const FASE_BISA_DITOLAK = ['pre_ta', 'sempro', 'ta_1', 'semhas', 'sidang_akhir'];
+
+    public function index(): View
+    {
+        $kandidat = TugasAkhir::with(['mahasiswa.user', 'anggota.user', 'batchTa'])
+            ->where('attempt', 1)
+            ->whereIn('fase', self::FASE_BISA_DITOLAK)
+            ->orderBy('batch_ta_id')
+            ->orderBy('id')
+            ->get();
+
+        $riwayat = TugasAkhir::with(['mahasiswa.user', 'anggota.user', 'batchTa'])
+            ->gagalBatch1()
+            ->orderByDesc('batch_restart_at')
+            ->get();
+
+        return view('koordinator.batch.restart', compact('kandidat', 'riwayat'));
+    }
+
+    public function store(Request $request, TugasAkhir $tugasAkhir): RedirectResponse
+    {
+        $validated = $request->validate([
+            'catatan' => ['required', 'string', 'max:1000'],
+        ]);
+
+        $error = DB::transaction(function () use ($tugasAkhir, $validated) {
+            $ta = TugasAkhir::lockForUpdate()->findOrFail($tugasAkhir->id);
+
+            if ($ta->isGagalBatch1()) {
+                return 'TA ini sudah ditandai gagal Batch 1.';
+            }
+
+            if ((int) $ta->attempt !== 1) {
+                return 'Batch 2 hanya dapat diberikan satu kali; TA ini sudah berada pada attempt '.$ta->attempt.'.';
+            }
+
+            if (! in_array($ta->fase, self::FASE_BISA_DITOLAK, true)) {
+                return 'TA pada fase "'.($ta->fase ?? '-').'" tidak dapat ditolak formal.';
+            }
+
+            // Tidak ada data yang dihapus: hanya fase dan catatan audit.
+            $ta->update([
+                'fase' => 'gagal_batch_1',
+                'batch_restart_at' => now(),
+                'batch_restart_catatan' => $validated['catatan'],
+            ]);
+
+            return null;
+        });
+
+        if ($error !== null) {
+            return back()->with('error', $error);
+        }
+
+        return back()->with('success', 'TA ditandai gagal Batch 1. Mahasiswa kini dapat mengulang dari pilih topik (Batch 2).');
+    }
+}
