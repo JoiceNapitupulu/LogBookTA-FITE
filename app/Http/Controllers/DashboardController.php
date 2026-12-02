@@ -2,18 +2,21 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AnggotaTugasAkhir;
 use App\Models\ArsipTugasAkhir;
 use App\Models\BatchTa;
 use App\Models\DosenProfile;
 use App\Models\JanjiBimbingan;
 use App\Models\Logbook;
 use App\Models\MahasiswaProfile;
+use App\Models\ProposalTa;
 use App\Models\TugasAkhir;
 use App\Models\UjianTa;
 use App\Services\PreTaStageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -112,18 +115,40 @@ class DashboardController extends Controller
         }
 
         // 3. Context metrics for Koordinator / TA / BAAK
-        $totalTaAktif = TugasAkhir::count();
+        $totalTaAktif = TugasAkhir::aktif()->count();
         $totalMhsSiapSidang = TugasAkhir::whereIn('status', ['seminar_ta', 'sidang_akhir'])->count();
         $totalArsipCount = ArsipTugasAkhir::count();
         $pendingUjianCount = UjianTa::menungguVerifikasi()->count();
         $unassignedExamsCount = UjianTa::siapJadwal()->count();
         $unscheduledBaakCount = UjianTa::menungguFasilitas()->count();
 
-        $menungguAssignCount = TugasAkhir::whereNull('dosen_pembimbing_1_id')->count() +
-            MahasiswaProfile::where('is_ta', true)->whereDoesntHave('tugasAkhir')->count();
+        $activeTaIds = TugasAkhir::aktif()->pluck('id');
+        $activeTaMhsIds = TugasAkhir::aktif()->pluck('mahasiswa_id')
+            ->merge(AnggotaTugasAkhir::whereIn('tugas_akhir_id', $activeTaIds)->pluck('mahasiswa_id'))
+            ->filter()
+            ->unique()
+            ->values();
 
-        // All active lecturers for coordinator & supervisor assignment
-        $allDosen = DosenProfile::with('user')->get();
+        $pendingProposalQuery = ProposalTa::whereIn('status', [
+            ProposalTa::STATUS_DIAJUKAN,
+            ProposalTa::STATUS_TAHAP1_DIREVIEW,
+        ]);
+        $pendingProposalIds = (clone $pendingProposalQuery)->pluck('id');
+        $pendingProposalMhsIds = (clone $pendingProposalQuery)->pluck('mahasiswa_id')
+            ->merge(
+                DB::table('anggota_proposal_ta')
+                    ->whereIn('proposal_ta_id', $pendingProposalIds)
+                    ->pluck('mahasiswa_id')
+            )
+            ->filter()
+            ->unique()
+            ->values();
+
+        $belumEntryCount = MahasiswaProfile::where('is_ta', true)
+            ->whereNotIn('id', $activeTaMhsIds)
+            ->whereNotIn('id', $pendingProposalMhsIds)
+            ->count();
+        $menungguReviewProposalCount = $pendingProposalIds->count();
 
         return view('dashboard.index', compact(
             'user',
@@ -147,8 +172,8 @@ class DashboardController extends Controller
             'pendingUjianCount',
             'unassignedExamsCount',
             'unscheduledBaakCount',
-            'menungguAssignCount',
-            'allDosen'
+            'belumEntryCount',
+            'menungguReviewProposalCount'
         ));
     }
 
