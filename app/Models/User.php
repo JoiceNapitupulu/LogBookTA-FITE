@@ -55,10 +55,10 @@ class User extends Authenticatable
     }
 
     /**
-     * Dapatkan instance TugasAkhir milik mahasiswa jika ada.
-     * Mengambil melalui keanggotaan kelompok (pivot anggota_tugas_akhir),
-     * dengan fallback ke relasi lama mahasiswa_id selama masa transisi.
-     * Berlaku untuk SEMUA anggota kelompok, bukan hanya yang tercatat di tugas_akhir.mahasiswa_id.
+     * Dapatkan instance TugasAkhir AKTIF milik mahasiswa jika ada.
+     * Mengambil TA yang melibatkan mahasiswa (sebagai ketua maupun anggota kelompok)
+     * dengan attempt tertinggi. TA 'gagal_batch_1' tidak dipakai sebagai TA berjalan;
+     * riwayatnya tetap utuh di database (audit Batch 1).
      */
     public function tugasAkhir(): ?TugasAkhir
     {
@@ -66,19 +66,26 @@ class User extends Authenticatable
             return null;
         }
 
-        // 1. Jika relation tugasAkhirKelompok sudah dimuat
-        if ($this->mahasiswaProfile->relationLoaded('tugasAkhirKelompok') && $this->mahasiswaProfile->tugasAkhirKelompok->isNotEmpty()) {
-            return $this->mahasiswaProfile->tugasAkhirKelompok->first();
+        return TugasAkhir::melibatkan($this->mahasiswaProfile->id)
+            ->aktif()
+            ->orderByDesc('attempt')
+            ->orderByDesc('id')
+            ->first();
+    }
+
+    /**
+     * TA attempt sebelumnya yang ditolak formal (untuk banner Batch 2).
+     */
+    public function tugasAkhirGagal(): ?TugasAkhir
+    {
+        if (! $this->isMahasiswa() || ! $this->mahasiswaProfile) {
+            return null;
         }
 
-        // 2. Resolve lewat keanggotaan pivot (hasOneThrough)
-        $ta = $this->mahasiswaProfile->tugasAkhir;
-        if ($ta) {
-            return $ta;
-        }
-
-        // 3. Fallback ke relasi lama lewat mahasiswa_id jika ada selama transisi
-        return $this->mahasiswaProfile->tugasAkhirDirect;
+        return TugasAkhir::melibatkan($this->mahasiswaProfile->id)
+            ->gagalBatch1()
+            ->orderByDesc('attempt')
+            ->first();
     }
 
     /**
