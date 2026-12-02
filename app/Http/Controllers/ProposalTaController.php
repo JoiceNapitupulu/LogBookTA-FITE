@@ -48,8 +48,9 @@ class ProposalTaController extends Controller
             return back()->with('error', 'Anda belum terdaftar pada batch topik ini.');
         }
 
-        // 4. Mahasiswa yang sudah mempunyai TA (ketua/anggota) tidak dapat mengajukan lagi.
-        if (TugasAkhir::melibatkan($mahasiswa->id)->exists()) {
+        // 4. Mahasiswa yang sudah mempunyai TA AKTIF (ketua/anggota) tidak dapat mengajukan lagi.
+        //    TA 'gagal_batch_1' tidak memblokir: itu jalur Batch 2.
+        if (TugasAkhir::melibatkan($mahasiswa->id)->aktif()->exists()) {
             return back()->with('error', 'Anda sudah memiliki Tugas Akhir resmi.');
         }
 
@@ -124,14 +125,22 @@ class ProposalTaController extends Controller
                 return 'Topik belum tersedia untuk pengajuan.';
             }
 
-            // Sudah punya TA (termasuk anggota 2 & 3 yang hanya ada di pivot).
-            if (TugasAkhir::melibatkan($seluruhAnggotaIds)->exists()) {
+            // Sudah punya TA aktif (termasuk anggota 2 & 3 yang hanya ada di pivot).
+            // TA 'gagal_batch_1' tidak memblokir: itu justru jalur Batch 2.
+            if (TugasAkhir::melibatkan($seluruhAnggotaIds)->aktif()->exists()) {
                 return 'Anda atau salah satu anggota kelompok sudah memiliki Tugas Akhir resmi.';
             }
 
-            // Hanya proposal AKTIF yang memblokir (ditolak/tidak_lolos boleh ajukan lagi).
+            // Attempt = 1, atau 2 jika ada anggota yang TA-nya ditolak formal pada batch ini.
+            $attempt = 1 + (int) TugasAkhir::melibatkan($seluruhAnggotaIds)
+                ->where('batch_ta_id', $topik->batch_ta_id)
+                ->gagalBatch1()
+                ->max('attempt');
+
+            // Hanya proposal AKTIF pada attempt yang sama yang memblokir
+            // (ditolak/tidak_lolos boleh ajukan lagi; proposal attempt 1 tidak ikut memblokir).
             $sudahAktif = ProposalTa::where('batch_ta_id', $topik->batch_ta_id)
-                ->where('attempt', 1)
+                ->where('attempt', $attempt)
                 ->aktif()
                 ->melibatkan($seluruhAnggotaIds)
                 ->exists();
@@ -148,7 +157,7 @@ class ProposalTaController extends Controller
                 'batch_ta_id' => $topik->batch_ta_id,
                 'topik_ta_id' => $topik->id,
                 'mahasiswa_id' => $mahasiswa->id,
-                'attempt' => 1,
+                'attempt' => $attempt,
                 'judul_proposal' => $validated['judul_proposal'],
                 'ringkasan' => $validated['ringkasan'] ?? null,
                 'file_proposal' => $filePath,
@@ -247,7 +256,11 @@ class ProposalTaController extends Controller
                     'judul' => $locked->judul_proposal,
                 ];
 
-                $ta = TugasAkhir::where('mahasiswa_id', $locked->mahasiswa_id)->first();
+                // Dicari per attempt: Batch 2 (attempt 2) selalu membuat TA BARU,
+                // sehingga TA attempt 1 (gagal_batch_1) tidak pernah ditimpa.
+                $ta = TugasAkhir::where('mahasiswa_id', $locked->mahasiswa_id)
+                    ->where('attempt', $taData['attempt'])
+                    ->first();
 
                 if ($ta) {
                     $ta->update($taData);
