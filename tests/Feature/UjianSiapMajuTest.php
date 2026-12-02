@@ -100,6 +100,33 @@ class UjianSiapMajuTest extends TestCase
         ]);
     }
 
+    public function test_baak_cannot_schedule_when_coordinator_has_not_verified_documents(): void
+    {
+        [, $ta] = $this->createStudentWithTa();
+        $supervisor = $this->createLecturer();
+        $secondExaminer = $this->createLecturer();
+        $baak = User::factory()->create(['role' => 'baak']);
+        $ujian = $this->createExam($ta, [
+            'status_persetujuan_pembimbing' => 'diizinkan',
+        ]);
+
+        $this->actingAs($baak)->patch(route('ujian.jadwal', $ujian), [
+            'tanggal_ujian' => now()->addDays(10)->toDateString(),
+            'dosen_penguji_1_id' => $supervisor->id,
+            'dosen_penguji_2_id' => $secondExaminer->id,
+            'ruangan' => 'Ruang Seminar 1',
+            'jam_mulai' => '09:00',
+            'jam_selesai' => '11:00',
+        ])->assertSessionHas('error');
+
+        $this->assertDatabaseHas('ujian_ta', [
+            'id' => $ujian->id,
+            'status_dokumen' => 'menunggu_verifikasi',
+            'status_ujian' => 'diajukan',
+            'tanggal_ujian' => null,
+        ]);
+    }
+
     public function test_student_and_coordinator_can_view_readiness_status(): void
     {
         $this->withoutVite();

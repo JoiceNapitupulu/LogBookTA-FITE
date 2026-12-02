@@ -138,6 +138,66 @@ class PreTaShellTest extends TestCase
         $this->assertSame('belum', $formalStages['sidang-akhir']['status']);
     }
 
+    public function test_keempat_tahap_hanya_selesai_setelah_verifikasi_dokumen_koordinator(): void
+    {
+        $student = $this->createStudent('11S26017', true);
+        $supervisor = $this->createLecturer('0101010107');
+        $ta = $this->createActiveTa($student, $supervisor);
+
+        $coordinator = User::factory()->create(['role' => 'dosen']);
+        DosenProfile::create([
+            'user_id' => $coordinator->id,
+            'nidn' => '0101010108',
+            'kode_dosen' => 'DSN-0108',
+            'prodi' => 'S1 Informatika',
+            'is_koordinator_ta' => true,
+        ]);
+
+        $stageTypes = [
+            'sempro' => 'seminar_proposal',
+            'ta-1' => 'seminar_ta_1',
+            'semhas' => 'seminar_hasil',
+            'sidang-akhir' => 'seminar_skripsi',
+        ];
+        $exams = [];
+
+        foreach ($stageTypes as $slug => $jenisUjian) {
+            $exams[$slug] = UjianTa::create([
+                'tugas_akhir_id' => $ta->id,
+                'jenis_ujian' => $jenisUjian,
+                'file_persyaratan' => "ujian/{$slug}.pdf",
+                'status_dokumen' => 'menunggu_verifikasi',
+                'status_persetujuan_pembimbing' => 'diizinkan',
+                'batch_pengajuan' => 1,
+                'status_ujian' => 'lulus',
+            ]);
+
+            $this->actingAs($student->fresh())
+                ->get(route('pre-ta.show', $slug))
+                ->assertOk()
+                ->assertViewHas('stage', fn (array $stage) => $stage['status'] === 'proses');
+        }
+
+        foreach ($exams as $slug => $ujian) {
+            $this->actingAs($coordinator)->patch(route('ujian.verifikasi', $ujian), [
+                'status_dokumen' => 'berkas_lengkap',
+                'catatan_verifikasi_ta' => "Dokumen tahap {$slug} lengkap.",
+            ])->assertSessionHas('success');
+
+            $this->assertDatabaseHas('ujian_ta', [
+                'id' => $ujian->id,
+                'status_dokumen' => 'berkas_lengkap',
+                'status_persetujuan_pembimbing' => 'diizinkan',
+                'status_ujian' => 'lulus',
+            ]);
+
+            $this->actingAs($student->fresh())
+                ->get(route('pre-ta.show', $slug))
+                ->assertOk()
+                ->assertViewHas('stage', fn (array $stage) => $stage['status'] === 'selesai');
+        }
+    }
+
     public function test_mahasiswa_ta_belum_punya_tugas_akhir_melihat_fase_enroll_bukan_4_card_pre_ta(): void
     {
         $student = $this->createStudent('11S26013', true);
