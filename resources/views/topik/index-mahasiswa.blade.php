@@ -1,4 +1,3 @@
-
 @extends('layouts.notion')
 
 @section('title', ($hasTugasAkhir ?? false) ? 'Informasi Topik TA' : 'Katalog Topik & Proposal TA')
@@ -14,6 +13,9 @@
         this.submitModalOpen = true;
     }
 }">
+
+    <!-- BANNER STATUS BATCH 2 -->
+    @include('topik._batch2-banner')
 
     <!-- HEADER HALAMAN -->
     <div class="d-flex flex-column flex-md-row md:align-items-center justify-content-between gap-3 pb-3 border-bottom">
