@@ -376,7 +376,7 @@ class DatabaseSeeder extends Seeder
             ['mahasiswa_id' => $mhsTaProfile5->id],
             [
                 'dosen_pembimbing_1_id' => $dosenTeProfile->id,
-                'dosen_pembimbing_2_id' => $dosen1Profile->id,
+                'dosen_pembimbing_2_id' => $dosen5Profile->id,
                 'judul' => 'Rancang Bangun Sistem Monitoring Daya Panel Surya Berbasis ESP32 dan Protokol MQTT pada Laboratorium Energi Terbarukan',
                 'abstrak' => 'Implementasi sistem sensor telemetri tegangan dan arus sel surya untuk analisis efisiensi konversi daya secara real-time.',
                 'prodi' => 'S1 Teknik Elektro',
@@ -555,7 +555,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Ujian TA (Samuel Siahaan: Seminar TA 1)
+        // Ujian TA 1 (Samuel Siahaan dkk: Dr. Johannes sebagai Koordinator TA & Pembimbing 1)
         UjianTa::updateOrCreate(
             ['tugas_akhir_id' => $tugasAkhir->id, 'jenis_ujian' => 'seminar_ta_1'],
             [
@@ -571,6 +571,18 @@ class DatabaseSeeder extends Seeder
                 'ruangan' => 'Ruang Sidang FITE GD 514',
                 'link_zoom' => 'https://zoom.us/j/itdel-sidang-fite1',
                 'status_ujian' => 'terjadwal',
+            ]
+        );
+
+        // Ujian TA 2 (Andreas Nababan & Maria Nainggolan: Dr. Johannes HANYA Koordinator TA, bukan pembimbing tim)
+        UjianTa::updateOrCreate(
+            ['tugas_akhir_id' => $tugasAkhir3->id, 'jenis_ujian' => 'seminar_proposal'],
+            [
+                'file_persyaratan' => 'uploads/persyaratan/Bundel_Sempro_14S21002.zip',
+                'status_dokumen' => 'menunggu_verifikasi',
+                'status_persetujuan_pembimbing' => 'menunggu_verifikasi',
+                'batch_pengajuan' => 1,
+                'status_ujian' => 'diajukan',
             ]
         );
 
