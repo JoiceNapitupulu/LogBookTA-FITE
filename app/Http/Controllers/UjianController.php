@@ -84,7 +84,9 @@ class UjianController extends Controller
             ? DosenProfile::with('user')->get()
             : collect();
 
-        return view('ujian.index', compact('myUjian', 'myTugasAkhir', 'allUjian', 'dosenList'));
+        $currentDosenProfileId = $user->dosenProfile?->id;
+
+        return view('ujian.index', compact('myUjian', 'myTugasAkhir', 'allUjian', 'dosenList', 'currentDosenProfileId'));
     }
 
     public function store(StoreUjianTaRequest $request): RedirectResponse
@@ -186,35 +188,67 @@ class UjianController extends Controller
     public function verifikasiDokumen(Request $request, UjianTa $ujian): RedirectResponse
     {
         $user = Auth::user();
-        if (! $user || ! $user->isKoordinator()) {
-            abort(403, 'Akses ditolak: Hanya Koordinator TA yang berwenang memverifikasi dokumen pendaftaran ujian.');
+        $ujian->loadMissing('tugasAkhir');
+
+        $isKoordinator = $user && $user->isKoordinator();
+        $dosenProfileId = $user?->dosenProfile?->id;
+        $isPembimbing = $user
+            && $user->isDosen()
+            && $dosenProfileId
+            && in_array(
+                (int) $dosenProfileId,
+                [
+                    (int) $ujian->tugasAkhir?->dosen_pembimbing_1_id,
+                    (int) $ujian->tugasAkhir?->dosen_pembimbing_2_id,
+                ],
+                true
+            );
+
+        if (! $isKoordinator && ! $isPembimbing) {
+            abort(403, 'Akses ditolak: Hanya Koordinator TA atau Dosen Pembimbing tim ini yang berwenang memproses verifikasi ujian.');
         }
 
-        $request->validate([
-            'status_dokumen' => ['required', 'in:berkas_lengkap,berkas_kurang'],
-            'status_persetujuan_pembimbing' => ['required', 'in:diizinkan,tidak_diizinkan'],
-            'catatan_persetujuan_pembimbing' => ['nullable', 'required_if:status_persetujuan_pembimbing,tidak_diizinkan', 'string'],
-            'catatan_verifikasi_ta' => ['nullable', 'string'],
-        ]);
+        $rules = [];
+        if ($isKoordinator) {
+            $rules['status_dokumen'] = ['required', 'in:berkas_lengkap,berkas_kurang'];
+            $rules['catatan_verifikasi_ta'] = ['nullable', 'string'];
+        }
+        if ($isPembimbing) {
+            $rules['status_persetujuan_pembimbing'] = ['required', 'in:diizinkan,tidak_diizinkan'];
+            $rules['catatan_persetujuan_pembimbing'] = ['nullable', 'required_if:status_persetujuan_pembimbing,tidak_diizinkan', 'string'];
+        }
 
-        DB::transaction(function () use ($request, $ujian) {
-            $ujian->update([
-                'status_dokumen' => $request->status_dokumen,
-                'status_persetujuan_pembimbing' => $request->status_persetujuan_pembimbing,
-                'catatan_persetujuan_pembimbing' => $request->catatan_persetujuan_pembimbing,
-                'pengajuan_ulang_setelah' => $request->status_persetujuan_pembimbing === 'tidak_diizinkan'
+        $request->validate($rules);
+
+        DB::transaction(function () use ($request, $ujian, $isKoordinator, $isPembimbing) {
+            $updates = [];
+
+            if ($isKoordinator) {
+                $updates['status_dokumen'] = $request->status_dokumen;
+                $updates['catatan_verifikasi_ta'] = $request->catatan_verifikasi_ta;
+                $updates['verified_by_ta_id'] = Auth::id();
+            }
+
+            if ($isPembimbing) {
+                $updates['status_persetujuan_pembimbing'] = $request->status_persetujuan_pembimbing;
+                $updates['catatan_persetujuan_pembimbing'] = $request->catatan_persetujuan_pembimbing;
+                $updates['pengajuan_ulang_setelah'] = $request->status_persetujuan_pembimbing === 'tidak_diizinkan'
                     ? now()->addWeek()
-                    : null,
-                'catatan_verifikasi_ta' => $request->catatan_verifikasi_ta,
-                'verified_by_ta_id' => Auth::id(),
-            ]);
+                    : null;
+            }
+
+            $ujian->update($updates);
         });
 
-        $msg = $request->status_persetujuan_pembimbing === 'tidak_diizinkan'
-            ? 'Form siap maju belum diizinkan. Mahasiswa dapat mengajukan ulang setelah jeda 1 minggu sesuai feedback pembimbing.'
-            : ($request->status_dokumen === 'berkas_lengkap'
-                ? 'Dokumen dinyatakan LENGKAP & VALID oleh Koordinator TA! Disposisi diteruskan ke BAAK untuk penetapan jadwal, tim penguji, dan fasilitas ruangan.'
-                : 'Dokumen ditandai KURANG LENGKAP. Catatan revisi telah diteruskan ke mahasiswa.');
+        if ($isPembimbing && $request->status_persetujuan_pembimbing === 'tidak_diizinkan') {
+            $msg = 'Form siap maju belum diizinkan. Mahasiswa dapat mengajukan ulang setelah jeda 1 minggu sesuai feedback pembimbing.';
+        } elseif ($isKoordinator) {
+            $msg = $request->status_dokumen === 'berkas_lengkap'
+                ? 'Dokumen dinyatakan LENGKAP & VALID oleh Koordinator TA!'
+                : 'Dokumen ditandai KURANG LENGKAP. Catatan revisi telah diteruskan ke mahasiswa.';
+        } else {
+            $msg = 'Persetujuan Form Siap Maju oleh Dosen Pembimbing berhasil disimpan.';
+        }
 
         return redirect()->back()->with('success', $msg);
     }
