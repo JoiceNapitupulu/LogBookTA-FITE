@@ -133,6 +133,36 @@ class DashboardOfficialStepsTest extends TestCase
         $this->assertEquals('Disetujui', $bab2['label']);
     }
 
+    public function test_exam_step_requires_coordinator_document_verification_and_supervisor_approval(): void
+    {
+        $user = User::where('email', 'mhs.ta@students.del.ac.id')->first();
+        $ta = $user->tugasAkhir();
+
+        $ujian = UjianTa::create([
+            'tugas_akhir_id' => $ta->id,
+            'jenis_ujian' => 'seminar_ta_1',
+            'file_persyaratan' => 'ujian/ta1.pdf',
+            'status_dokumen' => 'menunggu_verifikasi',
+            'status_persetujuan_pembimbing' => 'diizinkan',
+            'batch_pengajuan' => 1,
+            'status_ujian' => 'lulus',
+        ]);
+
+        $waitingResponse = $this->actingAs($user)->get('/dashboard')->assertOk();
+        $waitingStep = collect($waitingResponse->viewData('taSteps'))
+            ->firstWhere('name', 'Seminar TA 1');
+        $this->assertSame('pending', $waitingStep['status']);
+        $this->assertSame('Menunggu', $waitingStep['label']);
+
+        $ujian->update(['status_dokumen' => 'berkas_lengkap']);
+
+        $verifiedResponse = $this->actingAs($user->fresh())->get('/dashboard')->assertOk();
+        $verifiedStep = collect($verifiedResponse->viewData('taSteps'))
+            ->firstWhere('name', 'Seminar TA 1');
+        $this->assertSame('approved', $verifiedStep['status']);
+        $this->assertSame('Disetujui', $verifiedStep['label']);
+    }
+
     /**
      * Test 5: Dashboard dosen dan non-TA tidak rusak
      */

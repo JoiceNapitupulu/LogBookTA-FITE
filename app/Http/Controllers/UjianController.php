@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreUjianTaRequest;
 use App\Models\DosenProfile;
 use App\Models\UjianTa;
+use App\Services\PreTaStageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -21,10 +22,18 @@ class UjianController extends Controller
         $myUjian = null;
         $myTugasAkhir = null;
         if ($user->isMahasiswa()) {
+            $formStage = null;
+            foreach (PreTaStageService::STAGES as $slug => $stage) {
+                if ($request->query('jenis_ujian') === $stage['jenis_ujian']) {
+                    $formStage = $stage + ['slug' => $slug];
+                    break;
+                }
+            }
+
             $myTugasAkhir = $user->tugasAkhir();
             if ($myTugasAkhir) {
                 $myTugasAkhir->loadMissing('anggota.user');
-                $myUjian = UjianTa::where('tugas_akhir_id', $myTugasAkhir->id)
+                $ujianQuery = UjianTa::where('tugas_akhir_id', $myTugasAkhir->id)
                     ->with([
                         'verifiedByTa',
                         'tugasAkhir.mahasiswa.user',
@@ -33,13 +42,17 @@ class UjianController extends Controller
                         'tugasAkhir.pembimbing2.user',
                         'penguji1.user',
                         'penguji2.user',
-                    ])
-                    ->latest()
-                    ->first();
+                    ]);
+
+                if ($formStage !== null) {
+                    $ujianQuery->where('jenis_ujian', $formStage['jenis_ujian']);
+                }
+
+                $myUjian = $ujianQuery->latest()->first();
             }
 
             // Mahasiswa (baik TA maupun Non-TA) hanya menerima myUjian dan myTugasAkhir
-            return view('ujian.index', compact('myUjian', 'myTugasAkhir'));
+            return view('ujian.index', compact('myUjian', 'myTugasAkhir', 'formStage'));
         }
 
         // 2. Data khusus Staf (Teaching Assistant, Koordinator, BAAK, atau Dosen)

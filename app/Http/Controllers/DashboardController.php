@@ -256,34 +256,33 @@ class DashboardController extends Controller
                 return ['empty', 'Belum'];
             }
 
-            // 1. Selesai jika berkas lengkap, terjadwal, lulus, atau izin pembimbing diberikan
-            $isComplete = $isBypassed || $exams->contains(function ($exam) {
-                return $exam->status_dokumen === 'berkas_lengkap'
-                    || in_array($exam->status_ujian, ['terjadwal', 'lulus'])
-                    || $exam->status_persetujuan_pembimbing === 'diizinkan';
-            });
+            $latestExam = $exams->sortByDesc('id')->first();
 
-            if ($isComplete) {
+            // Readiness requires both Koordinator document verification and supervisor approval.
+            if (
+                $latestExam->isReadyForScheduling()
+                && ! in_array($latestExam->status_ujian, ['revisi', 'tidak_lulus'], true)
+            ) {
                 return ['approved', 'Disetujui'];
             }
 
-            // 2. Revisi jika berkas kurang, tidak diizinkan, atau status ujian revisi
-            $isRevision = $exams->contains(function ($exam) {
-                return $exam->status_dokumen === 'berkas_kurang'
-                    || $exam->status_persetujuan_pembimbing === 'tidak_diizinkan'
-                    || $exam->status_ujian === 'revisi';
-            });
+            // Revisions and failed outcomes stay unresolved instead of advancing the step.
+            $isRevision = $latestExam->status_dokumen === 'berkas_kurang'
+                || $latestExam->status_persetujuan_pembimbing === 'tidak_diizinkan'
+                || $latestExam->status_ujian === 'revisi';
 
             if ($isRevision) {
                 return ['revision', 'Revisi'];
             }
 
+            if ($latestExam->status_ujian === 'tidak_lulus') {
+                return ['revision', 'Tidak Lulus'];
+            }
+
             // 3. Menunggu jika status dokumen menunggu verifikasi atau status ujian diajukan
-            $isPending = $exams->contains(function ($exam) {
-                return $exam->status_dokumen === 'menunggu_verifikasi'
-                    || $exam->status_ujian === 'diajukan'
-                    || $exam->status_persetujuan_pembimbing === 'menunggu_verifikasi';
-            });
+            $isPending = $latestExam->status_dokumen === 'menunggu_verifikasi'
+                || in_array($latestExam->status_ujian, ['diajukan', 'terjadwal'], true)
+                || $latestExam->status_persetujuan_pembimbing === 'menunggu_verifikasi';
 
             if ($isPending) {
                 return ['pending', 'Menunggu'];
