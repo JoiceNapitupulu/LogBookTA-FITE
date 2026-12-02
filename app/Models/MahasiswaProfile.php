@@ -58,11 +58,12 @@ class MahasiswaProfile extends Model
     }
 
     /**
-     * Relasi ke keanggotaan kelompok Tugas Akhir (pivot)
+     * Relasi ke keanggotaan kelompok Tugas Akhir (pivot).
+     * Mulai Batch 2 satu mahasiswa dapat punya lebih dari satu baris (satu per attempt).
      */
     public function anggotaTugasAkhir(): HasOne
     {
-        return $this->hasOne(AnggotaTugasAkhir::class, 'mahasiswa_id');
+        return $this->hasOne(AnggotaTugasAkhir::class, 'mahasiswa_id')->latestOfMany();
     }
 
     /**
@@ -70,7 +71,7 @@ class MahasiswaProfile extends Model
      */
     public function keanggotaan(): HasOne
     {
-        return $this->hasOne(AnggotaTugasAkhir::class, 'mahasiswa_id');
+        return $this->hasOne(AnggotaTugasAkhir::class, 'mahasiswa_id')->latestOfMany();
     }
 
     /**
@@ -87,15 +88,20 @@ class MahasiswaProfile extends Model
     }
 
     /**
-     * Relasi langsung legacy berdasarkan kolom mahasiswa_id di tabel tugas_akhir
+     * Relasi langsung legacy berdasarkan kolom mahasiswa_id di tabel tugas_akhir.
+     * Hanya TA aktif dengan attempt tertinggi.
      */
     public function tugasAkhirDirect(): HasOne
     {
-        return $this->hasOne(TugasAkhir::class, 'mahasiswa_id');
+        return $this->hasOne(TugasAkhir::class, 'mahasiswa_id')
+            ->aktif()
+            ->orderByDesc('attempt')
+            ->orderByDesc('id');
     }
 
     /**
-     * Relasi tugas akhir mahasiswa melalui tabel pivot anggota_tugas_akhir
+     * Relasi tugas akhir mahasiswa melalui tabel pivot anggota_tugas_akhir.
+     * Hanya TA aktif dengan attempt tertinggi.
      */
     public function tugasAkhir(): HasOneThrough
     {
@@ -106,16 +112,22 @@ class MahasiswaProfile extends Model
             'id',
             'id',
             'tugas_akhir_id'
-        );
+        )->aktif()
+            ->orderByDesc('tugas_akhir.attempt')
+            ->orderByDesc('tugas_akhir.id');
     }
 
     /**
      * Scope mahasiswa yang eligible untuk dimasukkan ke kelompok TA
-     * (is_ta = true dan belum terdaftar di tabel pivot anggota_tugas_akhir)
+     * (is_ta = true dan belum menjadi anggota TA yang masih aktif).
+     * Mahasiswa yang TA-nya 'gagal_batch_1' boleh dipilih lagi untuk Batch 2.
      */
     public function scopeEligibleAnggotaTa($query, ?string $prodi = null)
     {
-        $q = $query->where('is_ta', true)->whereDoesntHave('anggotaTugasAkhir');
+        $q = $query->where('is_ta', true)
+            ->whereDoesntHave('anggotaTugasAkhir', function ($a) {
+                $a->whereHas('tugasAkhir', fn ($t) => $t->aktif());
+            });
 
         if ($prodi) {
             $q->where('prodi', $prodi);

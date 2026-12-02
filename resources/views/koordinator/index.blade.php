@@ -30,6 +30,10 @@
         <i class="bi bi-collection"></i>
         <span>Daftar TA</span>
       </a>
+      <a href="{{ route('koordinator.batch2.index') }}" class="btn btn-outline-danger btn-sm d-inline-flex align-items-center gap-1.5">
+        <i class="bi bi-arrow-repeat"></i>
+        <span>Batch 2</span>
+      </a>
       <a href="{{ route('koordinator.batch-ta.create') }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
         <i class="bi bi-plus-lg"></i>
         <span>New TA</span>

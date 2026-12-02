@@ -29,7 +29,16 @@ class TugasAkhir extends Model
         'status',
         'attempt',
         'fase',
+        'batch_restart_at',
+        'batch_restart_catatan',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'batch_restart_at' => 'datetime',
+        ];
+    }
 
     public function mahasiswa(): BelongsTo
     {
@@ -167,5 +176,29 @@ class TugasAkhir extends Model
             $q->whereIn('mahasiswa_id', $ids)
                 ->orWhereHas('anggota', fn ($a) => $a->whereIn('mahasiswa_profiles.id', $ids));
         });
+    }
+
+    /**
+     * Scope TA yang masih berjalan (bukan yang gagal di Batch 1).
+     * Baris dengan fase NULL (data lama) tetap dianggap aktif.
+     */
+    public function scopeAktif(Builder $query): Builder
+    {
+        return $query->where(function ($q) {
+            $q->whereNull('fase')->orWhere('fase', '!=', 'gagal_batch_1');
+        });
+    }
+
+    /**
+     * Scope TA attempt sebelumnya yang ditolak formal (riwayat audit Batch 1).
+     */
+    public function scopeGagalBatch1(Builder $query): Builder
+    {
+        return $query->where('fase', 'gagal_batch_1');
+    }
+
+    public function isGagalBatch1(): bool
+    {
+        return $this->fase === 'gagal_batch_1';
     }
 }
