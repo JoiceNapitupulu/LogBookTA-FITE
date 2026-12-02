@@ -6,6 +6,12 @@
 @section('content')
 @php
   $latestUjian = $stage['latest_ujian'];
+  $proposalTopik = $tugasAkhir->proposalTa;
+  $jenisProposalTopik = \App\Models\ProposalTa::DOKUMEN_PROPOSAL_TOPIK;
+  $jenisProposalFormal = \App\Models\UjianTa::DOKUMEN_PROPOSAL_FORMAL;
+  $isProposalTopik = $proposalTopik?->jenis_dokumen === $jenisProposalTopik;
+  $isProposalFormal = $stage['slug'] === 'sempro'
+      && ($latestUjian === null || $latestUjian->jenis_dokumen === $jenisProposalFormal);
   $badgeClass = match ($stage['status']) {
       'selesai' => 'bg-success text-white',
       'proses' => 'bg-primary-subtle text-primary border border-primary-subtle',
@@ -107,6 +113,42 @@
         </div>
 
         <div class="card-body p-3 p-md-4">
+          <section class="border rounded p-3 mb-4" aria-labelledby="document-types-heading">
+            <h3 id="document-types-heading" class="h6 fw-bold text-dark mb-3">Pemisahan Jenis Proposal</h3>
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                <div class="h-100 rounded border bg-info-subtle p-3">
+                  <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle mb-2">Proposal Topik</span>
+                  @if ($isProposalTopik)
+                    <strong class="d-block text-dark">{{ $proposalTopik->judul_proposal }}</strong>
+                  @else
+                    <span class="d-block text-secondary small">Data Proposal Topik belum tertaut pada Tugas Akhir ini.</span>
+                  @endif
+                  <p class="small text-secondary mb-0 mt-2">
+                    Proposal untuk seleksi topik; berbeda dari dokumen yang diunggah pada tahap formal.
+                  </p>
+                </div>
+              </div>
+              <div class="col-12 col-md-6">
+                <div class="h-100 rounded border bg-primary-subtle p-3">
+                  @if ($isProposalFormal)
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle mb-2">Proposal Formal</span>
+                    <strong class="d-block text-dark">Dokumen Seminar Proposal</strong>
+                    <p class="small text-secondary mb-0 mt-2">
+                      Dokumen formal untuk Sempro, terpisah dari Proposal Topik.
+                    </p>
+                  @else
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle mb-2">Dokumen Tahap Formal</span>
+                    <strong class="d-block text-dark">{{ $stage['doc_label'] }}</strong>
+                    <p class="small text-secondary mb-0 mt-2">
+                      Dokumen untuk tahap {{ $stage['title'] }}; bukan Proposal Topik maupun Proposal Formal Sempro.
+                    </p>
+                  @endif
+                </div>
+              </div>
+            </div>
+          </section>
+
           @if ($latestUjian)
             <div class="row g-3 mb-4">
               <div class="col-12 col-sm-4">
