@@ -12,6 +12,8 @@ class ProposalTa extends Model
 {
     use HasFactory;
 
+    public const DOKUMEN_PROPOSAL_TOPIK = 'proposal_topik';
+
     public const STATUS_DIAJUKAN = 'diajukan';
 
     public const STATUS_DITERIMA = 'diterima';
@@ -50,6 +52,11 @@ class ProposalTa extends Model
         'attempt' => 'integer',
         'tanggal_keputusan' => 'datetime',
     ];
+
+    public function getJenisDokumenAttribute(): string
+    {
+        return self::DOKUMEN_PROPOSAL_TOPIK;
+    }
 
     /**
      * Batch TA tempat proposal diajukan.

@@ -21,6 +21,8 @@ Audit ini mencatat perilaku yang sudah ada pada branch `feature/pre-ta-formal-pi
 
 Keempat tahap menggunakan satu tabel `ujian_ta` dan satu form pendaftaran bersama. `jenis_ujian` membedakan `seminar_proposal` (Sempro), `seminar_ta_1` (TA 1), `seminar_hasil` (Semhas), dan `seminar_skripsi` (Sidang Akhir). Form mengirim satu bundel ke `file_persyaratan`; belum ada field unggahan Proposal Formal yang terpisah. Persetujuan Form Siap Maju yang dikirim dari browser bukan keputusan otoritatif: server selalu memulai `status_persetujuan_pembimbing` sebagai `menunggu_verifikasi`.
 
+Model menyediakan klasifikasi virtual `jenis_dokumen`: `ProposalTa` diklasifikasikan sebagai `proposal_topik`, sedangkan `UjianTa` dengan `jenis_ujian=seminar_proposal` diklasifikasikan sebagai `proposal_formal`; jenis ujian lain tidak diklasifikasikan sebagai proposal (`null`). Klasifikasi ini tidak menambah kolom atau mengubah isi rekaman lama.
+
 ### Syarat pengajuan
 
 | Tahap | Jenis ujian tersimpan | Syarat yang diperiksa `UjianController::store` |
