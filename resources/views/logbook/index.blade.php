@@ -329,22 +329,22 @@
 
     <div x-show="openCreateModal" x-cloak class="modal-backdrop-custom">
       <div class="modal-dialog modal-dialog-centered w-100 mx-3" style="max-width: 540px;" @click.away="openCreateModal = false">
-        <div class="modal-content bg-white shadow-lg border-0 rounded-3">
+        <div class="modal-content bg-white shadow-lg border-0 rounded-3" style="max-height: calc(100vh - 2rem);">
           
-          <div class="modal-header border-bottom py-3 px-4">
-            <div>
+          <div class="modal-header border-bottom py-3 px-4 align-items-start">
+            <div class="flex-grow-1 pe-3">
               <h5 class="modal-title fs-6 fw-bold text-dark mb-0">Catat Entri Logbook Aktivitas Baru</h5>
               <p class="text-secondary small mb-0">Laporkan capaian pengerjaan bab tugas akhir Anda</p>
             </div>
-            <button type="button" class="btn-close" @click="openCreateModal = false"></button>
+            <button type="button" class="btn-close flex-shrink-0" @click="openCreateModal = false"></button>
           </div>
 
           @if ($myTa)
-            <form action="{{ route('logbook.store') }}" method="POST" enctype="multipart/form-data">
+            <form action="{{ route('logbook.store') }}" method="POST" enctype="multipart/form-data" style="display: flex; flex-direction: column; min-height: 0;">
               @csrf
               <input type="hidden" name="tugas_akhir_id" value="{{ $myTa->id }}">
 
-              <div class="modal-body p-4 d-flex flex-column gap-3" style="font-size: 0.8125rem;">
+              <div class="modal-body p-4 d-flex flex-column gap-3" style="font-size: 0.8125rem; max-height: calc(100vh - 10rem); min-height: 0; overflow-y: auto;">
                 <div class="row g-2">
                   <div class="col-6">
                     <label class="form-label fw-semibold text-secondary small mb-1">Tanggal Kegiatan</label>
