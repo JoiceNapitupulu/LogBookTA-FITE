@@ -435,7 +435,7 @@
             <div class="modal-body p-4 d-flex flex-column gap-3" style="font-size: 0.8125rem;">
               <!-- Info Mahasiswa & Logbook -->
               <div class="p-3 bg-light rounded border">
-                <p class="small fw-bold text-dark mb-1" x-text="'Bab: ' + (selectedLogbook.bab_progresses || [selectedLogbook.bab_progress]).join(', ') + ' (' + selectedLogbook.tanggal + ')'"></p>
+                <p class="small fw-bold text-dark mb-1" x-text="(selectedLogbook.bab_progresses || [selectedLogbook.bab_progress]).join(', ') + ' (' + new Date(selectedLogbook.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) + ')'"></p>
                 <p class="text-secondary small mb-0" x-text="selectedLogbook.deskripsi_kegiatan"></p>
                 <template x-if="selectedLogbook.kendala">
                   <p class="text-warning-emphasis small mt-1 mb-0" x-text="'Kendala: ' + selectedLogbook.kendala"></p>
