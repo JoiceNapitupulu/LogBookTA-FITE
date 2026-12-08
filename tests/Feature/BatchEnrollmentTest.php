@@ -134,22 +134,4 @@ class BatchEnrollmentTest extends TestCase
 
         $this->assertDatabaseCount('batch_enrollments', 0);
     }
-
-    public function test_non_ta_student_is_redirected_out_of_enrollment_flow(): void
-    {
-        $student = $this->createStudent(false);
-        $batch = $this->createBatch('TA Periode Ini', 'TA2627-VALID');
-
-        $this->actingAs($student)
-            ->get(route('batch.enroll.form', $batch))
-            ->assertRedirect(route('dashboard'));
-
-        $this->actingAs($student)
-            ->post(route('batch.enroll', $batch), [
-                'enroll_key' => 'TA2627-VALID',
-            ])
-            ->assertRedirect(route('dashboard'));
-
-        $this->assertDatabaseCount('batch_enrollments', 0);
-    }
 }

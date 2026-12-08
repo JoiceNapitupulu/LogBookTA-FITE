@@ -51,7 +51,7 @@ class UjianController extends Controller
                 $myUjian = $ujianQuery->latest()->first();
             }
 
-            // Mahasiswa (baik TA maupun Non-TA) hanya menerima myUjian dan myTugasAkhir
+            // Mahasiswa hanya menerima myUjian dan myTugasAkhir
             return view('ujian.index', compact('myUjian', 'myTugasAkhir', 'formStage'));
         }
 

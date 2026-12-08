@@ -326,12 +326,11 @@ class BatchTaTest extends TestCase
         ]);
 
         $mhsTa = $this->createMahasiswa(true, '11');
-        $mhsNonTa = $this->createMahasiswa(false, '12');
         $dosen = $this->createDosenBiasa();
         $baak = User::factory()->create(['role' => 'baak']);
         $ta = User::factory()->create(['role' => 'teaching_assistant']);
 
-        foreach ([$mhsTa, $mhsNonTa, $dosen, $baak, $ta] as $unauthorizedUser) {
+        foreach ([$mhsTa, $dosen, $baak, $ta] as $unauthorizedUser) {
             $this->actingAs($unauthorizedUser)->get(route('koordinator.batch-ta.index'))->assertForbidden();
             $this->actingAs($unauthorizedUser)->get(route('koordinator.batch-ta.create'))->assertForbidden();
             $this->actingAs($unauthorizedUser)->post(route('koordinator.batch-ta.store'), [

@@ -25,11 +25,6 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
 
-        // Mahasiswa Non-TA langsung diarahkan ke Pustaka Arsip
-        if ($user->isMahasiswaNonTa()) {
-            return redirect()->route('arsip.index');
-        }
-
         // 1. Context data for Mahasiswa
         $mahasiswaProfile = null;
         $tugasAkhir = null;

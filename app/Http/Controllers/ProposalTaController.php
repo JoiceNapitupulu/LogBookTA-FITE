@@ -24,7 +24,6 @@ class ProposalTaController extends Controller
         // 1. Validasi hak akses mahasiswa TA.
         if (
             ! $user->isMahasiswa()
-            || $user->isMahasiswaNonTa()
             || ! ($user->mahasiswaProfile?->is_ta ?? false)
         ) {
             abort(403, 'Hanya mahasiswa TA aktif yang dapat mengajukan Proposal Topik.');

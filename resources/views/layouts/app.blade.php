@@ -317,14 +317,6 @@
                   </div>
                 </button>
 
-                <button @click="$store.app.setRole('mahasiswa_non_ta')" class="w-full text-left p-2 rounded hover:bg-[#F5F5F5] transition-colors flex items-start gap-2">
-                  <span class="w-2 h-2 rounded-full mt-1 shrink-0" :class="$store.app.currentRole === 'mahasiswa_non_ta' ? 'bg-[#0A0A0B]' : 'bg-[#CCCCCC]'"></span>
-                  <div>
-                    <p class="font-semibold text-[#0A0A0B]">2. Mahasiswa Non-TA</p>
-                    <p class="text-[10px] text-[#5D5D5F]">Read-only pustaka arsip TA terdahulu & info umum</p>
-                  </div>
-                </button>
-
                 <button @click="$store.app.setRole('dosen')" class="w-full text-left p-2 rounded hover:bg-[#F5F5F5] transition-colors flex items-start gap-2">
                   <span class="w-2 h-2 rounded-full mt-1 shrink-0" :class="$store.app.currentRole === 'dosen' ? 'bg-[#0A0A0B]' : 'bg-[#CCCCCC]'"></span>
                   <div>

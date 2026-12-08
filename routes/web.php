@@ -30,21 +30,20 @@ Route::get('/demo-login/{role}', [AuthController::class, 'demoLogin'])->name('de
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    // Dashboard (Boleh diakses semua role termasuk Mahasiswa Non-TA)
+    // Dashboard (Boleh diakses semua role)
     Route::get('/', [DashboardController::class, 'index'])->name('workspace');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Pustaka Arsip Tugas Akhir FITE (Boleh diakses semua role termasuk Mahasiswa Non-TA)
+    // Pustaka Arsip Tugas Akhir FITE (Boleh diakses semua role)
     Route::get('/arsip', [ArsipController::class, 'index'])->name('arsip.index');
     Route::post('/arsip', [ArsipController::class, 'store'])->name('arsip.store');
 
-    Route::middleware('ensure.mahasiswa.ta')->group(function () {
-        Route::get('/batch/{batchTa}/enroll', [BatchEnrollmentController::class, 'show'])->name('batch.enroll.form');
-        Route::post('/batch/{batchTa}/enroll', [BatchEnrollmentController::class, 'store'])->name('batch.enroll');
-    });
+    // Pendaftaran Ruang TA
+    Route::get('/batch/{batchTa}/enroll', [BatchEnrollmentController::class, 'show'])->name('batch.enroll.form');
+    Route::post('/batch/{batchTa}/enroll', [BatchEnrollmentController::class, 'store'])->name('batch.enroll');
 
-    // Route yang TIDAK BOLEH diakses Mahasiswa Non-TA
-    Route::middleware('ensure.mahasiswa.ta')->group(function () {
+    // Modul pelaksanaan TA
+    Route::group([], function () {
         // Logbook Aktivitas & Progres
         Route::get('/logbook', [LogbookController::class, 'index'])->name('logbook.index');
         Route::post('/logbook', [LogbookController::class, 'store'])->name('logbook.store');

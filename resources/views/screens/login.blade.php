@@ -74,10 +74,6 @@
             <p class="text-xs font-semibold text-[#0A0A0B]">1. Mahasiswa TA</p>
             <p class="text-[10px] text-[#5D5D5F] truncate">Samuel Siahaan (11S21004)</p>
           </button>
-          <button @click="$store.app.setRole('mahasiswa_non_ta')" class="p-2 rounded border border-[#E0E0E0] hover:bg-[#F5F5F5] transition-colors text-left">
-            <p class="text-xs font-semibold text-[#0A0A0B]">2. Mhs Non-TA</p>
-            <p class="text-[10px] text-[#5D5D5F] truncate">Yosua Tambunan (11S22014)</p>
-          </button>
           <button @click="$store.app.setRole('dosen')" class="p-2 rounded border border-[#E0E0E0] hover:bg-[#F5F5F5] transition-colors text-left">
             <p class="text-xs font-semibold text-[#0A0A0B]">3. Dosen Pembimbing</p>
             <p class="text-[10px] text-[#5D5D5F] truncate">Dr. Johannes Harungguan</p>

@@ -15,12 +15,6 @@ class AuthController extends Controller
     public function login(): View|RedirectResponse
     {
         if (Auth::check()) {
-            $user = Auth::user();
-
-            if ($user->isMahasiswaNonTa()) {
-                return redirect()->route('arsip.index');
-            }
-
             return redirect()->route('dashboard');
         }
 
@@ -66,12 +60,6 @@ class AuthController extends Controller
 
             $authenticatedUser = Auth::user();
 
-            // Mahasiswa Non-TA langsung menuju Pustaka Arsip
-            if ($authenticatedUser->isMahasiswaNonTa()) {
-                return redirect()->route('arsip.index')
-                    ->with('success', 'Selamat datang di Pustaka Arsip Tugas Akhir.');
-            }
-
             return redirect()->intended(route('dashboard'))
                 ->with(
                     'success',
@@ -92,7 +80,6 @@ class AuthController extends Controller
         $emailMap = [
             'mahasiswa_ta' => 'mhs.ta@students.del.ac.id',
             'mahasiswa_topik' => 'mhs.topik@students.del.ac.id',
-            'mahasiswa_non_ta' => 'mhs.nonta@students.del.ac.id',
             'dosen' => 'dosen1@del.ac.id',
             'dosen2' => 'dosen2@del.ac.id',
             'dosen3' => 'dosen3@del.ac.id',
@@ -111,12 +98,6 @@ class AuthController extends Controller
         if ($user) {
             Auth::login($user);
             request()->session()->regenerate();
-
-            // Demo login Mahasiswa Non-TA langsung menuju Pustaka Arsip
-            if ($user->isMahasiswaNonTa()) {
-                return redirect()->route('arsip.index')
-                    ->with('success', 'Beralih peran ke: ' . $user->name . ' (MAHASISWA NON-TA)');
-            }
 
             return redirect()->route('dashboard')
                 ->with('success', 'Beralih peran ke: ' . $user->name . ' (' . strtoupper($user->role) . ')');

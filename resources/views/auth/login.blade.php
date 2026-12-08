@@ -81,7 +81,7 @@
           </div>
         </div>
 
-        <!-- Demo Accounts Collapsible Drawer for Testing (7 Roles) -->
+        <!-- Demo Accounts Collapsible Drawer for Testing (6 Roles) -->
         <div x-data="{ openDemo: false }" class="mt-8 pt-4 border-t border-[#F3F4F6]">
           <button @click="openDemo = !openDemo" type="button" class="w-full flex items-center justify-between text-[11px] font-mono-code text-gray-500 hover:text-black py-1">
             <span class="flex items-center gap-1.5 font-bold">
@@ -100,24 +100,20 @@
               <span class="font-bold text-black block">2. Mhs Cari Topik</span>
               <span class="text-gray-500 text-[10px] truncate block">Nia Silalahi</span>
             </a>
-            <a href="{{ route('demo.login', 'mahasiswa_non_ta') }}" class="p-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 transition-colors">
-              <span class="font-bold text-black block">3. Mhs Non-TA</span>
-              <span class="text-gray-500 text-[10px] truncate block">Yosua Tambunan</span>
-            </a>
             <a href="{{ route('demo.login', 'dosen') }}" class="p-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 transition-colors">
-              <span class="font-bold text-black block">4. Dosen (Koord)</span>
+              <span class="font-bold text-black block">3. Dosen (Koord)</span>
               <span class="text-gray-500 text-[10px] truncate block">Dr. Johannes H.</span>
             </a>
             <a href="{{ route('demo.login', 'dosen2') }}" class="p-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 transition-colors">
-              <span class="font-bold text-black block">5. Dosen 2</span>
+              <span class="font-bold text-black block">4. Dosen 2</span>
               <span class="text-gray-500 text-[10px] truncate block">Marlina V., M.Sc.</span>
             </a>
             <a href="{{ route('demo.login', 'ta') }}" class="p-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 transition-colors">
-              <span class="font-bold text-black block">6. Teaching Asst</span>
+              <span class="font-bold text-black block">5. Teaching Asst</span>
               <span class="text-gray-500 text-[10px] truncate block">Grace Panjaitan</span>
             </a>
             <a href="{{ route('demo.login', 'baak') }}" class="p-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 transition-colors">
-              <span class="font-bold text-black block">7. BAAK IT Del</span>
+              <span class="font-bold text-black block">6. BAAK IT Del</span>
               <span class="text-gray-500 text-[10px] truncate block">Staf BAAK</span>
             </a>
           </div>

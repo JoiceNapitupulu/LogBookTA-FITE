@@ -236,15 +236,10 @@ class PreTaShellTest extends TestCase
             ->assertNotFound();
     }
 
-    public function test_akses_detail_pre_ta_memblokir_non_ta_dosen_dan_mahasiswa_belum_accepted(): void
+    public function test_akses_detail_pre_ta_memblokir_dosen_dan_mahasiswa_belum_accepted(): void
     {
-        $nonTaStudent = $this->createStudent('11S26015', false);
         $unacceptedStudent = $this->createStudent('11S26016', true);
         $dosen = $this->createLecturer('0101010105');
-
-        $this->actingAs($nonTaStudent)
-            ->get(route('pre-ta.show', 'sempro'))
-            ->assertRedirect(route('dashboard'));
 
         $this->actingAs($unacceptedStudent)
             ->get(route('pre-ta.show', 'sempro'))

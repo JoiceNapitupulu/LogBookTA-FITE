@@ -26,27 +26,6 @@ class DatabaseSeeder extends Seeder
     {
         $defaultPassword = Hash::make('password123');
 
-        // 1. Mahasiswa Non-TA
-        $userMhsNonTa = User::updateOrCreate(
-            ['email' => 'mhs.nonta@students.del.ac.id'],
-            [
-                'name' => 'Yosua Tambunan',
-                'password' => $defaultPassword,
-                'role' => 'mahasiswa',
-                'email_verified_at' => now(),
-            ]
-        );
-
-        $mhsNonTaProfile = MahasiswaProfile::updateOrCreate(
-            ['user_id' => $userMhsNonTa->id],
-            [
-                'nim' => '11S22014',
-                'prodi' => 'S1 Informatika',
-                'angkatan' => 2022,
-                'is_ta' => false,
-            ]
-        );
-
         // 2. Dosen Pembimbing 1 (Koordinator TA)
         $userDosen1 = User::updateOrCreate(
             ['email' => 'dosen1@del.ac.id'],
