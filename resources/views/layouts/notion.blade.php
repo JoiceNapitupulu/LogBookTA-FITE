@@ -191,7 +191,7 @@
     }
   </style>
 </head>
-<body class="antialiased overflow-x-hidden" x-data="{ sidebarOpen: true, notifDropdownOpen: false }">
+<body class="antialiased overflow-x-hidden" x-data="{ notifDropdownOpen: false }">
 
   <!-- Flash Toast Notifications (Bootstrap Style) -->
   @if (session('success'))
@@ -249,11 +249,10 @@
   <div class="d-flex h-100" style="height: 100vh; overflow: hidden;">
     
     <!-- ================================================================= -->
-    <!-- LEFT SIDEBAR ACADEMIC (Width 240px, bg #ffffff, border-end #e9ecef) -->
+    <!-- LEFT SIDEBAR ACADEMIC (bg #ffffff, border-end #e9ecef) -->
     <!-- ================================================================= -->
-    <aside :class="sidebarOpen ? 'w-60' : 'w-14'"
-           class="sidebar-academic d-flex flex-column justify-content-between transition-all shrink-0 z-3 select-none"
-           style="width: 240px; height: 100vh; min-height: 100vh; max-height: 100vh; transition: width 0.2s ease;">
+    <aside class="sidebar-academic d-flex flex-column justify-content-between shrink-0 z-3 select-none"
+           style="width: 240px; height: 100vh; min-height: 100vh; max-height: 100vh;">
       
       <!-- Top Section (flex-grow-1 pushes user profile strictly to the bottom) -->
       <div class="overflow-y-auto flex-grow-1">
@@ -262,25 +261,10 @@
         <div class="border-bottom px-3 py-2 d-flex align-items-center justify-content-between" style="height: 56px; border-color: #e9ecef !important;">
           <a href="{{ route('dashboard') }}" class="d-flex align-items-center gap-2 text-decoration-none min-w-0">
             <img src="{{ asset('images/logo-del.png') }}" alt="Logo Institut Teknologi Del" class="shrink-0 object-contain" style="width: 28px; height: 28px;">
-            <div x-show="sidebarOpen" style="min-width: 0;">
+            <div style="min-width: 0;">
               <span class="d-block fw-bold text-dark lh-1 text-nowrap" style="font-size: 13px; letter-spacing: -0.2px;">TA FITE IT Del</span>
               <span class="d-block text-secondary lh-1 mt-1 text-nowrap" style="font-size: 10px;">Workspace Akademik</span>
             </div>
-          </a>
-
-          <button @click="sidebarOpen = !sidebarOpen" class="btn btn-sm btn-light p-1 text-secondary shrink-0" title="Sembunyikan / Tampilkan Sidebar">
-            <i class="bi bi-layout-sidebar"></i>
-          </button>
-        </div>
-
-        <!-- Pencarian Cepat Arsip -->
-        <div x-show="sidebarOpen" class="px-3 pt-3">
-          <a href="{{ route('arsip.index') }}" class="d-flex align-items-center justify-content-between px-2.5 py-1.5 text-secondary bg-light border rounded text-decoration-none" style="font-size: 11.5px;">
-            <div class="d-flex align-items-center gap-1.5">
-              <i class="bi bi-search text-secondary" style="font-size: 11px;"></i>
-              <span>Cari naskah arsip...</span>
-            </div>
-            <span class="badge bg-white text-secondary border font-monospace text-[9px] px-1 py-0.5">Katalog</span>
           </a>
         </div>
 
@@ -289,7 +273,7 @@
           
           <!-- Ringkasan -->
           <div class="mb-3">
-            <div x-show="sidebarOpen" class="px-2 mb-1 text-secondary text-uppercase fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">
+            <div class="px-2 mb-1 text-secondary text-uppercase fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">
               Ringkasan
             </div>
             <div class="d-flex flex-column gap-1">
@@ -297,7 +281,7 @@
                  class="nav-link-academic {{ request()->routeIs('dashboard') || request()->routeIs('workspace') ? 'active' : '' }}"
                  title="Dashboard">
                 <i class="bi bi-grid-1x2 text-center" style="width: 18px;"></i>
-                <span x-show="sidebarOpen" class="text-truncate">Dashboard</span>
+                <span class="text-truncate">Dashboard</span>
               </a>
             </div>
           </div>
@@ -305,7 +289,7 @@
           <!-- Pelaksanaan TA (Bimbingan & Seminar) -->
           @if (auth()->check() && !auth()->user()->isMahasiswaNonTa())
           <div class="mb-3">
-            <div x-show="sidebarOpen" class="px-2 mb-1 text-secondary text-uppercase fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">
+            <div class="px-2 mb-1 text-secondary text-uppercase fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">
               Pelaksanaan TA
             </div>
             <div class="d-flex flex-column gap-1">
@@ -315,7 +299,7 @@
                  class="nav-link-academic {{ request()->routeIs('topik.*') ? 'active' : '' }}"
                  title="Topik & Proposal Topik">
                 <i class="bi bi-lightbulb text-center" style="width: 18px;"></i>
-                <span x-show="sidebarOpen" class="text-truncate">Topik &amp; Proposal Topik</span>
+                <span class="text-truncate">Topik &amp; Proposal Topik</span>
               </a>
               @endif
 
@@ -325,7 +309,7 @@
                  class="nav-link-academic {{ request()->routeIs('logbook.*') ? 'active' : '' }}"
                  title="Logbook Bimbingan">
                 <i class="bi bi-journal-text text-center" style="width: 18px;"></i>
-                <span x-show="sidebarOpen" class="text-truncate">Logbook Bimbingan</span>
+                <span class="text-truncate">Logbook Bimbingan</span>
               </a>
 
               <!-- Janji Bimbingan -->
@@ -333,7 +317,7 @@
                  class="nav-link-academic {{ request()->routeIs('bimbingan.*') ? 'active' : '' }}"
                  title="Janji Bimbingan">
                 <i class="bi bi-calendar-check text-center" style="width: 18px;"></i>
-                <span x-show="sidebarOpen" class="text-truncate">Janji Bimbingan</span>
+                <span class="text-truncate">Janji Bimbingan</span>
               </a>
               @endif
 
@@ -342,7 +326,7 @@
                  class="nav-link-academic {{ request()->routeIs('ujian.*') ? 'active' : '' }}"
                  title="Seminar & Ujian TA">
                 <i class="bi bi-mortarboard text-center" style="width: 18px;"></i>
-                <span x-show="sidebarOpen" class="text-truncate">Seminar &amp; Ujian TA</span>
+                <span class="text-truncate">Seminar &amp; Ujian TA</span>
               </a>
             </div>
           </div>
@@ -351,7 +335,7 @@
           <!-- Kelola Koordinator TA (Khusus Koordinator TA) -->
           @if (auth()->check() && auth()->user()->isKoordinator())
           <div class="mb-3">
-            <div x-show="sidebarOpen" class="px-2 mb-1 text-secondary text-uppercase fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">
+            <div class="px-2 mb-1 text-secondary text-uppercase fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">
               Kelola Koordinator TA
             </div>
             <div class="d-flex flex-column gap-1">
@@ -360,25 +344,25 @@
                  class="nav-link-academic {{ request()->routeIs('koordinator.batch-ta.*') ? 'active' : '' }}"
                  title="Ruang & Periode TA">
                 <i class="bi bi-collection text-center" style="width: 18px;"></i>
-                <span x-show="sidebarOpen" class="text-truncate">Ruang &amp; Periode TA</span>
+                <span class="text-truncate">Ruang &amp; Periode TA</span>
               </a>
               <a href="{{ route('topik.index') }}" 
                  class="nav-link-academic {{ request()->routeIs('topik.*') && !request()->routeIs('koordinator.rekap*') ? 'active' : '' }}"
                  title="Kelola Topik & Dospem">
                 <i class="bi bi-lightbulb text-center" style="width: 18px;"></i>
-                <span x-show="sidebarOpen" class="text-truncate">Kelola Topik &amp; Dospem</span>
+                <span class="text-truncate">Kelola Topik &amp; Dospem</span>
               </a>
               <a href="{{ route('koordinator.index') }}" 
                  class="nav-link-academic {{ request()->routeIs('koordinator.index') ? 'active' : '' }}"
                  title="Monitoring Kelompok TA">
                 <i class="bi bi-diagram-3 text-center" style="width: 18px;"></i>
-                <span x-show="sidebarOpen" class="text-truncate">Monitoring Kelompok TA</span>
+                <span class="text-truncate">Monitoring Kelompok TA</span>
               </a>
               <a href="{{ route('koordinator.rekap-proposal') }}" 
                  class="nav-link-academic {{ request()->routeIs('koordinator.rekap-proposal') ? 'active' : '' }}"
                  title="Rekap Proposal Topik">
                 <i class="bi bi-file-earmark-check text-center" style="width: 18px;"></i>
-                <span x-show="sidebarOpen" class="text-truncate">Rekap Proposal Topik</span>
+                <span class="text-truncate">Rekap Proposal Topik</span>
               </a>
             </div>
           </div>
@@ -386,7 +370,7 @@
 
           <!-- Referensi & Arsip -->
           <div>
-            <div x-show="sidebarOpen" class="px-2 mb-1 text-secondary text-uppercase fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">
+            <div class="px-2 mb-1 text-secondary text-uppercase fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">
               Referensi
             </div>
             <div class="d-flex flex-column gap-1">
@@ -395,7 +379,7 @@
                  class="nav-link-academic {{ request()->routeIs('arsip.*') ? 'active' : '' }}"
                  title="Pustaka Arsip TA">
                 <i class="bi bi-archive text-center" style="width: 18px;"></i>
-                <span x-show="sidebarOpen" class="text-truncate">Pustaka Arsip TA</span>
+                <span class="text-truncate">Pustaka Arsip TA</span>
               </a>
             </div>
           </div>
@@ -405,11 +389,8 @@
 
       <!-- Sidebar Footer (System Version / Info) -->
       <div class="p-2.5 border-top text-center mt-auto shrink-0 bg-light" style="border-color: #e9ecef !important;">
-        <span x-show="sidebarOpen" class="text-secondary small d-block" style="font-size: 11px;">
+        <span class="text-secondary small d-block" style="font-size: 11px;">
           LogBookTA · FITE IT Del
-        </span>
-        <span x-show="!sidebarOpen" class="text-secondary small d-block" style="font-size: 9px;">
-          TA
         </span>
       </div>
 
