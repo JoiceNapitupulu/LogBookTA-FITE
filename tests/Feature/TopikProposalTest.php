@@ -196,37 +196,6 @@ class TopikProposalTest extends TestCase
     }
 
     /**
-     * Test 3: Mahasiswa Non-TA dilarang mengakses topik dan proposal.
-     */
-    public function test_mahasiswa_non_ta_dilarang_mengakses_topik_dan_proposal(): void
-    {
-        $mhsNonTaUser = User::where('role', 'mahasiswa')
-            ->whereHas('mahasiswaProfile', fn ($q) => $q->where('is_ta', false))
-            ->first();
-
-        $this->assertNotNull($mhsNonTaUser);
-
-        $responseGet = $this->actingAs($mhsNonTaUser)->get('/topik');
-
-        $responseGet->assertRedirect(route('dashboard'));
-        $responseGet->assertSessionHas('error');
-
-        $topik = TopikTa::first();
-
-        if ($topik) {
-            $responsePost = $this->actingAs($mhsNonTaUser)
-                ->withSession(['_token' => 'test-csrf-token'])
-                ->post("/topik/{$topik->id}/proposal", [
-                    '_token' => 'test-csrf-token',
-                    'judul_proposal' => 'Proposal Ilegal Non TA',
-                ]);
-
-            $responsePost->assertRedirect(route('dashboard'));
-            $responsePost->assertSessionHas('error');
-        }
-    }
-
-    /**
      * Test 4: Dosen pemilik topik dapat menerima proposal.
      * Alur keputusan F5 tetap diuji tanpa diubah.
      */

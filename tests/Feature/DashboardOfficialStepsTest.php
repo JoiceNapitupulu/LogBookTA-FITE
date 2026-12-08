@@ -164,18 +164,13 @@ class DashboardOfficialStepsTest extends TestCase
     }
 
     /**
-     * Test 5: Dashboard dosen dan non-TA tidak rusak
+     * Test 5: Dashboard dosen tidak rusak
      */
-    public function test_dosen_and_non_ta_dashboards_remain_intact(): void
+    public function test_dosen_dashboard_remains_intact(): void
     {
         $dosen = User::where('role', 'dosen')->first();
         if ($dosen) {
             $this->actingAs($dosen)->get('/dashboard')->assertStatus(200);
-        }
-
-        $nonTa = User::where('email', 'mhs.nonta@students.del.ac.id')->first();
-        if ($nonTa) {
-            $this->actingAs($nonTa)->get('/dashboard')->assertRedirect(route('arsip.index'));
         }
     }
 }

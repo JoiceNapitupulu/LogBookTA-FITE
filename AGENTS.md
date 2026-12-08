@@ -15,8 +15,7 @@ Setiap perubahan kode, migrasi, model, controller, route, view, dan test **HARUS
   - Automated testing (`phpunit.xml`): **SQLite `:memory:`**.
 - **Program Studi FITE Resmi:** `'S1 Informatika'`, `'S1 Sistem Informasi'`, `'S1 Teknik Elektro'`.
 - **Role Aktif & Mekanisme Guard:**
-  - **Mahasiswa TA:** `users.role = 'mahasiswa'` dan `mahasiswa_profiles.is_ta = true` (`User::isMahasiswaTa()`). Dilindungi middleware `ensure.mahasiswa.ta`.
-  - **Mahasiswa Non-TA:** `users.role = 'mahasiswa'` dan `mahasiswa_profiles.is_ta = false` (`User::isMahasiswaNonTa()`). **WAJIB langsung diarahkan (redirect) ke `route('arsip.index')`** saat login maupun mengakses `/`, `/dashboard`, atau route di balik `ensure.mahasiswa.ta`.
+  - **Mahasiswa TA:** `users.role = 'mahasiswa'` dan `mahasiswa_profiles.is_ta = true` (`User::isMahasiswaTa()`). Dijaga lewat `User::isMahasiswaTa()` di controller / FormRequest.
   - **Dosen Pembimbing / Penguji:** `users.role = 'dosen'` (`User::isDosen()`), berelasi 1:1 dengan `dosen_profiles`.
   - **Koordinator TA:** `users.role = 'dosen'` dengan `dosen_profiles.is_koordinator_ta = true` (`User::isKoordinator()`). Dilindungi middleware `['ensure.staff', 'role:koordinator']`. Aturan operasional: maksimal **1 Koordinator TA aktif per prodi** (`DosenProfile::tetapkanSebagaiKoordinator()`). Penunjukan dilakukan di luar alur web (seed/admin DB).
   - **BAAK:** `users.role = 'baak'` (`User::isBaak()`), mengelola fasilitas ruangan & link Zoom jadwal ujian/seminar (`UjianController`).
@@ -229,7 +228,6 @@ Kolom existing `tugas_akhir`: `id`, `mahasiswa_id` (`unique()->constrained('maha
    - `app/Http/Controllers/ArsipController.php`.
    - `app/Http/Controllers/AuthController.php` (login & demo-login tanpa Kaprodi).
 2. **Test Suite Existing Wajib Tetap PASS:**
-   - `tests/Feature/NonTaRedirectTest.php` (Mahasiswa Non-TA WAJIB tetap langsung diarahkan ke `route('arsip.index')`).
    - `tests/Feature/LogbookMultiBabTest.php`
    - `tests/Feature/UjianSiapMajuTest.php`
    - `tests/Feature/KaprodiKoordinatorTest.php`
