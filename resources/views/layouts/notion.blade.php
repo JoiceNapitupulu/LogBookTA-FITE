@@ -303,7 +303,7 @@
           </div>
 
           <!-- Pelaksanaan TA (Bimbingan & Seminar) -->
-          @if (auth()->check() && !auth()->user()->isMahasiswaNonTa())
+          @if (auth()->check())
           <div class="mb-3">
             <div x-show="sidebarOpen" class="px-2 mb-1 text-secondary text-uppercase fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">
               Pelaksanaan TA

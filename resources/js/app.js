@@ -3,7 +3,7 @@ import Alpine from 'alpinejs';
 window.Alpine = Alpine;
 
 Alpine.store('app', {
-  currentRole: 'mahasiswa_ta', // mahasiswa_non_ta, mahasiswa_ta, dosen, koordinator, ta, baak
+  currentRole: 'mahasiswa_ta', // mahasiswa_ta, dosen, koordinator, ta, baak
   currentScreen: 'mahasiswa_dashboard', // login, mahasiswa_dashboard, dosen_workspace, janji_bimbingan, ujian_ta, pustaka_ta, panel_eksekutif
   sidebarCollapsed: false,
   notificationOpen: false,
@@ -30,10 +30,7 @@ Alpine.store('app', {
     this.roleDropdownOpen = false;
 
     // Automatic smart screen redirection based on role
-    if (role === 'mahasiswa_non_ta') {
-      this.currentScreen = 'pustaka_ta';
-      this.showToast('Beralih ke Role: Mahasiswa Non-TA (Akses Pustaka Arsip Read-only)');
-    } else if (role === 'mahasiswa_ta') {
+    if (role === 'mahasiswa_ta') {
       this.currentScreen = 'mahasiswa_dashboard';
       this.showToast('Beralih ke Role: Mahasiswa TA (Akses Penuh Logbook & Progres)');
     } else if (role === 'dosen') {
@@ -54,7 +51,6 @@ Alpine.store('app', {
   getRoleLabel(role = null) {
     const r = role || this.currentRole;
     const labels = {
-      mahasiswa_non_ta: 'Mahasiswa Non-TA',
       mahasiswa_ta: 'Mahasiswa TA',
       dosen: 'Dosen Pembimbing',
       koordinator: 'Koordinator TA',
@@ -66,7 +62,6 @@ Alpine.store('app', {
 
   getUserName() {
     const names = {
-      mahasiswa_non_ta: 'Yosua Tambunan (11S22014)',
       mahasiswa_ta: 'Samuel Siahaan (11S21004)',
       dosen: 'Dr. Johannes Harungguan, S.T., M.T.',
       koordinator: 'Marlina Valentina, S.Kom., M.Sc.',
@@ -77,7 +72,7 @@ Alpine.store('app', {
   },
 
   getUserProdi() {
-    if (this.currentRole === 'mahasiswa_ta' || this.currentRole === 'mahasiswa_non_ta') {
+    if (this.currentRole === 'mahasiswa_ta') {
       return 'S1 Informatika - Angkatan 2021';
     }
     return 'Fakultas Informatika & Teknik Elektro (FITE)';
