@@ -230,7 +230,7 @@
     <div class="modal-dialog modal-dialog-centered w-100 p-3" style="max-width: 520px;" @click.away="openModal = false">
       <div class="modal-content bg-white border-0 shadow-lg rounded-3">
         
-        <div class="modal-header border-bottom py-3">
+        <div class="modal-header border-bottom py-3 px-4">
           <h2 class="modal-title h5 fw-bold text-dark mb-0">Ajukan Janji Bimbingan</h2>
           <button type="button" class="btn-close" @click="openModal = false"></button>
         </div>
@@ -298,7 +298,7 @@
 
           </div>
 
-          <div class="modal-footer border-top py-2.5">
+          <div class="modal-footer border-top py-2 px-4 d-flex justify-content-end gap-2">
             <button type="button" @click="openModal = false" class="btn btn-outline-secondary btn-sm">Batal</button>
             <button type="submit" class="btn btn-primary btn-sm">Kirim Pengajuan</button>
           </div>
