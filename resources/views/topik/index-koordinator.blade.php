@@ -11,29 +11,29 @@
 }">
 
   <!-- Header Halaman & Aksi -->
-  <div class="d-flex flex-column flex-md-row md:align-items-center justify-content-between gap-3 pb-3 border-bottom">
+  <div class="d-flex flex-column flex-xxl-row align-items-xxl-center justify-content-between gap-3 pb-3 border-bottom">
     <div>
       <h1 class="h4 fw-bold text-dark mb-1">Pengelolaan Topik & Rekapitulasi Proposal Tugas Akhir</h1>
       <p class="text-secondary small mb-0">Wewenang Koordinator TA: mempublikasikan topik blind ke mahasiswa, mengelola batas Tahap 1, dan merekap kelolosan bimbingan.</p>
     </div>
 
-    <div class="d-flex flex-wrap align-items-center gap-2">
+    <div class="d-flex flex-column flex-sm-row flex-wrap flex-xxl-nowrap flex-xxl-shrink-0 align-items-stretch align-items-sm-center justify-content-between gap-2 flex-grow-1">
       <!-- Tab Selector -->
-      <div class="d-flex align-items-center gap-1 bg-white p-1 rounded border shadow-xs">
+      <div class="d-flex flex-column flex-sm-row flex-wrap flex-xxl-nowrap align-items-stretch align-items-sm-center gap-1 bg-white p-1 rounded border shadow-xs">
         <button type="button"
                 @click="activeTab = 'kelola-topik'"
                 :class="activeTab === 'kelola-topik' ? 'btn-dark' : 'btn-light text-secondary border-0'"
-                class="btn btn-sm d-inline-flex align-items-center gap-1.5 py-1 px-3">
+                class="btn btn-sm d-inline-flex align-items-center gap-1.5 py-1 px-3 text-break">
           <i class="bi bi-grid-3x3-gap"></i>
-          <span>Kelola Publikasi Topik</span>
+          <span class="text-break">Kelola Publikasi Topik</span>
         </button>
 
         <button type="button"
                 @click="activeTab = 'rekap-lolos'"
                 :class="activeTab === 'rekap-lolos' ? 'btn-dark' : 'btn-light text-secondary border-0'"
-                class="btn btn-sm d-inline-flex align-items-center gap-1.5 py-1 px-3 position-relative">
+                class="btn btn-sm d-inline-flex align-items-center gap-1.5 py-1 px-3 position-relative text-break">
           <i class="bi bi-file-earmark-check"></i>
-          <span>Rekap Proposal Lolos</span>
+          <span class="text-break">Rekap Proposal Lolos</span>
 
           @if ($rekapLolos->isNotEmpty())
             <span class="badge bg-success rounded-pill ms-1">{{ $rekapLolos->count() }}</span>
@@ -44,9 +44,9 @@
       <!-- Tombol Tambah Topik -->
       <button type="button"
               @click="createTopikModal = true"
-              class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1.5 shadow-xs">
+              class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1.5 shadow-xs ms-sm-auto text-break">
         <i class="bi bi-plus-lg"></i>
-        <span>Tambah Topik Dosen</span>
+        <span class="text-break">Tambah Topik Dosen</span>
       </button>
     </div>
   </div>
@@ -130,7 +130,7 @@
   <!-- ================================================================= -->
   <!-- TAB 1: KELOLA PUBLIKASI TOPIK -->
   <!-- ================================================================= -->
-  <div x-show="activeTab === 'kelola-topik'" class="d-flex flex-column gap-3">
+  <div x-show="activeTab === 'kelola-topik'" x-cloak>
 
     <div class="card shadow-sm border-light-subtle">
 
@@ -307,7 +307,7 @@
   <!-- ================================================================= -->
   <!-- TAB 2: REKAPITULASI PROPOSAL LOLOS -->
   <!-- ================================================================= -->
-  <div x-show="activeTab === 'rekap-lolos'" class="d-flex flex-column gap-3">
+  <div x-show="activeTab === 'rekap-lolos'" x-cloak>
 
     <div class="card shadow-sm border-light-subtle">
 
