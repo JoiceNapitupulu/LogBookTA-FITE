@@ -39,7 +39,19 @@
   <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 pb-3 border-bottom">
     <div>
       <h1 class="h4 fw-bold text-dark mb-1">Alur Pendaftaran & Manajemen Seminar TA</h1>
-      <p class="text-secondary small mb-0">Kolaborasi terintegrasi: Mahasiswa TA (Form Siap Maju) &rarr; Dosen Pembimbing (Persetujuan Form) &amp; Koordinator TA (Verifikasi Berkas) &rarr; BAAK (Jadwal, Penguji & Fasilitas Ruangan).</p>
+      <p class="text-secondary small mb-0">
+        @if (auth()->user()->isMahasiswa())
+          Daftarkan ujian Tugas Akhir dan pantau status persetujuan serta kelengkapan berkas.
+        @elseif (auth()->user()->isKoordinator())
+          Verifikasi kelengkapan berkas pendaftaran ujian Tugas Akhir mahasiswa.
+        @elseif (auth()->user()->isDosen())
+          Kelola persetujuan Form Siap Maju mahasiswa bimbingan serta pantau proses penjadwalan seminar dan ujian Tugas Akhir.
+        @elseif (auth()->user()->isBaak())
+          Atur jadwal ujian, dosen penguji, dan fasilitas pelaksanaan Tugas Akhir.
+        @else
+          Pantau jadwal dan status pelaksanaan seminar serta ujian Tugas Akhir.
+        @endif
+      </p>
     </div>
 
     <!-- Tab Switcher ala Bootstrap Nav Pills -->
