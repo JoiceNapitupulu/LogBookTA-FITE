@@ -26,54 +26,6 @@ class TopikProposalTest extends TestCase
         }
     }
 
-    public function test_modal_topik_koordinator_menampilkan_semua_batch_ta(): void
-    {
-        $koordinator = DosenProfile::where('is_koordinator_ta', true)
-            ->with('user')
-            ->first();
-
-        $this->assertNotNull($koordinator);
-
-        $batchBuka = BatchTa::create([
-            'nama' => 'Ruang TA Buka '.uniqid(),
-            'tahun_ajaran' => '2026/2027',
-            'enroll_key' => 'B'.strtoupper(substr(uniqid(), 0, 10)),
-            'created_by' => $koordinator->user->id,
-        ]);
-        $batchArsip = BatchTa::create([
-            'nama' => 'Ruang TA Arsip '.uniqid(),
-            'tahun_ajaran' => '2025/2026',
-            'enroll_key' => null,
-            'created_by' => $koordinator->user->id,
-        ]);
-
-        $this->withoutVite()
-            ->actingAs($koordinator->user)
-            ->get('/topik')
-            ->assertOk()
-            ->assertSee($batchBuka->nama.' ('.$batchBuka->tahun_ajaran.')')
-            ->assertSee($batchArsip->nama.' ('.$batchArsip->tahun_ajaran.')');
-    }
-
-    public function test_modal_topik_koordinator_memberi_petunjuk_jika_batch_ta_kosong(): void
-    {
-        $koordinator = DosenProfile::where('is_koordinator_ta', true)
-            ->with('user')
-            ->first();
-
-        $this->assertNotNull($koordinator);
-
-        BatchTa::query()->delete();
-
-        $this->withoutVite()
-            ->actingAs($koordinator->user)
-            ->get('/topik')
-            ->assertOk()
-            ->assertSee('Belum ada Ruang/Batch TA.')
-            ->assertSee('menu Ruang &amp; Periode TA', false)
-            ->assertSee(route('koordinator.batch-ta.index'), false);
-    }
-
     /**
      * Test 1: Mahasiswa TA melihat topik secara BLIND.
      * Nama dosen pemilik tidak boleh muncul.

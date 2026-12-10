@@ -425,14 +425,13 @@
   <div x-show="createTopikModal" x-cloak class="modal-backdrop-custom">
 
     <div class="modal-dialog modal-dialog-centered w-100 mx-3"
-         style="max-width: 540px; max-height: 90vh;"
+         style="max-width: 540px;"
          @click.away="createTopikModal = false">
 
-      <div class="modal-content bg-white shadow-lg border-0 rounded-3 d-flex flex-column"
-           style="max-height: 90vh;">
+      <div class="modal-content bg-white shadow-lg border-0 rounded-3">
 
-        <div class="modal-header border-bottom py-3 px-4 align-items-start gap-3 flex-shrink-0">
-          <div class="flex-grow-1 pe-2">
+        <div class="modal-header border-bottom py-3 px-4">
+          <div>
             <h5 class="modal-title fs-6 fw-bold text-dark mb-0">
               Tambah Topik Tugas Akhir
             </h5>
@@ -443,15 +442,13 @@
           </div>
 
           <button type="button"
-                  class="btn-close flex-shrink-0 mt-1"
+                  class="btn-close"
                   @click="createTopikModal = false">
           </button>
         </div>
 
         <form action="{{ route('topik.store') }}"
               method="POST"
-              class="d-flex flex-column"
-              style="min-height: 0; flex: 1 1 auto;"
               x-data="{
                 selectedDosens: @js(collect(old('dosen_ids', []))->map(fn ($id) => (string) $id)->values()->all()),
                 searchDosen: '',
@@ -475,8 +472,8 @@
               @submit="submitCheck($event)">
           @csrf
 
-          <div class="modal-body p-4 d-flex flex-column gap-3 flex-grow-1"
-               style="font-size: 0.8125rem; min-height: 0; overflow-y: auto;">
+          <div class="modal-body p-4 d-flex flex-column gap-3"
+               style="font-size: 0.8125rem; max-height: 75vh; overflow-y: auto;">
 
             <!-- Batch TA -->
             <div>
@@ -486,11 +483,10 @@
 
               <select name="batch_ta_id"
                       required
-                      @disabled($batchList->isEmpty())
                       class="form-select form-select-sm">
 
                 <option value="" disabled selected>
-                  {{ $batchList->isEmpty() ? 'Belum ada Ruang TA tersedia' : '-- Pilih Batch TA --' }}
+                  -- Pilih Batch TA --
                 </option>
 
                 @foreach ($batchList as $batch)
@@ -500,15 +496,6 @@
                 @endforeach
 
               </select>
-
-              @if ($batchList->isEmpty())
-                <div class="alert alert-warning py-2 px-3 small mt-2 mb-0">
-                  Belum ada Ruang/Batch TA. Buat Ruang TA terlebih dahulu melalui
-                  <a href="{{ route('koordinator.batch-ta.index') }}" class="alert-link">
-                    menu Ruang &amp; Periode TA
-                  </a>.
-                </div>
-              @endif
             </div>
 
             <!-- Dosen Pembimbing (Checkbox Multi-Select dengan Urutan Klik) -->
@@ -636,7 +623,7 @@
 
           </div>
 
-          <div class="modal-footer border-top py-2 px-4 d-flex justify-content-end gap-2 flex-shrink-0">
+          <div class="modal-footer border-top py-2 px-4 d-flex justify-content-end gap-2">
 
             <button type="button"
                     @click="createTopikModal = false"
