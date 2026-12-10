@@ -313,9 +313,9 @@
     <div class="modal-dialog modal-dialog-centered w-100 p-3" style="max-width: 540px;" @click.away="completeModalOpen = false">
       <div class="modal-content bg-white border-0 shadow-lg rounded-3">
         
-        <div class="modal-header border-bottom py-3">
+        <div class="modal-header border-bottom py-3 px-4 gap-3">
           <h2 class="modal-title h5 fw-bold text-dark mb-0">Selesaikan Sesi Bimbingan</h2>
-          <button type="button" class="btn-close" @click="completeModalOpen = false"></button>
+          <button type="button" class="btn-close flex-shrink-0 ms-auto" @click="completeModalOpen = false"></button>
         </div>
 
         <template x-if="selectedJanji">
@@ -334,7 +334,7 @@
 
               <div class="mb-2">
                 <label class="form-label small fw-semibold text-dark">
-                  Catatan Hasil Bimbingan <span class="text-danger">* (Wajib diisi, minimal 10 karakter)</span>
+                  Catatan Hasil Bimbingan <span class="text-danger small fw-normal">* (Wajib diisi, minimal 10 karakter)</span>
                 </label>
                 <textarea name="catatan_hasil" rows="4" required minlength="10" maxlength="2000"
                           placeholder="Tuliskan evaluasi progres, arahan revisi, atau poin tindak lanjut untuk mahasiswa..."
@@ -343,7 +343,7 @@
               </div>
             </div>
 
-            <div class="modal-footer border-top py-2.5">
+            <div class="modal-footer border-top py-3 px-4 d-flex flex-wrap justify-content-end gap-2">
               <button type="button" @click="completeModalOpen = false" class="btn btn-outline-secondary btn-sm">Batal</button>
               <button type="submit" class="btn btn-success btn-sm d-inline-flex align-items-center gap-1.5">
                 <i class="bi bi-check2-circle"></i>
