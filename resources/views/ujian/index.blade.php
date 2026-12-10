@@ -23,6 +23,15 @@
   openSchedule(item) {
     this.selectedUjian = item;
     this.scheduleModalOpen = true;
+  },
+  goToRegistrationForm() {
+    this.activeTab = 'mahasiswa';
+    this.$nextTick(() => {
+      const registrationForm = document.getElementById('formulir-pendaftaran-ujian');
+      if (registrationForm) {
+        registrationForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
   }
 }">
 
@@ -36,7 +45,7 @@
     <!-- Tab Switcher ala Bootstrap Nav Pills -->
     <div class="nav nav-pills bg-light p-1 rounded border gap-1 flex-nowrap" style="font-size: 0.8125rem;">
       @if (auth()->user()->isMahasiswa())
-      <button @click="activeTab = 'mahasiswa'" :class="activeTab === 'mahasiswa' ? 'active bg-white text-dark shadow-sm fw-semibold' : 'text-secondary'" class="nav-link py-1.5 px-3 border-0 d-inline-flex align-items-center gap-1.5 text-nowrap">
+      <button @click="goToRegistrationForm()" :class="activeTab === 'mahasiswa' ? 'active bg-white text-dark shadow-sm fw-semibold' : 'text-secondary'" class="nav-link py-1.5 px-3 border-0 d-inline-flex align-items-center gap-1.5 text-nowrap">
         <i class="bi bi-send"></i>
         <span>Pendaftaran Ujian</span>
       </button>
@@ -260,7 +269,7 @@
 
     <!-- Formulir Pendaftaran Ujian Baru / Kirim Ulang -->
     @if ($myTugasAkhir)
-      <div class="card shadow-sm border-light-subtle">
+      <div id="formulir-pendaftaran-ujian" class="card shadow-sm border-light-subtle">
         <div class="card-header bg-white py-3">
           <h2 class="h6 fw-bold text-dark mb-0">
             @if ($formStage)
