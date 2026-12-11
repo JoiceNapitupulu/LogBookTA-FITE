@@ -9,14 +9,19 @@
   <!-- Header -->
   <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 pb-3 border-bottom">
     <div>
-      <h1 class="h4 fw-bold text-dark mb-1">Tolak Formal → Batch 2</h1>
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+        <h1 class="h4 fw-bold text-dark mb-0">Tolak Formal -> Batch 2</h1>
+        @if (isset($selectedBatch) && $selectedBatch)
+          <span class="badge bg-light text-dark border">Ruang: {{ $selectedBatch->nama }}</span>
+        @endif
+      </div>
       <p class="text-secondary small mb-0">
         Menandai TA attempt 1 gagal di fase formal. Riwayat Batch 1 tetap tersimpan; mahasiswa mengulang dari pilih topik.
       </p>
     </div>
-    <a href="{{ route('koordinator.index') }}" class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1.5">
+    <a href="{{ isset($selectedBatch) && $selectedBatch ? route('koordinator.batch-ta.monitoring.index', $selectedBatch) : route('koordinator.batch-ta.index') }}" class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1.5">
       <i class="bi bi-arrow-left"></i>
-      <span>Kembali ke Panel Koordinator</span>
+      <span>{{ isset($selectedBatch) && $selectedBatch ? 'Kembali ke Monitoring Ruang TA' : 'Kembali ke Ruang & Periode TA' }}</span>
     </a>
   </div>
 

@@ -20,6 +20,9 @@
               <i class="bi {{ $badge['icon'] }}"></i>
               <span>{{ $badge['label'] }}</span>
             </span>
+            <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">
+              {{ $enrolledCount ?? 0 }} Enrolled
+            </span>
             <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
               {{ $tugasAkhirList->count() }} Kelompok TA
             </span>
@@ -47,6 +50,10 @@
           <a href="{{ route('koordinator.batch-ta.topik.index', $batchTa) }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
             <i class="bi bi-lightbulb"></i>
             <span>Kelola Topik &amp; Dospem</span>
+          </a>
+          <a href="{{ route('koordinator.batch-ta.monitoring.index', $batchTa) }}" class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1.5">
+            <i class="bi bi-diagram-3"></i>
+            <span>Monitoring Kelompok TA</span>
           </a>
           <a href="{{ route('koordinator.batch-ta.edit', $batchTa) }}" class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1">
             <i class="bi bi-pencil"></i>
@@ -219,10 +226,16 @@
   <div class="card shadow-sm border-light-subtle bg-white">
     <div class="card-header bg-white py-3 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
       <div>
-        <h2 class="h6 fw-bold text-dark mb-0">Kelompok & Mahasiswa Tugas Akhir ({{ $batchTa->tahun_ajaran }})</h2>
+        <h2 class="h6 fw-bold text-dark mb-0">Kelompok &amp; Mahasiswa Tugas Akhir ({{ $batchTa->tahun_ajaran }})</h2>
         <p class="text-secondary small mb-0">Rekap seluruh kelompok mahasiswa TA, pembimbing, dan capaian bimbingan pada periode ini.</p>
       </div>
-      <span class="badge bg-light text-dark border">{{ $tugasAkhirList->count() }} Kelompok</span>
+      <div class="d-flex align-items-center gap-2 shrink-0">
+        <span class="badge bg-light text-dark border">{{ $tugasAkhirList->count() }} Kelompok</span>
+        <a href="{{ route('koordinator.batch-ta.monitoring.index', $batchTa) }}" class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1.5">
+          <i class="bi bi-diagram-3"></i>
+          <span>Monitoring Kelompok TA</span>
+        </a>
+      </div>
     </div>
 
     @if ($tugasAkhirList->isEmpty())
@@ -231,9 +244,13 @@
           <i class="bi bi-people text-secondary fs-5"></i>
         </div>
         <p class="fw-semibold text-dark small mb-1">Belum ada mahasiswa atau kelompok terdaftar</p>
-        <p class="text-secondary small mb-0">
+        <p class="text-secondary small mb-3">
           Kelompok mahasiswa yang enroll dan diterima pada periode {{ $batchTa->tahun_ajaran }} akan muncul secara otomatis di sini.
         </p>
+        <a href="{{ route('koordinator.batch-ta.monitoring.index', $batchTa) }}" class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1.5">
+          <i class="bi bi-diagram-3"></i>
+          <span>Monitoring Kelompok TA</span>
+        </a>
       </div>
     @else
       <div class="table-responsive">

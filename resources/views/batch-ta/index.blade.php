@@ -16,10 +16,6 @@
     </div>
 
     <div class="d-flex align-items-center gap-2 shrink-0">
-      <a href="{{ route('koordinator.index') }}" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1.5">
-        <i class="bi bi-arrow-left"></i>
-        <span>Panel Koordinator</span>
-      </a>
       <a href="{{ route('koordinator.batch-ta.create') }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
         <i class="bi bi-plus-lg"></i>
         <span>New TA</span>
@@ -110,6 +106,9 @@
                 </span>
                 <span class="badge bg-white text-secondary border">
                   {{ $batch->topik_ta_count ?? 0 }} Topik
+                </span>
+                <span class="badge bg-white text-secondary border">
+                  {{ $batch->enrollments_count ?? 0 }} Enrolled
                 </span>
               </div>
               <span class="badge {{ $badge['class'] }} d-inline-flex align-items-center gap-1">

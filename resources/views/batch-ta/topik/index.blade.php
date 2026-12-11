@@ -93,6 +93,12 @@
             <span>Kembali ke Ruang TA</span>
           </a>
 
+          <a href="{{ route('koordinator.batch-ta.monitoring.index', $batchTa) }}"
+             class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1.5">
+            <i class="bi bi-diagram-3"></i>
+            <span>Monitoring Kelompok TA</span>
+          </a>
+
           <button type="button"
                   @click="createModal = true"
                   class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">

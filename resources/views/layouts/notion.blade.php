@@ -346,12 +346,6 @@
                 <i class="bi bi-collection text-center" style="width: 18px;"></i>
                 <span class="text-truncate">Ruang &amp; Periode TA</span>
               </a>
-              <a href="{{ route('koordinator.index') }}" 
-                 class="nav-link-academic {{ request()->routeIs('koordinator.index') ? 'active' : '' }}"
-                 title="Monitoring Kelompok TA">
-                <i class="bi bi-diagram-3 text-center" style="width: 18px;"></i>
-                <span class="text-truncate">Monitoring Kelompok TA</span>
-              </a>
               <a href="{{ route('koordinator.rekap-proposal') }}" 
                  class="nav-link-academic {{ request()->routeIs('koordinator.rekap-proposal') ? 'active' : '' }}"
                  title="Rekap Proposal Topik">
