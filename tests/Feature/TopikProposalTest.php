@@ -26,7 +26,21 @@ class TopikProposalTest extends TestCase
         }
     }
 
-    public function test_modal_topik_koordinator_menampilkan_semua_batch_ta(): void
+    public function test_akses_koordinator_ke_topik_diarahkan_ke_ruang_periode_ta(): void
+    {
+        $koordinator = DosenProfile::where('is_koordinator_ta', true)
+            ->with('user')
+            ->first();
+
+        $this->assertNotNull($koordinator);
+
+        $this->actingAs($koordinator->user)
+            ->get('/topik')
+            ->assertRedirect(route('koordinator.batch-ta.index'))
+            ->assertSessionHas('info');
+    }
+
+    public function test_kelola_topik_per_ruang_ta_mengunci_konteks_batch_tanpa_dropdown_pilih_batch(): void
     {
         $koordinator = DosenProfile::where('is_koordinator_ta', true)
             ->with('user')
@@ -40,38 +54,13 @@ class TopikProposalTest extends TestCase
             'enroll_key' => 'B'.strtoupper(substr(uniqid(), 0, 10)),
             'created_by' => $koordinator->user->id,
         ]);
-        $batchArsip = BatchTa::create([
-            'nama' => 'Ruang TA Arsip '.uniqid(),
-            'tahun_ajaran' => '2025/2026',
-            'enroll_key' => null,
-            'created_by' => $koordinator->user->id,
-        ]);
 
         $this->withoutVite()
             ->actingAs($koordinator->user)
-            ->get('/topik')
+            ->get(route('koordinator.batch-ta.topik.index', $batchBuka))
             ->assertOk()
             ->assertSee($batchBuka->nama.' ('.$batchBuka->tahun_ajaran.')')
-            ->assertSee($batchArsip->nama.' ('.$batchArsip->tahun_ajaran.')');
-    }
-
-    public function test_modal_topik_koordinator_memberi_petunjuk_jika_batch_ta_kosong(): void
-    {
-        $koordinator = DosenProfile::where('is_koordinator_ta', true)
-            ->with('user')
-            ->first();
-
-        $this->assertNotNull($koordinator);
-
-        BatchTa::query()->delete();
-
-        $this->withoutVite()
-            ->actingAs($koordinator->user)
-            ->get('/topik')
-            ->assertOk()
-            ->assertSee('Belum ada Ruang/Batch TA.')
-            ->assertSee('menu Ruang &amp; Periode TA', false)
-            ->assertSee(route('koordinator.batch-ta.index'), false);
+            ->assertDontSee('-- Pilih Batch TA --');
     }
 
     /**
