@@ -8,6 +8,7 @@ use App\Models\BatchTa;
 use App\Models\ProposalTa;
 use App\Models\TopikTa;
 use App\Models\TugasAkhir;
+use App\Models\UjianTa;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -246,13 +247,18 @@ class BatchTaController extends Controller
                 ->get();
         }
 
+        $pendingUjianCount = UjianTa::menungguVerifikasi()
+            ->whereHas('tugasAkhir', fn ($q) => $q->aktif()->forBatch($batchTa))
+            ->count();
+
         return view('batch-ta.show', compact(
             'batchTa',
             'tugasAkhirList',
             'topikList',
             'enrolledCount',
             'enrolledStudents',
-            'enrolledSummary'
+            'enrolledSummary',
+            'pendingUjianCount'
         ));
     }
 
