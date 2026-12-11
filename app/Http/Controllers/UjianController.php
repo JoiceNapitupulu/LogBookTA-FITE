@@ -55,8 +55,9 @@ class UjianController extends Controller
             return view('ujian.index', compact('myUjian', 'myTugasAkhir', 'formStage'));
         }
 
-        // 2. Data khusus Staf (Teaching Assistant, Koordinator, BAAK, atau Dosen)
-        $query = UjianTa::with([
+        // 2. Data khusus Staf (Teaching Assistant, BAAK, atau Dosen — termasuk Dosen yg menjabat Koordinator TA)
+        $relations = [
+            'tugasAkhir.batchTa',
             'tugasAkhir.mahasiswa.user',
             'tugasAkhir.anggota.user',
             'tugasAkhir.pembimbing1.user',
@@ -64,42 +65,61 @@ class UjianController extends Controller
             'penguji1.user',
             'penguji2.user',
             'verifiedByTa',
-        ]);
+        ];
 
-        // Dosen Pembimbing biasa (bukan Koordinator/TA/BAAK) hanya boleh melihat ujian mahasiswa bimbingannya
-        if ($user->isDosen() && ! $user->isKoordinator()) {
+        $query = UjianTa::with($relations);
+        $pembimbingUjian = collect();
+
+        // Pada /ujian, semua Dosen (termasuk yang menjabat Koordinator TA) berfokus pada peran Dosen Pembimbing & Penguji
+        if ($user->isDosen()) {
             $dosenProfile = $user->dosenProfile;
             if ($dosenProfile) {
-                $query->whereHas('tugasAkhir', function ($q) use ($dosenProfile) {
-                    $q->where('dosen_pembimbing_1_id', $dosenProfile->id)
-                        ->orWhere('dosen_pembimbing_2_id', $dosenProfile->id);
+                $pembimbingUjian = UjianTa::with($relations)
+                    ->whereHas('tugasAkhir', function ($q) use ($dosenProfile) {
+                        $q->where('dosen_pembimbing_1_id', $dosenProfile->id)
+                            ->orWhere('dosen_pembimbing_2_id', $dosenProfile->id);
+                    })
+                    ->orderByRaw("CASE WHEN status_persetujuan_pembimbing = 'menunggu_verifikasi' THEN 0 ELSE 1 END")
+                    ->latest()
+                    ->paginate(20, ['*'], 'pembimbing_page')
+                    ->withQueryString();
+
+                $query->where(function ($outer) use ($dosenProfile) {
+                    $outer->whereHas('tugasAkhir', function ($q) use ($dosenProfile) {
+                        $q->where('dosen_pembimbing_1_id', $dosenProfile->id)
+                            ->orWhere('dosen_pembimbing_2_id', $dosenProfile->id);
+                    })
+                        ->orWhere('dosen_penguji_1_id', $dosenProfile->id)
+                        ->orWhere('dosen_penguji_2_id', $dosenProfile->id);
                 });
+
+                $query->orderByRaw("CASE WHEN status_persetujuan_pembimbing = 'menunggu_verifikasi' THEN 0 ELSE 1 END");
             } else {
                 $query->whereRaw('1 = 0');
             }
-        }
-
-        // Prioritas antrean operasional:
-        // - Koordinator: antrean berkas yang menunggu verifikasi pendaftaran
-        // - BAAK: antrean berkas lengkap yang belum lengkap tanggal/penguji/fasilitas ruangan
-        if ($user->isKoordinator()) {
-            $query->orderByRaw("CASE WHEN status_dokumen = 'menunggu_verifikasi' THEN 0 ELSE 1 END");
         } elseif ($user->isBaak()) {
             $query->where('status_dokumen', 'berkas_lengkap')
                 ->where('status_persetujuan_pembimbing', 'diizinkan');
             $query->orderByRaw("CASE WHEN status_dokumen = 'berkas_lengkap' AND (tanggal_ujian IS NULL OR dosen_penguji_1_id IS NULL OR dosen_penguji_2_id IS NULL OR ruangan IS NULL) THEN 0 ELSE 1 END");
         }
 
-        $allUjian = $query->latest()->paginate(20);
+        $allUjian = $query->latest()->paginate(20)->withQueryString();
 
-        // Active lecturers for examiner selection (BAAK, Koordinator)
-        $dosenList = ($user->isBaak() || $user->isKoordinator())
+        // Active lecturers for examiner selection (BAAK)
+        $dosenList = $user->isBaak()
             ? DosenProfile::with('user')->get()
             : collect();
 
         $currentDosenProfileId = $user->dosenProfile?->id;
 
-        return view('ujian.index', compact('myUjian', 'myTugasAkhir', 'allUjian', 'dosenList', 'currentDosenProfileId'));
+        return view('ujian.index', compact(
+            'myUjian',
+            'myTugasAkhir',
+            'allUjian',
+            'pembimbingUjian',
+            'dosenList',
+            'currentDosenProfileId'
+        ));
     }
 
     public function store(StoreUjianTaRequest $request): RedirectResponse
@@ -201,7 +221,7 @@ class UjianController extends Controller
     public function verifikasiDokumen(Request $request, UjianTa $ujian): RedirectResponse
     {
         $user = Auth::user();
-        $ujian->loadMissing('tugasAkhir');
+        $ujian->loadMissing('tugasAkhir.batchTa.creator');
 
         $isKoordinator = $user && $user->isKoordinator();
         $dosenProfileId = $user?->dosenProfile?->id;
@@ -217,32 +237,68 @@ class UjianController extends Controller
                 true
             );
 
-        if (! $isKoordinator && ! $isPembimbing) {
-            abort(403, 'Akses ditolak: Hanya Koordinator TA atau Dosen Pembimbing tim ini yang berwenang memproses verifikasi ujian.');
+        $batchTa = $ujian->tugasAkhir?->batchTa;
+        $actionRole = $request->input('action_role');
+
+        if ($actionRole === 'pembimbing') {
+            abort_unless(
+                $isPembimbing,
+                403,
+                'Akses ditolak: Hanya Dosen Pembimbing tim ini yang berwenang memproses Form Siap Maju.'
+            );
+            $processKoordinator = false;
+            $processPembimbing = true;
+        } elseif ($actionRole === 'koordinator') {
+            abort_unless(
+                $isKoordinator,
+                403,
+                'Akses ditolak: Hanya Koordinator TA yang berwenang memverifikasi kelengkapan berkas ujian.'
+            );
+            if ($batchTa !== null && ! $batchTa->isManagedBy($user)) {
+                abort(403, $batchTa->readOnlyMessage());
+            }
+            $processKoordinator = true;
+            $processPembimbing = false;
+        } else {
+            if (! $isKoordinator && ! $isPembimbing) {
+                abort(403, 'Akses ditolak: Hanya Koordinator TA atau Dosen Pembimbing tim ini yang berwenang memproses verifikasi ujian.');
+            }
+
+            if ($isKoordinator && $batchTa !== null && ! $batchTa->isManagedBy($user)) {
+                if (! $isPembimbing || ! $request->filled('status_persetujuan_pembimbing')) {
+                    abort(403, $batchTa->readOnlyMessage());
+                }
+                $processKoordinator = false;
+                $processPembimbing = true;
+            } else {
+                $processKoordinator = $isKoordinator;
+                $processPembimbing = $isPembimbing;
+            }
         }
 
         $rules = [];
-        if ($isKoordinator) {
+        if ($processKoordinator) {
             $rules['status_dokumen'] = ['required', 'in:berkas_lengkap,berkas_kurang'];
-            $rules['catatan_verifikasi_ta'] = ['nullable', 'string'];
+            $rules['catatan_verifikasi_ta'] = ['nullable', 'string', 'max:2000'];
         }
-        if ($isPembimbing) {
+        if ($processPembimbing) {
             $rules['status_persetujuan_pembimbing'] = ['required', 'in:diizinkan,tidak_diizinkan'];
-            $rules['catatan_persetujuan_pembimbing'] = ['nullable', 'required_if:status_persetujuan_pembimbing,tidak_diizinkan', 'string'];
+            $rules['catatan_persetujuan_pembimbing'] = ['nullable', 'required_if:status_persetujuan_pembimbing,tidak_diizinkan', 'string', 'max:2000'];
         }
 
         $request->validate($rules);
 
-        DB::transaction(function () use ($request, $ujian, $isKoordinator, $isPembimbing) {
+        DB::transaction(function () use ($request, $ujian, $processKoordinator, $processPembimbing) {
+            $locked = UjianTa::whereKey($ujian->id)->lockForUpdate()->firstOrFail();
             $updates = [];
 
-            if ($isKoordinator) {
+            if ($processKoordinator) {
                 $updates['status_dokumen'] = $request->status_dokumen;
                 $updates['catatan_verifikasi_ta'] = $request->catatan_verifikasi_ta;
                 $updates['verified_by_ta_id'] = Auth::id();
             }
 
-            if ($isPembimbing) {
+            if ($processPembimbing) {
                 $updates['status_persetujuan_pembimbing'] = $request->status_persetujuan_pembimbing;
                 $updates['catatan_persetujuan_pembimbing'] = $request->catatan_persetujuan_pembimbing;
                 $updates['pengajuan_ulang_setelah'] = $request->status_persetujuan_pembimbing === 'tidak_diizinkan'
@@ -250,12 +306,12 @@ class UjianController extends Controller
                     : null;
             }
 
-            $ujian->update($updates);
+            $locked->update($updates);
         });
 
-        if ($isPembimbing && $request->status_persetujuan_pembimbing === 'tidak_diizinkan') {
+        if ($processPembimbing && $request->status_persetujuan_pembimbing === 'tidak_diizinkan') {
             $msg = 'Form siap maju belum diizinkan. Mahasiswa dapat mengajukan ulang setelah jeda 1 minggu sesuai feedback pembimbing.';
-        } elseif ($isKoordinator) {
+        } elseif ($processKoordinator) {
             $msg = $request->status_dokumen === 'berkas_lengkap'
                 ? 'Dokumen dinyatakan LENGKAP & VALID oleh Koordinator TA!'
                 : 'Dokumen ditandai KURANG LENGKAP. Catatan revisi telah diteruskan ke mahasiswa.';
