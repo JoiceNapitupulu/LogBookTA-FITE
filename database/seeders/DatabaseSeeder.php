@@ -702,12 +702,12 @@ class DatabaseSeeder extends Seeder
         // =========================================================
         // 10. Ruang eCourse Tugas Akhir (TA 25/26 & TA 2026/2027)
         // =========================================================
-        BatchTa::firstOrCreate(
+        BatchTa::updateOrCreate(
             ['tahun_ajaran' => '2025/2026', 'nama' => 'TA 25/26'],
             [
                 'deskripsi' => 'Arsip pelaksanaan Tugas Akhir FITE Tahun Ajaran 2025/2026 beserta seluruh kelompok, pembimbing, dan topik periode sebelumnya.',
                 'enroll_key' => null,
-                'created_by' => $userDosen1->id,
+                'created_by' => $userDosen4->id,
             ]
         );
 
