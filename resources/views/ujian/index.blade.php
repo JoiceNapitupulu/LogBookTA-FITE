@@ -10,6 +10,7 @@
   selectedUjian: null,
   verifyModalOpen: false,
   scheduleModalOpen: false,
+  resultModalOpen: false,
   isPembimbingSelected() {
     const ta = this.selectedUjian?.tugas_akhir;
     if (!ta || !this.currentDosenId) return false;
@@ -23,6 +24,10 @@
   openSchedule(item) {
     this.selectedUjian = item;
     this.scheduleModalOpen = true;
+  },
+  openResult(item) {
+    this.selectedUjian = item;
+    this.resultModalOpen = true;
   },
   goToRegistrationForm() {
     this.activeTab = 'mahasiswa';
@@ -86,7 +91,7 @@
       <div class="d-flex align-items-start gap-2 small">
         <i class="bi bi-info-circle-fill text-primary fs-6 flex-shrink-0 mt-0.5"></i>
         <span class="text-secondary">
-          Halaman ini menampilkan pengajuan ujian mahasiswa bimbingan Anda (peran <strong class="text-dark">Dosen Pembimbing</strong>). Untuk verifikasi kelengkapan berkas sebagai <strong class="text-dark">Koordinator TA</strong>, buka menu <strong class="text-dark">Ruang &amp; Periode TA</strong>.
+          Gunakan tab <strong class="text-dark">Persetujuan Pembimbing</strong> untuk menyetujui Form Siap Maju bimbingan Anda, atau tab <strong class="text-dark">Monitoring Jadwal &amp; Status</strong> untuk menetapkan berita acara hasil ujian. Untuk verifikasi kelengkapan berkas, buka menu <strong class="text-dark">Ruang &amp; Periode TA</strong>.
         </span>
       </div>
       <a href="{{ route('koordinator.batch-ta.index') }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5 flex-shrink-0">
@@ -111,8 +116,14 @@
               <h2 class="h6 fw-bold text-dark mb-0">Status Pendaftaran Ujian Terkini</h2>
               <p class="text-secondary small mb-0">Jenis Ujian: <strong class="text-dark">{{ $myUjian->jenis_ujian_label }}</strong></p>
             </div>
-            <div>
-              @if ($myUjian->status_dokumen === 'berkas_lengkap')
+            <div class="d-flex flex-wrap gap-1 justify-content-end">
+              @if ($myUjian->status_ujian === 'lulus')
+                <span class="badge bg-success text-white">Hasil: LULUS</span>
+              @elseif ($myUjian->status_ujian === 'revisi')
+                <span class="badge bg-warning text-dark">Hasil: LULUS DENGAN REVISI</span>
+              @elseif ($myUjian->status_ujian === 'tidak_lulus')
+                <span class="badge bg-danger text-white">Hasil: TIDAK LULUS</span>
+              @elseif ($myUjian->status_dokumen === 'berkas_lengkap')
                 <span class="badge bg-success-subtle text-success border border-success-subtle">Berkas Lengkap & Valid</span>
               @elseif ($myUjian->status_dokumen === 'berkas_kurang')
                 <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Berkas Kurang / Perlu Perbaikan</span>
@@ -133,7 +144,7 @@
                 setelah {{ $myUjian->pengajuan_ulang_setelah->format('d M Y H:i') }}.
               @endif
             @else
-              Menunggu pemeriksaan Koordinator TA atas persetujuan pembimbing.
+              Menunggu pemeriksaan Dosen Pembimbing atas persetujuan siap maju.
             @endif
             @if ($myUjian->catatan_persetujuan_pembimbing)
               <div class="mt-1"><strong>Feedback:</strong> {{ $myUjian->catatan_persetujuan_pembimbing }}</div>
@@ -214,7 +225,7 @@
             </div>
           </div>
 
-          <!-- Callout Catatan Verifikasi Koordinator TA -->
+          <!-- Callout Catatan Verifikasi / Hasil Sidang -->
           @if ($myUjian->catatan_verifikasi_ta)
             <div class="mt-3">
               @if ($myUjian->status_dokumen === 'berkas_kurang')
@@ -240,7 +251,7 @@
                   <i class="bi bi-check-circle-fill fs-5 text-success shrink-0 mt-0.5"></i>
                   <div class="w-100">
                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-1 mb-1">
-                      <strong class="text-success small">Catatan Verifikasi Koordinator TA</strong>
+                      <strong class="text-success small">Catatan Verifikasi &amp; Berita Acara Sidang</strong>
                       @if ($myUjian->verifiedByTa)
                         <span class="text-secondary small">
                           Diverifikasi oleh: <strong class="text-dark">{{ $myUjian->verifiedByTa->name }}</strong>
@@ -288,7 +299,7 @@
     @endif
 
     <!-- Formulir Pendaftaran Ujian Baru / Kirim Ulang -->
-    @if ($myTugasAkhir)
+    @if ($myTugasAkhir && $myTugasAkhir->status !== 'selesai')
       <div id="formulir-pendaftaran-ujian" class="card shadow-sm border-light-subtle">
         <div class="card-header bg-white py-3">
           <h2 class="h6 fw-bold text-dark mb-0">
@@ -412,6 +423,13 @@
               </p>
             @endif
           </form>
+        </div>
+      </div>
+    @elseif ($myTugasAkhir && $myTugasAkhir->status === 'selesai')
+      <div class="alert alert-success d-flex align-items-center gap-2 mb-0" role="alert">
+        <i class="bi bi-patch-check-fill fs-5"></i>
+        <div class="small">
+          <strong>Selamat!</strong> Seluruh tahapan Seminar dan Sidang Tugas Akhir Anda telah dinyatakan <strong>Lulus &amp; Selesai</strong>.
         </div>
       </div>
     @endif
@@ -627,14 +645,14 @@
   @endif
 
   <!-- ================================================================= -->
-  <!-- TAB 4: TEACHING ASSISTANT / PANTAUAN STAF (READ-ONLY) -->
+  <!-- TAB 4: MONITORING JADWAL, STATUS & INPUT HASIL SIDANG -->
   <!-- ================================================================= -->
   <div x-show="activeTab === 'ta'" x-cloak>
     <div class="d-flex flex-column gap-3">
     <div class="card shadow-sm border-light-subtle">
       <div class="card-header bg-white py-3">
         <h2 class="h6 fw-bold text-dark mb-0">Monitoring Jadwal &amp; Status Seminar TA</h2>
-        <p class="text-secondary small mb-0">Daftar status verifikasi berkas, tanggal pelaksanaan, dan ruangan seminar seluruh mahasiswa FITE (Read-only).</p>
+        <p class="text-secondary small mb-0">Daftar status verifikasi berkas, tanggal pelaksanaan, ruangan seminar, dan penetapan hasil sidang mahasiswa FITE.</p>
       </div>
 
       <div class="table-responsive">
@@ -646,11 +664,17 @@
               <th class="py-2.5 px-3">Status Siap Maju & Berkas</th>
               <th class="py-2.5 px-3">Tanggal Pelaksanaan</th>
               <th class="py-2.5 px-3">Ruangan Ujian</th>
-              <th class="py-2.5 px-3 text-end">Status Ujian</th>
+              <th class="py-2.5 px-3 text-end">Status &amp; Hasil</th>
             </tr>
           </thead>
           <tbody>
             @forelse ($allUjian as $item)
+              @php
+                $canInputHasil = (auth()->user()->isKoordinator()
+                  || (auth()->user()->isDosen() && in_array((int) ($currentDosenProfileId ?? 0), [(int) $item->dosen_penguji_1_id, (int) $item->dosen_penguji_2_id], true)))
+                  && in_array($item->status_ujian, ['terjadwal', 'revisi', 'lulus', 'tidak_lulus'], true)
+                  && $item->tanggal_ujian;
+              @endphp
               <tr>
                 <td class="px-3 py-3">
                   @if ($item->tugasAkhir->anggota && $item->tugasAkhir->anggota->isNotEmpty())
@@ -701,7 +725,23 @@
                   {{ $item->ruangan ?? '-' }}
                 </td>
                 <td class="px-3 py-3 text-end text-nowrap">
-                  <span class="badge bg-light text-dark border text-capitalize">{{ $item->status_ujian }}</span>
+                  <div class="d-inline-flex align-items-center justify-content-end gap-1.5">
+                    @if ($item->status_ujian === 'lulus')
+                      <span class="badge bg-success text-white">LULUS</span>
+                    @elseif ($item->status_ujian === 'revisi')
+                      <span class="badge bg-warning text-dark">REVISI</span>
+                    @elseif ($item->status_ujian === 'tidak_lulus')
+                      <span class="badge bg-danger text-white">TIDAK LULUS</span>
+                    @else
+                      <span class="badge bg-light text-dark border text-capitalize">{{ $item->status_ujian }}</span>
+                    @endif
+
+                    @if ($canInputHasil)
+                      <button type="button" @click="openResult({{ $item->toJson() }})" class="btn btn-outline-dark btn-sm py-0.5 px-2" style="font-size: 0.75rem;">
+                        Input Hasil
+                      </button>
+                    @endif
+                  </div>
                 </td>
               </tr>
             @empty
@@ -881,6 +921,60 @@
           </form>
         </template>
 
+      </div>
+    </div>
+  </div>
+  @endif
+
+  @if (auth()->user()->isDosen() || auth()->user()->isKoordinator())
+  <!-- MODAL: INPUT BERITA ACARA & HASIL SIDANG -->
+  <div x-show="resultModalOpen" x-cloak class="modal-backdrop-custom">
+    <div class="modal-dialog modal-dialog-centered w-100 mx-3" style="max-width: 500px;" @click.away="resultModalOpen = false">
+      <div class="modal-content bg-white shadow-lg border-0 rounded-3">
+        <div class="modal-header border-bottom py-3 px-4 justify-content-between">
+          <div>
+            <h5 class="modal-title fs-6 fw-bold text-dark mb-0">Berita Acara &amp; Hasil Sidang TA</h5>
+            <p class="text-secondary small mb-0">Penetapan kelulusan ujian otomatis membuka akses tahapan TA berikutnya.</p>
+          </div>
+          <button type="button" class="btn-close" @click="resultModalOpen = false"></button>
+        </div>
+
+        <template x-if="selectedUjian">
+          <form :action="'/ujian/' + selectedUjian.id + '/hasil'" method="POST">
+            @csrf
+            @method('PATCH')
+
+            <div class="modal-body p-4 d-flex flex-column gap-3" style="font-size: 0.8125rem;">
+              <div>
+                <label class="form-label fw-semibold text-secondary small mb-2">Keputusan Hasil Ujian <span class="text-danger">*</span></label>
+                <div class="d-flex flex-column gap-2">
+                  <label class="btn btn-outline-success btn-sm text-start d-flex align-items-center gap-2 py-2 px-3 mb-0">
+                    <input type="radio" name="status_ujian" value="lulus" :checked="selectedUjian?.status_ujian === 'lulus' || selectedUjian?.status_ujian === 'terjadwal'" class="form-check-input mt-0">
+                    <span><strong>Lulus</strong> — Mahasiswa dinyatakan lulus dan naik ke fase berikutnya</span>
+                  </label>
+                  <label class="btn btn-outline-warning btn-sm text-start d-flex align-items-center gap-2 py-2 px-3 mb-0">
+                    <input type="radio" name="status_ujian" value="revisi" :checked="selectedUjian?.status_ujian === 'revisi'" class="form-check-input mt-0">
+                    <span><strong>Lulus dengan Revisi</strong> — Wajib memperbaiki naskah sebelum naik fase</span>
+                  </label>
+                  <label class="btn btn-outline-danger btn-sm text-start d-flex align-items-center gap-2 py-2 px-3 mb-0">
+                    <input type="radio" name="status_ujian" value="tidak_lulus" :checked="selectedUjian?.status_ujian === 'tidak_lulus'" class="form-check-input mt-0">
+                    <span><strong>Tidak Lulus</strong> — Wajib mengulang ujian pada periode berikutnya</span>
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label class="form-label fw-semibold text-secondary small mb-1">Catatan Berita Acara / Revisi Sidang</label>
+                <textarea name="catatan_hasil_ujian" rows="3" placeholder="Tuliskan catatan revisi penguji atau ringkasan berita acara sidang..." class="form-control form-control-sm"></textarea>
+              </div>
+            </div>
+
+            <div class="modal-footer border-top py-2 px-4 d-flex justify-content-end gap-2">
+              <button type="button" @click="resultModalOpen = false" class="btn btn-outline-secondary btn-sm">Batal</button>
+              <button type="submit" class="btn btn-dark btn-sm">Simpan Hasil Sidang</button>
+            </div>
+          </form>
+        </template>
       </div>
     </div>
   </div>
