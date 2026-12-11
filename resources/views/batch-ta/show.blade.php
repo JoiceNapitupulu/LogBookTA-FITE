@@ -44,6 +44,10 @@
             <i class="bi bi-arrow-left"></i>
             <span>Daftar TA</span>
           </a>
+          <a href="{{ route('koordinator.batch-ta.topik.index', $batchTa) }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
+            <i class="bi bi-lightbulb"></i>
+            <span>Kelola Topik &amp; Dospem</span>
+          </a>
           <a href="{{ route('koordinator.batch-ta.edit', $batchTa) }}" class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1">
             <i class="bi bi-pencil"></i>
             <span>Edit</span>
@@ -132,10 +136,16 @@
   <div class="card shadow-sm border-light-subtle bg-white">
     <div class="card-header bg-white py-3 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
       <div>
-        <h2 class="h6 fw-bold text-dark mb-0">Daftar Topik & Calon Dosen Pembimbing</h2>
+        <h2 class="h6 fw-bold text-dark mb-0">Daftar Topik &amp; Calon Dosen Pembimbing</h2>
         <p class="text-secondary small mb-0">Koordinator bebas menetapkan satu atau beberapa dosen pembimbing sesuai topik penelitian.</p>
       </div>
-      <span class="badge bg-light text-dark border">{{ $topikList->count() }} Topik</span>
+      <div class="d-flex align-items-center gap-2 shrink-0">
+        <span class="badge bg-light text-dark border">{{ $topikList->count() }} Topik</span>
+        <a href="{{ route('koordinator.batch-ta.topik.index', $batchTa) }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
+          <i class="bi bi-lightbulb"></i>
+          <span>Kelola Topik &amp; Dospem</span>
+        </a>
+      </div>
     </div>
 
     @if ($topikList->isEmpty())
@@ -144,19 +154,23 @@
           <i class="bi bi-lightbulb text-secondary fs-5"></i>
         </div>
         <p class="fw-semibold text-dark small mb-1">Belum ada topik pada ruang TA ini</p>
-        <p class="text-secondary small mb-0">
+        <p class="text-secondary small mb-3">
           Daftar topik beserta calon dosen pembimbing untuk periode {{ $batchTa->tahun_ajaran }} akan ditampilkan di sini.
         </p>
+        <a href="{{ route('koordinator.batch-ta.topik.index', $batchTa) }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
+          <i class="bi bi-lightbulb"></i>
+          <span>Kelola Topik &amp; Dospem</span>
+        </a>
       </div>
     @else
       <div class="table-responsive">
         <table class="table table-hover align-middle mb-0" style="font-size: 0.8125rem;">
           <thead class="table-light">
             <tr>
-              <th class="py-2.5 px-3">Judul Topik & Bidang</th>
+              <th class="py-2.5 px-3">Judul Topik &amp; Bidang</th>
               <th class="py-2.5 px-3">Program Studi</th>
-              <th class="py-2.5 px-3">Dosen Pengusul / Pembimbing</th>
-              <th class="py-2.5 px-3">Proposal Masuk</th>
+              <th class="py-2.5 px-3">Calon Dosen Pembimbing</th>
+              <th class="py-2.5 px-3">Proposal Masuk / Diterima</th>
               <th class="py-2.5 px-3">Status</th>
             </tr>
           </thead>
@@ -164,6 +178,9 @@
             @foreach ($topikList as $topik)
               @php
                 $topikBadge = $topik->statusBadge;
+                $assignedDosens = $topik->dosens && $topik->dosens->isNotEmpty()
+                    ? $topik->dosens
+                    : ($topik->dosen ? collect([$topik->dosen]) : collect());
               @endphp
               <tr>
                 <td class="px-3 py-2.5" style="max-width: 360px;">
@@ -171,11 +188,21 @@
                   <span class="text-secondary small">{{ $topik->bidang ?: 'Umum' }}</span>
                 </td>
                 <td class="px-3 py-2.5 text-nowrap">{{ $topik->prodi }}</td>
-                <td class="px-3 py-2.5 text-nowrap">
-                  <span class="fw-medium text-dark">{{ $topik->dosen->user->name ?? '-' }}</span>
+                <td class="px-3 py-2.5">
+                  <div class="d-flex flex-wrap gap-1">
+                    @forelse ($assignedDosens as $idx => $dospem)
+                      <span class="badge bg-light text-dark border fw-normal">
+                        <span class="fw-semibold text-primary">#{{ $dospem->pivot->urutan ?? ($idx + 1) }}</span>
+                        {{ $dospem->user->name ?? '-' }}
+                      </span>
+                    @empty
+                      <span class="text-secondary small">-</span>
+                    @endforelse
+                  </div>
                 </td>
                 <td class="px-3 py-2.5 text-nowrap">
-                  <span class="badge bg-light text-dark border">{{ $topik->proposals_count ?? 0 }} Proposal</span>
+                  <span class="badge bg-light text-dark border">{{ $topik->proposals_count ?? 0 }} Masuk</span>
+                  <span class="badge bg-success-subtle text-success border border-success-subtle">{{ $topik->lolos_count ?? 0 }} Diterima</span>
                 </td>
                 <td class="px-3 py-2.5 text-nowrap">
                   <span class="badge {{ $topikBadge['class'] }}">{{ $topikBadge['label'] }}</span>
