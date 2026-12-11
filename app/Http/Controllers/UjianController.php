@@ -264,7 +264,7 @@ class UjianController extends Controller
                 abort(403, 'Akses ditolak: Hanya Koordinator TA atau Dosen Pembimbing tim ini yang berwenang memproses verifikasi ujian.');
             }
 
-            if ($isKoordinator && $batchTa !== null && ! $batchTa->isManagedBy($user)) {
+            if ($isKoordinator && $batchTa !== null && $batchTa->created_by !== null && ! $batchTa->isManagedBy($user)) {
                 if (! $isPembimbing || ! $request->filled('status_persetujuan_pembimbing')) {
                     abort(403, $batchTa->readOnlyMessage());
                 }

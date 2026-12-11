@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\AnggotaTugasAkhir;
+use App\Models\BatchTa;
 use App\Models\DosenProfile;
 use App\Models\MahasiswaProfile;
 use App\Models\TugasAkhir;
@@ -132,6 +133,13 @@ class UjianSiapMajuTest extends TestCase
         $this->withoutVite();
         [$student, $ta] = $this->createStudentWithTa();
         $coordinator = $this->createCoordinator();
+        $batch = BatchTa::create([
+            'nama' => 'TA Uji Siap Maju',
+            'tahun_ajaran' => '2025/2026',
+            'enroll_key' => 'TA2526-UJI1',
+            'created_by' => $coordinator->id,
+        ]);
+        $ta->update(['batch_ta_id' => $batch->id]);
         $this->createExam($ta);
 
         $this->actingAs($student)->get(route('ujian.index'))
@@ -139,7 +147,7 @@ class UjianSiapMajuTest extends TestCase
             ->assertSee('Form Siap Maju')
             ->assertSee('Batch 1');
 
-        $this->actingAs($coordinator)->get(route('ujian.index'))
+        $this->actingAs($coordinator)->get(route('koordinator.batch-ta.ujian.index', $batch))
             ->assertOk()
             ->assertSee('Keputusan Form Siap Maju (Persetujuan Pembimbing)')
             ->assertSee('Menunggu izin pembimbing')
@@ -152,10 +160,19 @@ class UjianSiapMajuTest extends TestCase
         [, $ta] = $this->createStudentWithTa();
         $supervisor = $this->createLecturer();
         $coordinator = $this->createCoordinator();
-        $ta->update(['dosen_pembimbing_1_id' => $supervisor->id]);
+        $batch = BatchTa::create([
+            'nama' => 'TA Uji Non Pembimbing',
+            'tahun_ajaran' => '2025/2026',
+            'enroll_key' => 'TA2526-UJI2',
+            'created_by' => $coordinator->id,
+        ]);
+        $ta->update([
+            'batch_ta_id' => $batch->id,
+            'dosen_pembimbing_1_id' => $supervisor->id,
+        ]);
         $ujian = $this->createExam($ta);
 
-        $this->actingAs($coordinator)->get(route('ujian.index'))
+        $this->actingAs($coordinator)->get(route('koordinator.batch-ta.ujian.index', $batch))
             ->assertOk()
             ->assertSee('Peran Anda: Koordinator TA')
             ->assertSee('Keputusan Form Siap Maju hanya dapat diisi oleh Dosen Pembimbing tim ini.');
