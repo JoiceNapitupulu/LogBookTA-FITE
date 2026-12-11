@@ -206,9 +206,9 @@
         <div class="mx-auto mb-2 rounded-circle bg-light border d-inline-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
           <i class="bi bi-people text-secondary fs-5"></i>
         </div>
-        <p class="fw-semibold text-dark small mb-1">Belum ada mahasiswa atau kelompok terdaftar</p>
+        <p class="fw-semibold text-dark small mb-1">Belum ada kelompok Tugas Akhir yang disetujui</p>
         <p class="text-secondary small mb-3">
-          Kelompok mahasiswa yang enroll dan diterima pada periode {{ $batchTa->tahun_ajaran }} akan muncul secara otomatis di sini.
+          Kelompok mahasiswa pada periode {{ $batchTa->tahun_ajaran }} akan muncul otomatis di sini setelah Proposal Topik disetujui calon dosen pembimbing.
         </p>
         <a href="{{ route('koordinator.batch-ta.monitoring.index', $batchTa) }}" class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1.5">
           <i class="bi bi-diagram-3"></i>
@@ -262,6 +262,87 @@
                 <td class="px-3 py-2.5 text-nowrap">
                   <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle text-uppercase">
                     {{ str_replace('_', ' ', $ta->status) }}
+                  </span>
+                </td>
+              </tr>
+            @endforeach
+          </tbody>
+        </table>
+      </div>
+    @endif
+  </div>
+
+  <!-- Bagian 3: Daftar Mahasiswa Enrolled & Status Pengajuan Proposal Topik -->
+  <div class="card shadow-sm border-light-subtle bg-white">
+    <div class="card-header bg-white py-3 d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-2">
+      <div>
+        <h2 class="h6 fw-bold text-dark mb-0">Daftar Mahasiswa Enrolled ({{ $batchTa->tahun_ajaran }})</h2>
+        <p class="text-secondary small mb-0">Daftar seluruh mahasiswa TA yang sudah masuk ke ruang ini beserta status pengajuan Proposal Topik.</p>
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-1.5 flex-shrink-0">
+        <span class="badge bg-light text-dark border">{{ $enrolledCount }} Total Enrolled</span>
+        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+          {{ $enrolledSummary['belum_ajukan'] ?? 0 }} Belum Ajukan Proposal
+        </span>
+        <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">
+          {{ $enrolledSummary['menunggu_review'] ?? 0 }} Menunggu Review
+        </span>
+        <span class="badge bg-success-subtle text-success border border-success-subtle">
+          {{ $enrolledSummary['sudah_ta'] ?? 0 }} Sudah Kelompok TA
+        </span>
+      </div>
+    </div>
+
+    @if ($enrolledStudents->isEmpty())
+      <div class="card-body p-4 text-center">
+        <div class="mx-auto mb-2 rounded-circle bg-light border d-inline-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+          <i class="bi bi-person-check text-secondary fs-5"></i>
+        </div>
+        <p class="fw-semibold text-dark small mb-1">Belum ada mahasiswa yang melakukan enrollment</p>
+        <p class="text-secondary small mb-0">
+          Mahasiswa TA yang bergabung ke ruang ini menggunakan enrollment key akan tampil di daftar peserta ini.
+        </p>
+      </div>
+    @else
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" style="font-size: 0.8125rem;">
+          <thead class="table-light">
+            <tr>
+              <th class="py-2.5 px-3">Mahasiswa &amp; NIM</th>
+              <th class="py-2.5 px-3">Program Studi</th>
+              <th class="py-2.5 px-3">Waktu Enroll</th>
+              <th class="py-2.5 px-3">Status Pengajuan Proposal</th>
+              <th class="py-2.5 px-3">Topik / Tugas Akhir</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach ($enrolledStudents as $item)
+              @php
+                $mhs = $item->mahasiswa;
+              @endphp
+              <tr>
+                <td class="px-3 py-2.5">
+                  <p class="fw-semibold text-dark mb-0">{{ $mhs->user->name ?? '-' }}</p>
+                  <span class="text-secondary small font-monospace">{{ $mhs->nim }}</span>
+                </td>
+                <td class="px-3 py-2.5 text-nowrap">
+                  <span class="text-dark">{{ $mhs->prodi }}</span>
+                  @if ($mhs->angkatan)
+                    <span class="text-secondary small d-block">Angkatan {{ $mhs->angkatan }}</span>
+                  @endif
+                </td>
+                <td class="px-3 py-2.5 text-nowrap text-secondary">
+                  {{ $item->enrolled_at ? \Illuminate\Support\Carbon::parse($item->enrolled_at)->format('d M Y, H:i') : '-' }}
+                </td>
+                <td class="px-3 py-2.5 text-nowrap">
+                  <span class="badge {{ $item->status_badge_class }} d-inline-flex align-items-center gap-1">
+                    <i class="bi {{ $item->status_icon }}"></i>
+                    <span>{{ $item->status_label }}</span>
+                  </span>
+                </td>
+                <td class="px-3 py-2.5" style="max-width: 340px;">
+                  <span class="{{ $item->status_key === 'belum_ajukan' ? 'text-secondary fst-italic' : 'text-dark' }}">
+                    {{ \Illuminate\Support\Str::limit($item->keterangan, 100) }}
                   </span>
                 </td>
               </tr>

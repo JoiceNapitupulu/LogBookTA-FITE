@@ -6,6 +6,7 @@ use App\Models\BatchEnrollment;
 use App\Models\BatchTa;
 use App\Models\DosenProfile;
 use App\Models\MahasiswaProfile;
+use App\Models\ProposalTa;
 use App\Models\TopikTa;
 use App\Models\TugasAkhir;
 use App\Models\User;
@@ -420,5 +421,100 @@ class BatchTaTest extends TestCase
 
         $this->assertSame(1, BatchTa::where('tahun_ajaran', '2026/2027')->where('nama', 'Tugas Akhir (TA) 2026/2027')->count());
         $this->assertSame('TA2627-NEW9', $ta2627->fresh()->enroll_key);
+    }
+
+    public function test_ruang_ta_show_displays_enrolled_students_and_accurate_proposal_submission_status(): void
+    {
+        $this->withoutVite();
+        $koordinator = $this->createKoordinator();
+        $dosen = $this->createDosenBiasa();
+
+        $mhsTa = $this->createMahasiswa(true, '91');
+        $mhsPending = $this->createMahasiswa(true, '92');
+        $mhsRejected = $this->createMahasiswa(true, '93');
+        $mhsBelum = $this->createMahasiswa(true, '94');
+        $mhsOtherBatch = $this->createMahasiswa(true, '95');
+
+        $room = BatchTa::create([
+            'nama' => 'TA Enrolled Status',
+            'tahun_ajaran' => '2026/2027',
+            'enroll_key' => 'TA2627-ENR1',
+            'created_by' => $koordinator->id,
+        ]);
+
+        $otherRoom = BatchTa::create([
+            'nama' => 'TA Lain',
+            'tahun_ajaran' => '2026/2027',
+            'enroll_key' => 'TA2627-ENR2',
+            'created_by' => $koordinator->id,
+        ]);
+
+        foreach ([$mhsTa, $mhsPending, $mhsRejected, $mhsBelum] as $student) {
+            BatchEnrollment::create([
+                'batch_ta_id' => $room->id,
+                'mahasiswa_id' => $student->mahasiswaProfile->id,
+                'enrolled_at' => now(),
+            ]);
+        }
+
+        BatchEnrollment::create([
+            'batch_ta_id' => $otherRoom->id,
+            'mahasiswa_id' => $mhsOtherBatch->mahasiswaProfile->id,
+            'enrolled_at' => now(),
+        ]);
+
+        $topik = TopikTa::create([
+            'batch_ta_id' => $room->id,
+            'dosen_id' => $dosen->dosenProfile->id,
+            'judul_topik' => 'Topik Uji Status Enrolled',
+            'prodi' => 'S1 Informatika',
+            'kuota' => 99,
+            'status' => 'dipublikasikan',
+        ]);
+
+        $ta = TugasAkhir::create([
+            'batch_ta_id' => $room->id,
+            'mahasiswa_id' => $mhsTa->mahasiswaProfile->id,
+            'dosen_pembimbing_1_id' => $dosen->dosenProfile->id,
+            'judul' => 'TA Disetujui Resmi',
+            'prodi' => 'S1 Informatika',
+            'tahun_ajaran' => '2026/2027',
+            'status' => 'pengerjaan',
+            'attempt' => 1,
+            'fase' => 'pre_ta',
+        ]);
+        $ta->anggota()->attach($mhsTa->mahasiswaProfile->id);
+
+        ProposalTa::create([
+            'batch_ta_id' => $room->id,
+            'topik_ta_id' => $topik->id,
+            'mahasiswa_id' => $mhsPending->mahasiswaProfile->id,
+            'attempt' => 1,
+            'judul_proposal' => 'Proposal Masih Pending',
+            'status' => ProposalTa::STATUS_DIAJUKAN,
+        ]);
+
+        ProposalTa::create([
+            'batch_ta_id' => $room->id,
+            'topik_ta_id' => $topik->id,
+            'mahasiswa_id' => $mhsRejected->mahasiswaProfile->id,
+            'attempt' => 1,
+            'judul_proposal' => 'Proposal Ditolak Dospem',
+            'status' => ProposalTa::STATUS_DITOLAK,
+        ]);
+
+        $this->actingAs($koordinator)
+            ->get(route('koordinator.batch-ta.show', $room))
+            ->assertOk()
+            ->assertSee('Daftar Mahasiswa Enrolled')
+            ->assertSee($mhsTa->name)
+            ->assertSee('Sudah Memiliki Kelompok TA')
+            ->assertSee($mhsPending->name)
+            ->assertSee('Menunggu Review Dosen')
+            ->assertSee($mhsRejected->name)
+            ->assertSee('Proposal Ditolak (Perlu Pilih Ulang)')
+            ->assertSee($mhsBelum->name)
+            ->assertSee('Belum Mengajukan Proposal Topik')
+            ->assertDontSee($mhsOtherBatch->name);
     }
 }
