@@ -525,6 +525,52 @@ class TopikProposalTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Proposal Masuk Khusus Inbox Dospem');
+        $response->assertDontSee('Ajukan Topik Baru');
+        $response->assertDontSee('Daftar Topik Tugas Akhir yang Anda Tawarkan');
+        $response->assertDontSee('Katalog Seluruh Topik Terpublikasi FITE IT Del');
+        $response->assertDontSee('Edit Rincian Topik Tugas Akhir');
+    }
+
+    public function test_dosen_non_koordinator_tidak_dapat_mengelola_topik(): void
+    {
+        $dosen = DosenProfile::where('is_koordinator_ta', false)
+            ->with('user')
+            ->first();
+        $this->assertNotNull($dosen);
+
+        $batch = BatchTa::create([
+            'nama' => 'Batch Otorisasi Topik '.uniqid(),
+            'tahun_ajaran' => '2026/2027',
+            'enroll_key' => 'AUTH-'.uniqid(),
+            'status' => 'buka',
+            'created_by' => $dosen->user_id,
+        ]);
+
+        $topik = TopikTa::create([
+            'batch_ta_id' => $batch->id,
+            'dosen_id' => $dosen->id,
+            'judul_topik' => 'Topik Otorisasi '.uniqid(),
+            'prodi' => 'S1 Informatika',
+            'kuota' => 3,
+            'status' => 'draft',
+        ]);
+
+        $this->actingAs($dosen->user)
+            ->post('/topik', [])
+            ->assertForbidden();
+
+        $this->actingAs($dosen->user)
+            ->put("/topik/{$topik->id}", [])
+            ->assertForbidden();
+
+        $this->actingAs($dosen->user)
+            ->delete("/topik/{$topik->id}")
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('topik_ta', [
+            'id' => $topik->id,
+            'judul_topik' => $topik->judul_topik,
+        ]);
     }
 
     /**

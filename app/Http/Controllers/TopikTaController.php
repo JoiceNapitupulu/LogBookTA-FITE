@@ -162,16 +162,9 @@ class TopikTaController extends Controller
                     ->count();
             }
 
-            $allPublishedTopik = TopikTa::dipublikasikan()
-                ->with(['dosen.user', 'dosens.user', 'batchTa'])
-                ->latest()
-                ->take(15)
-                ->get();
-
             return view('topik.index-dosen', compact(
                 'myTopik',
                 'incomingProposals',
-                'allPublishedTopik',
                 'dosenProfile',
                 'pendingProposalsCount'
             ));
@@ -223,62 +216,38 @@ class TopikTaController extends Controller
     }
 
     /**
-     * Dosen atau Koordinator membuat topik.
+     * Hanya Koordinator TA yang membuat topik.
      */
     public function store(Request $request): RedirectResponse
     {
         $user = Auth::user();
-        $isKoordinator = $user->isKoordinator();
+        abort_unless($user->isKoordinator(), 403);
 
-        abort_unless(
-            $isKoordinator || ($user->isDosen() && $user->dosenProfile),
-            403,
-            'Hanya dosen atau Koordinator TA yang dapat membuat topik.'
-        );
+        $validated = $request->validate([
+            'judul_topik' => ['required', 'string', 'max:255'],
+            'deskripsi' => ['nullable', 'string'],
+            'bidang' => ['nullable', 'string', 'max:100'],
+            'prodi' => ['required', 'string', 'max:100'],
+            'kuota' => ['nullable', 'integer', 'min:1', 'max:100'],
+            'batch_ta_id' => ['required', 'exists:batch_ta,id'],
+            'dosen_ids' => ['required', 'array', 'min:1'],
+            'dosen_ids.*' => [
+                'required',
+                'integer',
+                'distinct',
+                'exists:dosen_profiles,id',
+            ],
+        ]);
 
-        if ($isKoordinator) {
-            $validated = $request->validate([
-                'judul_topik' => ['required', 'string', 'max:255'],
-                'deskripsi' => ['nullable', 'string'],
-                'bidang' => ['nullable', 'string', 'max:100'],
-                'prodi' => ['required', 'string', 'max:100'],
-                'kuota' => ['nullable', 'integer', 'min:1', 'max:100'],
-                'batch_ta_id' => ['required', 'exists:batch_ta,id'],
-                'dosen_ids' => ['required', 'array', 'min:1'],
-                'dosen_ids.*' => [
-                    'required',
-                    'integer',
-                    'distinct',
-                    'exists:dosen_profiles,id',
-                ],
-            ]);
-
-            $dosenIds = $validated['dosen_ids'];
-            $batch = BatchTa::findOrFail($validated['batch_ta_id']);
-            $dosenIdUtama = $dosenIds[0];
-            $status = 'dipublikasikan';
-        } else {
-            // Dosen membuat topik draft miliknya sendiri.
-            $validated = $request->validate([
-                'judul_topik' => ['required', 'string', 'max:255'],
-                'deskripsi' => ['nullable', 'string'],
-                'bidang' => ['nullable', 'string', 'max:100'],
-                'prodi' => ['required', 'string', 'max:100'],
-                'kuota' => ['nullable', 'integer', 'min:1', 'max:100'],
-            ]);
-
-            $dosenIds = [$user->dosenProfile->id];
-            $dosenIdUtama = $user->dosenProfile->id;
-            $batch = null;
-            $status = 'draft';
-        }
+        $dosenIds = $validated['dosen_ids'];
+        $batch = BatchTa::findOrFail($validated['batch_ta_id']);
+        $dosenIdUtama = $dosenIds[0];
 
         DB::transaction(function () use (
             $validated,
             $batch,
             $dosenIds,
-            $dosenIdUtama,
-            $status
+            $dosenIdUtama
         ) {
             $topik = TopikTa::create([
                 'batch_ta_id' => $batch?->id,
@@ -288,7 +257,7 @@ class TopikTaController extends Controller
                 'bidang' => $validated['bidang'] ?? null,
                 'prodi' => $validated['prodi'],
                 'kuota' => $validated['kuota'] ?? 99,
-                'status' => $status,
+                'status' => 'dipublikasikan',
             ]);
 
             $pivotData = [];
@@ -307,27 +276,12 @@ class TopikTaController extends Controller
     }
 
     /**
-     * Dosen atau Koordinator memperbarui topik.
+     * Hanya Koordinator TA yang memperbarui topik.
      */
     public function update(Request $request, TopikTa $topik): RedirectResponse
     {
         $user = Auth::user();
-        $isKoordinator = $user->isKoordinator();
-
-        if (
-            ! $isKoordinator
-            && (
-                ! $user->isDosen()
-                || (
-                    $user->dosenProfile?->id !== $topik->dosen_id
-                    && ! $topik->dosens()
-                        ->where('dosen_profiles.id', $user->dosenProfile?->id)
-                        ->exists()
-                )
-            )
-        ) {
-            abort(403, 'Anda tidak berwenang mengubah topik ini.');
-        }
+        abort_unless($user->isKoordinator(), 403);
 
         $validated = $request->validate([
             'judul_topik' => ['required', 'string', 'max:255'],
@@ -335,15 +289,8 @@ class TopikTaController extends Controller
             'bidang' => ['nullable', 'string', 'max:100'],
             'prodi' => ['required', 'string', 'max:100'],
             'kuota' => ['nullable', 'integer', 'min:1', 'max:100'],
-            'batch_ta_id' => [
-                $isKoordinator ? 'required' : 'nullable',
-                'exists:batch_ta,id',
-            ],
-            'dosen_ids' => [
-                $isKoordinator ? 'required' : 'nullable',
-                'array',
-                'min:1',
-            ],
+            'batch_ta_id' => ['required', 'exists:batch_ta,id'],
+            'dosen_ids' => ['required', 'array', 'min:1'],
             'dosen_ids.*' => [
                 'required',
                 'integer',
@@ -361,41 +308,37 @@ class TopikTaController extends Controller
             'kuota' => $validated['kuota'] ?? $topik->kuota ?? 99,
         ];
 
-        if ($isKoordinator) {
-            $data['batch_ta_id'] = $validated['batch_ta_id'];
+        $data['batch_ta_id'] = $validated['batch_ta_id'];
 
-            if (
-                ($validated['status'] ?? $topik->status) === 'dipublikasikan'
-                && ! $data['batch_ta_id']
-            ) {
-                return back()->with('error', 'Topik harus memiliki batch sebelum dipublikasikan.');
-            }
-
-            if (isset($validated['status'])) {
-                $data['status'] = $validated['status'];
-            }
+        if (
+            ($validated['status'] ?? $topik->status) === 'dipublikasikan'
+            && ! $data['batch_ta_id']
+        ) {
+            return back()->with('error', 'Topik harus memiliki batch sebelum dipublikasikan.');
         }
 
-        DB::transaction(function () use ($topik, $data, $validated, $isKoordinator) {
+        if (isset($validated['status'])) {
+            $data['status'] = $validated['status'];
+        }
+
+        DB::transaction(function () use ($topik, $data, $validated) {
             $topik->update($data);
 
-            if ($isKoordinator) {
-                $dosenIds = $validated['dosen_ids'];
+            $dosenIds = $validated['dosen_ids'];
 
-                $topik->update([
-                    'dosen_id' => $dosenIds[0],
-                ]);
+            $topik->update([
+                'dosen_id' => $dosenIds[0],
+            ]);
 
-                $pivotData = [];
+            $pivotData = [];
 
-                foreach (array_values($dosenIds) as $index => $dosenId) {
-                    $pivotData[$dosenId] = [
-                        'urutan' => $index + 1,
-                    ];
-                }
-
-                $topik->dosens()->sync($pivotData);
+            foreach (array_values($dosenIds) as $index => $dosenId) {
+                $pivotData[$dosenId] = [
+                    'urutan' => $index + 1,
+                ];
             }
+
+            $topik->dosens()->sync($pivotData);
         });
 
         return redirect()->route('topik.index')
@@ -407,22 +350,7 @@ class TopikTaController extends Controller
      */
     public function destroy(TopikTa $topik): RedirectResponse
     {
-        $user = Auth::user();
-
-        if (
-            ! $user->isKoordinator()
-            && (
-                ! $user->isDosen()
-                || (
-                    $user->dosenProfile?->id !== $topik->dosen_id
-                    && ! $topik->dosens()
-                        ->where('dosen_profiles.id', $user->dosenProfile?->id)
-                        ->exists()
-                )
-            )
-        ) {
-            abort(403, 'Anda tidak berwenang menghapus topik ini.');
-        }
+        abort_unless(Auth::user()->isKoordinator(), 403);
 
         if ($topik->proposals()->exists()) {
             return back()->with(
