@@ -18,7 +18,7 @@ class TopikTaController extends Controller
     /**
      * Halaman katalog Topik dan Proposal TA.
      */
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         $user = Auth::user();
 
@@ -171,48 +171,18 @@ class TopikTaController extends Controller
         }
 
         // ==========================================
-        // KOORDINATOR
+        // KOORDINATOR -> Arahkan ke Ruang & Periode TA
         // ==========================================
-        $allTopik = TopikTa::with([
-            'dosen.user',
-            'dosens.user',
-            'batchTa',
-        ])
-            ->withCount('proposals')
-            ->withCount([
-                'proposals as lolos_count' => function ($query) {
-                    $query->whereIn('status', ['diterima', 'lolos']);
-                },
-            ])
-            ->latest()
-            ->paginate(15);
+        if ($request->filled('batch_ta_id')) {
+            $targetBatch = BatchTa::find($request->query('batch_ta_id'));
+            if ($targetBatch) {
+                return redirect()->route('koordinator.batch-ta.topik.index', $targetBatch);
+            }
+        }
 
-        $rekapLolos = ProposalTa::whereIn('status', ['diterima', 'lolos'])
-            ->with([
-                'topik.dosen.user',
-                'topik.dosens.user',
-                'mahasiswa.user',
-                'anggota.user',
-            ])
-            ->latest('tanggal_keputusan')
-            ->get();
-
-        $dosenList = DosenProfile::with('user')->get();
-        $batchList = BatchTa::terbaru()->get();
-
-        $totalTopikDipublikasikan = TopikTa::dipublikasikan()->count();
-        $totalProposalMasuk = ProposalTa::count();
-        $totalProposalLolos = ProposalTa::whereIn('status', ['diterima', 'lolos'])->count();
-
-        return view('topik.index-koordinator', compact(
-            'allTopik',
-            'rekapLolos',
-            'dosenList',
-            'batchList',
-            'totalTopikDipublikasikan',
-            'totalProposalMasuk',
-            'totalProposalLolos'
-        ));
+        return redirect()
+            ->route('koordinator.batch-ta.index')
+            ->with('info', 'Pengelolaan Topik & Dospem dilakukan di dalam masing-masing Ruang & Periode TA.');
     }
 
     /**
@@ -425,20 +395,32 @@ class TopikTaController extends Controller
     }
 
     /**
-     * Rekap proposal yang diterima.
+     * Rekap proposal yang diterima (mendukung filter opsional ?batch_ta_id).
      */
-    public function rekapProposalLolos(): View
+    public function rekapProposalLolos(Request $request): View
     {
-        $rekapLolos = ProposalTa::whereIn('status', ['diterima', 'lolos'])
+        $selectedBatch = $request->filled('batch_ta_id')
+            ? BatchTa::find($request->query('batch_ta_id'))
+            : null;
+
+        $query = ProposalTa::whereIn('status', ['diterima', 'lolos'])
             ->with([
                 'topik.dosen.user',
                 'topik.dosens.user',
                 'mahasiswa.user',
                 'anggota.user',
-            ])
-            ->latest('tanggal_keputusan')
-            ->get();
+                'reviewer.user',
+            ]);
 
-        return view('topik.rekap-lolos', compact('rekapLolos'));
+        if ($selectedBatch) {
+            $query->where(function ($q) use ($selectedBatch) {
+                $q->where('batch_ta_id', $selectedBatch->id)
+                    ->orWhereHas('topik', fn ($tq) => $tq->where('batch_ta_id', $selectedBatch->id));
+            });
+        }
+
+        $rekapLolos = $query->latest('tanggal_keputusan')->get();
+
+        return view('topik.rekap-lolos', compact('rekapLolos', 'selectedBatch'));
     }
 }

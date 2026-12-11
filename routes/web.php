@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BatchEnrollmentController;
 use App\Http\Controllers\BatchRestartController;
 use App\Http\Controllers\BatchTaController;
+use App\Http\Controllers\BatchTopikController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\JanjiBimbinganController;
 use App\Http\Controllers\KoordinatorController;
@@ -95,6 +96,16 @@ Route::middleware('auth')->group(function () {
             Route::patch('/{batchTa}/status', [BatchTaController::class, 'updateStatus'])->name('update-status');
             Route::post('/{batchTa}/regenerate-key', [BatchTaController::class, 'regenerateKey'])->name('regenerate-key');
             Route::delete('/{batchTa}', [BatchTaController::class, 'destroy'])->name('destroy');
+
+            // Sub-modul Kelola Topik & Dospem per Ruang TA (scoped bindings mencegah akses topik lintas batch)
+            Route::scopeBindings()->group(function () {
+                Route::get('/{batchTa}/topik', [BatchTopikController::class, 'index'])->name('topik.index');
+                Route::post('/{batchTa}/topik', [BatchTopikController::class, 'store'])->name('topik.store');
+                Route::put('/{batchTa}/topik/{topik}', [BatchTopikController::class, 'update'])->name('topik.update');
+                Route::delete('/{batchTa}/topik/{topik}', [BatchTopikController::class, 'destroy'])->name('topik.destroy');
+                Route::patch('/{batchTa}/topik/{topik}/publikasi', [BatchTopikController::class, 'togglePublikasi'])->name('topik.publikasi');
+                Route::patch('/{batchTa}/topik/{topik}/tahap1', [BatchTopikController::class, 'tandaiTahap1'])->name('topik.tahap1');
+            });
         });
 
         // === F8: Batch 2 Restart ===
