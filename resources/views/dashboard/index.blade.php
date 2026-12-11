@@ -213,8 +213,8 @@
                     <span class="text-muted small">Pengajuan</span>
                   </div>
                   <div class="mt-auto pt-3">
-                    <a href="{{ route('ujian.index') }}" class="btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center gap-1.5 w-100">
-                      <span>Tetapkan Jadwal</span>
+                    <a href="{{ route('koordinator.batch-ta.index') }}" class="btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center gap-1.5 w-100">
+                      <span>Verifikasi Ujian di Ruang TA</span>
                       <i class="bi bi-arrow-right"></i>
                     </a>
                   </div>
