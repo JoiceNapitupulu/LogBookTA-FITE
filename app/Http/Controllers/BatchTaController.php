@@ -99,17 +99,21 @@ class BatchTaController extends Controller
     {
         $batchTa->loadMissing('creator');
 
-        $tugasAkhirList = TugasAkhir::with([
-            'mahasiswa.user',
-            'anggota.user',
-            'pembimbing1.user',
-            'pembimbing2.user',
-            'logbooks',
-            'ujianTa',
-        ])
-            ->where('tahun_ajaran', $batchTa->tahun_ajaran)
-            ->latest()
+        $tugasAkhirList = TugasAkhir::aktif()
+            ->forBatch($batchTa)
+            ->with([
+                'mahasiswa.user',
+                'anggota.user',
+                'pembimbing1.user',
+                'pembimbing2.user',
+                'logbooks',
+                'ujianTa',
+            ])
+            ->orderBy('prodi')
+            ->orderBy('id')
             ->get();
+
+        $enrolledCount = $batchTa->enrollments()->count();
 
         $topikList = collect();
         if (Schema::hasColumn('topik_ta', 'batch_ta_id')) {
@@ -135,7 +139,7 @@ class BatchTaController extends Controller
                 ->get();
         }
 
-        return view('batch-ta.show', compact('batchTa', 'tugasAkhirList', 'topikList'));
+        return view('batch-ta.show', compact('batchTa', 'tugasAkhirList', 'topikList', 'enrolledCount'));
     }
 
     /**
