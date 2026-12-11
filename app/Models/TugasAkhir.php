@@ -154,6 +154,20 @@ class TugasAkhir extends Model
     }
 
     /**
+     * Scope Tugas Akhir milik Ruang TA tertentu, dengan fallback tahun_ajaran untuk data arsip legacy.
+     */
+    public function scopeForBatch(Builder $query, BatchTa $batchTa): Builder
+    {
+        return $query->where(function (Builder $q) use ($batchTa) {
+            $q->where('batch_ta_id', $batchTa->id)
+                ->orWhere(function (Builder $legacy) use ($batchTa) {
+                    $legacy->whereNull('batch_ta_id')
+                        ->where('tahun_ajaran', $batchTa->tahun_ajaran);
+                });
+        });
+    }
+
+    /**
      * Scope filter prodi FITE.
      */
     public function scopeFite(Builder $query, ?string $prodi = null): Builder

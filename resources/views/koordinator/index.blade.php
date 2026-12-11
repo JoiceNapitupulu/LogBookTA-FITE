@@ -33,6 +33,18 @@
     </div>
   </div>
 
+  <div class="alert alert-light border border-light-subtle d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 mb-0" role="alert">
+    <div class="d-flex align-items-center gap-2 small">
+      <i class="bi bi-info-circle text-primary fs-6 shrink-0"></i>
+      <span class="text-secondary">
+        Monitoring kelompok per periode akademik beserta status mahasiswa enrolled kini tersedia langsung di dalam masing-masing <strong class="text-dark">Ruang &amp; Periode TA</strong>.
+      </span>
+    </div>
+    <a href="{{ route('koordinator.batch-ta.index') }}" class="btn btn-sm btn-outline-dark shrink-0">
+      Buka Ruang &amp; Periode TA
+    </a>
+  </div>
+
   <!-- Metrik Ringkas Koordinator TA -->
   <div class="row g-3">
     <div class="col-6 col-md-3">
