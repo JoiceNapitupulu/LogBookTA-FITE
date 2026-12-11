@@ -10,7 +10,14 @@ class UpdateBatchTaRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user() !== null && $this->user()->isKoordinator();
+        $user = $this->user();
+        $batchTa = $this->route('batchTa');
+
+        if (! $user || ! $user->isKoordinator()) {
+            return false;
+        }
+
+        return ! ($batchTa instanceof BatchTa) || $batchTa->isManagedBy($user);
     }
 
     protected function prepareForValidation(): void

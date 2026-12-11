@@ -6,6 +6,7 @@ use App\Models\BatchTa;
 use App\Models\TugasAkhir;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -20,11 +21,11 @@ class BatchRestartController extends Controller
             ? BatchTa::find($request->query('batch_ta_id'))
             : null;
 
-        $kandidatQuery = TugasAkhir::with(['mahasiswa.user', 'anggota.user', 'batchTa'])
+        $kandidatQuery = TugasAkhir::with(['mahasiswa.user', 'anggota.user', 'batchTa.creator'])
             ->where('attempt', 1)
             ->whereIn('fase', self::FASE_BISA_DITOLAK);
 
-        $riwayatQuery = TugasAkhir::with(['mahasiswa.user', 'anggota.user', 'batchTa'])
+        $riwayatQuery = TugasAkhir::with(['mahasiswa.user', 'anggota.user', 'batchTa.creator'])
             ->gagalBatch1();
 
         if ($selectedBatch) {
@@ -40,6 +41,15 @@ class BatchRestartController extends Controller
 
     public function store(Request $request, TugasAkhir $tugasAkhir): RedirectResponse
     {
+        $tugasAkhir->loadMissing('batchTa.creator');
+        if ($tugasAkhir->batchTa !== null) {
+            abort_unless(
+                $tugasAkhir->batchTa->isManagedBy(Auth::user()),
+                403,
+                $tugasAkhir->batchTa->readOnlyMessage()
+            );
+        }
+
         $validated = $request->validate([
             'catatan' => ['required', 'string', 'max:1000'],
         ]);

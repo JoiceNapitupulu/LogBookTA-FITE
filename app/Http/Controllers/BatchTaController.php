@@ -147,6 +147,7 @@ class BatchTaController extends Controller
      */
     public function edit(BatchTa $batchTa): View
     {
+        $this->authorizeManager($batchTa);
         $hasTugasAkhir = $batchTa->tugasAkhirPeriode()->exists();
 
         return view('batch-ta.edit', compact('batchTa', 'hasTugasAkhir'));
@@ -157,6 +158,8 @@ class BatchTaController extends Controller
      */
     public function update(UpdateBatchTaRequest $request, BatchTa $batchTa): RedirectResponse
     {
+        $this->authorizeManager($batchTa);
+
         $updated = DB::transaction(function () use ($request, $batchTa) {
             $locked = BatchTa::whereKey($batchTa->id)->lockForUpdate()->firstOrFail();
             $locked->update($request->validated());
@@ -174,6 +177,7 @@ class BatchTaController extends Controller
      */
     public function updateStatus(Request $request, BatchTa $batchTa): RedirectResponse
     {
+        $this->authorizeManager($batchTa);
         $target = $request->input('action') ?? $request->input('status');
 
         $updated = DB::transaction(function () use ($target, $batchTa) {
@@ -203,6 +207,8 @@ class BatchTaController extends Controller
      */
     public function regenerateKey(BatchTa $batchTa): RedirectResponse
     {
+        $this->authorizeManager($batchTa);
+
         $updated = DB::transaction(function () use ($batchTa) {
             $locked = BatchTa::whereKey($batchTa->id)->lockForUpdate()->firstOrFail();
 
@@ -225,6 +231,8 @@ class BatchTaController extends Controller
      */
     public function destroy(BatchTa $batchTa): RedirectResponse
     {
+        $this->authorizeManager($batchTa);
+
         $deleted = DB::transaction(function () use ($batchTa) {
             $locked = BatchTa::whereKey($batchTa->id)->lockForUpdate()->firstOrFail();
 
@@ -246,5 +254,14 @@ class BatchTaController extends Controller
         return redirect()
             ->route('koordinator.batch-ta.index')
             ->with('success', "Ruang {$batchTa->nama} berhasil dihapus.");
+    }
+
+    /**
+     * Memastikan hanya Koordinator pengelola ruang TA yang dapat melakukan perubahan.
+     */
+    private function authorizeManager(BatchTa $batchTa): void
+    {
+        $batchTa->loadMissing('creator');
+        abort_unless($batchTa->isManagedBy(Auth::user()), 403, $batchTa->readOnlyMessage());
     }
 }
