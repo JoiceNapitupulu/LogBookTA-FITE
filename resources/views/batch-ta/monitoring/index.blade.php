@@ -4,62 +4,32 @@
 @section('breadcrumb', 'Daftar TA / ' . $batchTa->nama . ' / Monitoring Kelompok TA')
 
 @section('content')
-@php
-  $badge = $batchTa->statusBadge;
-@endphp
-
 <div class="d-flex flex-column gap-4">
 
   <!-- Header Kontekstual Ruang TA -->
-  <div class="card shadow-sm border-light-subtle bg-white">
-    <div class="card-body p-3 p-md-4">
-      <div class="d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-3">
-        <div>
-          <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-            <span class="badge bg-light text-dark border fw-semibold">{{ $batchTa->nama }}</span>
-            <span class="badge bg-light text-secondary border">Tahun Ajaran {{ $batchTa->tahun_ajaran }}</span>
-            <span class="badge {{ $badge['class'] }} d-inline-flex align-items-center gap-1">
-              <i class="bi {{ $badge['icon'] }}"></i>
-              <span>{{ $badge['label'] }}</span>
-            </span>
-          </div>
-          <h1 class="h4 fw-bold text-dark mb-1">Monitoring Kelompok Tugas Akhir</h1>
-          <p class="text-secondary small mb-0">
-            Pantau peserta enrolled, pengajuan Proposal Topik, kelompok bimbingan aktif, serta kesiapan ujian khusus ruang <strong>{{ $batchTa->nama }}</strong>. Kelompok dan dosen pembimbing terbentuk otomatis saat Proposal Topik diterima oleh calon dosen pembimbing.
-          </p>
-        </div>
+  @component('batch-ta.partials.workspace-header', [
+      'batchTa' => $batchTa,
+      'activePage' => 'monitoring',
+      'heading' => 'Monitoring Kelompok Tugas Akhir',
+      'subtitle' => 'Pantau peserta enrolled, pengajuan Proposal Topik, kelompok bimbingan aktif, serta kesiapan ujian khusus ruang <strong>' . e($batchTa->nama) . '</strong>. Kelompok dan dosen pembimbing terbentuk otomatis saat Proposal Topik diterima oleh calon dosen pembimbing.',
+  ])
+    @slot('contextActions')
+      <a href="{{ route('koordinator.batch2.index', ['batch_ta_id' => $batchTa->id]) }}"
+         class="btn btn-outline-danger btn-sm d-inline-flex align-items-center gap-1.5">
+        <i class="bi bi-arrow-repeat"></i>
+        <span>Batch 2</span>
+        @if ($gagalBatch1Count > 0)
+          <span class="badge bg-danger rounded-pill">{{ $gagalBatch1Count }}</span>
+        @endif
+      </a>
 
-        <div class="d-flex flex-wrap align-items-center gap-2 shrink-0">
-          <a href="{{ route('koordinator.batch-ta.show', $batchTa) }}"
-             class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1.5">
-            <i class="bi bi-arrow-left"></i>
-            <span>Kembali ke Ruang TA</span>
-          </a>
-
-          <a href="{{ route('koordinator.batch-ta.topik.index', $batchTa) }}"
-             class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1.5">
-            <i class="bi bi-lightbulb"></i>
-            <span>Kelola Topik &amp; Dospem</span>
-          </a>
-
-          <a href="{{ route('koordinator.batch2.index', ['batch_ta_id' => $batchTa->id]) }}"
-             class="btn btn-outline-danger btn-sm d-inline-flex align-items-center gap-1.5">
-            <i class="bi bi-arrow-repeat"></i>
-            <span>Batch 2</span>
-            @if ($gagalBatch1Count > 0)
-              <span class="badge bg-danger rounded-pill">{{ $gagalBatch1Count }}</span>
-            @endif
-          </a>
-
-          <a href="{{ route('ujian.index') }}"
-             class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
-            <i class="bi bi-mortarboard"></i>
-            <span>Kelola Jadwal Ujian ({{ $siapJadwalCount }})</span>
-          </a>
-        </div>
-      </div>
-    </div>
-  </div>
+      <a href="{{ route('ujian.index') }}"
+         class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
+        <i class="bi bi-mortarboard"></i>
+        <span>Kelola Jadwal Ujian ({{ $siapJadwalCount }})</span>
+      </a>
+    @endslot
+  @endcomponent
 
   <!-- 5 Kartu Metrik Scoped -->
   <div class="row g-3">

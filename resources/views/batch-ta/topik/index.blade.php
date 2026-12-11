@@ -68,47 +68,21 @@
      }">
 
   <!-- Header Kontekstual Ruang TA -->
-  <div class="card shadow-sm border-light-subtle bg-white">
-    <div class="card-body p-3 p-md-4">
-      <div class="d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-3">
-        <div>
-          <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-            <span class="badge bg-light text-dark border fw-semibold">{{ $batchTa->nama }}</span>
-            <span class="badge bg-light text-secondary border">Tahun Ajaran {{ $batchTa->tahun_ajaran }}</span>
-            <span class="badge {{ $badge['class'] }} d-inline-flex align-items-center gap-1">
-              <i class="bi {{ $badge['icon'] }}"></i>
-              <span>{{ $badge['label'] }}</span>
-            </span>
-          </div>
-          <h1 class="h4 fw-bold text-dark mb-1">Kelola Topik &amp; Calon Dosen Pembimbing</h1>
-          <p class="text-secondary small mb-0">
-            Seluruh topik, susunan multi-dospem, publikasi katalog, dan batas Tahap 1 di halaman ini terkunci otomatis pada ruang <strong>{{ $batchTa->nama }}</strong>.
-          </p>
-        </div>
-
-        <div class="d-flex flex-wrap align-items-center gap-2 shrink-0">
-          <a href="{{ route('koordinator.batch-ta.show', $batchTa) }}"
-             class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1.5">
-            <i class="bi bi-arrow-left"></i>
-            <span>Kembali ke Ruang TA</span>
-          </a>
-
-          <a href="{{ route('koordinator.batch-ta.monitoring.index', $batchTa) }}"
-             class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1.5">
-            <i class="bi bi-diagram-3"></i>
-            <span>Monitoring Kelompok TA</span>
-          </a>
-
-          <button type="button"
-                  @click="createModal = true"
-                  class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
-            <i class="bi bi-plus-lg"></i>
-            <span>Tambah Topik &amp; Dospem</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
+  @component('batch-ta.partials.workspace-header', [
+      'batchTa' => $batchTa,
+      'activePage' => 'topik',
+      'heading' => 'Kelola Topik & Calon Dosen Pembimbing',
+      'subtitle' => 'Seluruh topik, susunan multi-dospem, publikasi katalog, dan batas Tahap 1 di halaman ini terkunci otomatis pada ruang <strong>' . e($batchTa->nama) . '</strong>.',
+  ])
+    @slot('contextActions')
+      <button type="button"
+              @click="createModal = true"
+              class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
+        <i class="bi bi-plus-lg"></i>
+        <span>Tambah Topik &amp; Dospem</span>
+      </button>
+    @endslot
+  @endcomponent
 
   <!-- Banner Mode Arsip jika Ruang TA Ditutup -->
   @if (! $batchTa->isBuka())

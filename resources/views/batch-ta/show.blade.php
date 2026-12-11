@@ -4,65 +4,23 @@
 @section('breadcrumb', 'Daftar TA / ' . $batchTa->nama)
 
 @section('content')
-@php
-  $badge = $batchTa->statusBadge;
-@endphp
 <div class="d-flex flex-column gap-4">
 
   <!-- Header Ruang eCourse TA -->
-  <div class="card shadow-sm border-light-subtle bg-white">
-    <div class="card-body p-3 p-md-4">
-      <div class="d-flex flex-column flex-lg-row align-items-lg-start justify-content-between gap-3">
-        <div>
-          <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-            <span class="badge bg-light text-dark border fw-semibold">Tahun Ajaran {{ $batchTa->tahun_ajaran }}</span>
-            <span class="badge {{ $badge['class'] }} d-inline-flex align-items-center gap-1">
-              <i class="bi {{ $badge['icon'] }}"></i>
-              <span>{{ $badge['label'] }}</span>
-            </span>
-            <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">
-              {{ $enrolledCount ?? 0 }} Enrolled
-            </span>
-            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
-              {{ $tugasAkhirList->count() }} Kelompok TA
-            </span>
-            <span class="badge bg-light text-secondary border">
-              {{ $topikList->count() }} Topik Terdaftar
-            </span>
-          </div>
-
-          <h1 class="h4 fw-bold text-dark mb-1">{{ $batchTa->nama }}</h1>
-          <p class="text-secondary small mb-2">
-            {{ $batchTa->deskripsi ?: 'Ruang pelaksanaan Tugas Akhir terstruktur FITE Institut Teknologi Del.' }}
-          </p>
-          <div class="text-secondary small">
-            Pengelola: <strong class="text-dark">{{ $batchTa->creator->name ?? 'Koordinator TA' }}</strong>
-            <span class="mx-1">·</span>
-            Diperbarui: <span class="text-dark">{{ $batchTa->updated_at?->format('d M Y, H:i') }}</span>
-          </div>
-        </div>
-
-        <div class="d-flex flex-wrap align-items-center gap-2 shrink-0">
-          <a href="{{ route('koordinator.batch-ta.index') }}" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
-            <i class="bi bi-arrow-left"></i>
-            <span>Daftar TA</span>
-          </a>
-          <a href="{{ route('koordinator.batch-ta.topik.index', $batchTa) }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
-            <i class="bi bi-lightbulb"></i>
-            <span>Kelola Topik &amp; Dospem</span>
-          </a>
-          <a href="{{ route('koordinator.batch-ta.monitoring.index', $batchTa) }}" class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1.5">
-            <i class="bi bi-diagram-3"></i>
-            <span>Monitoring Kelompok TA</span>
-          </a>
-          <a href="{{ route('koordinator.batch-ta.edit', $batchTa) }}" class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1">
-            <i class="bi bi-pencil"></i>
-            <span>Edit</span>
-          </a>
-        </div>
-      </div>
-    </div>
-  </div>
+  @include('batch-ta.partials.workspace-header', [
+      'batchTa' => $batchTa,
+      'activePage' => 'ringkasan',
+      'heading' => $batchTa->nama,
+      'subtitle' => e($batchTa->deskripsi ?: 'Ruang pelaksanaan Tugas Akhir terstruktur FITE Institut Teknologi Del.'),
+      'extraBadges' => new \Illuminate\Support\HtmlString(
+          '<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">' . ($enrolledCount ?? 0) . ' Enrolled</span>' .
+          '<span class="badge bg-primary-subtle text-primary border border-primary-subtle">' . $tugasAkhirList->count() . ' Kelompok TA</span>' .
+          '<span class="badge bg-light text-secondary border">' . $topikList->count() . ' Topik Terdaftar</span>'
+      ),
+      'contextActions' => new \Illuminate\Support\HtmlString(
+          '<div class="text-secondary small">Pengelola: <strong class="text-dark">' . e($batchTa->creator->name ?? 'Koordinator TA') . '</strong><span class="mx-1">&middot;</span>Diperbarui: <span class="text-dark">' . e($batchTa->updated_at?->format('d M Y, H:i') ?? '-') . '</span></div>'
+      ),
+  ])
 
   <!-- Kartu Enrollment Key (Penentu Akses Mahasiswa) -->
   <div class="card shadow-sm border-light-subtle bg-white">
