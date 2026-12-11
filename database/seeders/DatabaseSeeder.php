@@ -195,12 +195,11 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $batch2627 = BatchTa::updateOrCreate(
-            ['enroll_key' => 'TA2627-FITE'],
+        $batch2627 = BatchTa::firstOrCreate(
+            ['tahun_ajaran' => '2026/2027', 'nama' => 'Tugas Akhir (TA) 2026/2027'],
             [
-                'nama' => 'Tugas Akhir (TA) 2026/2027',
-                'tahun_ajaran' => '2026/2027',
                 'deskripsi' => 'Ruang pelaksanaan Tugas Akhir Fakultas Informatika dan Teknik Elektro (FITE) Tahun Ajaran 2026/2027.',
+                'enroll_key' => 'TA2627-FITE',
                 'created_by' => $userDosen1->id,
             ]
         );
