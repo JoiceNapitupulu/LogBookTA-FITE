@@ -18,7 +18,10 @@
       'extraBadges' => new \Illuminate\Support\HtmlString(
           '<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">' . ($enrolledCount ?? 0) . ' Enrolled</span>' .
           '<span class="badge bg-primary-subtle text-primary border border-primary-subtle">' . $tugasAkhirList->count() . ' Kelompok TA</span>' .
-          '<span class="badge bg-light text-secondary border">' . $topikList->count() . ' Topik Terdaftar</span>'
+          '<span class="badge bg-light text-secondary border">' . $topikList->count() . ' Topik Terdaftar</span>' .
+          (($pendingUjianCount ?? 0) > 0
+              ? '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">' . $pendingUjianCount . ' Ujian Menunggu Verifikasi</span>'
+              : '')
       ),
       'metaLine' => new \Illuminate\Support\HtmlString(
           'Pengelola: <strong class="text-dark">' . e($batchTa->creator->name ?? 'Koordinator TA') . '</strong><span class="mx-1">&middot;</span>Diperbarui: <span class="text-dark">' . e($batchTa->updated_at?->format('d M Y, H:i') ?? '-') . '</span>'

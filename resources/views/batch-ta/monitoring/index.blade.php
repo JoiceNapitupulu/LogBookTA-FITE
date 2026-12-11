@@ -28,10 +28,10 @@
         </a>
       @endif
 
-      <a href="{{ route('ujian.index') }}"
+      <a href="{{ route('koordinator.batch-ta.ujian.index', $batchTa) }}"
          class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
-        <i class="bi bi-mortarboard"></i>
-        <span>Kelola Jadwal Ujian ({{ $siapJadwalCount }})</span>
+        <i class="bi bi-file-earmark-check"></i>
+        <span>{{ $canManage ? 'Verifikasi Ujian TA' : 'Daftar Ujian TA' }} ({{ $pendingUjianCount ?? 0 }})</span>
       </a>
     @endslot
   @endcomponent
