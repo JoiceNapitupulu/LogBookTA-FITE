@@ -14,9 +14,9 @@
     </div>
 
     <div class="d-flex align-items-center gap-2">
-      <a href="{{ route('topik.index') }}" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1.5">
+      <a href="{{ isset($selectedBatch) && $selectedBatch ? route('koordinator.batch-ta.topik.index', $selectedBatch) : route('koordinator.batch-ta.index') }}" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1.5">
         <i class="bi bi-arrow-left"></i>
-        <span>Kembali ke Panel Topik</span>
+        <span>{{ isset($selectedBatch) && $selectedBatch ? 'Kembali ke Kelola Topik Ruang TA' : 'Kembali ke Ruang & Periode TA' }}</span>
       </a>
       <button type="button" onclick="window.print()" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5 shadow-xs">
         <i class="bi bi-printer"></i>
@@ -31,7 +31,9 @@
         <span class="badge bg-success-subtle text-success border border-success-subtle">Resmi</span>
         <span class="text-secondary small">Total Mahasiswa Lolos: <strong>{{ $rekapLolos->count() }} Orang</strong></span>
       </div>
-      <span class="text-secondary small">Tahun Ajaran 2025/2026</span>
+      <span class="text-secondary small">
+        {{ isset($selectedBatch) && $selectedBatch ? $selectedBatch->nama . ' — Tahun Ajaran ' . $selectedBatch->tahun_ajaran : 'Seluruh Ruang & Periode Tugas Akhir' }}
+      </span>
     </div>
 
     <div class="table-responsive">

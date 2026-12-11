@@ -101,12 +101,15 @@
           <div class="card h-100 shadow-sm border-light-subtle bg-white d-flex flex-column overflow-hidden">
             <!-- Banner Header eCourse -->
             <div class="card-header py-3 px-3 border-bottom d-flex align-items-center justify-content-between gap-2 {{ $batch->isBuka() ? 'bg-success-subtle border-success-subtle' : 'bg-light' }}">
-              <div class="d-flex align-items-center gap-2">
+              <div class="d-flex flex-wrap align-items-center gap-1.5">
                 <span class="badge bg-white text-dark border fw-semibold">
                   TA {{ $batch->tahun_ajaran }}
                 </span>
                 <span class="badge bg-white text-secondary border">
                   {{ $batch->tugas_akhir_periode_count ?? 0 }} Kelompok TA
+                </span>
+                <span class="badge bg-white text-secondary border">
+                  {{ $batch->topik_ta_count ?? 0 }} Topik
                 </span>
               </div>
               <span class="badge {{ $badge['class'] }} d-inline-flex align-items-center gap-1">
