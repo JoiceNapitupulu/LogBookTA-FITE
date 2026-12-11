@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreBatchTaRequest;
 use App\Http\Requests\UpdateBatchTaRequest;
 use App\Models\BatchTa;
+use App\Models\ProposalTa;
 use App\Models\TopikTa;
 use App\Models\TugasAkhir;
 use Illuminate\Http\RedirectResponse;
@@ -117,7 +118,109 @@ class BatchTaController extends Controller
             ->orderBy('id')
             ->get();
 
-        $enrolledCount = $batchTa->enrollments()->count();
+        $enrollments = $batchTa->enrollments()
+            ->with('mahasiswa.user')
+            ->orderBy('enrolled_at')
+            ->get();
+
+        $enrolledCount = $enrollments->count();
+
+        $activeTaByMhs = [];
+        foreach ($tugasAkhirList as $ta) {
+            if ($ta->mahasiswa_id) {
+                $activeTaByMhs[$ta->mahasiswa_id] = $ta;
+            }
+            if ($ta->anggota && $ta->anggota->isNotEmpty()) {
+                foreach ($ta->anggota as $member) {
+                    $activeTaByMhs[$member->id] = $ta;
+                }
+            }
+        }
+
+        $proposalsInBatch = ProposalTa::with(['topik', 'anggota:id'])
+            ->where(function ($q) use ($batchTa) {
+                $q->where('batch_ta_id', $batchTa->id)
+                    ->orWhereHas('topik', fn ($tq) => $tq->where('batch_ta_id', $batchTa->id));
+            })
+            ->latest()
+            ->get();
+
+        $pendingProposalByMhs = [];
+        $rejectedProposalByMhs = [];
+
+        foreach ($proposalsInBatch as $proposal) {
+            $memberIds = collect([$proposal->mahasiswa_id])
+                ->merge($proposal->anggota->pluck('id'))
+                ->filter()
+                ->unique();
+
+            if (in_array($proposal->status, [ProposalTa::STATUS_DIAJUKAN, ProposalTa::STATUS_TAHAP1_DIREVIEW], true)) {
+                foreach ($memberIds as $mhsId) {
+                    $pendingProposalByMhs[$mhsId] ??= $proposal;
+                }
+            } elseif (in_array($proposal->status, [ProposalTa::STATUS_DITOLAK, 'tidak_lolos'], true)) {
+                foreach ($memberIds as $mhsId) {
+                    $rejectedProposalByMhs[$mhsId] ??= $proposal;
+                }
+            }
+        }
+
+        $enrolledSummary = [
+            'belum_ajukan' => 0,
+            'menunggu_review' => 0,
+            'proposal_ditolak' => 0,
+            'sudah_ta' => 0,
+        ];
+
+        $enrolledStudents = $enrollments
+            ->filter(fn ($enrollment) => $enrollment->mahasiswa !== null)
+            ->sortBy(fn ($enrollment) => (string) $enrollment->mahasiswa->nim)
+            ->values()
+            ->map(function ($enrollment) use ($activeTaByMhs, $pendingProposalByMhs, $rejectedProposalByMhs, &$enrolledSummary) {
+                $mhs = $enrollment->mahasiswa;
+                $mhsId = $mhs->id;
+
+                if (isset($activeTaByMhs[$mhsId])) {
+                    $ta = $activeTaByMhs[$mhsId];
+                    $statusKey = 'sudah_ta';
+                    $statusLabel = 'Sudah Memiliki Kelompok TA';
+                    $statusBadgeClass = 'bg-success-subtle text-success border border-success-subtle';
+                    $statusIcon = 'bi-check-circle-fill';
+                    $keterangan = $ta->judul;
+                } elseif (isset($pendingProposalByMhs[$mhsId])) {
+                    $proposal = $pendingProposalByMhs[$mhsId];
+                    $statusKey = 'menunggu_review';
+                    $statusLabel = 'Menunggu Review Dosen';
+                    $statusBadgeClass = 'bg-info-subtle text-info-emphasis border border-info-subtle';
+                    $statusIcon = 'bi-hourglass-split';
+                    $keterangan = $proposal->topik?->judul_topik ?? $proposal->judul_proposal;
+                } elseif (isset($rejectedProposalByMhs[$mhsId])) {
+                    $proposal = $rejectedProposalByMhs[$mhsId];
+                    $statusKey = 'proposal_ditolak';
+                    $statusLabel = 'Proposal Ditolak (Perlu Pilih Ulang)';
+                    $statusBadgeClass = 'bg-danger-subtle text-danger border border-danger-subtle';
+                    $statusIcon = 'bi-x-circle';
+                    $keterangan = $proposal->topik?->judul_topik ?? $proposal->judul_proposal;
+                } else {
+                    $statusKey = 'belum_ajukan';
+                    $statusLabel = 'Belum Mengajukan Proposal Topik';
+                    $statusBadgeClass = 'bg-warning-subtle text-warning-emphasis border border-warning-subtle';
+                    $statusIcon = 'bi-exclamation-triangle';
+                    $keterangan = 'Belum memilih topik';
+                }
+
+                $enrolledSummary[$statusKey]++;
+
+                return (object) [
+                    'mahasiswa' => $mhs,
+                    'enrolled_at' => $enrollment->enrolled_at,
+                    'status_key' => $statusKey,
+                    'status_label' => $statusLabel,
+                    'status_badge_class' => $statusBadgeClass,
+                    'status_icon' => $statusIcon,
+                    'keterangan' => $keterangan,
+                ];
+            });
 
         $topikList = collect();
         if (Schema::hasColumn('topik_ta', 'batch_ta_id')) {
@@ -143,7 +246,14 @@ class BatchTaController extends Controller
                 ->get();
         }
 
-        return view('batch-ta.show', compact('batchTa', 'tugasAkhirList', 'topikList', 'enrolledCount'));
+        return view('batch-ta.show', compact(
+            'batchTa',
+            'tugasAkhirList',
+            'topikList',
+            'enrolledCount',
+            'enrolledStudents',
+            'enrolledSummary'
+        ));
     }
 
     /**
