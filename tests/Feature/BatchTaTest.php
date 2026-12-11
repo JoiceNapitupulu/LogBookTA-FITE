@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\BatchEnrollment;
 use App\Models\BatchTa;
 use App\Models\DosenProfile;
 use App\Models\MahasiswaProfile;
@@ -241,7 +242,15 @@ class BatchTaTest extends TestCase
         $this->assertNotNull($openedKey);
         $this->assertSame(BatchTa::STATUS_BUKA, $room->fresh()->status);
 
-        // Regenerate key menghasilkan key baru yang valid dan berbeda
+        // Mahasiswa yang sudah enroll sebelum regenerate key tetap tergabung dalam ruang yang sama
+        $enrolledMhs = $this->createMahasiswa(true, '77');
+        BatchEnrollment::create([
+            'batch_ta_id' => $room->id,
+            'mahasiswa_id' => $enrolledMhs->mahasiswaProfile->id,
+            'enrolled_at' => now(),
+        ]);
+
+        // Regenerate key menghasilkan key baru yang valid dan berbeda tanpa menduplikasi ruang
         $this->actingAs($koordinator)
             ->post(route('koordinator.batch-ta.regenerate-key', $room))
             ->assertSessionHas('success');
@@ -249,6 +258,12 @@ class BatchTaTest extends TestCase
         $regeneratedKey = $room->fresh()->enroll_key;
         $this->assertNotSame($openedKey, $regeneratedKey);
         $this->assertMatchesRegularExpression('/^TA2627-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{4,6}$/', $regeneratedKey);
+        $this->assertSame(1, BatchTa::where('id', $room->id)->count());
+        $this->assertSame(1, BatchTa::count());
+        $this->assertDatabaseHas('batch_enrollments', [
+            'batch_ta_id' => $room->id,
+            'mahasiswa_id' => $enrolledMhs->mahasiswaProfile->id,
+        ]);
     }
 
     public function test_ta_25_26_archive_card_displays_previous_period_data_and_blocks_deletion(): void
@@ -395,5 +410,12 @@ class BatchTaTest extends TestCase
         $ta2526->topikTa()->withCount('dosens')->get()->each(function (TopikTa $topik): void {
             $this->assertGreaterThanOrEqual(1, $topik->dosens_count);
         });
+
+        // Simulasikan key ruang aktif di-regenerate lalu seeder dijalankan lagi: tidak boleh terduplikasi
+        $ta2627->update(['enroll_key' => 'TA2627-NEW9']);
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertSame(1, BatchTa::where('tahun_ajaran', '2026/2027')->where('nama', 'Tugas Akhir (TA) 2026/2027')->count());
+        $this->assertSame('TA2627-NEW9', $ta2627->fresh()->enroll_key);
     }
 }
