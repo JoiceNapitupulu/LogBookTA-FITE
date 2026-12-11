@@ -4,6 +4,9 @@
 @section('breadcrumb', 'Daftar TA / ' . $batchTa->nama . ' / Monitoring Kelompok TA')
 
 @section('content')
+@php
+  $canManage = $batchTa->isManagedBy(auth()->user());
+@endphp
 <div class="d-flex flex-column gap-4">
 
   <!-- Header Kontekstual Ruang TA -->
@@ -14,14 +17,16 @@
       'subtitle' => 'Pantau peserta enrolled, pengajuan Proposal Topik, kelompok bimbingan aktif, serta kesiapan ujian khusus ruang <strong>' . e($batchTa->nama) . '</strong>. Kelompok dan dosen pembimbing terbentuk otomatis saat Proposal Topik diterima oleh calon dosen pembimbing.',
   ])
     @slot('contextActions')
-      <a href="{{ route('koordinator.batch2.index', ['batch_ta_id' => $batchTa->id]) }}"
-         class="btn btn-outline-danger btn-sm d-inline-flex align-items-center gap-1.5">
-        <i class="bi bi-arrow-repeat"></i>
-        <span>Batch 2</span>
-        @if ($gagalBatch1Count > 0)
-          <span class="badge bg-danger rounded-pill">{{ $gagalBatch1Count }}</span>
-        @endif
-      </a>
+      @if ($canManage)
+        <a href="{{ route('koordinator.batch2.index', ['batch_ta_id' => $batchTa->id]) }}"
+           class="btn btn-outline-danger btn-sm d-inline-flex align-items-center gap-1.5">
+          <i class="bi bi-arrow-repeat"></i>
+          <span>Batch 2</span>
+          @if ($gagalBatch1Count > 0)
+            <span class="badge bg-danger rounded-pill">{{ $gagalBatch1Count }}</span>
+          @endif
+        </a>
+      @endif
 
       <a href="{{ route('ujian.index') }}"
          class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">

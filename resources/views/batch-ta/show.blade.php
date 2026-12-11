@@ -4,6 +4,9 @@
 @section('breadcrumb', 'Daftar TA / ' . $batchTa->nama)
 
 @section('content')
+@php
+  $canManage = $batchTa->isManagedBy(auth()->user());
+@endphp
 <div class="d-flex flex-column gap-4">
 
   <!-- Header Ruang eCourse TA -->
@@ -57,31 +60,33 @@
             <span class="js-copy-label">Salin Key</span>
           </button>
 
-          <form method="POST"
-                action="{{ route('koordinator.batch-ta.regenerate-key', $batchTa) }}"
-                class="m-0"
-                onsubmit="return confirm('Buat enrollment key baru? Key lama tidak akan berlaku lagi.');">
-            @csrf
-            <button type="submit" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1.5">
-              <i class="bi bi-arrow-repeat"></i>
-              <span>Regenerate Key</span>
-            </button>
-          </form>
+          @if ($canManage)
+            <form method="POST"
+                  action="{{ route('koordinator.batch-ta.regenerate-key', $batchTa) }}"
+                  class="m-0"
+                  onsubmit="return confirm('Buat enrollment key baru? Key lama tidak akan berlaku lagi.');">
+              @csrf
+              <button type="submit" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1.5">
+                <i class="bi bi-arrow-repeat"></i>
+                <span>Regenerate Key</span>
+              </button>
+            </form>
 
-          <form method="POST"
-                action="{{ route('koordinator.batch-ta.update-status', $batchTa) }}"
-                class="m-0"
-                onsubmit="return confirm('Tutup pendaftaran ruang TA ini? Enrollment key akan dihapus.');">
-            @csrf
-            @method('PATCH')
-            <input type="hidden" name="action" value="close">
-            <button type="submit" class="btn btn-outline-danger btn-sm d-inline-flex align-items-center gap-1.5">
-              <i class="bi bi-lock"></i>
-              <span>Tutup Pendaftaran</span>
-            </button>
-          </form>
+            <form method="POST"
+                  action="{{ route('koordinator.batch-ta.update-status', $batchTa) }}"
+                  class="m-0"
+                  onsubmit="return confirm('Tutup pendaftaran ruang TA ini? Enrollment key akan dihapus.');">
+              @csrf
+              @method('PATCH')
+              <input type="hidden" name="action" value="close">
+              <button type="submit" class="btn btn-outline-danger btn-sm d-inline-flex align-items-center gap-1.5">
+                <i class="bi bi-lock"></i>
+                <span>Tutup Pendaftaran</span>
+              </button>
+            </form>
+          @endif
         </div>
-      @else
+      @elseif ($canManage)
         <div class="shrink-0">
           <form method="POST" action="{{ route('koordinator.batch-ta.update-status', $batchTa) }}" class="m-0">
             @csrf
@@ -106,9 +111,9 @@
       </div>
       <div class="d-flex align-items-center gap-2 shrink-0">
         <span class="badge bg-light text-dark border">{{ $topikList->count() }} Topik</span>
-        <a href="{{ route('koordinator.batch-ta.topik.index', $batchTa) }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
-          <i class="bi bi-lightbulb"></i>
-          <span>Kelola Topik &amp; Dospem</span>
+        <a href="{{ route('koordinator.batch-ta.topik.index', $batchTa) }}" class="btn {{ $canManage ? 'btn-dark' : 'btn-outline-secondary' }} btn-sm d-inline-flex align-items-center gap-1.5">
+          <i class="bi {{ $canManage ? 'bi-lightbulb' : 'bi-eye' }}"></i>
+          <span>{{ $canManage ? 'Kelola Topik & Dospem' : 'Lihat Topik & Dospem' }}</span>
         </a>
       </div>
     </div>
@@ -122,9 +127,9 @@
         <p class="text-secondary small mb-3">
           Daftar topik beserta calon dosen pembimbing untuk periode {{ $batchTa->tahun_ajaran }} akan ditampilkan di sini.
         </p>
-        <a href="{{ route('koordinator.batch-ta.topik.index', $batchTa) }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
-          <i class="bi bi-lightbulb"></i>
-          <span>Kelola Topik &amp; Dospem</span>
+        <a href="{{ route('koordinator.batch-ta.topik.index', $batchTa) }}" class="btn {{ $canManage ? 'btn-dark' : 'btn-outline-secondary' }} btn-sm d-inline-flex align-items-center gap-1.5">
+          <i class="bi {{ $canManage ? 'bi-lightbulb' : 'bi-eye' }}"></i>
+          <span>{{ $canManage ? 'Kelola Topik & Dospem' : 'Lihat Topik & Dospem' }}</span>
         </a>
       </div>
     @else
