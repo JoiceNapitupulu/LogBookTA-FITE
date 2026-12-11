@@ -6,8 +6,9 @@
 @section('content')
 @php
   $badge = $batchTa->statusBadge;
-  $hasCreateErrors = $errors->any() && old('_form_mode') === 'create';
-  $hasEditErrors = $errors->any() && old('_form_mode') === 'edit';
+  $canManage = $batchTa->isManagedBy(auth()->user());
+  $hasCreateErrors = $canManage && $errors->any() && old('_form_mode') === 'create';
+  $hasEditErrors = $canManage && $errors->any() && old('_form_mode') === 'edit';
   $initialEditTopikId = $hasEditErrors ? (int) old('_edit_topik_id', 0) : 0;
   $oldDosenIds = collect(old('dosen_ids', []))->map(fn ($id) => (int) $id)->values()->all();
 
@@ -71,21 +72,25 @@
   @component('batch-ta.partials.workspace-header', [
       'batchTa' => $batchTa,
       'activePage' => 'topik',
-      'heading' => 'Kelola Topik & Calon Dosen Pembimbing',
-      'subtitle' => 'Seluruh topik, susunan multi-dospem, publikasi katalog, dan batas Tahap 1 di halaman ini terkunci otomatis pada ruang <strong>' . e($batchTa->nama) . '</strong>.',
+      'heading' => $canManage ? 'Kelola Topik & Calon Dosen Pembimbing' : 'Daftar Topik & Calon Dosen Pembimbing',
+      'subtitle' => $canManage
+          ? 'Seluruh topik, susunan multi-dospem, publikasi katalog, dan batas Tahap 1 di halaman ini terkunci otomatis pada ruang <strong>' . e($batchTa->nama) . '</strong>.'
+          : 'Menampilkan arsip daftar topik, susunan multi-dospem, dan rekap proposal diterima pada ruang <strong>' . e($batchTa->nama) . '</strong> dalam mode hanya lihat.',
   ])
-    @slot('contextActions')
-      <button type="button"
-              @click="createModal = true"
-              class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
-        <i class="bi bi-plus-lg"></i>
-        <span>Tambah Topik &amp; Dospem</span>
-      </button>
-    @endslot
+    @if ($canManage)
+      @slot('contextActions')
+        <button type="button"
+                @click="createModal = true"
+                class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
+          <i class="bi bi-plus-lg"></i>
+          <span>Tambah Topik &amp; Dospem</span>
+        </button>
+      @endslot
+    @endif
   @endcomponent
 
   <!-- Banner Mode Arsip jika Ruang TA Ditutup -->
-  @if (! $batchTa->isBuka())
+  @if (! $batchTa->isBuka() && $canManage)
     <div class="alert alert-secondary border border-secondary-subtle d-flex align-items-start gap-2.5 mb-0" role="alert">
       <i class="bi bi-archive fs-5 shrink-0 mt-0.5"></i>
       <div class="small">
@@ -223,14 +228,18 @@
           <p class="text-secondary small mb-3">
             @if ($selectedProdi !== '' || $selectedStatus !== '' || $search !== '')
               Tidak ada topik yang cocok dengan kriteria filter saat ini.
-            @else
+            @elseif ($canManage)
               Tambahkan topik penelitian beserta daftar calon dosen pembimbing untuk ruang {{ $batchTa->nama }}.
+            @else
+              Belum ada topik penelitian yang terdaftar pada ruang {{ $batchTa->nama }}.
             @endif
           </p>
-          <button type="button" @click="createModal = true" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
-            <i class="bi bi-plus-lg"></i>
-            <span>Tambah Topik &amp; Dospem</span>
-          </button>
+          @if ($canManage)
+            <button type="button" @click="createModal = true" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
+              <i class="bi bi-plus-lg"></i>
+              <span>Tambah Topik &amp; Dospem</span>
+            </button>
+          @endif
         </div>
       @else
         <div class="table-responsive">
@@ -243,7 +252,9 @@
                 <th class="py-2.5 px-3">Proposal</th>
                 <th class="py-2.5 px-3">Publikasi</th>
                 <th class="py-2.5 px-3">Tahap 1</th>
-                <th class="py-2.5 px-3 text-end">Aksi Koordinator</th>
+                @if ($canManage)
+                  <th class="py-2.5 px-3 text-end">Aksi Koordinator</th>
+                @endif
               </tr>
             </thead>
             <tbody>
@@ -308,61 +319,63 @@
                     @endif
                   </td>
 
-                  <td class="px-3 py-2.5 text-end text-nowrap">
-                    <div class="d-inline-flex align-items-center gap-1">
-                      <button type="button"
-                              @click='openEdit(@json($editPayload))'
-                              class="btn btn-xs btn-outline-dark"
-                              style="font-size: 0.75rem; padding: 0.25rem 0.55rem;"
-                              title="Edit Topik & Calon Dospem">
-                        <i class="bi bi-pencil"></i>
-                        <span>Edit</span>
-                      </button>
-
-                      <form method="POST"
-                            action="{{ route('koordinator.batch-ta.topik.publikasi', ['batchTa' => $batchTa->id, 'topik' => $topik->id]) }}"
-                            class="m-0">
-                        @csrf
-                        @method('PATCH')
-                        <button type="submit"
-                                class="btn btn-xs {{ $topik->isDipublikasikan() ? 'btn-outline-secondary' : 'btn-outline-success' }}"
+                  @if ($canManage)
+                    <td class="px-3 py-2.5 text-end text-nowrap">
+                      <div class="d-inline-flex align-items-center gap-1">
+                        <button type="button"
+                                @click='openEdit(@json($editPayload))'
+                                class="btn btn-xs btn-outline-dark"
                                 style="font-size: 0.75rem; padding: 0.25rem 0.55rem;"
-                                title="{{ $topik->isDipublikasikan() ? 'Tarik ke Draft' : 'Publikasikan Topik' }}">
-                          <i class="bi {{ $topik->isDipublikasikan() ? 'bi-eye-slash' : 'bi-broadcast' }}"></i>
-                          <span>{{ $topik->isDipublikasikan() ? 'Draft' : 'Publikasikan' }}</span>
+                                title="Edit Topik & Calon Dospem">
+                          <i class="bi bi-pencil"></i>
+                          <span>Edit</span>
                         </button>
-                      </form>
 
-                      <form method="POST"
-                            action="{{ route('koordinator.batch-ta.topik.tahap1', ['batchTa' => $batchTa->id, 'topik' => $topik->id]) }}"
-                            class="m-0">
-                        @csrf
-                        @method('PATCH')
-                        <button type="submit"
-                                class="btn btn-xs {{ $topik->tahap1_selesai ? 'btn-outline-warning' : 'btn-outline-primary' }}"
-                                style="font-size: 0.75rem; padding: 0.25rem 0.55rem;"
-                                title="{{ $topik->tahap1_selesai ? 'Buka Kembali Tahap 1' : 'Tandai Tahap 1 Selesai' }}">
-                          <i class="bi {{ $topik->tahap1_selesai ? 'bi-unlock' : 'bi-check2-circle' }}"></i>
-                          <span>{{ $topik->tahap1_selesai ? 'Buka T1' : 'Tutup T1' }}</span>
-                        </button>
-                      </form>
+                        <form method="POST"
+                              action="{{ route('koordinator.batch-ta.topik.publikasi', ['batchTa' => $batchTa->id, 'topik' => $topik->id]) }}"
+                              class="m-0">
+                          @csrf
+                          @method('PATCH')
+                          <button type="submit"
+                                  class="btn btn-xs {{ $topik->isDipublikasikan() ? 'btn-outline-secondary' : 'btn-outline-success' }}"
+                                  style="font-size: 0.75rem; padding: 0.25rem 0.55rem;"
+                                  title="{{ $topik->isDipublikasikan() ? 'Tarik ke Draft' : 'Publikasikan Topik' }}">
+                            <i class="bi {{ $topik->isDipublikasikan() ? 'bi-eye-slash' : 'bi-broadcast' }}"></i>
+                            <span>{{ $topik->isDipublikasikan() ? 'Draft' : 'Publikasikan' }}</span>
+                          </button>
+                        </form>
 
-                      <form method="POST"
-                            action="{{ route('koordinator.batch-ta.topik.destroy', ['batchTa' => $batchTa->id, 'topik' => $topik->id]) }}"
-                            class="m-0"
-                            onsubmit="return confirm('Hapus topik ini dari ruang TA?');">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit"
-                                class="btn btn-xs btn-outline-danger"
-                                style="font-size: 0.75rem; padding: 0.25rem 0.55rem;"
-                                @disabled(($topik->proposals_count ?? 0) > 0)
-                                title="{{ ($topik->proposals_count ?? 0) > 0 ? 'Tidak dapat dihapus karena sudah ada proposal' : 'Hapus Topik' }}">
-                          <i class="bi bi-trash"></i>
-                        </button>
-                      </form>
-                    </div>
-                  </td>
+                        <form method="POST"
+                              action="{{ route('koordinator.batch-ta.topik.tahap1', ['batchTa' => $batchTa->id, 'topik' => $topik->id]) }}"
+                              class="m-0">
+                          @csrf
+                          @method('PATCH')
+                          <button type="submit"
+                                  class="btn btn-xs {{ $topik->tahap1_selesai ? 'btn-outline-warning' : 'btn-outline-primary' }}"
+                                  style="font-size: 0.75rem; padding: 0.25rem 0.55rem;"
+                                  title="{{ $topik->tahap1_selesai ? 'Buka Kembali Tahap 1' : 'Tandai Tahap 1 Selesai' }}">
+                            <i class="bi {{ $topik->tahap1_selesai ? 'bi-unlock' : 'bi-check2-circle' }}"></i>
+                            <span>{{ $topik->tahap1_selesai ? 'Buka T1' : 'Tutup T1' }}</span>
+                          </button>
+                        </form>
+
+                        <form method="POST"
+                              action="{{ route('koordinator.batch-ta.topik.destroy', ['batchTa' => $batchTa->id, 'topik' => $topik->id]) }}"
+                              class="m-0"
+                              onsubmit="return confirm('Hapus topik ini dari ruang TA?');">
+                          @csrf
+                          @method('DELETE')
+                          <button type="submit"
+                                  class="btn btn-xs btn-outline-danger"
+                                  style="font-size: 0.75rem; padding: 0.25rem 0.55rem;"
+                                  @disabled(($topik->proposals_count ?? 0) > 0)
+                                  title="{{ ($topik->proposals_count ?? 0) > 0 ? 'Tidak dapat dihapus karena sudah ada proposal' : 'Hapus Topik' }}">
+                            <i class="bi bi-trash"></i>
+                          </button>
+                        </form>
+                      </div>
+                    </td>
+                  @endif
                 </tr>
               @endforeach
             </tbody>
@@ -447,6 +460,7 @@
     </div>
   </div>
 
+  @if ($canManage)
   <!-- MODAL TAMBAH TOPIK & MULTI-DOSPEM (KONTEKS BATCH TERKUNCI) -->
   <div x-show="createModal"
        x-cloak
@@ -706,6 +720,7 @@
       </div>
     </div>
   </div>
+  @endif
 
 </div>
 @endsection

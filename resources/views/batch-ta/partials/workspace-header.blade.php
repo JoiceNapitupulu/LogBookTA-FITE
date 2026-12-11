@@ -3,6 +3,7 @@
   $activePage = $activePage ?? 'ringkasan';
   $heading = $heading ?? $batchTa->nama;
   $subtitle = $subtitle ?? ($batchTa->deskripsi ?: 'Ruang pelaksanaan Tugas Akhir terstruktur FITE Institut Teknologi Del.');
+  $canManage = $batchTa->isManagedBy(auth()->user());
 @endphp
 
 <div class="card shadow-sm border-light-subtle bg-white">
@@ -19,6 +20,12 @@
             <i class="bi {{ $badge['icon'] }}"></i>
             <span>{{ $badge['label'] }}</span>
           </span>
+          @if (! $canManage)
+            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle d-inline-flex align-items-center gap-1">
+              <i class="bi bi-eye"></i>
+              <span>Hanya Lihat</span>
+            </span>
+          @endif
           @isset($extraBadges)
             {{ $extraBadges }}
           @endisset
@@ -37,11 +44,13 @@
           <i class="bi bi-arrow-left"></i>
           <span>Daftar TA</span>
         </a>
-        <a href="{{ route('koordinator.batch-ta.edit', $batchTa) }}"
-           class="btn {{ $activePage === 'edit' ? 'btn-dark' : 'btn-outline-dark' }} btn-sm d-inline-flex align-items-center gap-1.5">
-          <i class="bi bi-pencil"></i>
-          <span>Edit</span>
-        </a>
+        @if ($canManage)
+          <a href="{{ route('koordinator.batch-ta.edit', $batchTa) }}"
+             class="btn {{ $activePage === 'edit' ? 'btn-dark' : 'btn-outline-dark' }} btn-sm d-inline-flex align-items-center gap-1.5">
+            <i class="bi bi-pencil"></i>
+            <span>Edit</span>
+          </a>
+        @endif
       </div>
     </div>
 
@@ -57,7 +66,7 @@
         <a href="{{ route('koordinator.batch-ta.topik.index', $batchTa) }}"
            class="btn btn-sm text-nowrap {{ $activePage === 'topik' ? 'btn-dark' : 'btn-light text-secondary border-0' }} d-inline-flex align-items-center gap-1.5">
           <i class="bi bi-lightbulb"></i>
-          <span>Kelola Topik &amp; Dospem</span>
+          <span>{{ $canManage ? 'Kelola Topik & Dospem' : 'Daftar Topik & Dospem' }}</span>
         </a>
 
         <a href="{{ route('koordinator.batch-ta.monitoring.index', $batchTa) }}"
@@ -73,5 +82,15 @@
         </div>
       @endisset
     </div>
+
+    @if (! $canManage)
+      <div class="alert alert-light border border-secondary-subtle d-flex align-items-start gap-2.5 mt-3 mb-0 py-2.5 px-3" role="alert">
+        <i class="bi bi-lock-fill text-secondary fs-6 shrink-0 mt-0.5"></i>
+        <div class="small text-secondary">
+          <strong class="text-dark">Mode Hanya Lihat (Read-Only):</strong>
+          Ruang TA ini dikelola oleh <strong class="text-dark">{{ $batchTa->creator->name ?? 'Koordinator TA periode lain' }}</strong>. Anda dapat meninjau seluruh data periode ini, tetapi tidak dapat mengubah pengaturan, enrollment key, topik, atau status kelompok.
+        </div>
+      </div>
+    @endif
   </div>
 </div>

@@ -69,19 +69,29 @@
                 </span>
               </td>
               <td class="px-3 py-3">
-                <form method="POST"
-                      action="{{ route('koordinator.batch2.store', $ta) }}"
-                      onsubmit="return confirm('Tolak formal TA ini dan mulai Batch 2? Riwayat Batch 1 tetap tersimpan.')"
-                      class="d-flex gap-2">
-                  @csrf
-                  <input type="text"
-                         name="catatan"
-                         class="form-control form-control-sm"
-                         placeholder="Alasan penolakan formal"
-                         maxlength="1000"
-                         required>
-                  <button type="submit" class="btn btn-sm btn-outline-danger text-nowrap">Tolak formal</button>
-                </form>
+                @php
+                  $canRestart = $ta->batchTa === null || $ta->batchTa->isManagedBy(auth()->user());
+                @endphp
+                @if ($canRestart)
+                  <form method="POST"
+                        action="{{ route('koordinator.batch2.store', $ta) }}"
+                        onsubmit="return confirm('Tolak formal TA ini dan mulai Batch 2? Riwayat Batch 1 tetap tersimpan.')"
+                        class="d-flex gap-2">
+                    @csrf
+                    <input type="text"
+                           name="catatan"
+                           class="form-control form-control-sm"
+                           placeholder="Alasan penolakan formal"
+                           maxlength="1000"
+                           required>
+                    <button type="submit" class="btn btn-sm btn-outline-danger text-nowrap">Tolak formal</button>
+                  </form>
+                @else
+                  <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle d-inline-flex align-items-center gap-1">
+                    <i class="bi bi-lock"></i>
+                    <span>Hanya Lihat (Pengelola: {{ $ta->batchTa?->creator?->name ?? 'Periode lain' }})</span>
+                  </span>
+                @endif
               </td>
             </tr>
           @empty

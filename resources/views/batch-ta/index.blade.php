@@ -92,6 +92,7 @@
       @foreach ($batches as $batch)
         @php
           $badge = $batch->statusBadge;
+          $canManage = $batch->isManagedBy(auth()->user());
         @endphp
         <div class="col-12 col-md-6 col-xl-4">
           <div class="card h-100 shadow-sm border-light-subtle bg-white d-flex flex-column overflow-hidden">
@@ -124,9 +125,22 @@
                     {{ $batch->nama }}
                   </a>
                 </h2>
-                <p class="text-secondary small mb-0" style="min-height: 2.5rem;">
+                <p class="text-secondary small mb-2" style="min-height: 2.5rem;">
                   {{ $batch->deskripsi ? \Illuminate\Support\Str::limit($batch->deskripsi, 115) : 'Ruang pelaksanaan Tugas Akhir FITE Institut Teknologi Del.' }}
                 </p>
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top">
+                  <span class="text-secondary small text-truncate">
+                    Pengelola: <strong class="text-dark">{{ $batch->creator->name ?? 'Koordinator TA' }}</strong>
+                  </span>
+                  @if ($canManage)
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle shrink-0">Pengelola Anda</span>
+                  @else
+                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle d-inline-flex align-items-center gap-1 shrink-0">
+                      <i class="bi bi-eye"></i>
+                      <span>Hanya Lihat</span>
+                    </span>
+                  @endif
+                </div>
               </div>
 
               <!-- Box Enrollment Key atau Status Arsip -->
@@ -162,14 +176,16 @@
 
             <!-- Footer Actions -->
             <div class="card-footer bg-white border-top px-3 py-2.5 d-flex align-items-center justify-content-between gap-2">
-              <a href="{{ route('koordinator.batch-ta.show', $batch) }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5 flex-grow-1 justify-content-center">
-                <i class="bi bi-box-arrow-in-right"></i>
-                <span>Buka Ruang TA</span>
+              <a href="{{ route('koordinator.batch-ta.show', $batch) }}" class="btn {{ $canManage ? 'btn-dark' : 'btn-outline-dark' }} btn-sm d-inline-flex align-items-center gap-1.5 flex-grow-1 justify-content-center">
+                <i class="bi {{ $canManage ? 'bi-box-arrow-in-right' : 'bi-eye' }}"></i>
+                <span>{{ $canManage ? 'Buka Ruang TA' : 'Lihat Ruang TA' }}</span>
               </a>
-              <a href="{{ route('koordinator.batch-ta.edit', $batch) }}" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
-                <i class="bi bi-pencil"></i>
-                <span>Edit</span>
-              </a>
+              @if ($canManage)
+                <a href="{{ route('koordinator.batch-ta.edit', $batch) }}" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
+                  <i class="bi bi-pencil"></i>
+                  <span>Edit</span>
+                </a>
+              @endif
             </div>
           </div>
         </div>
