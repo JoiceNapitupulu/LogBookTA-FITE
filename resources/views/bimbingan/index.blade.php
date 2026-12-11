@@ -8,6 +8,7 @@
   openModal: false,
   completeModalOpen: false,
   selectedJanji: null,
+  metode: 'offline',
   openComplete(item) {
     this.selectedJanji = item;
     this.completeModalOpen = true;
@@ -225,17 +226,17 @@
     @endif
   </div>
 
-  <!-- 4. MODAL: AJUKAN JANJI BIMBINGAN (BOOTSTRAP 5) -->
+  <!-- 4. MODAL: AJUKAN JANJI BIMBINGAN -->
   <div x-show="openModal" x-cloak class="modal-backdrop-custom">
     <div class="modal-dialog modal-dialog-centered w-100 p-3" style="max-width: 520px;" @click.away="openModal = false">
-      <div class="modal-content bg-white border-0 shadow-lg rounded-3">
+      <div class="modal-content bg-white border border-light-subtle shadow-lg rounded-3 overflow-hidden">
         
-        <div class="modal-header border-bottom py-3 px-4">
+        <div class="modal-header d-flex align-items-center justify-content-between border-bottom px-4 py-3 bg-white">
           <h2 class="modal-title h5 fw-bold text-dark mb-0">Ajukan Janji Bimbingan</h2>
-          <button type="button" class="btn-close" @click="openModal = false"></button>
+          <button type="button" class="btn-close ms-auto" aria-label="Tutup" @click="openModal = false"></button>
         </div>
 
-        <form action="{{ route('bimbingan.store') }}" method="POST">
+        <form action="{{ route('bimbingan.store') }}" method="POST" class="mb-0">
           @csrf
           <div class="modal-body p-4">
             
@@ -243,7 +244,7 @@
               <input type="hidden" name="tugas_akhir_id" value="{{ $myTugasAkhir->id }}">
             @elseif (auth()->user()->isDosen())
               <div class="mb-3">
-                <label class="form-label small fw-semibold text-dark">Pilih Mahasiswa Bimbingan</label>
+                <label class="form-label small fw-semibold text-dark mb-1">Pilih Mahasiswa Bimbingan</label>
                 <select name="tugas_akhir_id" required class="form-select form-select-sm">
                   @forelse (($bimbinganTaList ?? []) as $ta)
                     @php
@@ -263,7 +264,7 @@
               <input type="hidden" name="dosen_id" value="{{ auth()->user()->dosenProfile->id }}">
             @else
               <div class="mb-3">
-                <label class="form-label small fw-semibold text-dark">Dosen Pembimbing</label>
+                <label class="form-label small fw-semibold text-dark mb-1">Dosen Pembimbing</label>
                 <select name="dosen_id" required class="form-select form-select-sm">
                   @foreach ($dosenList as $dosen)
                     <option value="{{ $dosen->id }}">{{ $dosen->user->name }} ({{ $dosen->kode_dosen }})</option>
@@ -273,34 +274,46 @@
             @endif
 
             <div class="mb-3">
-              <label class="form-label small fw-semibold text-dark">Tanggal & Waktu Pertemuan</label>
+              <label class="form-label small fw-semibold text-dark mb-1">Tanggal & Waktu Pertemuan</label>
               <input type="datetime-local" name="tanggal_waktu" required class="form-control form-control-sm">
             </div>
 
             <div class="mb-3">
-              <label class="form-label small fw-semibold text-dark">Topik Pembahasan</label>
+              <label class="form-label small fw-semibold text-dark mb-1">Topik Pembahasan</label>
               <input type="text" name="topik_pembahasan" required placeholder="Contoh: Diskusi Bab 4 dan analisis data..." class="form-control form-control-sm">
             </div>
 
-            <div class="row g-2 mb-2">
+            <div class="row g-3">
               <div class="col-6">
-                <label class="form-label small fw-semibold text-dark">Metode</label>
-                <select name="metode" required class="form-select form-select-sm">
+                <label class="form-label small fw-semibold text-dark mb-1">Metode</label>
+                <select name="metode" x-model="metode" required class="form-select form-select-sm">
                   <option value="offline">Tatap Muka (Offline)</option>
                   <option value="online">Daring (Online)</option>
                 </select>
               </div>
               <div class="col-6">
-                <label class="form-label small fw-semibold text-dark">Lokasi / Tautan</label>
-                <input type="text" name="lokasi_atau_link" placeholder="Ruang GD 512 / Tautan Zoom" class="form-control form-control-sm">
+                <label class="form-label small fw-semibold text-dark mb-1" x-text="metode === 'offline' ? 'Lokasi Ruangan' : 'Tautan Meeting'"></label>
+                <input type="text"
+                       name="lokasi_atau_link"
+                       :placeholder="metode === 'offline' ? 'Contoh: Ruang GD 512' : 'Contoh: https://zoom.us/j/...'"
+                       class="form-control form-control-sm">
               </div>
             </div>
 
           </div>
 
-          <div class="modal-footer border-top py-2 px-4 d-flex justify-content-end gap-2">
-            <button type="button" @click="openModal = false" class="btn btn-outline-secondary btn-sm">Batal</button>
-            <button type="submit" class="btn btn-primary btn-sm">Kirim Pengajuan</button>
+          <div class="modal-footer border-top bg-light px-4 py-3 d-flex align-items-center justify-content-end gap-2">
+            <button type="button"
+                    @click="openModal = false"
+                    class="btn btn-outline-secondary btn-sm px-3"
+                    style="font-size: 0.875rem; height: 34px;">
+              Batal
+            </button>
+            <button type="submit"
+                    class="btn btn-primary btn-sm px-3"
+                    style="font-size: 0.875rem; height: 34px;">
+              Kirim Pengajuan
+            </button>
           </div>
         </form>
 
