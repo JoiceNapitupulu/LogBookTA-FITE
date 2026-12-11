@@ -346,12 +346,6 @@
                 <i class="bi bi-collection text-center" style="width: 18px;"></i>
                 <span class="text-truncate">Ruang &amp; Periode TA</span>
               </a>
-              <a href="{{ route('topik.index') }}" 
-                 class="nav-link-academic {{ request()->routeIs('topik.*') && !request()->routeIs('koordinator.rekap*') ? 'active' : '' }}"
-                 title="Kelola Topik & Dospem">
-                <i class="bi bi-lightbulb text-center" style="width: 18px;"></i>
-                <span class="text-truncate">Kelola Topik &amp; Dospem</span>
-              </a>
               <a href="{{ route('koordinator.index') }}" 
                  class="nav-link-academic {{ request()->routeIs('koordinator.index') ? 'active' : '' }}"
                  title="Monitoring Kelompok TA">
