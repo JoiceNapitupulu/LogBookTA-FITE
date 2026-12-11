@@ -7,6 +7,7 @@ use App\Http\Controllers\BatchMonitoringController;
 use App\Http\Controllers\BatchRestartController;
 use App\Http\Controllers\BatchTaController;
 use App\Http\Controllers\BatchTopikController;
+use App\Http\Controllers\BatchUjianController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\JanjiBimbinganController;
 use App\Http\Controllers\KoordinatorController;
@@ -99,6 +100,8 @@ Route::middleware('auth')->group(function () {
             Route::delete('/{batchTa}', [BatchTaController::class, 'destroy'])->name('destroy');
 
             Route::get('/{batchTa}/monitoring', [BatchMonitoringController::class, 'index'])->name('monitoring.index');
+            Route::get('/{batchTa}/ujian', [BatchUjianController::class, 'index'])->name('ujian.index');
+            Route::patch('/{batchTa}/ujian/{ujian}/verifikasi', [BatchUjianController::class, 'verifikasi'])->name('ujian.verifikasi');
 
             // Sub-modul Kelola Topik & Dospem per Ruang TA (scoped bindings mencegah akses topik lintas batch)
             Route::scopeBindings()->group(function () {

@@ -132,6 +132,9 @@ class BatchMonitoringController extends Controller
         $siapJadwalCount = UjianTa::siapJadwal()
             ->whereHas('tugasAkhir', fn ($q) => $q->aktif()->forBatch($batchTa))
             ->count();
+        $pendingUjianCount = UjianTa::menungguVerifikasi()
+            ->whereHas('tugasAkhir', fn ($q) => $q->aktif()->forBatch($batchTa))
+            ->count();
         $gagalBatch1Count = TugasAkhir::gagalBatch1()
             ->forBatch($batchTa)
             ->count();
@@ -149,6 +152,7 @@ class BatchMonitoringController extends Controller
             'belumEntryCount',
             'menungguReviewCount',
             'siapJadwalCount',
+            'pendingUjianCount',
             'gagalBatch1Count'
         ));
     }
