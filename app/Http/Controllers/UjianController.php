@@ -51,7 +51,6 @@ class UjianController extends Controller
                 $myUjian = $ujianQuery->latest()->first();
             }
 
-            // Mahasiswa hanya menerima myUjian dan myTugasAkhir
             return view('ujian.index', compact('myUjian', 'myTugasAkhir', 'formStage'));
         }
 
@@ -70,7 +69,6 @@ class UjianController extends Controller
         $query = UjianTa::with($relations);
         $pembimbingUjian = collect();
 
-        // Pada /ujian, semua Dosen (termasuk yang menjabat Koordinator TA) berfokus pada peran Dosen Pembimbing & Penguji
         if ($user->isDosen()) {
             $dosenProfile = $user->dosenProfile;
             if ($dosenProfile) {
@@ -84,14 +82,16 @@ class UjianController extends Controller
                     ->paginate(20, ['*'], 'pembimbing_page')
                     ->withQueryString();
 
-                $query->where(function ($outer) use ($dosenProfile) {
-                    $outer->whereHas('tugasAkhir', function ($q) use ($dosenProfile) {
-                        $q->where('dosen_pembimbing_1_id', $dosenProfile->id)
-                            ->orWhere('dosen_pembimbing_2_id', $dosenProfile->id);
-                    })
-                        ->orWhere('dosen_penguji_1_id', $dosenProfile->id)
-                        ->orWhere('dosen_penguji_2_id', $dosenProfile->id);
-                });
+                if (! $user->isKoordinator()) {
+                    $query->where(function ($outer) use ($dosenProfile) {
+                        $outer->whereHas('tugasAkhir', function ($q) use ($dosenProfile) {
+                            $q->where('dosen_pembimbing_1_id', $dosenProfile->id)
+                                ->orWhere('dosen_pembimbing_2_id', $dosenProfile->id);
+                        })
+                            ->orWhere('dosen_penguji_1_id', $dosenProfile->id)
+                            ->orWhere('dosen_penguji_2_id', $dosenProfile->id);
+                    });
+                }
 
                 $query->orderByRaw("CASE WHEN status_persetujuan_pembimbing = 'menunggu_verifikasi' THEN 0 ELSE 1 END");
             } else {
@@ -105,7 +105,6 @@ class UjianController extends Controller
 
         $allUjian = $query->latest()->paginate(20)->withQueryString();
 
-        // Active lecturers for examiner selection (BAAK)
         $dosenList = $user->isBaak()
             ? DosenProfile::with('user')->get()
             : collect();
@@ -142,6 +141,10 @@ class UjianController extends Controller
             return redirect()->back()->with('error', 'Pendaftaran ujian gagal: ID Tugas Akhir tidak sesuai dengan kelompok Anda.');
         }
 
+        if ($tugasAkhir->status === 'selesai') {
+            return redirect()->back()->with('error', 'Pendaftaran ujian gagal: Tugas Akhir Anda sudah dinyatakan selesai/lulus seluruh tahapan sidang.');
+        }
+
         $validated = $request->validated();
         unset($validated['konfirmasi_persetujuan_pembimbing']);
         $jenisUjian = $validated['jenis_ujian'];
@@ -155,7 +158,7 @@ class UjianController extends Controller
                 return redirect()->back()->with(
                     'error',
                     'Pengajuan ulang belum dapat dikirim. Silakan tindak lanjuti feedback pembimbing dan ajukan kembali setelah '
-                        .$pengajuanTerakhir->pengajuan_ulang_setelah->format('d M Y H:i').'.'
+                        . $pengajuanTerakhir->pengajuan_ulang_setelah->format('d M Y H:i') . '.'
                 );
             }
         } elseif ($pengajuanTerakhir
@@ -164,7 +167,35 @@ class UjianController extends Controller
             return redirect()->back()->with('error', 'Pengajuan untuk tahap ujian ini masih diproses atau sudah disetujui.');
         }
 
-        // Cek syarat akademik dasar pendaftaran ujian (4 jenis resmi FITE)
+        $urutanTahap = [
+            'seminar_proposal' => null,
+            'seminar_ta_1' => 'seminar_proposal',
+            'seminar_hasil' => 'seminar_ta_1',
+            'seminar_skripsi' => 'seminar_hasil',
+        ];
+
+        $labelTahap = [
+            'seminar_proposal' => 'Seminar Proposal',
+            'seminar_ta_1' => 'Seminar TA 1',
+            'seminar_hasil' => 'Seminar Hasil',
+            'seminar_skripsi' => 'Seminar Tugas Akhir / Skripsi',
+        ];
+
+        $prasyaratTahap = $urutanTahap[$jenisUjian] ?? null;
+        if ($prasyaratTahap !== null) {
+            $sudahLulusPrasyarat = UjianTa::where('tugas_akhir_id', $tugasAkhir->id)
+                ->where('jenis_ujian', $prasyaratTahap)
+                ->where('status_ujian', 'lulus')
+                ->exists();
+
+            if (! $sudahLulusPrasyarat) {
+                return redirect()->back()->with(
+                    'error',
+                    "Pendaftaran {$labelTahap[$jenisUjian]} gagal: Anda harus dinyatakan LULUS pada tahap {$labelTahap[$prasyaratTahap]} terlebih dahulu."
+                );
+            }
+        }
+
         $approvedBabsCount = $tugasAkhir->logbooks()
             ->where('status_verifikasi', 'disetujui')
             ->get(['bab_progresses', 'bab_progress'])
@@ -360,6 +391,20 @@ class UjianController extends Controller
             'jam_selesai.after' => 'Jam selesai harus setelah jam mulai.',
         ]);
 
+        $pesanBentrok = $this->cekBentrokJadwal(
+            $ujian,
+            $validated['tanggal_ujian'],
+            $validated['jam_mulai'],
+            $validated['jam_selesai'],
+            $validated['ruangan'],
+            (int) $validated['dosen_penguji_1_id'],
+            (int) $validated['dosen_penguji_2_id']
+        );
+
+        if ($pesanBentrok !== null) {
+            return redirect()->back()->with('error', 'Penetapan jadwal gagal: ' . $pesanBentrok);
+        }
+
         DB::transaction(function () use ($validated, $ujian) {
             $dataToUpdate = [
                 'tanggal_ujian' => $validated['tanggal_ujian'],
@@ -425,6 +470,20 @@ class UjianController extends Controller
             'jam_selesai.after' => 'Jam selesai harus setelah jam mulai.',
         ]);
 
+        $pesanBentrok = $this->cekBentrokJadwal(
+            $ujian,
+            $ujian->tanggal_ujian->toDateString(),
+            $validated['jam_mulai'],
+            $validated['jam_selesai'],
+            $validated['ruangan'],
+            (int) $ujian->dosen_penguji_1_id,
+            (int) $ujian->dosen_penguji_2_id
+        );
+
+        if ($pesanBentrok !== null) {
+            return redirect()->back()->with('error', 'Alokasi fasilitas gagal: ' . $pesanBentrok);
+        }
+
         DB::transaction(function () use ($validated, $ujian) {
             $ujian->update([
                 'ruangan' => $validated['ruangan'],
@@ -436,5 +495,123 @@ class UjianController extends Controller
 
         return redirect()->back()
             ->with('success', 'Fasilitas ruangan, jam pelaksanaan ujian/sidang, dan link Zoom berhasil diterbitkan oleh BAAK IT Del.');
+    }
+
+    public function simpanHasil(Request $request, UjianTa $ujian): RedirectResponse
+    {
+        $user = Auth::user();
+        $ujian->loadMissing('tugasAkhir');
+
+        $dosenProfileId = $user?->dosenProfile?->id;
+        $isKoordinator = $user && $user->isKoordinator();
+        $isPenguji = $user && $user->isDosen() && $dosenProfileId && in_array(
+            (int) $dosenProfileId,
+            [(int) $ujian->dosen_penguji_1_id, (int) $ujian->dosen_penguji_2_id],
+            true
+        );
+
+        if (! $isKoordinator && ! $isPenguji) {
+            abort(403, 'Akses ditolak: Hanya Koordinator TA atau Dosen Penguji yang berwenang menetapkan hasil ujian.');
+        }
+
+        if (! in_array($ujian->status_ujian, ['terjadwal', 'revisi', 'lulus', 'tidak_lulus'], true) || ! $ujian->tanggal_ujian) {
+            return redirect()->back()->with('error', 'Hasil ujian hanya dapat diinput setelah ujian berstatus Terjadwal oleh BAAK.');
+        }
+
+        $validated = $request->validate([
+            'status_ujian' => ['required', 'in:lulus,revisi,tidak_lulus'],
+            'catatan_hasil_ujian' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        DB::transaction(function () use ($ujian, $validated) {
+            $lockedUjian = UjianTa::with('tugasAkhir')->whereKey($ujian->id)->lockForUpdate()->firstOrFail();
+
+            $updateData = [
+                'status_ujian' => $validated['status_ujian'],
+            ];
+
+            if (! empty($validated['catatan_hasil_ujian'])) {
+                $prefix = '[Hasil Sidang - ' . strtoupper($validated['status_ujian']) . '] ';
+                $updateData['catatan_verifikasi_ta'] = trim(
+                    ($lockedUjian->catatan_verifikasi_ta ? $lockedUjian->catatan_verifikasi_ta . "\n\n" : '')
+                    . $prefix . $validated['catatan_hasil_ujian']
+                );
+            }
+
+            $lockedUjian->update($updateData);
+
+            // Jika LULUS, otomatis naikkan fase & status Tugas Akhir ke tahap berikutnya
+            if ($validated['status_ujian'] === 'lulus' && $lockedUjian->tugasAkhir) {
+                $nextProgression = match ($lockedUjian->jenis_ujian) {
+                    UjianTa::JENIS_UJIAN_SEMINAR_PROPOSAL => ['fase' => 'ta_1', 'status' => 'pengerjaan'],
+                    UjianTa::JENIS_UJIAN_TA_1 => ['fase' => 'semhas', 'status' => 'pengerjaan'],
+                    UjianTa::JENIS_UJIAN_SEMHAS => ['fase' => 'sidang_akhir', 'status' => 'sidang_akhir'],
+                    UjianTa::JENIS_UJIAN_SIDANG_AKHIR => ['fase' => 'selesai', 'status' => 'selesai'],
+                    default => null,
+                };
+
+                if ($nextProgression !== null) {
+                    $lockedUjian->tugasAkhir->update($nextProgression);
+                }
+            }
+        });
+
+        $pesan = $validated['status_ujian'] === 'lulus'
+            ? 'Hasil ujian LULUS berhasil disimpan. Fase Tugas Akhir mahasiswa otomatis naik ke tahap berikutnya.'
+            : 'Status hasil ujian (' . strtoupper($validated['status_ujian']) . ') berhasil disimpan.';
+
+        return redirect()->back()->with('success', $pesan);
+    }
+
+    private function cekBentrokJadwal(
+        UjianTa $ujian,
+        string $tanggalUjian,
+        string $jamMulai,
+        string $jamSelesai,
+        string $ruangan,
+        int $penguji1Id,
+        int $penguji2Id
+    ): ?string {
+        $ujian->loadMissing('tugasAkhir');
+        $ta = $ujian->tugasAkhir;
+        $pembimbingIds = array_filter([
+            (int) $ta?->dosen_pembimbing_1_id,
+            (int) $ta?->dosen_pembimbing_2_id,
+        ]);
+
+        if (in_array($penguji1Id, $pembimbingIds, true) || in_array($penguji2Id, $pembimbingIds, true)) {
+            return 'Dosen Pembimbing tim ini tidak dapat ditunjuk sebagai Dosen Penguji pada sidang yang sama.';
+        }
+
+        $bentrokRuangan = UjianTa::where('id', '!=', $ujian->id)
+            ->whereDate('tanggal_ujian', $tanggalUjian)
+            ->where('ruangan', $ruangan)
+            ->whereIn('status_ujian', ['terjadwal', 'selesai', 'lulus'])
+            ->where('jam_mulai', '<', $jamSelesai)
+            ->where('jam_selesai', '>', $jamMulai)
+            ->first();
+
+        if ($bentrokRuangan) {
+            return "Bentrok ruangan: {$ruangan} sudah digunakan pada tanggal tersebut pukul "
+                . substr($bentrokRuangan->jam_mulai, 0, 5) . ' - ' . substr($bentrokRuangan->jam_selesai, 0, 5) . ' WIB.';
+        }
+
+        $bentrokPenguji = UjianTa::where('id', '!=', $ujian->id)
+            ->whereDate('tanggal_ujian', $tanggalUjian)
+            ->whereIn('status_ujian', ['terjadwal', 'selesai', 'lulus'])
+            ->where('jam_mulai', '<', $jamSelesai)
+            ->where('jam_selesai', '>', $jamMulai)
+            ->where(function ($q) use ($penguji1Id, $penguji2Id) {
+                $q->whereIn('dosen_penguji_1_id', [$penguji1Id, $penguji2Id])
+                    ->orWhereIn('dosen_penguji_2_id', [$penguji1Id, $penguji2Id]);
+            })
+            ->first();
+
+        if ($bentrokPenguji) {
+            return 'Bentrok jadwal penguji: Salah satu dosen penguji sudah memiliki jadwal ujian lain pada rentang waktu yang sama ('
+                . substr($bentrokPenguji->jam_mulai, 0, 5) . ' - ' . substr($bentrokPenguji->jam_selesai, 0, 5) . ' WIB).';
+        }
+
+        return null;
     }
 }
