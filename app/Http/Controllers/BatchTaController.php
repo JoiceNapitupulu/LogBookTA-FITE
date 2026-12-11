@@ -47,6 +47,10 @@ class BatchTaController extends Controller
 
         $batches = $query->paginate(12)->withQueryString();
 
+        $batches->getCollection()->each(function (BatchTa $batch): void {
+            $batch->tugas_akhir_periode_count = TugasAkhir::aktif()->forBatch($batch)->count();
+        });
+
         $statusCounts = [
             'semua' => BatchTa::count(),
             BatchTa::STATUS_BUKA => BatchTa::buka()->count(),

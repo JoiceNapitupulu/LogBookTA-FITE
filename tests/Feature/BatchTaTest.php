@@ -380,5 +380,20 @@ class BatchTaTest extends TestCase
         ]);
 
         $this->assertNotSame($johannes->id, $samuel->id);
+
+        $ta2526 = BatchTa::where('nama', 'TA 25/26')->firstOrFail();
+        $ta2627 = BatchTa::where('enroll_key', 'TA2627-FITE')->firstOrFail();
+
+        $this->assertSame(3, TugasAkhir::aktif()->forBatch($ta2526)->count());
+        $this->assertSame(3, $ta2526->topikTa()->count());
+        $this->assertSame(6, $ta2526->enrollments()->count());
+
+        $this->assertSame(0, TugasAkhir::aktif()->forBatch($ta2627)->count());
+        $this->assertSame(4, $ta2627->topikTa()->count());
+        $this->assertSame(2, $ta2627->enrollments()->count());
+
+        $ta2526->topikTa()->withCount('dosens')->get()->each(function (TopikTa $topik): void {
+            $this->assertGreaterThanOrEqual(1, $topik->dosens_count);
+        });
     }
 }

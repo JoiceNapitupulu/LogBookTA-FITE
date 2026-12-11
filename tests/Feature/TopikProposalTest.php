@@ -316,7 +316,8 @@ class TopikProposalTest extends TestCase
 
         $responseRekap->assertStatus(200);
 
-        $topik = TopikTa::first();
+        $topik = TopikTa::whereHas('batchTa', fn ($q) => $q->where('created_by', $dosenKoor->user->id))
+            ->first() ?? TopikTa::first();
         $this->assertNotNull($topik);
 
         $statusAwal = $topik->status;
