@@ -59,7 +59,7 @@ class TopikTa extends Model
             'topik_ta_dosen',
             'topik_ta_id',
             'dosen_id'
-        )->withPivot('urutan')->withTimestamps();
+        )->withPivot('urutan')->orderByPivot('urutan')->withTimestamps();
     }
 
     /**
