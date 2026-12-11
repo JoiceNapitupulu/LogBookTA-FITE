@@ -102,11 +102,11 @@
             </a>
             <a href="{{ route('demo.login', 'dosen') }}" class="p-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 transition-colors">
               <span class="font-bold text-black block">3. Dosen (Koord)</span>
-              <span class="text-gray-500 text-[10px] truncate block">Dr. Johannes H.</span>
+              <span class="text-gray-500 text-[10px] truncate block">Chandro Pardede</span>
             </a>
             <a href="{{ route('demo.login', 'dosen2') }}" class="p-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 transition-colors">
               <span class="font-bold text-black block">4. Dosen 2</span>
-              <span class="text-gray-500 text-[10px] truncate block">Marlina V., M.Sc.</span>
+              <span class="text-gray-500 text-[10px] truncate block">Humasak Simanjuntak</span>
             </a>
             <a href="{{ route('demo.login', 'ta') }}" class="p-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 transition-colors">
               <span class="font-bold text-black block">5. Teaching Asst</span>
