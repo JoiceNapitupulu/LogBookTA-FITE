@@ -36,7 +36,7 @@
 }">
 
   <!-- Header Halaman Akademik -->
-  <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 pb-3 border-bottom">
+  <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3 pb-3 border-bottom">
     <div>
       <h1 class="h4 fw-bold text-dark mb-1">Alur Pendaftaran & Manajemen Seminar TA</h1>
       <p class="text-secondary small mb-0">
@@ -55,32 +55,32 @@
     </div>
 
     <!-- Tab Switcher ala Bootstrap Nav Pills -->
-    <div class="nav nav-pills bg-light p-1 rounded border gap-1 flex-nowrap" style="font-size: 0.8125rem;">
+    <div class="nav nav-pills bg-light p-1 rounded border gap-1 flex-wrap" style="font-size: 0.8125rem;">
       @if (auth()->user()->isMahasiswa())
-      <button @click="goToRegistrationForm()" :class="activeTab === 'mahasiswa' ? 'active bg-white text-dark shadow-sm fw-semibold' : 'text-secondary'" class="nav-link py-1.5 px-3 border-0 d-inline-flex align-items-center gap-1.5 text-nowrap">
+      <button type="button" @click="goToRegistrationForm()" :class="activeTab === 'mahasiswa' ? 'active bg-white text-dark shadow-sm fw-semibold' : 'text-secondary'" class="nav-link py-1.5 px-3 border-0 d-inline-flex align-items-center gap-1.5 text-nowrap">
         <i class="bi bi-send"></i>
         <span>Pendaftaran Ujian</span>
       </button>
       @endif
       @if (!auth()->user()->isMahasiswa())
         @if (auth()->user()->isKoordinator())
-        <button @click="activeTab = 'koordinator'" :class="activeTab === 'koordinator' ? 'active bg-white text-dark shadow-sm fw-semibold' : 'text-secondary'" class="nav-link py-1.5 px-3 border-0 d-inline-flex align-items-center gap-1.5 text-nowrap">
+        <button type="button" @click="activeTab = 'koordinator'" :class="activeTab === 'koordinator' ? 'active bg-white text-dark shadow-sm fw-semibold' : 'text-secondary'" class="nav-link py-1.5 px-3 border-0 d-inline-flex align-items-center gap-1.5 text-nowrap">
           <i class="bi bi-file-earmark-check"></i>
           <span>Verifikasi Berkas</span>
         </button>
         @elseif (auth()->user()->isDosen())
-        <button @click="activeTab = 'pembimbing'" :class="activeTab === 'pembimbing' ? 'active bg-white text-dark shadow-sm fw-semibold' : 'text-secondary'" class="nav-link py-1.5 px-3 border-0 d-inline-flex align-items-center gap-1.5 text-nowrap">
+        <button type="button" @click="activeTab = 'pembimbing'" :class="activeTab === 'pembimbing' ? 'active bg-white text-dark shadow-sm fw-semibold' : 'text-secondary'" class="nav-link py-1.5 px-3 border-0 d-inline-flex align-items-center gap-1.5 text-nowrap">
           <i class="bi bi-person-check"></i>
           <span>Persetujuan Pembimbing</span>
         </button>
         @endif
         @if (auth()->user()->isBaak())
-        <button @click="activeTab = 'baak'" :class="activeTab === 'baak' ? 'active bg-white text-dark shadow-sm fw-semibold' : 'text-secondary'" class="nav-link py-1.5 px-3 border-0 d-inline-flex align-items-center gap-1.5 text-nowrap">
+        <button type="button" @click="activeTab = 'baak'" :class="activeTab === 'baak' ? 'active bg-white text-dark shadow-sm fw-semibold' : 'text-secondary'" class="nav-link py-1.5 px-3 border-0 d-inline-flex align-items-center gap-1.5 text-nowrap">
           <i class="bi bi-calendar-event"></i>
           <span>Penjadwalan &amp; Ruangan</span>
         </button>
         @endif
-        <button @click="activeTab = 'ta'" :class="activeTab === 'ta' ? 'active bg-white text-dark shadow-sm fw-semibold' : 'text-secondary'" class="nav-link py-1.5 px-3 border-0 d-inline-flex align-items-center gap-1.5 text-nowrap">
+        <button type="button" @click="activeTab = 'ta'" :class="activeTab === 'ta' ? 'active bg-white text-dark shadow-sm fw-semibold' : 'text-secondary'" class="nav-link py-1.5 px-3 border-0 d-inline-flex align-items-center gap-1.5 text-nowrap">
           <i class="bi bi-eye"></i>
           <span>Monitoring Jadwal &amp; Status</span>
         </button>
