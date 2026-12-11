@@ -89,6 +89,14 @@ class BatchTa extends Model
     }
 
     /**
+     * Alias relasi jamak untuk Laravel scoped route model binding ({batchTa}/topik/{topik}).
+     */
+    public function topiks(): HasMany
+    {
+        return $this->topikTa();
+    }
+
+    /**
      * Scope hanya ruang TA yang sedang dibuka (memiliki enrollment key).
      */
     public function scopeBuka(Builder $query): Builder
