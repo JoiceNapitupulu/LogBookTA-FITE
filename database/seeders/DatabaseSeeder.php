@@ -27,11 +27,16 @@ class DatabaseSeeder extends Seeder
     {
         $defaultPassword = Hash::make('password123');
 
-        // 2. Dosen Pembimbing 1 (Koordinator TA)
+        // =========================================================
+        // 1. Seluruh 10 Dosen Tetap S1 Sistem Informasi IT Del
+        // (Dosen prodi lain akan ditambahkan pada tahap berikutnya)
+        // =========================================================
+
+        // 1. Koordinator TA Aktif S1 Sistem Informasi (Pengelola TA 2026/2027)
         $userDosen1 = User::updateOrCreate(
             ['email' => 'dosen1@del.ac.id'],
             [
-                'name' => 'Dr. Johannes Harungguan, S.T., M.T.',
+                'name' => 'Chandro Pardede, S.Kom., M.Sc.',
                 'password' => $defaultPassword,
                 'role' => 'dosen',
                 'email_verified_at' => now(),
@@ -42,18 +47,18 @@ class DatabaseSeeder extends Seeder
             ['user_id' => $userDosen1->id],
             [
                 'nidn' => '0118048201',
-                'kode_dosen' => 'JHH',
-                'prodi' => 'S1 Informatika',
+                'kode_dosen' => 'CHP',
+                'prodi' => 'S1 Sistem Informasi',
                 'is_koordinator_ta' => true,
                 'is_kaprodi' => false,
             ]
         );
 
-        // 3. Dosen Pembimbing 2 (S1 Sistem Informasi)
+        // 2. Humasak Tommy Argo Simanjuntak, S.T., M.ISD.
         $userDosen2 = User::updateOrCreate(
             ['email' => 'dosen2@del.ac.id'],
             [
-                'name' => 'Marlina Valentina, S.Kom., M.Sc.',
+                'name' => 'Humasak Tommy Argo Simanjuntak, S.T., M.ISD.',
                 'password' => $defaultPassword,
                 'role' => 'dosen',
                 'email_verified_at' => now(),
@@ -64,18 +69,18 @@ class DatabaseSeeder extends Seeder
             ['user_id' => $userDosen2->id],
             [
                 'nidn' => '0124088701',
-                'kode_dosen' => 'MVN',
+                'kode_dosen' => 'HTS',
                 'prodi' => 'S1 Sistem Informasi',
                 'is_koordinator_ta' => false,
                 'is_kaprodi' => false,
             ]
         );
 
-        // 3b. Dosen Tambahan (S1 Sistem Informasi - untuk uji pergantian 1 koor per prodi)
+        // 3. Junita Amalia, S.Pd., M.Si.
         $userDosen3 = User::updateOrCreate(
             ['email' => 'dosen3@del.ac.id'],
             [
-                'name' => 'Togu Novriansyah, S.T., M.Kom.',
+                'name' => 'Junita Amalia, S.Pd., M.Si.',
                 'password' => $defaultPassword,
                 'role' => 'dosen',
                 'email_verified_at' => now(),
@@ -86,18 +91,18 @@ class DatabaseSeeder extends Seeder
             ['user_id' => $userDosen3->id],
             [
                 'nidn' => '0128038902',
-                'kode_dosen' => 'TNV',
+                'kode_dosen' => 'JNA',
                 'prodi' => 'S1 Sistem Informasi',
                 'is_koordinator_ta' => false,
                 'is_kaprodi' => false,
             ]
         );
 
-        // 4. Dosen S1 Informatika
+        // 4. Samuel Indra Gunawan Situmeang, S.T.I., M.Sc. (Pengelola Arsip TA 25/26)
         $userDosen4 = User::updateOrCreate(
             ['email' => 'dosen4@del.ac.id'],
             [
-                'name' => 'Dr. Samuel Indra Gunawan, S.T., M.T.',
+                'name' => 'Samuel Indra Gunawan Situmeang, S.T.I., M.Sc.',
                 'password' => $defaultPassword,
                 'role' => 'dosen',
                 'email_verified_at' => now(),
@@ -109,39 +114,17 @@ class DatabaseSeeder extends Seeder
             [
                 'nidn' => '0112057901',
                 'kode_dosen' => 'SIG',
-                'prodi' => 'S1 Informatika',
+                'prodi' => 'S1 Sistem Informasi',
                 'is_koordinator_ta' => false,
                 'is_kaprodi' => false,
             ]
         );
 
-        // 4b. Dosen S1 Teknik Elektro
-        $userDosenTe = User::updateOrCreate(
-            ['email' => 'dosen.te@del.ac.id'],
-            [
-                'name' => 'Dr. Parman Sukses, S.T., M.Sc.',
-                'password' => $defaultPassword,
-                'role' => 'dosen',
-                'email_verified_at' => now(),
-            ]
-        );
-
-        $dosenTeProfile = DosenProfile::updateOrCreate(
-            ['user_id' => $userDosenTe->id],
-            [
-                'nidn' => '0109048102',
-                'kode_dosen' => 'PSS',
-                'prodi' => 'S1 Teknik Elektro',
-                'is_koordinator_ta' => false,
-                'is_kaprodi' => false,
-            ]
-        );
-
-        // 4c. Dosen S1 Sistem Informasi (pengganti Kaprodi lama)
+        // 5. Rosni R. Lumbantoruan, M.ISD., Ph.D.
         $userDosen5 = User::updateOrCreate(
             ['email' => 'dosen5@del.ac.id'],
             [
-                'name' => 'Dr. Arnaldo Marulitua Sinaga, S.T., M.InfoTech.',
+                'name' => 'Rosni R. Lumbantoruan, M.ISD., Ph.D.',
                 'password' => $defaultPassword,
                 'role' => 'dosen',
                 'email_verified_at' => now(),
@@ -152,14 +135,124 @@ class DatabaseSeeder extends Seeder
             ['user_id' => $userDosen5->id],
             [
                 'nidn' => '0102067801',
-                'kode_dosen' => 'AMS',
+                'kode_dosen' => 'RRL',
                 'prodi' => 'S1 Sistem Informasi',
                 'is_koordinator_ta' => false,
                 'is_kaprodi' => false,
             ]
         );
 
-        // 5. Teaching Assistant (TA FITE)
+        // 6. Parmonangan Rotua Togatorop, S.Kom., M.T.I.
+        $userDosen6 = User::updateOrCreate(
+            ['email' => 'dosen6@del.ac.id'],
+            [
+                'name' => 'Parmonangan Rotua Togatorop, S.Kom., M.T.I.',
+                'password' => $defaultPassword,
+                'role' => 'dosen',
+                'email_verified_at' => now(),
+            ]
+        );
+
+        $dosen6Profile = DosenProfile::updateOrCreate(
+            ['user_id' => $userDosen6->id],
+            [
+                'nidn' => '0109048201',
+                'kode_dosen' => 'PRT',
+                'prodi' => 'S1 Sistem Informasi',
+                'is_koordinator_ta' => false,
+                'is_kaprodi' => false,
+            ]
+        );
+
+        // 7. Mario Elyezer Subekti Simaremare, S.Kom., M.Sc.
+        $userDosen7 = User::updateOrCreate(
+            ['email' => 'dosen7@del.ac.id'],
+            [
+                'name' => 'Mario Elyezer Subekti Simaremare, S.Kom., M.Sc.',
+                'password' => $defaultPassword,
+                'role' => 'dosen',
+                'email_verified_at' => now(),
+            ]
+        );
+
+        $dosen7Profile = DosenProfile::updateOrCreate(
+            ['user_id' => $userDosen7->id],
+            [
+                'nidn' => '0115078801',
+                'kode_dosen' => 'MES',
+                'prodi' => 'S1 Sistem Informasi',
+                'is_koordinator_ta' => false,
+                'is_kaprodi' => false,
+            ]
+        );
+
+        // 8. Sarah Rosdiana Tambunan, S.Kom., M.Cs.
+        $userDosen8 = User::updateOrCreate(
+            ['email' => 'dosen8@del.ac.id'],
+            [
+                'name' => 'Sarah Rosdiana Tambunan, S.Kom., M.Cs.',
+                'password' => $defaultPassword,
+                'role' => 'dosen',
+                'email_verified_at' => now(),
+            ]
+        );
+
+        $dosen8Profile = DosenProfile::updateOrCreate(
+            ['user_id' => $userDosen8->id],
+            [
+                'nidn' => '0121099001',
+                'kode_dosen' => 'SRT',
+                'prodi' => 'S1 Sistem Informasi',
+                'is_koordinator_ta' => false,
+                'is_kaprodi' => false,
+            ]
+        );
+
+        // 9. Susi Eva Maria Purba, S.Kom., M.Cs.
+        $userDosen9 = User::updateOrCreate(
+            ['email' => 'dosen9@del.ac.id'],
+            [
+                'name' => 'Susi Eva Maria Purba, S.Kom., M.Cs.',
+                'password' => $defaultPassword,
+                'role' => 'dosen',
+                'email_verified_at' => now(),
+            ]
+        );
+
+        $dosen9Profile = DosenProfile::updateOrCreate(
+            ['user_id' => $userDosen9->id],
+            [
+                'nidn' => '0114039101',
+                'kode_dosen' => 'SEM',
+                'prodi' => 'S1 Sistem Informasi',
+                'is_koordinator_ta' => false,
+                'is_kaprodi' => false,
+            ]
+        );
+
+        // 10. Tennov Simanjuntak, S.T., M.Sc.
+        $userDosen10 = User::updateOrCreate(
+            ['email' => 'dosen10@del.ac.id'],
+            [
+                'name' => 'Tennov Simanjuntak, S.T., M.Sc.',
+                'password' => $defaultPassword,
+                'role' => 'dosen',
+                'email_verified_at' => now(),
+            ]
+        );
+
+        $dosen10Profile = DosenProfile::updateOrCreate(
+            ['user_id' => $userDosen10->id],
+            [
+                'nidn' => '0105118901',
+                'kode_dosen' => 'TNS',
+                'prodi' => 'S1 Sistem Informasi',
+                'is_koordinator_ta' => false,
+                'is_kaprodi' => false,
+            ]
+        );
+
+        // 2. Teaching Assistant (TA FITE)
         $userTA = User::updateOrCreate(
             ['email' => 'ta@del.ac.id'],
             [
@@ -170,7 +263,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 6. BAAK IT Del
+        // 3. BAAK IT Del
         $userBaak = User::updateOrCreate(
             ['email' => 'baak@del.ac.id'],
             [
@@ -182,14 +275,12 @@ class DatabaseSeeder extends Seeder
         );
 
         // =========================================================
-        // 6b. Ruang eCourse Tugas Akhir (TA 25/26 & TA 2026/2027)
-        // Dibuat lebih dulu agar seluruh topik, enrollment, proposal,
-        // dan kelompok TA terhubung konsisten ke ruang masing-masing.
+        // 4. Ruang eCourse Tugas Akhir (TA 25/26 & TA 2026/2027)
         // =========================================================
         $batch2526 = BatchTa::updateOrCreate(
             ['tahun_ajaran' => '2025/2026', 'nama' => 'TA 25/26'],
             [
-                'deskripsi' => 'Arsip pelaksanaan Tugas Akhir FITE Tahun Ajaran 2025/2026 beserta seluruh kelompok, pembimbing, dan topik periode sebelumnya.',
+                'deskripsi' => 'Arsip pelaksanaan Tugas Akhir Prodi S1 Sistem Informasi FITE Tahun Ajaran 2025/2026 beserta kelompok, pembimbing, dan topik periode sebelumnya.',
                 'enroll_key' => null,
                 'created_by' => $userDosen4->id,
             ]
@@ -204,15 +295,17 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Topik Arsip TA 25/26 (terhubung ke 3 kelompok TA periode 2025/2026)
+        // =========================================================
+        // 5. Topik Arsip TA 25/26 (Prodi S1 Sistem Informasi)
+        // =========================================================
         $topik2526_1 = TopikTa::updateOrCreate(
-            ['judul_topik' => 'Deteksi Intrusi Jaringan Kampus Berbasis Deep Learning'],
+            ['judul_topik' => 'Deteksi Anomali Akses Sistem Informasi Akademik Menggunakan Deep Learning'],
             [
                 'batch_ta_id' => $batch2526->id,
                 'dosen_id' => $dosen1Profile->id,
-                'deskripsi' => 'Pengembangan model deep learning untuk deteksi ancaman intrusi lalu lintas jaringan kampus IT Del.',
-                'bidang' => 'Keamanan Jaringan & Deep Learning',
-                'prodi' => 'S1 Informatika',
+                'deskripsi' => 'Pengembangan model deep learning untuk mendeteksi anomali lalu lintas dan percobaan intrusi pada infrastruktur sistem informasi kampus.',
+                'bidang' => 'Keamanan Sistem Informasi & AI',
+                'prodi' => 'S1 Sistem Informasi',
                 'kuota' => 99,
                 'status' => 'ditutup',
                 'tahap1_selesai' => true,
@@ -238,28 +331,32 @@ class DatabaseSeeder extends Seeder
         );
         $topik2526_2->dosens()->sync([
             $dosen2Profile->id => ['urutan' => 1],
-            $dosen1Profile->id => ['urutan' => 2],
+            $dosen3Profile->id => ['urutan' => 2],
         ]);
 
         $topik2526_3 = TopikTa::updateOrCreate(
-            ['judul_topik' => 'Telemetri dan Monitoring Daya Panel Surya Berbasis ESP32 & MQTT'],
+            ['judul_topik' => 'Dashboard Integrasi Data Kualitas dan Ketersediaan Layanan TI Kampus Berbasis BI'],
             [
                 'batch_ta_id' => $batch2526->id,
-                'dosen_id' => $dosenTeProfile->id,
-                'deskripsi' => 'Sistem sensor telemetri tegangan, arus, dan efisiensi panel surya secara real-time.',
-                'bidang' => 'Embedded System & Energi Terbarukan',
-                'prodi' => 'S1 Teknik Elektro',
+                'dosen_id' => $dosen6Profile->id,
+                'deskripsi' => 'Perancangan data warehouse dan visualisasi Business Intelligence untuk pemantauan SLA layanan sistem informasi institusi.',
+                'bidang' => 'Business Intelligence & Data Warehouse',
+                'prodi' => 'S1 Sistem Informasi',
                 'kuota' => 99,
                 'status' => 'ditutup',
                 'tahap1_selesai' => true,
             ]
         );
         $topik2526_3->dosens()->sync([
-            $dosenTeProfile->id => ['urutan' => 1],
+            $dosen6Profile->id => ['urutan' => 1],
             $dosen5Profile->id => ['urutan' => 2],
         ]);
 
-        // 7. Mahasiswa TA Aktif (S1 Informatika - Kelompok 3 Mahasiswa)
+        // =========================================================
+        // 6. Mahasiswa TA S1 Sistem Informasi — Periode Arsip TA 25/26
+        // =========================================================
+
+        // Kelompok 1 (3 Mahasiswa)
         $userMhsTa = User::updateOrCreate(
             ['email' => 'mhs.ta@students.del.ac.id'],
             [
@@ -273,9 +370,9 @@ class DatabaseSeeder extends Seeder
         $mhsTaProfile = MahasiswaProfile::updateOrCreate(
             ['user_id' => $userMhsTa->id],
             [
-                'nim' => '11S21004',
-                'prodi' => 'S1 Informatika',
-                'angkatan' => 2021,
+                'nim' => '12S22004',
+                'prodi' => 'S1 Sistem Informasi',
+                'angkatan' => 2022,
                 'is_ta' => true,
             ]
         );
@@ -293,9 +390,9 @@ class DatabaseSeeder extends Seeder
         $mhsTaProfile3 = MahasiswaProfile::updateOrCreate(
             ['user_id' => $userMhsTa3->id],
             [
-                'nim' => '11S21015',
-                'prodi' => 'S1 Informatika',
-                'angkatan' => 2021,
+                'nim' => '12S22015',
+                'prodi' => 'S1 Sistem Informasi',
+                'angkatan' => 2022,
                 'is_ta' => true,
             ]
         );
@@ -313,14 +410,13 @@ class DatabaseSeeder extends Seeder
         $mhsTaProfile4 = MahasiswaProfile::updateOrCreate(
             ['user_id' => $userMhsTa4->id],
             [
-                'nim' => '11S21028',
-                'prodi' => 'S1 Informatika',
-                'angkatan' => 2021,
+                'nim' => '12S22028',
+                'prodi' => 'S1 Sistem Informasi',
+                'angkatan' => 2022,
                 'is_ta' => true,
             ]
         );
 
-        // Enrollment 6 mahasiswa TA 25/26 ke ruang arsip TA 25/26
         foreach ([$mhsTaProfile, $mhsTaProfile3, $mhsTaProfile4] as $mhsEnrolled2526) {
             BatchEnrollment::updateOrCreate(
                 ['batch_ta_id' => $batch2526->id, 'mahasiswa_id' => $mhsEnrolled2526->id],
@@ -328,7 +424,6 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        // Proposal Topik Diterima untuk Kelompok Samuel Siahaan dkk (TA 25/26)
         $proposal2526_1 = ProposalTa::updateOrCreate(
             [
                 'topik_ta_id' => $topik2526_1->id,
@@ -337,8 +432,8 @@ class DatabaseSeeder extends Seeder
             [
                 'batch_ta_id' => $batch2526->id,
                 'attempt' => 1,
-                'judul_proposal' => 'Pengembangan Sistem Deteksi Intrusi Jaringan Berbasis Deep Learning pada Infrastruktur Jaringan Kampus IT Del',
-                'ringkasan' => 'Proposal topik arsitektur CNN 1D & BiLSTM untuk deteksi intrusi lalu lintas jaringan kampus.',
+                'judul_proposal' => 'Pengembangan Sistem Deteksi Anomali Akses Informasi Akademik Berbasis Deep Learning di IT Del',
+                'ringkasan' => 'Proposal topik arsitektur CNN 1D & BiLSTM untuk deteksi anomali akses sistem informasi kampus.',
                 'status' => 'diterima',
                 'reviewed_by' => $dosen1Profile->id,
                 'catatan_review' => 'Disetujui untuk dibimbing pada periode TA 2025/2026.',
@@ -351,7 +446,6 @@ class DatabaseSeeder extends Seeder
             $mhsTaProfile4->id => ['peran' => 'anggota'],
         ]);
 
-        // Tugas Akhir Samuel Siahaan dkk (Kelompok 3 Mahasiswa)
         $tugasAkhir = TugasAkhir::updateOrCreate(
             ['mahasiswa_id' => $mhsTaProfile->id],
             [
@@ -361,15 +455,14 @@ class DatabaseSeeder extends Seeder
                 'fase' => 'ta_1',
                 'dosen_pembimbing_1_id' => $dosen1Profile->id,
                 'dosen_pembimbing_2_id' => $dosen2Profile->id,
-                'judul' => 'Pengembangan Sistem Deteksi Intrusi Jaringan Berbasis Deep Learning pada Infrastruktur Jaringan Kampus IT Del',
-                'abstrak' => 'Penelitian ini mengembangkan arsitektur Convolutional Neural Network (CNN) 1D dan Bidirectional LSTM untuk mendeteksi ancaman intrusi siber secara real-time pada jaringan internal Institut Teknologi Del.',
-                'prodi' => 'S1 Informatika',
+                'judul' => 'Pengembangan Sistem Deteksi Anomali Akses Informasi Akademik Berbasis Deep Learning di IT Del',
+                'abstrak' => 'Penelitian ini mengembangkan arsitektur Convolutional Neural Network (CNN) 1D dan Bidirectional LSTM untuk mendeteksi anomali akses siber secara real-time pada sistem informasi internal Institut Teknologi Del.',
+                'prodi' => 'S1 Sistem Informasi',
                 'tahun_ajaran' => '2025/2026',
                 'status' => 'seminar_ta',
             ]
         );
 
-        // Pivot keanggotaan kelompok TA Samuel dkk (3 anggota)
         AnggotaTugasAkhir::updateOrCreate(
             ['mahasiswa_id' => $mhsTaProfile->id],
             ['tugas_akhir_id' => $tugasAkhir->id]
@@ -383,7 +476,7 @@ class DatabaseSeeder extends Seeder
             ['tugas_akhir_id' => $tugasAkhir->id]
         );
 
-        // 8. Mahasiswa TA Aktif (S1 Sistem Informasi - Solo TA 1 Mahasiswa)
+        // Kelompok 2 (Solo TA 1 Mahasiswa)
         $userMhsTa2 = User::updateOrCreate(
             ['email' => 'mhs.ta2@students.del.ac.id'],
             [
@@ -397,9 +490,9 @@ class DatabaseSeeder extends Seeder
         $mhsTaProfile2 = MahasiswaProfile::updateOrCreate(
             ['user_id' => $userMhsTa2->id],
             [
-                'nim' => '12S21020',
+                'nim' => '12S22020',
                 'prodi' => 'S1 Sistem Informasi',
-                'angkatan' => 2021,
+                'angkatan' => 2022,
                 'is_ta' => true,
             ]
         );
@@ -429,7 +522,6 @@ class DatabaseSeeder extends Seeder
             $mhsTaProfile2->id => ['peran' => 'ketua'],
         ]);
 
-        // Tugas Akhir Ruth Simanjuntak (Solo TA)
         $tugasAkhir2 = TugasAkhir::updateOrCreate(
             ['mahasiswa_id' => $mhsTaProfile2->id],
             [
@@ -438,7 +530,7 @@ class DatabaseSeeder extends Seeder
                 'attempt' => 1,
                 'fase' => 'ta_1',
                 'dosen_pembimbing_1_id' => $dosen2Profile->id,
-                'dosen_pembimbing_2_id' => $dosen1Profile->id,
+                'dosen_pembimbing_2_id' => $dosen3Profile->id,
                 'judul' => 'Perancangan Tata Kelola dan Evaluasi Kematangan Keamanan Siber Berdasarkan Kerangka Kerja NIST CSF',
                 'abstrak' => 'Evaluasi tingkat maturitas sistem informasi akademik menggunakan framework NIST CSF untuk mengidentifikasi celah keamanan data pribadi mahasiswa.',
                 'prodi' => 'S1 Sistem Informasi',
@@ -447,13 +539,12 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Pivot keanggotaan Solo TA Ruth Simanjuntak (1 anggota)
         AnggotaTugasAkhir::updateOrCreate(
             ['mahasiswa_id' => $mhsTaProfile2->id],
             ['tugas_akhir_id' => $tugasAkhir2->id]
         );
 
-        // 9. Mahasiswa TA Aktif (S1 Teknik Elektro - Kelompok 2 Mahasiswa)
+        // Kelompok 3 (2 Mahasiswa — Chandro HANYA Koordinator TA, bukan pembimbing)
         $userMhsTa5 = User::updateOrCreate(
             ['email' => 'mhs.ta5@students.del.ac.id'],
             [
@@ -467,9 +558,9 @@ class DatabaseSeeder extends Seeder
         $mhsTaProfile5 = MahasiswaProfile::updateOrCreate(
             ['user_id' => $userMhsTa5->id],
             [
-                'nim' => '14S21002',
-                'prodi' => 'S1 Teknik Elektro',
-                'angkatan' => 2021,
+                'nim' => '12S22031',
+                'prodi' => 'S1 Sistem Informasi',
+                'angkatan' => 2022,
                 'is_ta' => true,
             ]
         );
@@ -487,16 +578,16 @@ class DatabaseSeeder extends Seeder
         $mhsTaProfile6 = MahasiswaProfile::updateOrCreate(
             ['user_id' => $userMhsTa6->id],
             [
-                'nim' => '14S21009',
-                'prodi' => 'S1 Teknik Elektro',
-                'angkatan' => 2021,
+                'nim' => '12S22039',
+                'prodi' => 'S1 Sistem Informasi',
+                'angkatan' => 2022,
                 'is_ta' => true,
             ]
         );
 
-        foreach ([$mhsTaProfile5, $mhsTaProfile6] as $mhsEnrolledElektro) {
+        foreach ([$mhsTaProfile5, $mhsTaProfile6] as $mhsEnrolledKel3) {
             BatchEnrollment::updateOrCreate(
-                ['batch_ta_id' => $batch2526->id, 'mahasiswa_id' => $mhsEnrolledElektro->id],
+                ['batch_ta_id' => $batch2526->id, 'mahasiswa_id' => $mhsEnrolledKel3->id],
                 ['enrolled_at' => now()->subMonths(6)]
             );
         }
@@ -509,10 +600,10 @@ class DatabaseSeeder extends Seeder
             [
                 'batch_ta_id' => $batch2526->id,
                 'attempt' => 1,
-                'judul_proposal' => 'Rancang Bangun Sistem Monitoring Daya Panel Surya Berbasis ESP32 dan Protokol MQTT pada Laboratorium Energi Terbarukan',
-                'ringkasan' => 'Proposal topik sistem telemetri panel surya menggunakan ESP32 dan protokol MQTT.',
+                'judul_proposal' => 'Rancang Bangun Dashboard Business Intelligence untuk Pemantauan SLA Layanan TI Kampus IT Del',
+                'ringkasan' => 'Proposal topik perancangan data warehouse dan visualisasi performa layanan TI kampus.',
                 'status' => 'diterima',
-                'reviewed_by' => $dosenTeProfile->id,
+                'reviewed_by' => $dosen6Profile->id,
                 'catatan_review' => 'Disetujui untuk dibimbing pada periode TA 2025/2026.',
                 'tanggal_keputusan' => now()->subMonths(5),
             ]
@@ -529,17 +620,16 @@ class DatabaseSeeder extends Seeder
                 'proposal_ta_id' => $proposal2526_3->id,
                 'attempt' => 1,
                 'fase' => 'sempro',
-                'dosen_pembimbing_1_id' => $dosenTeProfile->id,
+                'dosen_pembimbing_1_id' => $dosen6Profile->id,
                 'dosen_pembimbing_2_id' => $dosen5Profile->id,
-                'judul' => 'Rancang Bangun Sistem Monitoring Daya Panel Surya Berbasis ESP32 dan Protokol MQTT pada Laboratorium Energi Terbarukan',
-                'abstrak' => 'Implementasi sistem sensor telemetri tegangan dan arus sel surya untuk analisis efisiensi konversi daya secara real-time.',
-                'prodi' => 'S1 Teknik Elektro',
+                'judul' => 'Rancang Bangun Dashboard Business Intelligence untuk Pemantauan SLA Layanan TI Kampus IT Del',
+                'abstrak' => 'Implementasi ETL pipeline dan dashboard Business Intelligence untuk analisis pencapaian service level agreement layanan teknologi informasi.',
+                'prodi' => 'S1 Sistem Informasi',
                 'tahun_ajaran' => '2025/2026',
                 'status' => 'pengerjaan',
             ]
         );
 
-        // Pivot keanggotaan kelompok TA Elektro (2 anggota)
         AnggotaTugasAkhir::updateOrCreate(
             ['mahasiswa_id' => $mhsTaProfile5->id],
             ['tugas_akhir_id' => $tugasAkhir3->id]
@@ -549,7 +639,9 @@ class DatabaseSeeder extends Seeder
             ['tugas_akhir_id' => $tugasAkhir3->id]
         );
 
-        // 9b. Mahasiswa TA Aktif yang Sedang Mencari Topik (Belum Memiliki Tugas Akhir)
+        // =========================================================
+        // 7. Mahasiswa TA S1 Sistem Informasi — Periode Aktif 2026/2027 (6 Orang)
+        // =========================================================
         $userMhsTopik = User::updateOrCreate(
             ['email' => 'mhs.topik@students.del.ac.id'],
             [
@@ -563,9 +655,9 @@ class DatabaseSeeder extends Seeder
         $mhsTopikProfile = MahasiswaProfile::updateOrCreate(
             ['user_id' => $userMhsTopik->id],
             [
-                'nim' => '11S21099',
-                'prodi' => 'S1 Informatika',
-                'angkatan' => 2021,
+                'nim' => '12S23001',
+                'prodi' => 'S1 Sistem Informasi',
+                'angkatan' => 2023,
                 'is_ta' => true,
             ]
         );
@@ -583,14 +675,96 @@ class DatabaseSeeder extends Seeder
         $mhsTopik2Profile = MahasiswaProfile::updateOrCreate(
             ['user_id' => $userMhsTopik2->id],
             [
-                'nim' => '12S21088',
+                'nim' => '12S23002',
                 'prodi' => 'S1 Sistem Informasi',
-                'angkatan' => 2021,
+                'angkatan' => 2023,
                 'is_ta' => true,
             ]
         );
 
-        // Logbook Ruth Simanjuntak
+        $userMhsSi1 = User::updateOrCreate(
+            ['email' => 'mhs.si1@students.del.ac.id'],
+            [
+                'name' => 'Joice Napitupulu',
+                'password' => $defaultPassword,
+                'role' => 'mahasiswa',
+                'email_verified_at' => now(),
+            ]
+        );
+
+        $mhsSi1Profile = MahasiswaProfile::updateOrCreate(
+            ['user_id' => $userMhsSi1->id],
+            [
+                'nim' => '12S23010',
+                'prodi' => 'S1 Sistem Informasi',
+                'angkatan' => 2023,
+                'is_ta' => true,
+            ]
+        );
+
+        $userMhsSi2 = User::updateOrCreate(
+            ['email' => 'mhs.si2@students.del.ac.id'],
+            [
+                'name' => 'Ika Sitorus',
+                'password' => $defaultPassword,
+                'role' => 'mahasiswa',
+                'email_verified_at' => now(),
+            ]
+        );
+
+        $mhsSi2Profile = MahasiswaProfile::updateOrCreate(
+            ['user_id' => $userMhsSi2->id],
+            [
+                'nim' => '12S23014',
+                'prodi' => 'S1 Sistem Informasi',
+                'angkatan' => 2023,
+                'is_ta' => true,
+            ]
+        );
+
+        $userMhsSi3 = User::updateOrCreate(
+            ['email' => 'mhs.si3@students.del.ac.id'],
+            [
+                'name' => 'Desnita Simbolon',
+                'password' => $defaultPassword,
+                'role' => 'mahasiswa',
+                'email_verified_at' => now(),
+            ]
+        );
+
+        $mhsSi3Profile = MahasiswaProfile::updateOrCreate(
+            ['user_id' => $userMhsSi3->id],
+            [
+                'nim' => '12S23021',
+                'prodi' => 'S1 Sistem Informasi',
+                'angkatan' => 2023,
+                'is_ta' => true,
+            ]
+        );
+
+        $userMhsSi4 = User::updateOrCreate(
+            ['email' => 'mhs.si4@students.del.ac.id'],
+            [
+                'name' => 'Fredrick Tampubolon',
+                'password' => $defaultPassword,
+                'role' => 'mahasiswa',
+                'email_verified_at' => now(),
+            ]
+        );
+
+        $mhsSi4Profile = MahasiswaProfile::updateOrCreate(
+            ['user_id' => $userMhsSi4->id],
+            [
+                'nim' => '12S23027',
+                'prodi' => 'S1 Sistem Informasi',
+                'angkatan' => 2023,
+                'is_ta' => true,
+            ]
+        );
+
+        // =========================================================
+        // 8. Logbook, Janji Bimbingan, Ujian, & Arsip Alumni S1 SI
+        // =========================================================
         Logbook::updateOrCreate(
             ['tugas_akhir_id' => $tugasAkhir2->id, 'bab_progress' => 'BAB 1'],
             [
@@ -621,12 +795,11 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 3 Riwayat Logbook (Samuel Siahaan)
         Logbook::updateOrCreate(
             ['tugas_akhir_id' => $tugasAkhir->id, 'bab_progress' => 'BAB 2'],
             [
                 'tanggal' => now()->subDays(28),
-                'deskripsi_kegiatan' => 'Kajian literatur komparasi algoritma CNN vs Transformer untuk klasifikasi lalu lintas paket jaringan time-series.',
+                'deskripsi_kegiatan' => 'Kajian literatur komparasi algoritma CNN vs Transformer untuk klasifikasi lalu lintas akses sistem informasi.',
                 'kendala' => 'Keterbatasan akses jurnal IEEE terbaru untuk tahun terbit 2024-2026.',
                 'rencana_berikutnya' => 'Melanjutkan perancangan alur diagram sistem metodologi Bab 3.',
                 'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab2_Literature_Review.pdf',
@@ -641,8 +814,8 @@ class DatabaseSeeder extends Seeder
             ['tugas_akhir_id' => $tugasAkhir->id, 'bab_progress' => 'BAB 3'],
             [
                 'tanggal' => now()->subDays(14),
-                'deskripsi_kegiatan' => 'Penyusunan arsitektur data pipeline preprocessing PCAP, pembersihan noise, dan pembagian dataset rasio 80:20.',
-                'kendala' => 'Ketidakseimbangan kelas serangan DoS UDP flood pada dataset lokal.',
+                'deskripsi_kegiatan' => 'Penyusunan arsitektur data pipeline preprocessing log akses, pembersihan noise, dan pembagian dataset rasio 80:20.',
+                'kendala' => 'Ketidakseimbangan kelas anomali pada dataset log internal.',
                 'rencana_berikutnya' => 'Melakukan augmentasi teknik SMOTE dan uji coba training epoch awal.',
                 'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab3_Metodologi_v2.pdf',
                 'catatan_dosen' => 'Desain metodologi terstruktur dengan baik. Disetujui untuk implementasi coding.',
@@ -661,13 +834,12 @@ class DatabaseSeeder extends Seeder
                 'rencana_berikutnya' => 'Menambahkan dropout layer 0.3 dan regularisasi L2.',
                 'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab4_Model_v3.pdf',
                 'catatan_dosen' => 'Perbaiki confusion matrix pada subbab 4.2 dan tambahkan grafik ROC-AUC.',
-                'file_revisi_dosen' => 'uploads/revisi/Coretan_Dosen_Bab4_JHH.pdf',
+                'file_revisi_dosen' => 'uploads/revisi/Coretan_Dosen_Bab4_CHP.pdf',
                 'status_verifikasi' => 'revisi',
                 'verified_by_dosen_id' => $dosen1Profile->id,
             ]
         );
 
-        // Janji Bimbingan
         JanjiBimbingan::updateOrCreate(
             ['tugas_akhir_id' => $tugasAkhir->id, 'topik_pembahasan' => 'Evaluasi Hasil Revisi Confusion Matrix Bab 4 & Kesiapan Seminar TA'],
             [
@@ -696,7 +868,7 @@ class DatabaseSeeder extends Seeder
         );
 
         JanjiBimbingan::updateOrCreate(
-            ['tugas_akhir_id' => $tugasAkhir->id, 'topik_pembahasan' => 'Diskusi Perancangan Diagram Metodologi dan Dataset PCAP Bab 3'],
+            ['tugas_akhir_id' => $tugasAkhir->id, 'topik_pembahasan' => 'Diskusi Perancangan Diagram Metodologi dan Dataset Log Bab 3'],
             [
                 'dosen_id' => $dosen1Profile->id,
                 'inisiator' => 'mahasiswa',
@@ -705,15 +877,15 @@ class DatabaseSeeder extends Seeder
                 'lokasi_atau_link' => 'Ruang Dosen Gedung 5 Lantai 1 (GD 512)',
                 'status' => 'selesai',
                 'alasan_penolakan' => null,
-                'catatan_hasil' => 'Mahasiswa telah memaparkan alur diagram metodologi. Disetujui menggunakan pipeline PCAP capture. Action item: lengkapi skema data preprocessing sebelum implementasi coding model.',
+                'catatan_hasil' => 'Mahasiswa telah memaparkan alur diagram metodologi. Disetujui melanjutkan ke tahap preprocessing sebelum implementasi coding model.',
             ]
         );
 
-        // Ujian TA 1 (Samuel Siahaan dkk: Dr. Johannes sebagai Koordinator TA & Pembimbing 1)
+        // Ujian TA 1 (Samuel Siahaan dkk: Chandro Pardede sebagai Koordinator TA & Pembimbing 1)
         UjianTa::updateOrCreate(
             ['tugas_akhir_id' => $tugasAkhir->id, 'jenis_ujian' => 'seminar_ta_1'],
             [
-                'file_persyaratan' => 'uploads/persyaratan/Bundel_Seminar_TA_11S21004.zip',
+                'file_persyaratan' => 'uploads/persyaratan/Bundel_Seminar_TA_12S22004.zip',
                 'status_dokumen' => 'berkas_lengkap',
                 'verified_by_ta_id' => $userDosen1->id,
                 'catatan_verifikasi_ta' => 'Semua berkas fisik dan digital telah diperiksa lengkap & valid oleh Koordinator TA FITE.',
@@ -728,11 +900,11 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Ujian TA 2 (Andreas Nababan & Maria Nainggolan: Dr. Johannes HANYA Koordinator TA, bukan pembimbing tim)
+        // Ujian TA 2 (Andreas Nababan & Maria Nainggolan: Chandro HANYA Koordinator TA, bukan pembimbing tim)
         UjianTa::updateOrCreate(
             ['tugas_akhir_id' => $tugasAkhir3->id, 'jenis_ujian' => 'seminar_proposal'],
             [
-                'file_persyaratan' => 'uploads/persyaratan/Bundel_Sempro_14S21002.zip',
+                'file_persyaratan' => 'uploads/persyaratan/Bundel_Sempro_12S22031.zip',
                 'status_dokumen' => 'menunggu_verifikasi',
                 'status_persetujuan_pembimbing' => 'menunggu_verifikasi',
                 'batch_pengajuan' => 1,
@@ -740,20 +912,20 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Arsip Tugas Akhir Alumni FITE
+        // Arsip Tugas Akhir Alumni S1 Sistem Informasi
         ArsipTugasAkhir::updateOrCreate(
-            ['nim' => '11S20011'],
+            ['nim' => '12S20011'],
             [
                 'tugas_akhir_id' => null,
-                'judul' => 'Sistem Pemantauan Kualitas Air Danau Toba Berbasis Internet of Things dan Dashboard Interaktif',
+                'judul' => 'Sistem Pendukung Keputusan Manajemen Wisata Danau Toba Berbasis Data Pengunjung',
                 'penulis' => 'Grace Hutapea',
-                'prodi' => 'S1 Informatika',
+                'prodi' => 'S1 Sistem Informasi',
                 'tahun_lulus' => 2025,
-                'nama_dospem_1' => 'Dr. Johannes Harungguan, S.T., M.T.',
-                'nama_dospem_2' => 'Marlina Valentina, S.Kom., M.Sc.',
-                'kata_kunci' => 'IoT, MQTT, Danau Toba, Telemetri',
-                'abstrak' => 'Penelitian ini mengembangkan alat telemetri berbasis sensor mikrokontroler ESP32 untuk memonitor parameter pH, kekeruhan, dan suhu air Danau Toba secara kontinu.',
-                'file_dokumen' => 'uploads/arsip/Naskah_TA_11S20011_Grace.pdf',
+                'nama_dospem_1' => 'Chandro Pardede, S.Kom., M.Sc.',
+                'nama_dospem_2' => 'Humasak Tommy Argo Simanjuntak, S.T., M.ISD.',
+                'kata_kunci' => 'SPK, Pariwisata, Danau Toba, Analitik',
+                'abstrak' => 'Penelitian ini merancang sistem pendukung keputusan untuk memetakan pola kunjungan wisata dan rekomendasi pengembangan destinasi Danau Toba.',
+                'file_dokumen' => 'uploads/arsip/Naskah_TA_12S20011_Grace.pdf',
                 'uploaded_by_user_id' => $userTA->id,
             ]
         );
@@ -766,8 +938,8 @@ class DatabaseSeeder extends Seeder
                 'penulis' => 'Bona Manurung',
                 'prodi' => 'S1 Sistem Informasi',
                 'tahun_lulus' => 2024,
-                'nama_dospem_1' => 'Marlina Valentina, S.Kom., M.Sc.',
-                'nama_dospem_2' => 'Dr. Arnaldo Marulitua Sinaga, S.T., M.InfoTech.',
+                'nama_dospem_1' => 'Humasak Tommy Argo Simanjuntak, S.T., M.ISD.',
+                'nama_dospem_2' => 'Rosni R. Lumbantoruan, M.ISD., Ph.D.',
                 'kata_kunci' => 'Microservices, Docker, Kafka, E-Commerce',
                 'abstrak' => 'Membangun arsitektur backend terdistribusi untuk mengatasi lonjakan beban transaksi produk UMKM kopi dan andaliman Toba.',
                 'file_dokumen' => 'uploads/arsip/Naskah_TA_12S20042_Bona.pdf',
@@ -776,33 +948,41 @@ class DatabaseSeeder extends Seeder
         );
 
         ArsipTugasAkhir::updateOrCreate(
-            ['nim' => '14S20005'],
+            ['nim' => '12S20005'],
             [
                 'tugas_akhir_id' => null,
-                'judul' => 'Rancang Bangun Node Sensor Nirkabel Berdaya Rendah untuk Deteksi Tanah Longsor di Kawasan Sigumpar',
+                'judul' => 'Perancangan Enterprise Architecture Sistem Rantai Pasok Koperasi Kopi Menggunakan TOGAF ADM',
                 'penulis' => 'Tulus Simanjuntak',
-                'prodi' => 'S1 Teknik Elektro',
+                'prodi' => 'S1 Sistem Informasi',
                 'tahun_lulus' => 2024,
-                'nama_dospem_1' => 'Dr. Arnaldo Marulitua Sinaga, S.T., M.InfoTech.',
-                'nama_dospem_2' => 'Dr. Johannes Harungguan, S.T., M.T.',
-                'kata_kunci' => 'LoRaWAN, MEMS Accelerometer, Early Warning',
-                'abstrak' => 'Implementasi sensor getaran dan inklinasi lereng tanah dengan transmisi data nirkabel jarak jauh LoRaWAN hemat daya baterai surya.',
-                'file_dokumen' => 'uploads/arsip/Naskah_TA_14S20005_Tulus.pdf',
+                'nama_dospem_1' => 'Parmonangan Rotua Togatorop, S.Kom., M.T.I.',
+                'nama_dospem_2' => 'Samuel Indra Gunawan Situmeang, S.T.I., M.Sc.',
+                'kata_kunci' => 'TOGAF ADM, Enterprise Architecture, UMKM',
+                'abstrak' => 'Menyusun cetak biru arsitektur bisnis, data, aplikasi, dan teknologi untuk digitalisasi proses pengadaan koperasi kopi kawasan Toba.',
+                'file_dokumen' => 'uploads/arsip/Naskah_TA_12S20005_Tulus.pdf',
                 'uploaded_by_user_id' => $userTA->id,
             ]
         );
 
         // =========================================================
-        // 9. Topik TA, Enrollment, & Proposal Topik Ruang TA 2026/2027
+        // 9. Topik TA, Enrollment, & Proposal Topik Ruang TA 2026/2027 (S1 SI)
+        // Mendistribusikan seluruh 10 dosen S1 Sistem Informasi pada topik aktif.
         // =========================================================
-        foreach ([$mhsTopikProfile, $mhsTopik2Profile] as $mhsEnrolled2627) {
+        foreach ([
+            $mhsTopikProfile,
+            $mhsTopik2Profile,
+            $mhsSi1Profile,
+            $mhsSi2Profile,
+            $mhsSi3Profile,
+            $mhsSi4Profile,
+        ] as $mhsEnrolled2627) {
             BatchEnrollment::updateOrCreate(
                 ['batch_ta_id' => $batch2627->id, 'mahasiswa_id' => $mhsEnrolled2627->id],
                 ['enrolled_at' => now()->subDays(5)]
             );
         }
 
-        // Topik 1 (Dosen Marlina - S1 SI: Dipublikasikan, Tahap 1 Belum)
+        // Topik 1 (Humasak & Sarah — S1 SI: Dipublikasikan, Tahap 1 Belum)
         $topik1 = TopikTa::updateOrCreate(
             ['judul_topik' => 'Analisis Kematangan Tata Kelola TI Menggunakan Kerangka Kerja COBIT 2019 pada UMKM Kawasan Toba'],
             [
@@ -811,16 +991,17 @@ class DatabaseSeeder extends Seeder
                 'deskripsi' => 'Penelitian ini berfokus pada penilaian maturity level proses bisnis dan tata kelola teknologi informasi UMKM lokal sekitar kawasan Danau Toba untuk akselerasi transformasi digital.',
                 'bidang' => 'Tata Kelola TI & Enterprise Architecture',
                 'prodi' => 'S1 Sistem Informasi',
-                'kuota' => 2,
+                'kuota' => 99,
                 'status' => 'dipublikasikan',
                 'tahap1_selesai' => false,
             ]
         );
         $topik1->dosens()->sync([
             $dosen2Profile->id => ['urutan' => 1],
+            $dosen8Profile->id => ['urutan' => 2],
         ]);
 
-        // Topik 2 (Dosen Marlina - S1 SI: Dipublikasikan, Tahap 1 Selesai - Siap Review)
+        // Topik 2 (Humasak & Susi — S1 SI: Dipublikasikan, Tahap 1 Selesai)
         $topik2 = TopikTa::updateOrCreate(
             ['judul_topik' => 'Rancang Bangun Sistem Enterprise Resource Planning (ERP) Modul Pengadaan Berbasis Odoo untuk Koperasi Kopi Toba'],
             [
@@ -829,49 +1010,72 @@ class DatabaseSeeder extends Seeder
                 'deskripsi' => 'Mengembangkan modul custom rantai pasok dan pengadaan bahan baku green beans kopi arabika & robusta Toba terintegrasi akuntansi.',
                 'bidang' => 'Enterprise Systems',
                 'prodi' => 'S1 Sistem Informasi',
-                'kuota' => 1,
+                'kuota' => 99,
                 'status' => 'dipublikasikan',
                 'tahap1_selesai' => true,
             ]
         );
         $topik2->dosens()->sync([
             $dosen2Profile->id => ['urutan' => 1],
+            $dosen9Profile->id => ['urutan' => 2],
         ]);
 
-        // Topik 3 (Dosen Johannes - S1 IF: Dipublikasikan, Tahap 1 Selesai)
+        // Topik 3 (Chandro & Junita — S1 SI: Dipublikasikan, Tahap 1 Selesai)
         $topik3 = TopikTa::updateOrCreate(
-            ['judul_topik' => 'Deteksi Serangan Denial of Service (DDoS) Menggunakan Ensemble Learning Berbasis Flow Jaringan Kampus'],
+            ['judul_topik' => 'Audit Risiko Keamanan Informasi dan Evaluasi Kontrol Akses Sistem Akademik Menggunakan ISO/IEC 27001'],
             [
                 'batch_ta_id' => $batch2627->id,
                 'dosen_id' => $dosen1Profile->id,
-                'deskripsi' => 'Menganalisis traffic jaringan PCAP dan mengklasifikasikan pola serangan SYN Flood / UDP Flood menggunakan ensemble learning (Random Forest & XGBoost).',
-                'bidang' => 'Keamanan Jaringan & AI',
-                'prodi' => 'S1 Informatika',
-                'kuota' => 2,
+                'deskripsi' => 'Analisis celah keamanan informasi, manajemen risiko, dan kepatuhan kontrol akses sistem informasi akademik perguruan tinggi.',
+                'bidang' => 'Keamanan Informasi & Audit TI',
+                'prodi' => 'S1 Sistem Informasi',
+                'kuota' => 99,
                 'status' => 'dipublikasikan',
                 'tahap1_selesai' => true,
             ]
         );
         $topik3->dosens()->sync([
             $dosen1Profile->id => ['urutan' => 1],
+            $dosen3Profile->id => ['urutan' => 2],
         ]);
 
-        // Topik 4 (Dosen Samuel - S1 IF: Draft Dosen)
+        // Topik 4 (Samuel & Tennov — S1 SI: Draft)
         $topik4 = TopikTa::updateOrCreate(
-            ['judul_topik' => 'Optimasi Indexing dan Query Basis Data Terdistribusi pada Sistem Rekomendasi E-Commerce'],
+            ['judul_topik' => 'Optimasi Kinerja Gudang Data dan Integrasi ETL Multi-Sumber untuk Analitik Akademik Perguruan Tinggi'],
             [
                 'batch_ta_id' => $batch2627->id,
                 'dosen_id' => $dosen4Profile->id,
-                'deskripsi' => 'Eksperimen komparatif sharding dan indexing PostgreSQL vs MongoDB untuk menangani beban transaksi tinggi secara reliabel.',
-                'bidang' => 'Data Engineering',
-                'prodi' => 'S1 Informatika',
-                'kuota' => 1,
+                'deskripsi' => 'Eksperimen arsitektur skema star-galaxy dan indexing basis data analitik untuk mendukung dashboard pengambilan keputusan akademik.',
+                'bidang' => 'Data Engineering & Analitik',
+                'prodi' => 'S1 Sistem Informasi',
+                'kuota' => 99,
                 'status' => 'draft',
                 'tahap1_selesai' => false,
             ]
         );
         $topik4->dosens()->sync([
             $dosen4Profile->id => ['urutan' => 1],
+            $dosen10Profile->id => ['urutan' => 2],
+        ]);
+
+        // Topik 5 (Rosni, Parmonangan, & Mario — S1 SI: Dipublikasikan)
+        $topik5 = TopikTa::updateOrCreate(
+            ['judul_topik' => 'Analisis Adopsi Teknologi dan Evaluasi User Experience Sistem Informasi Akademik Menggunakan Model UTAUT2'],
+            [
+                'batch_ta_id' => $batch2627->id,
+                'dosen_id' => $dosen5Profile->id,
+                'deskripsi' => 'Pengujian faktor penerimaan pengguna dan perbaikan pengalaman antarmuka sistem akademik berbasis survei empiris dan usability testing.',
+                'bidang' => 'Human-Computer Interaction & Adoption',
+                'prodi' => 'S1 Sistem Informasi',
+                'kuota' => 99,
+                'status' => 'dipublikasikan',
+                'tahap1_selesai' => false,
+            ]
+        );
+        $topik5->dosens()->sync([
+            $dosen5Profile->id => ['urutan' => 1],
+            $dosen6Profile->id => ['urutan' => 2],
+            $dosen7Profile->id => ['urutan' => 3],
         ]);
 
         // Proposal 1: Mahasiswa Willem Sinaga (Mhs TA Pencari Topik SI) mengajukan Topik 1 (Status: diajukan)
@@ -890,15 +1094,15 @@ class DatabaseSeeder extends Seeder
             $mhsTopik2Profile->id => ['peran' => 'ketua'],
         ]);
 
-        // Proposal 2: Mahasiswa Nia Silalahi (Mhs TA Pencari Topik IF) mengajukan Topik 3 (Status: diajukan, tahap 1 sudah selesai jadi dosen bisa memutuskan lolos/tidak)
+        // Proposal 2: Mahasiswa Nia Silalahi (Mhs TA Pencari Topik SI) mengajukan Topik 3 (Status: diajukan)
         $proposal2627_2 = ProposalTa::updateOrCreate(
             ['topik_ta_id' => $topik3->id, 'mahasiswa_id' => $mhsTopikProfile->id],
             [
                 'batch_ta_id' => $batch2627->id,
                 'attempt' => 1,
-                'judul_proposal' => 'Implementasi LightGBM dan Seleksi Fitur Information Gain untuk Deteksi DDoS Real-Time',
+                'judul_proposal' => 'Evaluasi Kepatuhan Kontrol Akses Sistem Akademik Menggunakan Kerangka ISO/IEC 27001 Annex A',
                 'link_ecourse' => 'https://ecourse.del.ac.id/mod/assign/view.php?id=1205',
-                'ringkasan' => 'Menggunakan dataset benchmark CIC-DDoS2019 dan capture traffic internal IT Del.',
+                'ringkasan' => 'Menggunakan pemetaan risiko kontrol akses berbasis peran dan audit log aplikasi kampus.',
                 'status' => 'diajukan',
             ]
         );

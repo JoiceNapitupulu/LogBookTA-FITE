@@ -49,26 +49,27 @@ class KaprodiKoordinatorTest extends TestCase
      */
     public function test_koordinator_ta_hanya_ada_satu_tiap_prodi(): void
     {
-        $dosenMarlinaSi = DosenProfile::where('kode_dosen', 'MVN')->first(); // S1 Sistem Informasi
-        $dosenToguSi = DosenProfile::where('kode_dosen', 'TNV')->first(); // S1 Sistem Informasi
+        $dosenKoorAwal = DosenProfile::where('kode_dosen', 'CHP')->firstOrFail(); // S1 Sistem Informasi
+        $dosenHumasakSi = DosenProfile::where('kode_dosen', 'HTS')->firstOrFail(); // S1 Sistem Informasi
+        $dosenJunitaSi = DosenProfile::where('kode_dosen', 'JNA')->firstOrFail(); // S1 Sistem Informasi
 
-        // 1. Pastikan Marlina adalah koordinator awal
-        $dosenMarlinaSi->tetapkanSebagaiKoordinator();
-        $this->assertTrue($dosenMarlinaSi->fresh()->is_koordinator_ta);
+        // 1. Pastikan Humasak adalah koordinator awal untuk skenario rotasi
+        $dosenHumasakSi->tetapkanSebagaiKoordinator();
+        $this->assertTrue($dosenHumasakSi->fresh()->is_koordinator_ta);
 
-        // 2. Tetapkan Togu sebagai koordinator baru di prodi yang sama
-        $dosenToguSi->tetapkanSebagaiKoordinator();
+        // 2. Tetapkan Junita sebagai koordinator baru di prodi yang sama
+        $dosenJunitaSi->tetapkanSebagaiKoordinator();
 
-        // 3. Verifikasi Togu aktif, dan Marlina otomatis dinonaktifkan
-        $this->assertTrue($dosenToguSi->fresh()->is_koordinator_ta);
-        $this->assertFalse($dosenMarlinaSi->fresh()->is_koordinator_ta);
+        // 3. Verifikasi Junita aktif, dan Humasak otomatis dinonaktifkan
+        $this->assertTrue($dosenJunitaSi->fresh()->is_koordinator_ta);
+        $this->assertFalse($dosenHumasakSi->fresh()->is_koordinator_ta);
 
         // 4. Hitung total koordinator aktif di S1 Sistem Informasi: HARUS TEPAT 1
         $count = DosenProfile::where('prodi', 'S1 Sistem Informasi')->where('is_koordinator_ta', true)->count();
         $this->assertEquals(1, $count, 'Jumlah koordinator TA aktif di S1 Sistem Informasi harus tepat 1 orang');
 
-        // Kembalikan Marlina sebagai koordinator SI
-        $dosenMarlinaSi->tetapkanSebagaiKoordinator();
+        // Kembalikan koordinator awal (Chandro Pardede)
+        $dosenKoorAwal->tetapkanSebagaiKoordinator();
     }
 
     /**
