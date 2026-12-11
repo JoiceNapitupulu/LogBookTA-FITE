@@ -17,8 +17,8 @@
           '<span class="badge bg-primary-subtle text-primary border border-primary-subtle">' . $tugasAkhirList->count() . ' Kelompok TA</span>' .
           '<span class="badge bg-light text-secondary border">' . $topikList->count() . ' Topik Terdaftar</span>'
       ),
-      'contextActions' => new \Illuminate\Support\HtmlString(
-          '<div class="text-secondary small">Pengelola: <strong class="text-dark">' . e($batchTa->creator->name ?? 'Koordinator TA') . '</strong><span class="mx-1">&middot;</span>Diperbarui: <span class="text-dark">' . e($batchTa->updated_at?->format('d M Y, H:i') ?? '-') . '</span></div>'
+      'metaLine' => new \Illuminate\Support\HtmlString(
+          'Pengelola: <strong class="text-dark">' . e($batchTa->creator->name ?? 'Koordinator TA') . '</strong><span class="mx-1">&middot;</span>Diperbarui: <span class="text-dark">' . e($batchTa->updated_at?->format('d M Y, H:i') ?? '-') . '</span>'
       ),
   ])
 
