@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\AnggotaTugasAkhir;
 use App\Models\ArsipTugasAkhir;
+use App\Models\BatchEnrollment;
 use App\Models\BatchTa;
 use App\Models\DosenProfile;
 use App\Models\JanjiBimbingan;
@@ -180,6 +181,85 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        // =========================================================
+        // 6b. Ruang eCourse Tugas Akhir (TA 25/26 & TA 2026/2027)
+        // Dibuat lebih dulu agar seluruh topik, enrollment, proposal,
+        // dan kelompok TA terhubung konsisten ke ruang masing-masing.
+        // =========================================================
+        $batch2526 = BatchTa::updateOrCreate(
+            ['tahun_ajaran' => '2025/2026', 'nama' => 'TA 25/26'],
+            [
+                'deskripsi' => 'Arsip pelaksanaan Tugas Akhir FITE Tahun Ajaran 2025/2026 beserta seluruh kelompok, pembimbing, dan topik periode sebelumnya.',
+                'enroll_key' => null,
+                'created_by' => $userDosen4->id,
+            ]
+        );
+
+        $batch2627 = BatchTa::updateOrCreate(
+            ['enroll_key' => 'TA2627-FITE'],
+            [
+                'nama' => 'Tugas Akhir (TA) 2026/2027',
+                'tahun_ajaran' => '2026/2027',
+                'deskripsi' => 'Ruang pelaksanaan Tugas Akhir Fakultas Informatika dan Teknik Elektro (FITE) Tahun Ajaran 2026/2027.',
+                'created_by' => $userDosen1->id,
+            ]
+        );
+
+        // Topik Arsip TA 25/26 (terhubung ke 3 kelompok TA periode 2025/2026)
+        $topik2526_1 = TopikTa::updateOrCreate(
+            ['judul_topik' => 'Deteksi Intrusi Jaringan Kampus Berbasis Deep Learning'],
+            [
+                'batch_ta_id' => $batch2526->id,
+                'dosen_id' => $dosen1Profile->id,
+                'deskripsi' => 'Pengembangan model deep learning untuk deteksi ancaman intrusi lalu lintas jaringan kampus IT Del.',
+                'bidang' => 'Keamanan Jaringan & Deep Learning',
+                'prodi' => 'S1 Informatika',
+                'kuota' => 99,
+                'status' => 'ditutup',
+                'tahap1_selesai' => true,
+            ]
+        );
+        $topik2526_1->dosens()->sync([
+            $dosen1Profile->id => ['urutan' => 1],
+            $dosen2Profile->id => ['urutan' => 2],
+        ]);
+
+        $topik2526_2 = TopikTa::updateOrCreate(
+            ['judul_topik' => 'Tata Kelola & Evaluasi Keamanan Siber Institusi Pendidikan Berbasis NIST CSF'],
+            [
+                'batch_ta_id' => $batch2526->id,
+                'dosen_id' => $dosen2Profile->id,
+                'deskripsi' => 'Audit dan evaluasi tingkat kematangan keamanan siber sistem informasi akademik berbasis framework NIST CSF.',
+                'bidang' => 'Tata Kelola & Keamanan Informasi',
+                'prodi' => 'S1 Sistem Informasi',
+                'kuota' => 99,
+                'status' => 'ditutup',
+                'tahap1_selesai' => true,
+            ]
+        );
+        $topik2526_2->dosens()->sync([
+            $dosen2Profile->id => ['urutan' => 1],
+            $dosen1Profile->id => ['urutan' => 2],
+        ]);
+
+        $topik2526_3 = TopikTa::updateOrCreate(
+            ['judul_topik' => 'Telemetri dan Monitoring Daya Panel Surya Berbasis ESP32 & MQTT'],
+            [
+                'batch_ta_id' => $batch2526->id,
+                'dosen_id' => $dosenTeProfile->id,
+                'deskripsi' => 'Sistem sensor telemetri tegangan, arus, dan efisiensi panel surya secara real-time.',
+                'bidang' => 'Embedded System & Energi Terbarukan',
+                'prodi' => 'S1 Teknik Elektro',
+                'kuota' => 99,
+                'status' => 'ditutup',
+                'tahap1_selesai' => true,
+            ]
+        );
+        $topik2526_3->dosens()->sync([
+            $dosenTeProfile->id => ['urutan' => 1],
+            $dosen5Profile->id => ['urutan' => 2],
+        ]);
+
         // 7. Mahasiswa TA Aktif (S1 Informatika - Kelompok 3 Mahasiswa)
         $userMhsTa = User::updateOrCreate(
             ['email' => 'mhs.ta@students.del.ac.id'],
@@ -241,10 +321,45 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        // Enrollment 6 mahasiswa TA 25/26 ke ruang arsip TA 25/26
+        foreach ([$mhsTaProfile, $mhsTaProfile3, $mhsTaProfile4] as $mhsEnrolled2526) {
+            BatchEnrollment::updateOrCreate(
+                ['batch_ta_id' => $batch2526->id, 'mahasiswa_id' => $mhsEnrolled2526->id],
+                ['enrolled_at' => now()->subMonths(6)]
+            );
+        }
+
+        // Proposal Topik Diterima untuk Kelompok Samuel Siahaan dkk (TA 25/26)
+        $proposal2526_1 = ProposalTa::updateOrCreate(
+            [
+                'topik_ta_id' => $topik2526_1->id,
+                'mahasiswa_id' => $mhsTaProfile->id,
+            ],
+            [
+                'batch_ta_id' => $batch2526->id,
+                'attempt' => 1,
+                'judul_proposal' => 'Pengembangan Sistem Deteksi Intrusi Jaringan Berbasis Deep Learning pada Infrastruktur Jaringan Kampus IT Del',
+                'ringkasan' => 'Proposal topik arsitektur CNN 1D & BiLSTM untuk deteksi intrusi lalu lintas jaringan kampus.',
+                'status' => 'diterima',
+                'reviewed_by' => $dosen1Profile->id,
+                'catatan_review' => 'Disetujui untuk dibimbing pada periode TA 2025/2026.',
+                'tanggal_keputusan' => now()->subMonths(5),
+            ]
+        );
+        $proposal2526_1->anggota()->sync([
+            $mhsTaProfile->id => ['peran' => 'ketua'],
+            $mhsTaProfile3->id => ['peran' => 'anggota'],
+            $mhsTaProfile4->id => ['peran' => 'anggota'],
+        ]);
+
         // Tugas Akhir Samuel Siahaan dkk (Kelompok 3 Mahasiswa)
         $tugasAkhir = TugasAkhir::updateOrCreate(
             ['mahasiswa_id' => $mhsTaProfile->id],
             [
+                'batch_ta_id' => $batch2526->id,
+                'proposal_ta_id' => $proposal2526_1->id,
+                'attempt' => 1,
+                'fase' => 'ta_1',
                 'dosen_pembimbing_1_id' => $dosen1Profile->id,
                 'dosen_pembimbing_2_id' => $dosen2Profile->id,
                 'judul' => 'Pengembangan Sistem Deteksi Intrusi Jaringan Berbasis Deep Learning pada Infrastruktur Jaringan Kampus IT Del',
@@ -290,10 +405,39 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        BatchEnrollment::updateOrCreate(
+            ['batch_ta_id' => $batch2526->id, 'mahasiswa_id' => $mhsTaProfile2->id],
+            ['enrolled_at' => now()->subMonths(6)]
+        );
+
+        $proposal2526_2 = ProposalTa::updateOrCreate(
+            [
+                'topik_ta_id' => $topik2526_2->id,
+                'mahasiswa_id' => $mhsTaProfile2->id,
+            ],
+            [
+                'batch_ta_id' => $batch2526->id,
+                'attempt' => 1,
+                'judul_proposal' => 'Perancangan Tata Kelola dan Evaluasi Kematangan Keamanan Siber Berdasarkan Kerangka Kerja NIST CSF',
+                'ringkasan' => 'Proposal topik evaluasi tingkat maturitas keamanan informasi akademik menggunakan NIST CSF.',
+                'status' => 'diterima',
+                'reviewed_by' => $dosen2Profile->id,
+                'catatan_review' => 'Disetujui untuk dibimbing pada periode TA 2025/2026.',
+                'tanggal_keputusan' => now()->subMonths(5),
+            ]
+        );
+        $proposal2526_2->anggota()->sync([
+            $mhsTaProfile2->id => ['peran' => 'ketua'],
+        ]);
+
         // Tugas Akhir Ruth Simanjuntak (Solo TA)
         $tugasAkhir2 = TugasAkhir::updateOrCreate(
             ['mahasiswa_id' => $mhsTaProfile2->id],
             [
+                'batch_ta_id' => $batch2526->id,
+                'proposal_ta_id' => $proposal2526_2->id,
+                'attempt' => 1,
+                'fase' => 'ta_1',
                 'dosen_pembimbing_1_id' => $dosen2Profile->id,
                 'dosen_pembimbing_2_id' => $dosen1Profile->id,
                 'judul' => 'Perancangan Tata Kelola dan Evaluasi Kematangan Keamanan Siber Berdasarkan Kerangka Kerja NIST CSF',
@@ -351,9 +495,41 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        foreach ([$mhsTaProfile5, $mhsTaProfile6] as $mhsEnrolledElektro) {
+            BatchEnrollment::updateOrCreate(
+                ['batch_ta_id' => $batch2526->id, 'mahasiswa_id' => $mhsEnrolledElektro->id],
+                ['enrolled_at' => now()->subMonths(6)]
+            );
+        }
+
+        $proposal2526_3 = ProposalTa::updateOrCreate(
+            [
+                'topik_ta_id' => $topik2526_3->id,
+                'mahasiswa_id' => $mhsTaProfile5->id,
+            ],
+            [
+                'batch_ta_id' => $batch2526->id,
+                'attempt' => 1,
+                'judul_proposal' => 'Rancang Bangun Sistem Monitoring Daya Panel Surya Berbasis ESP32 dan Protokol MQTT pada Laboratorium Energi Terbarukan',
+                'ringkasan' => 'Proposal topik sistem telemetri panel surya menggunakan ESP32 dan protokol MQTT.',
+                'status' => 'diterima',
+                'reviewed_by' => $dosenTeProfile->id,
+                'catatan_review' => 'Disetujui untuk dibimbing pada periode TA 2025/2026.',
+                'tanggal_keputusan' => now()->subMonths(5),
+            ]
+        );
+        $proposal2526_3->anggota()->sync([
+            $mhsTaProfile5->id => ['peran' => 'ketua'],
+            $mhsTaProfile6->id => ['peran' => 'anggota'],
+        ]);
+
         $tugasAkhir3 = TugasAkhir::updateOrCreate(
             ['mahasiswa_id' => $mhsTaProfile5->id],
             [
+                'batch_ta_id' => $batch2526->id,
+                'proposal_ta_id' => $proposal2526_3->id,
+                'attempt' => 1,
+                'fase' => 'sempro',
                 'dosen_pembimbing_1_id' => $dosenTeProfile->id,
                 'dosen_pembimbing_2_id' => $dosen5Profile->id,
                 'judul' => 'Rancang Bangun Sistem Monitoring Daya Panel Surya Berbasis ESP32 dan Protokol MQTT pada Laboratorium Energi Terbarukan',
@@ -618,13 +794,20 @@ class DatabaseSeeder extends Seeder
         );
 
         // =========================================================
-        // 9. Topik TA & Proposal Mahasiswa (Alur Topik + Proposal)
+        // 9. Topik TA, Enrollment, & Proposal Topik Ruang TA 2026/2027
         // =========================================================
+        foreach ([$mhsTopikProfile, $mhsTopik2Profile] as $mhsEnrolled2627) {
+            BatchEnrollment::updateOrCreate(
+                ['batch_ta_id' => $batch2627->id, 'mahasiswa_id' => $mhsEnrolled2627->id],
+                ['enrolled_at' => now()->subDays(5)]
+            );
+        }
 
         // Topik 1 (Dosen Marlina - S1 SI: Dipublikasikan, Tahap 1 Belum)
         $topik1 = TopikTa::updateOrCreate(
             ['judul_topik' => 'Analisis Kematangan Tata Kelola TI Menggunakan Kerangka Kerja COBIT 2019 pada UMKM Kawasan Toba'],
             [
+                'batch_ta_id' => $batch2627->id,
                 'dosen_id' => $dosen2Profile->id,
                 'deskripsi' => 'Penelitian ini berfokus pada penilaian maturity level proses bisnis dan tata kelola teknologi informasi UMKM lokal sekitar kawasan Danau Toba untuk akselerasi transformasi digital.',
                 'bidang' => 'Tata Kelola TI & Enterprise Architecture',
@@ -634,11 +817,15 @@ class DatabaseSeeder extends Seeder
                 'tahap1_selesai' => false,
             ]
         );
+        $topik1->dosens()->sync([
+            $dosen2Profile->id => ['urutan' => 1],
+        ]);
 
         // Topik 2 (Dosen Marlina - S1 SI: Dipublikasikan, Tahap 1 Selesai - Siap Review)
         $topik2 = TopikTa::updateOrCreate(
             ['judul_topik' => 'Rancang Bangun Sistem Enterprise Resource Planning (ERP) Modul Pengadaan Berbasis Odoo untuk Koperasi Kopi Toba'],
             [
+                'batch_ta_id' => $batch2627->id,
                 'dosen_id' => $dosen2Profile->id,
                 'deskripsi' => 'Mengembangkan modul custom rantai pasok dan pengadaan bahan baku green beans kopi arabika & robusta Toba terintegrasi akuntansi.',
                 'bidang' => 'Enterprise Systems',
@@ -648,11 +835,15 @@ class DatabaseSeeder extends Seeder
                 'tahap1_selesai' => true,
             ]
         );
+        $topik2->dosens()->sync([
+            $dosen2Profile->id => ['urutan' => 1],
+        ]);
 
         // Topik 3 (Dosen Johannes - S1 IF: Dipublikasikan, Tahap 1 Selesai)
         $topik3 = TopikTa::updateOrCreate(
             ['judul_topik' => 'Deteksi Serangan Denial of Service (DDoS) Menggunakan Ensemble Learning Berbasis Flow Jaringan Kampus'],
             [
+                'batch_ta_id' => $batch2627->id,
                 'dosen_id' => $dosen1Profile->id,
                 'deskripsi' => 'Menganalisis traffic jaringan PCAP dan mengklasifikasikan pola serangan SYN Flood / UDP Flood menggunakan ensemble learning (Random Forest & XGBoost).',
                 'bidang' => 'Keamanan Jaringan & AI',
@@ -662,11 +853,15 @@ class DatabaseSeeder extends Seeder
                 'tahap1_selesai' => true,
             ]
         );
+        $topik3->dosens()->sync([
+            $dosen1Profile->id => ['urutan' => 1],
+        ]);
 
         // Topik 4 (Dosen Samuel - S1 IF: Draft Dosen)
         $topik4 = TopikTa::updateOrCreate(
             ['judul_topik' => 'Optimasi Indexing dan Query Basis Data Terdistribusi pada Sistem Rekomendasi E-Commerce'],
             [
+                'batch_ta_id' => $batch2627->id,
                 'dosen_id' => $dosen4Profile->id,
                 'deskripsi' => 'Eksperimen komparatif sharding dan indexing PostgreSQL vs MongoDB untuk menangani beban transaksi tinggi secara reliabel.',
                 'bidang' => 'Data Engineering',
@@ -676,49 +871,40 @@ class DatabaseSeeder extends Seeder
                 'tahap1_selesai' => false,
             ]
         );
+        $topik4->dosens()->sync([
+            $dosen4Profile->id => ['urutan' => 1],
+        ]);
 
         // Proposal 1: Mahasiswa Willem Sinaga (Mhs TA Pencari Topik SI) mengajukan Topik 1 (Status: diajukan)
-        ProposalTa::updateOrCreate(
+        $proposal2627_1 = ProposalTa::updateOrCreate(
             ['topik_ta_id' => $topik1->id, 'mahasiswa_id' => $mhsTopik2Profile->id],
             [
+                'batch_ta_id' => $batch2627->id,
+                'attempt' => 1,
                 'judul_proposal' => 'Penerapan Domain EDM dan APO COBIT 2019 pada Digitalisasi UMKM Produk Olahan Kopi',
                 'link_ecourse' => 'https://ecourse.del.ac.id/mod/assign/view.php?id=1204',
                 'ringkasan' => 'Proposal telah disiapkan dengan instrumen kuesioner awal.',
                 'status' => 'diajukan',
             ]
         );
+        $proposal2627_1->anggota()->sync([
+            $mhsTopik2Profile->id => ['peran' => 'ketua'],
+        ]);
 
         // Proposal 2: Mahasiswa Nia Silalahi (Mhs TA Pencari Topik IF) mengajukan Topik 3 (Status: diajukan, tahap 1 sudah selesai jadi dosen bisa memutuskan lolos/tidak)
-        ProposalTa::updateOrCreate(
+        $proposal2627_2 = ProposalTa::updateOrCreate(
             ['topik_ta_id' => $topik3->id, 'mahasiswa_id' => $mhsTopikProfile->id],
             [
+                'batch_ta_id' => $batch2627->id,
+                'attempt' => 1,
                 'judul_proposal' => 'Implementasi LightGBM dan Seleksi Fitur Information Gain untuk Deteksi DDoS Real-Time',
                 'link_ecourse' => 'https://ecourse.del.ac.id/mod/assign/view.php?id=1205',
                 'ringkasan' => 'Menggunakan dataset benchmark CIC-DDoS2019 dan capture traffic internal IT Del.',
                 'status' => 'diajukan',
             ]
         );
-
-        // =========================================================
-        // 10. Ruang eCourse Tugas Akhir (TA 25/26 & TA 2026/2027)
-        // =========================================================
-        BatchTa::updateOrCreate(
-            ['tahun_ajaran' => '2025/2026', 'nama' => 'TA 25/26'],
-            [
-                'deskripsi' => 'Arsip pelaksanaan Tugas Akhir FITE Tahun Ajaran 2025/2026 beserta seluruh kelompok, pembimbing, dan topik periode sebelumnya.',
-                'enroll_key' => null,
-                'created_by' => $userDosen4->id,
-            ]
-        );
-
-        BatchTa::firstOrCreate(
-            ['enroll_key' => 'TA2627-FITE'],
-            [
-                'nama' => 'Tugas Akhir (TA) 2026/2027',
-                'tahun_ajaran' => '2026/2027',
-                'deskripsi' => 'Ruang pelaksanaan Tugas Akhir Fakultas Informatika dan Teknik Elektro (FITE) Tahun Ajaran 2026/2027.',
-                'created_by' => $userDosen1->id,
-            ]
-        );
+        $proposal2627_2->anggota()->sync([
+            $mhsTopikProfile->id => ['peran' => 'ketua'],
+        ]);
     }
 }
