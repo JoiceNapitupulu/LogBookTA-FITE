@@ -26,6 +26,9 @@
 
         <h1 class="h4 fw-bold text-dark mb-1">{{ $heading }}</h1>
         <p class="text-secondary small mb-0">{!! $subtitle !!}</p>
+        @isset($metaLine)
+          <div class="text-secondary small mt-2">{!! $metaLine !!}</div>
+        @endisset
       </div>
 
       <div class="d-flex flex-wrap align-items-center gap-2 flex-shrink-0">
@@ -44,21 +47,21 @@
 
     <!-- Baris Bawah: Navigasi Konsisten Sub-Halaman Ruang TA & Slot Aksi Kontekstual -->
     <div class="border-top pt-3 mt-3 d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-2">
-      <div class="d-inline-flex flex-wrap align-items-center gap-1 bg-light p-1 rounded border">
+      <div class="d-inline-flex flex-wrap flex-md-nowrap align-items-center gap-1 bg-light p-1 rounded border flex-shrink-0">
         <a href="{{ route('koordinator.batch-ta.show', $batchTa) }}"
-           class="btn btn-sm {{ $activePage === 'ringkasan' ? 'btn-dark' : 'btn-light text-secondary border-0' }} d-inline-flex align-items-center gap-1.5">
+           class="btn btn-sm text-nowrap {{ $activePage === 'ringkasan' ? 'btn-dark' : 'btn-light text-secondary border-0' }} d-inline-flex align-items-center gap-1.5">
           <i class="bi bi-grid-1x2"></i>
           <span>Ringkasan Ruang</span>
         </a>
 
         <a href="{{ route('koordinator.batch-ta.topik.index', $batchTa) }}"
-           class="btn btn-sm {{ $activePage === 'topik' ? 'btn-dark' : 'btn-light text-secondary border-0' }} d-inline-flex align-items-center gap-1.5">
+           class="btn btn-sm text-nowrap {{ $activePage === 'topik' ? 'btn-dark' : 'btn-light text-secondary border-0' }} d-inline-flex align-items-center gap-1.5">
           <i class="bi bi-lightbulb"></i>
           <span>Kelola Topik &amp; Dospem</span>
         </a>
 
         <a href="{{ route('koordinator.batch-ta.monitoring.index', $batchTa) }}"
-           class="btn btn-sm {{ $activePage === 'monitoring' ? 'btn-dark' : 'btn-light text-secondary border-0' }} d-inline-flex align-items-center gap-1.5">
+           class="btn btn-sm text-nowrap {{ $activePage === 'monitoring' ? 'btn-dark' : 'btn-light text-secondary border-0' }} d-inline-flex align-items-center gap-1.5">
           <i class="bi bi-diagram-3"></i>
           <span>Monitoring Kelompok TA</span>
         </a>
