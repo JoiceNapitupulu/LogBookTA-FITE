@@ -25,7 +25,7 @@ class BatchTaController extends Controller
         $search = trim((string) $request->query('search', ''));
 
         $query = BatchTa::with('creator')
-            ->withCount('tugasAkhirPeriode')
+            ->withCount(['tugasAkhirPeriode', 'topikTa', 'enrollments'])
             ->terbaru();
 
         if ($selectedStatus === BatchTa::STATUS_BUKA) {
@@ -113,14 +113,24 @@ class BatchTaController extends Controller
 
         $topikList = collect();
         if (Schema::hasColumn('topik_ta', 'batch_ta_id')) {
-            $topikList = TopikTa::with('dosen.user')
+            $topikList = TopikTa::with(['dosen.user', 'dosens.user'])
                 ->withCount('proposals')
+                ->withCount([
+                    'proposals as lolos_count' => function ($q) {
+                        $q->whereIn('status', ['diterima', 'lolos']);
+                    },
+                ])
                 ->where('batch_ta_id', $batchTa->id)
                 ->latest()
                 ->get();
         } elseif ($batchTa->tahun_ajaran === '2025/2026') {
-            $topikList = TopikTa::with('dosen.user')
+            $topikList = TopikTa::with(['dosen.user', 'dosens.user'])
                 ->withCount('proposals')
+                ->withCount([
+                    'proposals as lolos_count' => function ($q) {
+                        $q->whereIn('status', ['diterima', 'lolos']);
+                    },
+                ])
                 ->latest()
                 ->get();
         }
