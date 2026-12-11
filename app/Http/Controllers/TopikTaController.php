@@ -211,6 +211,7 @@ class TopikTaController extends Controller
 
         $dosenIds = $validated['dosen_ids'];
         $batch = BatchTa::findOrFail($validated['batch_ta_id']);
+        $this->authorizeBatchManager($batch);
         $dosenIdUtama = $dosenIds[0];
 
         DB::transaction(function () use (
@@ -252,6 +253,7 @@ class TopikTaController extends Controller
     {
         $user = Auth::user();
         abort_unless($user->isKoordinator(), 403);
+        $this->authorizeBatchManager($topik->batchTa);
 
         $validated = $request->validate([
             'judul_topik' => ['required', 'string', 'max:255'],
@@ -279,6 +281,7 @@ class TopikTaController extends Controller
         ];
 
         $data['batch_ta_id'] = $validated['batch_ta_id'];
+        $this->authorizeBatchManager(BatchTa::find($data['batch_ta_id']));
 
         if (
             ($validated['status'] ?? $topik->status) === 'dipublikasikan'
@@ -321,6 +324,7 @@ class TopikTaController extends Controller
     public function destroy(TopikTa $topik): RedirectResponse
     {
         abort_unless(Auth::user()->isKoordinator(), 403);
+        $this->authorizeBatchManager($topik->batchTa);
 
         if ($topik->proposals()->exists()) {
             return back()->with(
@@ -342,6 +346,7 @@ class TopikTaController extends Controller
     public function togglePublikasi(TopikTa $topik): RedirectResponse
     {
         abort_unless(Auth::user()->isKoordinator(), 403);
+        $this->authorizeBatchManager($topik->batchTa);
 
         $newStatus = $topik->status === 'dipublikasikan'
             ? 'draft'
@@ -372,6 +377,7 @@ class TopikTaController extends Controller
     public function tandaiTahap1(TopikTa $topik): RedirectResponse
     {
         abort_unless(Auth::user()->isKoordinator(), 403);
+        $this->authorizeBatchManager($topik->batchTa);
 
         $newTahap = ! $topik->tahap1_selesai;
 
@@ -422,5 +428,18 @@ class TopikTaController extends Controller
         $rekapLolos = $query->latest('tanggal_keputusan')->get();
 
         return view('topik.rekap-lolos', compact('rekapLolos', 'selectedBatch'));
+    }
+
+    /**
+     * Memastikan topik yang terikat ke suatu Ruang TA hanya diubah oleh pengelolanya.
+     */
+    private function authorizeBatchManager(?BatchTa $batchTa): void
+    {
+        if (! $batchTa) {
+            return;
+        }
+
+        $batchTa->loadMissing('creator');
+        abort_unless($batchTa->isManagedBy(Auth::user()), 403, $batchTa->readOnlyMessage());
     }
 }

@@ -2,13 +2,21 @@
 
 namespace App\Http\Requests;
 
+use App\Models\BatchTa;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreBatchTopikRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->isKoordinator() ?? false;
+        $user = $this->user();
+        $batchTa = $this->route('batchTa');
+
+        if (! $user || ! $user->isKoordinator()) {
+            return false;
+        }
+
+        return ! ($batchTa instanceof BatchTa) || $batchTa->isManagedBy($user);
     }
 
     public function rules(): array

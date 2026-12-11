@@ -10,6 +10,7 @@ use App\Models\ProposalTa;
 use App\Models\TopikTa;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -129,6 +130,7 @@ class BatchTopikController extends Controller
      */
     public function store(StoreBatchTopikRequest $request, BatchTa $batchTa): RedirectResponse
     {
+        $this->authorizeManager($batchTa);
         $validated = $request->validated();
         $dosenIds = array_values($validated['dosen_ids']);
 
@@ -157,6 +159,7 @@ class BatchTopikController extends Controller
      */
     public function update(UpdateBatchTopikRequest $request, BatchTa $batchTa, TopikTa $topik): RedirectResponse
     {
+        $this->authorizeManager($batchTa);
         $validated = $request->validated();
         $dosenIds = array_values($validated['dosen_ids']);
 
@@ -185,6 +188,8 @@ class BatchTopikController extends Controller
      */
     public function destroy(BatchTa $batchTa, TopikTa $topik): RedirectResponse
     {
+        $this->authorizeManager($batchTa);
+
         $deleted = DB::transaction(function () use ($topik) {
             $locked = TopikTa::whereKey($topik->id)->lockForUpdate()->firstOrFail();
 
@@ -214,6 +219,8 @@ class BatchTopikController extends Controller
      */
     public function togglePublikasi(BatchTa $batchTa, TopikTa $topik): RedirectResponse
     {
+        $this->authorizeManager($batchTa);
+
         $newStatus = DB::transaction(function () use ($topik) {
             $locked = TopikTa::whereKey($topik->id)->lockForUpdate()->firstOrFail();
 
@@ -240,6 +247,8 @@ class BatchTopikController extends Controller
      */
     public function tandaiTahap1(BatchTa $batchTa, TopikTa $topik): RedirectResponse
     {
+        $this->authorizeManager($batchTa);
+
         $newTahap = DB::transaction(function () use ($topik) {
             $locked = TopikTa::whereKey($topik->id)->lockForUpdate()->firstOrFail();
             $targetTahap = ! $locked->tahap1_selesai;
@@ -281,5 +290,14 @@ class BatchTopikController extends Controller
         }
 
         return $pivotData;
+    }
+
+    /**
+     * Memastikan hanya Koordinator pengelola ruang TA yang dapat mengubah topik.
+     */
+    private function authorizeManager(BatchTa $batchTa): void
+    {
+        $batchTa->loadMissing('creator');
+        abort_unless($batchTa->isManagedBy(Auth::user()), 403, $batchTa->readOnlyMessage());
     }
 }

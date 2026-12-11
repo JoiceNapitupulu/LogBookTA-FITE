@@ -125,6 +125,28 @@ class BatchTa extends Model
         return ! $this->isBuka();
     }
 
+    /**
+     * Menentukan apakah user berwenang mengelola (mengubah/menghapus) ruang TA ini.
+     * Fail-closed: jika created_by null, tidak ada yang bisa mengedit.
+     */
+    public function isManagedBy(?User $user): bool
+    {
+        return $user !== null
+            && $user->isKoordinator()
+            && $this->created_by !== null
+            && (int) $this->created_by === (int) $user->id;
+    }
+
+    /**
+     * Pesan standar akses hanya-lihat saat ruang TA dikelola Koordinator periode lain.
+     */
+    public function readOnlyMessage(): string
+    {
+        $managerName = $this->creator?->name ?? 'Koordinator TA periode lain';
+
+        return "Anda hanya memiliki akses lihat (read-only) karena pengelola ruang TA ini adalah {$managerName}.";
+    }
+
     public function statusLabel(): string
     {
         return $this->isBuka() ? 'Dibuka' : 'Ditutup';
