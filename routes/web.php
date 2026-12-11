@@ -3,6 +3,7 @@
 use App\Http\Controllers\ArsipController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BatchEnrollmentController;
+use App\Http\Controllers\BatchMonitoringController;
 use App\Http\Controllers\BatchRestartController;
 use App\Http\Controllers\BatchTaController;
 use App\Http\Controllers\BatchTopikController;
@@ -96,6 +97,8 @@ Route::middleware('auth')->group(function () {
             Route::patch('/{batchTa}/status', [BatchTaController::class, 'updateStatus'])->name('update-status');
             Route::post('/{batchTa}/regenerate-key', [BatchTaController::class, 'regenerateKey'])->name('regenerate-key');
             Route::delete('/{batchTa}', [BatchTaController::class, 'destroy'])->name('destroy');
+
+            Route::get('/{batchTa}/monitoring', [BatchMonitoringController::class, 'index'])->name('monitoring.index');
 
             // Sub-modul Kelola Topik & Dospem per Ruang TA (scoped bindings mencegah akses topik lintas batch)
             Route::scopeBindings()->group(function () {

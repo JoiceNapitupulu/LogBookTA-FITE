@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BatchTa;
 use App\Models\TugasAkhir;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,21 +14,28 @@ class BatchRestartController extends Controller
     /** Fase yang boleh ditolak formal (bukan 'selesai' dan bukan yang sudah gagal). */
     private const FASE_BISA_DITOLAK = ['pre_ta', 'sempro', 'ta_1', 'semhas', 'sidang_akhir'];
 
-    public function index(): View
+    public function index(Request $request): View
     {
-        $kandidat = TugasAkhir::with(['mahasiswa.user', 'anggota.user', 'batchTa'])
+        $selectedBatch = $request->filled('batch_ta_id')
+            ? BatchTa::find($request->query('batch_ta_id'))
+            : null;
+
+        $kandidatQuery = TugasAkhir::with(['mahasiswa.user', 'anggota.user', 'batchTa'])
             ->where('attempt', 1)
-            ->whereIn('fase', self::FASE_BISA_DITOLAK)
-            ->orderBy('batch_ta_id')
-            ->orderBy('id')
-            ->get();
+            ->whereIn('fase', self::FASE_BISA_DITOLAK);
 
-        $riwayat = TugasAkhir::with(['mahasiswa.user', 'anggota.user', 'batchTa'])
-            ->gagalBatch1()
-            ->orderByDesc('batch_restart_at')
-            ->get();
+        $riwayatQuery = TugasAkhir::with(['mahasiswa.user', 'anggota.user', 'batchTa'])
+            ->gagalBatch1();
 
-        return view('koordinator.batch.restart', compact('kandidat', 'riwayat'));
+        if ($selectedBatch) {
+            $kandidatQuery->forBatch($selectedBatch);
+            $riwayatQuery->forBatch($selectedBatch);
+        }
+
+        $kandidat = $kandidatQuery->orderBy('batch_ta_id')->orderBy('id')->get();
+        $riwayat = $riwayatQuery->orderByDesc('batch_restart_at')->get();
+
+        return view('koordinator.batch.restart', compact('kandidat', 'riwayat', 'selectedBatch'));
     }
 
     public function store(Request $request, TugasAkhir $tugasAkhir): RedirectResponse
