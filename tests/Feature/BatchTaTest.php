@@ -357,6 +357,9 @@ class BatchTaTest extends TestCase
         $this->seed(DatabaseSeeder::class);
         $this->seed(DatabaseSeeder::class);
 
+        $johannes = User::where('email', 'dosen1@del.ac.id')->firstOrFail();
+        $samuel = User::where('email', 'dosen4@del.ac.id')->firstOrFail();
+
         $this->assertSame(1, BatchTa::where('nama', 'TA 25/26')->count());
         $this->assertSame(1, BatchTa::where('enroll_key', 'TA2627-FITE')->count());
 
@@ -365,6 +368,7 @@ class BatchTaTest extends TestCase
             'tahun_ajaran' => '2025/2026',
             'enroll_key' => null,
             'status' => BatchTa::STATUS_TUTUP,
+            'created_by' => $samuel->id,
         ]);
 
         $this->assertDatabaseHas('batch_ta', [
@@ -372,6 +376,9 @@ class BatchTaTest extends TestCase
             'tahun_ajaran' => '2026/2027',
             'enroll_key' => 'TA2627-FITE',
             'status' => BatchTa::STATUS_BUKA,
+            'created_by' => $johannes->id,
         ]);
+
+        $this->assertNotSame($johannes->id, $samuel->id);
     }
 }
