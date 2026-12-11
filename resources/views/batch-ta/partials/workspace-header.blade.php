@@ -74,6 +74,12 @@
           <i class="bi bi-diagram-3"></i>
           <span>Monitoring Kelompok TA</span>
         </a>
+
+        <a href="{{ route('koordinator.batch-ta.ujian.index', $batchTa) }}"
+           class="btn btn-sm text-nowrap {{ $activePage === 'ujian' ? 'btn-dark' : 'btn-light text-secondary border-0' }} d-inline-flex align-items-center gap-1.5">
+          <i class="bi bi-file-earmark-check"></i>
+          <span>{{ $canManage ? 'Verifikasi Ujian TA' : 'Daftar Ujian TA' }}</span>
+        </a>
       </div>
 
       @isset($contextActions)
