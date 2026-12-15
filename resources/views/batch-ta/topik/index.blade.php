@@ -36,6 +36,7 @@
             judul_topik: @js($hasEditErrors ? old('judul_topik', '') : ''),
             prodi: @js($hasEditErrors ? old('prodi', 'S1 Informatika') : 'S1 Informatika'),
             bidang: @js($hasEditErrors ? old('bidang', '') : ''),
+            kuota: {{ $hasEditErrors ? (int) old('kuota', 99) : 99 }},
             deskripsi: @js($hasEditErrors ? old('deskripsi', '') : ''),
             status: @js($hasEditErrors ? old('status', 'dipublikasikan') : 'dipublikasikan'),
             dosen_ids: @js($hasEditErrors ? $oldDosenIds : []),
@@ -60,6 +61,7 @@
             this.editForm.judul_topik = payload.judul_topik;
             this.editForm.prodi = payload.prodi;
             this.editForm.bidang = payload.bidang || '';
+            this.editForm.kuota = payload.kuota || 99;
             this.editForm.deskripsi = payload.deskripsi || '';
             this.editForm.status = payload.status || 'dipublikasikan';
             this.editForm.dosen_ids = [...payload.dosen_ids];
@@ -270,6 +272,7 @@
                       'judul_topik' => $topik->judul_topik,
                       'prodi' => $topik->prodi,
                       'bidang' => $topik->bidang,
+                      'kuota' => (int) $topik->kuota,
                       'deskripsi' => $topik->deskripsi,
                       'status' => $topik->status,
                       'dosen_ids' => $assignedDosens->pluck('id')->map(fn ($id) => (int) $id)->values()->all(),
@@ -515,7 +518,7 @@
             </div>
 
             <div class="row g-2">
-              <div class="col-md-5">
+              <div class="col-md-4">
                 <label for="create_prodi" class="form-label small fw-semibold text-dark mb-1">Program Studi Tujuan <span class="text-danger">*</span></label>
                 <select id="create_prodi" name="prodi" class="form-select form-select-sm" required>
                   @foreach (['S1 Informatika', 'S1 Sistem Informasi', 'S1 Teknik Elektro', 'Semua Prodi'] as $prodiOpt)
@@ -523,7 +526,7 @@
                   @endforeach
                 </select>
               </div>
-              <div class="col-md-4">
+              <div class="col-md-3">
                 <label for="create_bidang" class="form-label small fw-semibold text-dark mb-1">Bidang / Peminatan</label>
                 <input id="create_bidang"
                        type="text"
@@ -531,6 +534,11 @@
                        value="{{ $hasCreateErrors ? old('bidang') : '' }}"
                        placeholder="Misal: Keamanan Siber"
                        class="form-control form-control-sm">
+              </div>
+              <div class="col-md-2">
+                <label for="create_kuota" class="form-label small fw-semibold text-dark mb-1">Kuota Kelompok</label>
+                <input id="create_kuota" type="number" name="kuota" min="1" max="100"
+                       value="{{ $hasCreateErrors ? old('kuota', 99) : 99 }}" class="form-control form-control-sm">
               </div>
               <div class="col-md-3">
                 <label for="create_status" class="form-label small fw-semibold text-dark mb-1">Status Awal</label>
@@ -642,7 +650,7 @@
             </div>
 
             <div class="row g-2">
-              <div class="col-md-5">
+              <div class="col-md-4">
                 <label for="edit_prodi" class="form-label small fw-semibold text-dark mb-1">Program Studi Tujuan <span class="text-danger">*</span></label>
                 <select id="edit_prodi" name="prodi" x-model="editForm.prodi" class="form-select form-select-sm" required>
                   @foreach (['S1 Informatika', 'S1 Sistem Informasi', 'S1 Teknik Elektro', 'Semua Prodi'] as $prodiOpt)
@@ -650,13 +658,18 @@
                   @endforeach
                 </select>
               </div>
-              <div class="col-md-4">
+              <div class="col-md-3">
                 <label for="edit_bidang" class="form-label small fw-semibold text-dark mb-1">Bidang / Peminatan</label>
                 <input id="edit_bidang"
                        type="text"
                        name="bidang"
                        x-model="editForm.bidang"
                        class="form-control form-control-sm">
+              </div>
+              <div class="col-md-2">
+                <label for="edit_kuota" class="form-label small fw-semibold text-dark mb-1">Kuota Kelompok</label>
+                <input id="edit_kuota" type="number" name="kuota" min="1" max="100"
+                       x-model="editForm.kuota" class="form-control form-control-sm">
               </div>
               <div class="col-md-3">
                 <label for="edit_status" class="form-label small fw-semibold text-dark mb-1">Status</label>

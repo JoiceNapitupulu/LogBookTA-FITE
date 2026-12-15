@@ -20,6 +20,7 @@ class DosenProfile extends Model
         'kode_dosen',
         'prodi',
         'is_koordinator_ta',
+        'sisa_kuota_bimbingan',
         'is_kaprodi',
     ];
 
@@ -27,6 +28,7 @@ class DosenProfile extends Model
     {
         return [
             'is_koordinator_ta' => 'boolean',
+            'sisa_kuota_bimbingan' => 'integer',
             'is_kaprodi' => 'boolean',
         ];
     }

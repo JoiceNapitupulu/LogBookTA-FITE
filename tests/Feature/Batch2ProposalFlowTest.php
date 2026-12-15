@@ -56,6 +56,93 @@ class Batch2ProposalFlowTest extends TestCase
         ]);
     }
 
+    public function test_penolakan_proposal_topik_membuka_alur_batch_2_dan_persetujuan_membuat_tugas_akhir(): void
+    {
+        [$dosenUser, $dosen] = $this->createDosen();
+        $batch = $this->createBatch($dosenUser);
+        $topik = $this->createTopik($batch, $dosen);
+        [$student, $profile] = $this->createStudent($batch);
+
+        $this->actingAs($student)
+            ->post(route('proposal.store', $topik), ['judul_proposal' => 'Proposal Topik Batch 1'])
+            ->assertSessionHas('success');
+
+        $proposal1 = ProposalTa::where('mahasiswa_id', $profile->id)->firstOrFail();
+        $this->actingAs($dosenUser)
+            ->patch(route('proposal.keputusan', $proposal1), [
+                'keputusan' => 'ditolak',
+                'catatan_review' => 'Topik belum sesuai ruang lingkup.',
+            ])
+            ->assertSessionHas('success');
+
+        $this->assertSame(ProposalTa::STATUS_DITOLAK, $proposal1->fresh()->status);
+        $this->assertSame(1, (int) $proposal1->fresh()->attempt);
+
+        $this->actingAs($student)
+            ->get(route('topik.index'))
+            ->assertOk()
+            ->assertSee('Batch 2: Anda mengulang dari pilih topik')
+            ->assertSee('Topik belum sesuai ruang lingkup.');
+
+        $this->actingAs($student)
+            ->get(route('pre-ta.show', 'sempro'))
+            ->assertRedirect(route('topik.index'))
+            ->assertSessionHas('info');
+
+        $this->actingAs($student)
+            ->post(route('proposal.store', $topik), ['judul_proposal' => 'Proposal Topik Batch 2'])
+            ->assertSessionHas('success');
+
+        $proposal2 = ProposalTa::where('mahasiswa_id', $profile->id)
+            ->where('attempt', 2)
+            ->firstOrFail();
+
+        $this->actingAs($dosenUser)
+            ->patch(route('proposal.keputusan', $proposal2), ['keputusan' => 'diterima'])
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('tugas_akhir', [
+            'mahasiswa_id' => $profile->id,
+            'proposal_ta_id' => $proposal2->id,
+            'batch_ta_id' => $batch->id,
+            'attempt' => 2,
+            'fase' => 'pre_ta',
+        ]);
+    }
+
+    public function test_approval_decrements_dosen_quota_and_rejects_when_it_is_exhausted(): void
+    {
+        [$dosenUser, $dosen] = $this->createDosen();
+        $dosen->update(['sisa_kuota_bimbingan' => 1]);
+        $batch = $this->createBatch($dosenUser);
+        $topik = $this->createTopik($batch, $dosen);
+        $topik->update(['kuota' => 2]);
+
+        [$firstStudent, $firstProfile] = $this->createStudent($batch);
+        $this->actingAs($firstStudent)
+            ->post(route('proposal.store', $topik), ['judul_proposal' => 'Kelompok Kuota Dosen 1'])
+            ->assertSessionHas('success');
+        $firstProposal = ProposalTa::where('mahasiswa_id', $firstProfile->id)->firstOrFail();
+
+        $this->actingAs($dosenUser)
+            ->patch(route('proposal.keputusan', $firstProposal), ['keputusan' => 'diterima'])
+            ->assertSessionHas('success');
+        $this->assertSame(0, (int) $dosen->fresh()->sisa_kuota_bimbingan);
+
+        [$secondStudent, $secondProfile] = $this->createStudent($batch);
+        $this->actingAs($secondStudent)
+            ->post(route('proposal.store', $topik), ['judul_proposal' => 'Kelompok Kuota Dosen 2'])
+            ->assertSessionHas('success');
+        $secondProposal = ProposalTa::where('mahasiswa_id', $secondProfile->id)->firstOrFail();
+
+        $this->actingAs($dosenUser)
+            ->patch(route('proposal.keputusan', $secondProposal), ['keputusan' => 'diterima'])
+            ->assertSessionHas('error', 'Kuota bimbingan dosen ini sudah habis.');
+
+        $this->assertSame(ProposalTa::STATUS_DIAJUKAN, $secondProposal->fresh()->status);
+        $this->assertSame(0, (int) $dosen->fresh()->sisa_kuota_bimbingan);
+    }
+
     public function test_mahasiswa_dengan_ta_aktif_tidak_dapat_mengajukan_proposal(): void
     {
         [$dosenUser, $dosen] = $this->createDosen();

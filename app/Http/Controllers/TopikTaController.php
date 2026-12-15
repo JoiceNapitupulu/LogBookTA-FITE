@@ -7,6 +7,7 @@ use App\Models\DosenProfile;
 use App\Models\MahasiswaProfile;
 use App\Models\ProposalTa;
 use App\Models\TopikTa;
+use App\Services\PreTaStageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -18,7 +19,7 @@ class TopikTaController extends Controller
     /**
      * Halaman katalog Topik dan Proposal TA.
      */
-    public function index(Request $request): View|RedirectResponse
+    public function index(Request $request, PreTaStageService $preTaStageService): View|RedirectResponse
     {
         $user = Auth::user();
 
@@ -75,15 +76,24 @@ class TopikTaController extends Controller
                     ->get();
             }
 
-            // Attempt saat ini: 1, atau (attempt TA gagal + 1) jika TA sebelumnya
-            // ditolak formal oleh Koordinator (Batch 2).
-            $taGagal = $user->tugasAkhirGagal();
-            $attemptSaatIni = 1 + (int) ($taGagal?->attempt ?? 0);
+            // Penolakan Proposal Topik maupun kegagalan formal membuka attempt berikutnya.
+            $attemptPerBatch = [];
+            if ($mahasiswa) {
+                foreach ($batchIds as $batchId) {
+                    $attemptPerBatch[(int) $batchId] = $preTaStageService->nextProposalAttempt(
+                        [$mahasiswa->id],
+                        (int) $batchId
+                    );
+                }
+            }
+            $attemptSaatIni = $attemptPerBatch === [] ? 1 : max($attemptPerBatch);
+            $kesempatanPengajuanTersedia = $attemptSaatIni <= 2;
 
             // Hanya proposal pada attempt saat ini yang dipakai untuk status tombol
             // "Ajukan" di katalog. Proposal attempt sebelumnya tetap tampil di Riwayat.
             $proposalsAttemptIni = $myProposals->filter(
-                fn ($proposal) => (int) ($proposal->attempt ?? 1) === $attemptSaatIni
+                fn ($proposal) => (int) ($proposal->attempt ?? 1)
+                    === ($attemptPerBatch[(int) $proposal->batch_ta_id] ?? 1)
             )->values();
 
             // Daftar calon anggota kelompok dari batch yang sama.
@@ -109,15 +119,26 @@ class TopikTaController extends Controller
                     )
                 );
 
+            $proposalBatch2Ditolak = $myProposals->isNotEmpty()
+                ? $myProposals
+                    ->filter(fn ($proposal) => $proposal->isDitolak()
+                        && (int) $proposal->attempt + 1
+                            === ($attemptPerBatch[(int) $proposal->batch_ta_id] ?? 1))
+                    ->sortByDesc('id')
+                    ->first()
+                : null;
+
             return view('topik.index-mahasiswa', compact(
                 'topikList',
                 'myProposals',
                 'proposalsAttemptIni',
                 'attemptSaatIni',
+                'kesempatanPengajuanTersedia',
                 'mahasiswaList',
                 'hasAcceptedProposal',
                 'tugasAkhir',
-                'hasTugasAkhir'
+                'hasTugasAkhir',
+                'proposalBatch2Ditolak'
             ));
         }
 
@@ -212,6 +233,7 @@ class TopikTaController extends Controller
         $dosenIds = $validated['dosen_ids'];
         $batch = BatchTa::findOrFail($validated['batch_ta_id']);
         $this->authorizeBatchManager($batch);
+        abort_unless($batch->isBuka(), 403, 'Topik hanya dapat dimasukkan ke ruang TA yang aktif.');
         $dosenIdUtama = $dosenIds[0];
 
         DB::transaction(function () use (
@@ -281,13 +303,18 @@ class TopikTaController extends Controller
         ];
 
         $data['batch_ta_id'] = $validated['batch_ta_id'];
-        $this->authorizeBatchManager(BatchTa::find($data['batch_ta_id']));
+        $targetBatch = BatchTa::findOrFail($data['batch_ta_id']);
+        $this->authorizeBatchManager($targetBatch);
 
         if (
             ($validated['status'] ?? $topik->status) === 'dipublikasikan'
             && ! $data['batch_ta_id']
         ) {
             return back()->with('error', 'Topik harus memiliki batch sebelum dipublikasikan.');
+        }
+
+        if (($validated['status'] ?? $topik->status) === 'dipublikasikan' && ! $targetBatch->isBuka()) {
+            return back()->with('error', 'Topik hanya dapat dipublikasikan pada ruang TA yang aktif.');
         }
 
         if (isset($validated['status'])) {
@@ -357,6 +384,10 @@ class TopikTaController extends Controller
                 'error',
                 'Topik harus memiliki batch TA sebelum dipublikasikan.'
             );
+        }
+
+        if ($newStatus === 'dipublikasikan' && ! $topik->batchTa?->isBuka()) {
+            return back()->with('error', 'Topik hanya dapat dipublikasikan pada ruang TA yang aktif.');
         }
 
         $topik->update([
@@ -441,5 +472,6 @@ class TopikTaController extends Controller
 
         $batchTa->loadMissing('creator');
         abort_unless($batchTa->isManagedBy(Auth::user()), 403, $batchTa->readOnlyMessage());
+        abort_unless($batchTa->isBuka(), 403, 'Pengelolaan bank topik hanya tersedia pada ruang TA aktif.');
     }
 }

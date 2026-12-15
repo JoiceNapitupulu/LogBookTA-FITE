@@ -24,6 +24,12 @@ class PreTaController extends Controller
         $tugasAkhir = $user->tugasAkhir();
 
         if (! $tugasAkhir) {
+            $attempt = $stageService->nextProposalAttempt([$user->mahasiswaProfile->id]);
+            if ($attempt > 1) {
+                return redirect()->route('topik.index')
+                    ->with('info', 'Proposal Topik ditolak. Anda dapat mengulang pemilihan topik pada Batch 2.');
+            }
+
             return redirect()->route('dashboard')
                 ->with('info', 'Anda belum memiliki Tugas Akhir aktif. Selesaikan pendaftaran ruang TA dan seleksi Proposal Topik terlebih dahulu.');
         }
