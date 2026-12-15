@@ -25,6 +25,7 @@ class UpdateBatchTopikRequest extends FormRequest
             'judul_topik' => ['required', 'string', 'max:255'],
             'deskripsi' => ['nullable', 'string'],
             'bidang' => ['nullable', 'string', 'max:100'],
+            'kuota' => ['nullable', 'integer', 'min:1', 'max:100'],
             'prodi' => ['required', 'string', 'in:S1 Informatika,S1 Sistem Informasi,S1 Teknik Elektro,Semua Prodi'],
             'status' => ['nullable', 'string', 'in:draft,dipublikasikan,ditutup'],
             'dosen_ids' => ['required', 'array', 'min:1'],

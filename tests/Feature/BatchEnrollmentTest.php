@@ -82,11 +82,12 @@ class BatchEnrollmentTest extends TestCase
         $this->assertSame(1, BatchEnrollment::where('batch_ta_id', $batch->id)->count());
 
         $this->actingAs($student)
+            ->from(route('batch.enroll.form', $batch))
             ->post(route('batch.enroll', $batch), [
                 'enroll_key' => 'TA2627-VALID',
             ])
             ->assertRedirect(route('batch.enroll.form', $batch))
-            ->assertSessionHas('success');
+            ->assertSessionHasErrors('enroll_key');
 
         $this->assertSame(1, BatchEnrollment::where('batch_ta_id', $batch->id)->count());
 

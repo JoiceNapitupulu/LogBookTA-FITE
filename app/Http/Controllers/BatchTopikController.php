@@ -131,6 +131,7 @@ class BatchTopikController extends Controller
     public function store(StoreBatchTopikRequest $request, BatchTa $batchTa): RedirectResponse
     {
         $this->authorizeManager($batchTa);
+        abort_unless($batchTa->isBuka(), 403, 'Topik baru hanya dapat dimasukkan ke ruang TA yang aktif.');
         $validated = $request->validated();
         $dosenIds = array_values($validated['dosen_ids']);
 
@@ -142,7 +143,7 @@ class BatchTopikController extends Controller
                 'deskripsi' => $validated['deskripsi'] ?? null,
                 'bidang' => $validated['bidang'] ?? null,
                 'prodi' => $validated['prodi'],
-                'kuota' => 99,
+                'kuota' => $validated['kuota'] ?? 99,
                 'status' => $validated['status'] ?? 'dipublikasikan',
             ]);
 
@@ -163,6 +164,10 @@ class BatchTopikController extends Controller
         $validated = $request->validated();
         $dosenIds = array_values($validated['dosen_ids']);
 
+        if (($validated['status'] ?? $topik->status) === 'dipublikasikan' && ! $batchTa->isBuka()) {
+            return back()->withInput()->with('error', 'Topik hanya dapat dipublikasikan pada ruang TA yang aktif.');
+        }
+
         DB::transaction(function () use ($validated, $topik, $dosenIds) {
             $locked = TopikTa::whereKey($topik->id)->lockForUpdate()->firstOrFail();
 
@@ -171,6 +176,7 @@ class BatchTopikController extends Controller
                 'judul_topik' => $validated['judul_topik'],
                 'deskripsi' => $validated['deskripsi'] ?? null,
                 'bidang' => $validated['bidang'] ?? null,
+                'kuota' => $validated['kuota'] ?? $locked->kuota,
                 'prodi' => $validated['prodi'],
                 'status' => $validated['status'] ?? $locked->status,
             ]);
@@ -220,6 +226,10 @@ class BatchTopikController extends Controller
     public function togglePublikasi(BatchTa $batchTa, TopikTa $topik): RedirectResponse
     {
         $this->authorizeManager($batchTa);
+
+        if ($topik->status !== 'dipublikasikan' && ! $batchTa->isBuka()) {
+            return back()->with('error', 'Topik hanya dapat dipublikasikan pada ruang TA yang aktif.');
+        }
 
         $newStatus = DB::transaction(function () use ($topik) {
             $locked = TopikTa::whereKey($topik->id)->lockForUpdate()->firstOrFail();
@@ -299,5 +309,6 @@ class BatchTopikController extends Controller
     {
         $batchTa->loadMissing('creator');
         abort_unless($batchTa->isManagedBy(Auth::user()), 403, $batchTa->readOnlyMessage());
+        abort_unless($batchTa->isBuka(), 403, 'Pengelolaan bank topik hanya tersedia pada ruang TA aktif.');
     }
 }

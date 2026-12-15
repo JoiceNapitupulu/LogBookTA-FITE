@@ -4,9 +4,38 @@ namespace App\Services;
 
 use App\Models\TugasAkhir;
 use App\Models\UjianTa;
+use App\Models\ProposalTa;
 
 class PreTaStageService
 {
+    /**
+     * Menentukan attempt proposal berikutnya setelah kegagalan formal atau
+     * penolakan Proposal Topik. Riwayat Batch 1 tetap tersimpan.
+     *
+     * @param iterable<int> $mahasiswaIds
+     */
+    public function nextProposalAttempt(iterable $mahasiswaIds, ?int $batchTaId = null): int
+    {
+        $ids = collect($mahasiswaIds)->map(fn ($id) => (int) $id)->filter()->unique()->values();
+        if ($ids->isEmpty()) {
+            return 1;
+        }
+
+        $gagalFormal = TugasAkhir::query()
+            ->melibatkan($ids)
+            ->gagalBatch1()
+            ->when($batchTaId !== null, fn ($query) => $query->where('batch_ta_id', $batchTaId))
+            ->max('attempt');
+
+        $ditolakTopik = ProposalTa::query()
+            ->melibatkan($ids)
+            ->ditolak()
+            ->when($batchTaId !== null, fn ($query) => $query->where('batch_ta_id', $batchTaId))
+            ->max('attempt');
+
+        return max(1, (int) $gagalFormal + 1, (int) $ditolakTopik + 1);
+    }
+
     /**
      * Definisi 4 tahap formal Pre-TA berurutan.
      */

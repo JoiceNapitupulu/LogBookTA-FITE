@@ -845,7 +845,7 @@ class TopikProposalTest extends TestCase
     /**
      * Test 12: Topik tidak dibatasi kuota mahasiswa; dosen pembimbing bebas menerima lebih dari 1 kelompok.
      */
-    public function test_topik_tanpa_batas_kuota_bisa_dilamar_dan_diaccept_lebih_dari_satu_kelompok(): void
+    public function test_topik_menerima_kelompok_hingga_kuota_yang_ditetapkan(): void
     {
         $koor = DosenProfile::where('is_koordinator_ta', true)->with('user')->first();
         $dosen = DosenProfile::where('is_koordinator_ta', false)->with('user')->first()
@@ -873,8 +873,7 @@ class TopikProposalTest extends TestCase
             ->assertSessionHas('success');
 
         $topik = TopikTa::where('judul_topik', 'Topik Tanpa Batasan Kuota')->firstOrFail();
-        // Simulasikan kuota lama bernilai 1; sistem tetap tidak memblokir pengajuan kedua.
-        $topik->update(['kuota' => 1]);
+        $topik->update(['kuota' => 2]);
 
         $mhs1 = MahasiswaProfile::create([
             'user_id' => User::factory()->create(['role' => 'mahasiswa'])->id,
@@ -911,7 +910,7 @@ class TopikProposalTest extends TestCase
             ])
             ->assertSessionHas('success');
 
-        // Kelompok ke-2 tetap bisa mengajukan dan diterima dosen pada topik yang sama.
+        // Kelompok ke-2 tetap bisa mengajukan dan diterima sampai kuota terpenuhi.
         $this->actingAs($mhs2->user)
             ->withSession(['_token' => 't'])
             ->post("/topik/{$topik->id}/proposal", [
@@ -932,6 +931,26 @@ class TopikProposalTest extends TestCase
 
         $this->assertEquals(ProposalTa::STATUS_DITERIMA, $p1->fresh()->status);
         $this->assertEquals(ProposalTa::STATUS_DITERIMA, $p2->fresh()->status);
+
+        $mhs3 = MahasiswaProfile::create([
+            'user_id' => User::factory()->create(['role' => 'mahasiswa'])->id,
+            'nim' => '11S'.random_int(10000, 99999),
+            'prodi' => 'S1 Informatika',
+            'angkatan' => 2023,
+            'is_ta' => true,
+        ]);
+        $mhs3->batchTa()->attach($batch->id);
+
+        $this->actingAs($mhs3->user)
+            ->from('/topik')
+            ->post("/topik/{$topik->id}/proposal", [
+                'judul_proposal' => 'Proposal Kelompok 3 Di Luar Kuota',
+            ])
+            ->assertSessionHas('error', 'Kuota kelompok topik ini sudah penuh.');
+
+        $this->assertDatabaseMissing('proposal_ta', [
+            'judul_proposal' => 'Proposal Kelompok 3 Di Luar Kuota',
+        ]);
     }
 
     /**

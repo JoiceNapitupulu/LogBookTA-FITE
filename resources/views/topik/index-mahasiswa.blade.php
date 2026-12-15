@@ -287,6 +287,10 @@
                                     <button type="button" disabled class="btn btn-light border text-secondary btn-sm w-100" style="font-size: 0.8125rem;">
                                         <i class="bi bi-check2-all me-1"></i> Sudah Diterima di Topik Lain
                                     </button>
+                                @elseif (! ($kesempatanPengajuanTersedia ?? true))
+                                    <button type="button" disabled class="btn btn-light border text-secondary btn-sm w-100" style="font-size: 0.8125rem;">
+                                        <i class="bi bi-lock me-1"></i> Kesempatan Batch 2 sudah digunakan
+                                    </button>
                                 @elseif ($alreadyApplied)
                                     <button type="button" disabled class="btn btn-primary-subtle text-primary border border-primary-subtle btn-sm w-100" style="font-size: 0.8125rem;">
                                         <i class="bi bi-check-circle me-1"></i> Proposal Sudah Diajukan

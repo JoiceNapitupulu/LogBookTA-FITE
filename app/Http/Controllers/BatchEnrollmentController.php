@@ -31,12 +31,8 @@ class BatchEnrollmentController extends Controller
         $mahasiswa = $this->mahasiswaProfile($request);
         $validated = $request->validated();
 
-        $enrolled = DB::transaction(function () use ($batchTa, $mahasiswa, $validated): bool {
+        DB::transaction(function () use ($batchTa, $mahasiswa, $validated): void {
             $lockedBatch = BatchTa::query()->lockForUpdate()->findOrFail($batchTa->id);
-
-            if ($lockedBatch->enrollments()->where('mahasiswa_id', $mahasiswa->id)->exists()) {
-                return false;
-            }
 
             $providedKey = trim($validated['enroll_key']);
             if (
@@ -48,22 +44,27 @@ class BatchEnrollmentController extends Controller
                 ]);
             }
 
+            $alreadyEnrolled = BatchEnrollment::query()
+                ->where('batch_ta_id', $lockedBatch->id)
+                ->where('mahasiswa_id', $mahasiswa->id)
+                ->lockForUpdate()
+                ->exists();
+
+            if ($alreadyEnrolled) {
+                throw ValidationException::withMessages([
+                    'enroll_key' => 'Anda sudah terdaftar pada ruang TA ini.',
+                ]);
+            }
+
             BatchEnrollment::create([
                 'batch_ta_id' => $lockedBatch->id,
                 'mahasiswa_id' => $mahasiswa->id,
             ]);
-
-            return true;
         });
 
         return redirect()
             ->route('batch.enroll.form', $batchTa)
-            ->with(
-                'success',
-                $enrolled
-                    ? "Berhasil bergabung ke {$batchTa->nama}."
-                    : "Anda sudah terdaftar di {$batchTa->nama}."
-            );
+            ->with('success', "Berhasil bergabung ke {$batchTa->nama}.");
     }
 
     private function mahasiswaProfile(Request $request): MahasiswaProfile
