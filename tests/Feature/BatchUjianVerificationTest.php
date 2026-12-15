@@ -188,15 +188,15 @@ class BatchUjianVerificationTest extends TestCase
 
         $this->assertSame('menunggu_verifikasi', $ujianSamuel->fresh()->status_dokumen);
 
-        // 3. Namun di /ujian (peran Dosen Pembimbing lintas periode), Chandro tetap melihat Samuel dkk
-        //    dan dapat menyetujui Form Siap Maju (action_role=pembimbing) tanpa mengubah status_dokumen
+        // 3. Pada /ujian, koordinator tetap dapat melihat seluruh antrean, termasuk Andreas,
+        //    sekaligus mempertahankan daftar bimbingan Samuel untuk keputusan Form Siap Maju.
         $this->actingAs($activeKoor)
             ->get(route('ujian.index'))
             ->assertOk()
             ->assertSee('Persetujuan Pembimbing')
             ->assertSee('Samuel Siahaan')
             ->assertSee('Buka Ruang &amp; Periode TA', false)
-            ->assertDontSee('Andreas Nababan'); // bukan mahasiswa bimbingan Chandro
+            ->assertSee('Andreas Nababan');
 
         $this->actingAs($activeKoor)
             ->patch(route('ujian.verifikasi', $ujianSamuel), [

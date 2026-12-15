@@ -49,6 +49,12 @@ class UjianSiapMajuTest extends TestCase
             'status_persetujuan_pembimbing' => 'tidak_diizinkan',
             'pengajuan_ulang_setelah' => now()->addWeek(),
         ]);
+        $this->createExam($ta, [
+            'jenis_ujian' => 'seminar_proposal',
+            'status_dokumen' => 'berkas_lengkap',
+            'status_persetujuan_pembimbing' => 'diizinkan',
+            'status_ujian' => 'lulus',
+        ]);
         $payload = [
             'jenis_ujian' => 'seminar_ta_1',
             'file_persyaratan' => UploadedFile::fake()->create('persyaratan.pdf', 100, 'application/pdf'),
@@ -57,7 +63,7 @@ class UjianSiapMajuTest extends TestCase
 
         $this->actingAs($student)->post(route('ujian.store'), $payload)
             ->assertSessionHas('error');
-        $this->assertDatabaseCount('ujian_ta', 1);
+        $this->assertDatabaseCount('ujian_ta', 2);
 
         $this->travel(8)->days();
         $this->actingAs($student)->post(route('ujian.store'), $payload)
@@ -76,6 +82,7 @@ class UjianSiapMajuTest extends TestCase
         [, $ta] = $this->createStudentWithTa();
         $coordinator = $this->createCoordinator();
         $ta->update(['dosen_pembimbing_1_id' => $coordinator->dosenProfile->id]);
+        $firstExaminer = $this->createLecturer();
         $secondExaminer = $this->createLecturer();
         $baak = User::factory()->create(['role' => 'baak']);
         $ujian = $this->createExam($ta);
@@ -87,7 +94,7 @@ class UjianSiapMajuTest extends TestCase
 
         $this->actingAs($baak)->patch(route('ujian.jadwal', $ujian), [
             'tanggal_ujian' => now()->addDays(10)->toDateString(),
-            'dosen_penguji_1_id' => $coordinator->dosenProfile->id,
+            'dosen_penguji_1_id' => $firstExaminer->id,
             'dosen_penguji_2_id' => $secondExaminer->id,
             'ruangan' => 'Ruang Seminar 1',
             'jam_mulai' => '09:00',
