@@ -22,13 +22,20 @@ class RoleMiddleware
         $userRole = $request->user()->role;
 
         // Support check for koordinator (role = dosen and is_koordinator_ta)
-        if (in_array('koordinator', $roles)) {
+        if (in_array('koordinator', $roles, true)) {
             if ($request->user()->isKoordinator()) {
                 return $next($request);
             }
+
+            $otherRoles = array_diff($roles, ['koordinator']);
+            if (in_array($userRole, $otherRoles, true)) {
+                return $next($request);
+            }
+
+            abort(403, 'Akses ditolak: Anda tidak memiliki hak akses untuk halaman ini.');
         }
 
-        if (in_array($userRole, $roles)) {
+        if (in_array($userRole, $roles, true)) {
             return $next($request);
         }
 

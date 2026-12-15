@@ -50,7 +50,6 @@ class DatabaseSeeder extends Seeder
                 'kode_dosen' => 'CHP',
                 'prodi' => 'S1 Sistem Informasi',
                 'is_koordinator_ta' => true,
-                'is_kaprodi' => false,
             ]
         );
 
@@ -72,7 +71,6 @@ class DatabaseSeeder extends Seeder
                 'kode_dosen' => 'HTS',
                 'prodi' => 'S1 Sistem Informasi',
                 'is_koordinator_ta' => false,
-                'is_kaprodi' => false,
             ]
         );
 
@@ -94,7 +92,6 @@ class DatabaseSeeder extends Seeder
                 'kode_dosen' => 'JNA',
                 'prodi' => 'S1 Sistem Informasi',
                 'is_koordinator_ta' => false,
-                'is_kaprodi' => false,
             ]
         );
 
@@ -116,11 +113,31 @@ class DatabaseSeeder extends Seeder
                 'kode_dosen' => 'SIG',
                 'prodi' => 'S1 Sistem Informasi',
                 'is_koordinator_ta' => false,
-                'is_kaprodi' => false,
             ]
         );
 
-        // 5. Rosni R. Lumbantoruan, M.ISD., Ph.D.
+        // 4b. Dosen S1 Teknik Elektro
+        $userDosenTe = User::updateOrCreate(
+            ['email' => 'dosen.te@del.ac.id'],
+            [
+                'name' => 'Dr. Parman Sukses, S.T., M.Sc.',
+                'password' => $defaultPassword,
+                'role' => 'dosen',
+                'email_verified_at' => now(),
+            ]
+        );
+
+        $dosenTeProfile = DosenProfile::updateOrCreate(
+            ['user_id' => $userDosenTe->id],
+            [
+                'nidn' => '0109048102',
+                'kode_dosen' => 'PSS',
+                'prodi' => 'S1 Teknik Elektro',
+                'is_koordinator_ta' => false,
+            ]
+        );
+
+        // 4c. Dosen S1 Sistem Informasi
         $userDosen5 = User::updateOrCreate(
             ['email' => 'dosen5@del.ac.id'],
             [
@@ -138,7 +155,6 @@ class DatabaseSeeder extends Seeder
                 'kode_dosen' => 'RRL',
                 'prodi' => 'S1 Sistem Informasi',
                 'is_koordinator_ta' => false,
-                'is_kaprodi' => false,
             ]
         );
 
@@ -160,7 +176,6 @@ class DatabaseSeeder extends Seeder
                 'kode_dosen' => 'PRT',
                 'prodi' => 'S1 Sistem Informasi',
                 'is_koordinator_ta' => false,
-                'is_kaprodi' => false,
             ]
         );
 
@@ -182,7 +197,6 @@ class DatabaseSeeder extends Seeder
                 'kode_dosen' => 'MES',
                 'prodi' => 'S1 Sistem Informasi',
                 'is_koordinator_ta' => false,
-                'is_kaprodi' => false,
             ]
         );
 
@@ -204,7 +218,6 @@ class DatabaseSeeder extends Seeder
                 'kode_dosen' => 'SRT',
                 'prodi' => 'S1 Sistem Informasi',
                 'is_koordinator_ta' => false,
-                'is_kaprodi' => false,
             ]
         );
 
@@ -226,7 +239,6 @@ class DatabaseSeeder extends Seeder
                 'kode_dosen' => 'SEM',
                 'prodi' => 'S1 Sistem Informasi',
                 'is_koordinator_ta' => false,
-                'is_kaprodi' => false,
             ]
         );
 
@@ -248,7 +260,6 @@ class DatabaseSeeder extends Seeder
                 'kode_dosen' => 'TNS',
                 'prodi' => 'S1 Sistem Informasi',
                 'is_koordinator_ta' => false,
-                'is_kaprodi' => false,
             ]
         );
 

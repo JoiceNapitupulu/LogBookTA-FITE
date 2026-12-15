@@ -3,11 +3,11 @@
 use App\Http\Controllers\ArsipController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BatchEnrollmentController;
-use App\Http\Controllers\BatchMonitoringController;
 use App\Http\Controllers\BatchRestartController;
 use App\Http\Controllers\BatchTaController;
 use App\Http\Controllers\BatchTopikController;
 use App\Http\Controllers\BatchUjianController;
+use App\Http\Controllers\BatchMonitoringController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\JanjiBimbinganController;
 use App\Http\Controllers\KoordinatorController;
@@ -81,7 +81,6 @@ Route::middleware('auth')->group(function () {
     // Panel Koordinator TA (Hanya Koordinator TA, Mahasiswa dilarang keras)
     Route::middleware(['ensure.staff', 'role:koordinator'])->group(function () {
         Route::get('/koordinator', [KoordinatorController::class, 'index'])->name('koordinator.index');
-
         // Pengelolaan Publikasi Topik & Rekapitulasi Proposal Lolos
         Route::patch('/topik/{topik}/publikasi', [TopikTaController::class, 'togglePublikasi'])->name('topik.publikasi');
         Route::patch('/topik/{topik}/tahap1', [TopikTaController::class, 'tandaiTahap1'])->name('topik.tahap1');
