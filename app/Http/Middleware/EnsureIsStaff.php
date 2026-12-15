@@ -19,8 +19,7 @@ class EnsureIsStaff
             return redirect()->route('login');
         }
 
-        // Tolak semua mahasiswa dari area staf/administratif
-        if ($request->user()->isMahasiswa()) {
+        if (! in_array($request->user()->role, ['dosen', 'teaching_assistant', 'baak'], true)) {
             abort(403, 'Akses ditolak: Area ini khusus untuk staf pengajar dan administrator FITE.');
         }
 

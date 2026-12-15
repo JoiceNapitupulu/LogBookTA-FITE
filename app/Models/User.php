@@ -89,7 +89,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Relasi ke profil dosen jika role = dosen atau kaprodi
+     * Relasi ke profil dosen.
      */
     public function dosenProfile(): HasOne
     {
@@ -122,11 +122,6 @@ class User extends Authenticatable
         return ($this->role === 'dosen' && ($this->dosenProfile?->is_koordinator_ta ?? false));
     }
 
-    public function isKaprodi(): bool
-    {
-        return false;
-    }
-
     public function isTA(): bool
     {
         return $this->role === 'teaching_assistant';
@@ -138,7 +133,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Mendapatkan program studi user (mahasiswa atau dosen/kaprodi)
+     * Mendapatkan program studi user (mahasiswa atau dosen).
      */
     public function prodi(): ?string
     {
@@ -153,11 +148,4 @@ class User extends Authenticatable
         return null;
     }
 
-    /**
-     * Mendapatkan program studi yang dipimpin jika user bertindak sebagai Kaprodi
-     */
-    public function kaprodiProdi(): ?string
-    {
-        return null;
-    }
 }

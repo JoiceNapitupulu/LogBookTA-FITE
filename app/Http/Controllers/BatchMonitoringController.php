@@ -18,6 +18,8 @@ class BatchMonitoringController extends Controller
      */
     public function index(Request $request, BatchTa $batchTa): View
     {
+        abort_unless(auth()->user()?->isKoordinator(), 403);
+
         $batchTa->loadMissing('creator');
 
         $selectedProdi = trim((string) $request->query('prodi', ''));
