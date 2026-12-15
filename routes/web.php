@@ -50,6 +50,7 @@ Route::middleware('auth')->group(function () {
         // Logbook Aktivitas & Progres
         Route::get('/logbook', [LogbookController::class, 'index'])->name('logbook.index');
         Route::post('/logbook', [LogbookController::class, 'store'])->name('logbook.store');
+        Route::post('/logbook/from-appointment/{janjiBimbingan}', [LogbookController::class, 'fromAppointment'])->name('logbook.from-appointment');
         Route::patch('/logbook/{logbook}/review', [LogbookController::class, 'updateReview'])->name('logbook.review');
 
         // Modul Janji Bimbingan Dua Arah

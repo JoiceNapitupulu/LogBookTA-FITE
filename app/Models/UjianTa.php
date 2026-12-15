@@ -28,6 +28,8 @@ class UjianTa extends Model
         'file_persyaratan',
         'status_dokumen',
         'status_persetujuan_pembimbing',
+        'persetujuan_pembimbing_1',
+        'persetujuan_pembimbing_2',
         'catatan_persetujuan_pembimbing',
         'batch_pengajuan',
         'pengajuan_ulang_setelah',
@@ -64,6 +66,27 @@ class UjianTa extends Model
     public function isReadyForScheduling(): bool
     {
         return $this->status_dokumen === 'berkas_lengkap'
+            && $this->allSupervisorsApproved();
+    }
+
+    public function allSupervisorsApproved(): bool
+    {
+        $ta = $this->tugasAkhir;
+        if (! $ta) {
+            return false;
+        }
+
+        $supervisors = array_values(array_filter([
+            $ta->dosen_pembimbing_1_id,
+            $ta->dosen_pembimbing_2_id,
+        ]));
+
+        if (count($supervisors) < 2) {
+            return $this->status_persetujuan_pembimbing === 'diizinkan';
+        }
+
+        return $this->persetujuan_pembimbing_1 === 'diizinkan'
+            && $this->persetujuan_pembimbing_2 === 'diizinkan'
             && $this->status_persetujuan_pembimbing === 'diizinkan';
     }
 

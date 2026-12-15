@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\MahasiswaProfile;
+use App\Models\DosenProfile;
+use App\Models\JanjiBimbingan;
 use App\Models\TugasAkhir;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -59,5 +61,54 @@ class LogbookMultiBabTest extends TestCase
             ->assertSee('Multi bab activity')
             ->assertDontSee('Different chapter activity')
             ->assertSee('Semua Bab');
+    }
+
+    public function test_student_can_create_pending_logbook_from_completed_appointment(): void
+    {
+        $user = User::factory()->create(['role' => 'mahasiswa']);
+        $profile = MahasiswaProfile::create([
+            'user_id' => $user->id,
+            'nim' => 'COPY'.$user->id,
+            'prodi' => 'S1 Informatika',
+            'angkatan' => 2021,
+            'is_ta' => true,
+        ]);
+        $ta = TugasAkhir::create([
+            'mahasiswa_id' => $profile->id,
+            'judul' => 'TA konversi bimbingan',
+            'prodi' => 'S1 Informatika',
+            'tahun_ajaran' => '2025/2026',
+        ]);
+        $ta->anggota()->attach($profile->id);
+        $dosenUser = User::factory()->create(['role' => 'dosen']);
+        $dosen = DosenProfile::create([
+            'user_id' => $dosenUser->id,
+            'nidn' => 'N'.$dosenUser->id,
+            'kode_dosen' => 'D'.$dosenUser->id,
+            'prodi' => 'S1 Informatika',
+        ]);
+        $appointment = JanjiBimbingan::create([
+            'tugas_akhir_id' => $ta->id,
+            'dosen_id' => $dosen->id,
+            'inisiator' => 'mahasiswa',
+            'tanggal_waktu' => '2026-12-01 10:00:00',
+            'topik_pembahasan' => 'Evaluasi rancangan',
+            'metode' => 'offline',
+            'status' => 'selesai',
+            'catatan_hasil' => 'Perbaiki evaluasi hasil dan tambahkan analisis pembanding.',
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('logbook.from-appointment', $appointment))
+            ->assertRedirect(route('logbook.index'));
+
+        $this->assertDatabaseHas('logbooks', [
+            'janji_bimbingan_id' => $appointment->id,
+            'tugas_akhir_id' => $ta->id,
+            'deskripsi_kegiatan' => $appointment->catatan_hasil,
+            'status_verifikasi' => 'pending',
+        ]);
+        $this->assertSame('2026-12-01', $appointment->logbooks()->firstOrFail()->tanggal->toDateString());
+        $this->assertSame(1, $appointment->logbooks()->count());
     }
 }

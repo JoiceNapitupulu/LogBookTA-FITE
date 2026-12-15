@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class JanjiBimbingan extends Model
 {
@@ -40,5 +41,10 @@ class JanjiBimbingan extends Model
     public function dosen(): BelongsTo
     {
         return $this->belongsTo(DosenProfile::class, 'dosen_id');
+    }
+
+    public function logbooks(): HasMany
+    {
+        return $this->hasMany(Logbook::class, 'janji_bimbingan_id');
     }
 }

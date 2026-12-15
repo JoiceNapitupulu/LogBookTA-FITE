@@ -79,6 +79,15 @@
   </div>
 
   <div class="col-12">
+    <label for="min_logbook_approved" class="form-label fw-semibold small text-dark">Minimal Logbook Disetujui</label>
+    <input type="number" min="1" max="255" id="min_logbook_approved" name="min_logbook_approved"
+           value="{{ old('min_logbook_approved', $batchTa->min_logbook_approved ?? '') }}"
+           class="form-control @error('min_logbook_approved') is-invalid @enderror">
+    <div class="form-text">Kosongkan untuk memakai nilai bawaan 8 logbook.</div>
+    @error('min_logbook_approved')<div class="invalid-feedback">{{ $message }}</div>@enderror
+  </div>
+
+  <div class="col-12">
     <label for="deskripsi" class="form-label fw-semibold small text-dark">
       Deskripsi & Catatan <span class="text-secondary fw-normal">(Opsional)</span>
     </label>

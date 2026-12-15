@@ -200,6 +200,13 @@
                     <i class="bi bi-pencil-square"></i>
                     <span>Selesaikan & Catat</span>
                   </button>
+                @elseif ($janji->status === 'selesai' && auth()->user()->isMahasiswaTa())
+                  <form action="{{ route('logbook.from-appointment', $janji) }}" method="POST" class="d-inline">
+                    @csrf
+                    <button type="submit" class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1">
+                      <i class="bi bi-journal-plus"></i><span>Buat Draf Logbook</span>
+                    </button>
+                  </form>
                 @elseif ($janji->status === 'selesai')
                   <span class="text-secondary small">Selesai</span>
                 @else

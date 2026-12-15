@@ -203,6 +203,14 @@ class UjianController extends Controller
             ->unique()
             ->count();
 
+        $approvedLogbooksCount = $tugasAkhir->logbooks()
+            ->where('status_verifikasi', 'disetujui')
+            ->count();
+        $minimumApprovedLogbooks = $tugasAkhir->batchTa?->min_logbook_approved ?? 8;
+        if ($approvedLogbooksCount < $minimumApprovedLogbooks) {
+            return redirect()->back()->with('error', "Pendaftaran ujian gagal: Minimal {$minimumApprovedLogbooks} logbook harus disetujui Dosen Pembimbing (saat ini: {$approvedLogbooksCount}).");
+        }
+
         if ($jenisUjian === 'seminar_proposal') {
             $allowedStatuses = ['proposal', 'pengerjaan', 'sempro'];
             if (! in_array($tugasAkhir->status, $allowedStatuses)) {
@@ -312,6 +320,7 @@ class UjianController extends Controller
             $rules['status_dokumen'] = ['required', 'in:berkas_lengkap,berkas_kurang'];
             $rules['catatan_verifikasi_ta'] = ['nullable', 'string', 'max:2000'];
         }
+
         if ($processPembimbing) {
             $rules['status_persetujuan_pembimbing'] = ['required', 'in:diizinkan,tidak_diizinkan'];
             $rules['catatan_persetujuan_pembimbing'] = ['nullable', 'required_if:status_persetujuan_pembimbing,tidak_diizinkan', 'string', 'max:2000'];
@@ -330,7 +339,29 @@ class UjianController extends Controller
             }
 
             if ($processPembimbing) {
-                $updates['status_persetujuan_pembimbing'] = $request->status_persetujuan_pembimbing;
+                $ta = $locked->tugasAkhir;
+                $dosenId = (int) Auth::user()->dosenProfile?->id;
+                $isDualSupervision = $ta?->dosen_pembimbing_1_id
+                    && $ta?->dosen_pembimbing_2_id;
+                $field = (int) $ta?->dosen_pembimbing_1_id === $dosenId
+                    ? 'persetujuan_pembimbing_1'
+                    : 'persetujuan_pembimbing_2';
+                if ($isDualSupervision) {
+                    $locked->{$field} = $request->status_persetujuan_pembimbing;
+                    $firstApproved = $field === 'persetujuan_pembimbing_1'
+                        ? true
+                        : $locked->persetujuan_pembimbing_1 === 'diizinkan';
+                    $secondApproved = $field === 'persetujuan_pembimbing_2'
+                        ? true
+                        : $locked->persetujuan_pembimbing_2 === 'diizinkan';
+                    $updates['persetujuan_pembimbing_1'] = $locked->persetujuan_pembimbing_1;
+                    $updates['persetujuan_pembimbing_2'] = $locked->persetujuan_pembimbing_2;
+                    $updates['status_persetujuan_pembimbing'] = $request->status_persetujuan_pembimbing === 'tidak_diizinkan'
+                        ? 'tidak_diizinkan'
+                        : ($firstApproved && $secondApproved ? 'diizinkan' : 'menunggu_verifikasi');
+                } else {
+                    $updates['status_persetujuan_pembimbing'] = $request->status_persetujuan_pembimbing;
+                }
                 $updates['catatan_persetujuan_pembimbing'] = $request->catatan_persetujuan_pembimbing;
                 $updates['pengajuan_ulang_setelah'] = $request->status_persetujuan_pembimbing === 'tidak_diizinkan'
                     ? now()->addWeek()

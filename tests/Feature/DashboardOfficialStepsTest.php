@@ -144,6 +144,8 @@ class DashboardOfficialStepsTest extends TestCase
             'file_persyaratan' => 'ujian/ta1.pdf',
             'status_dokumen' => 'menunggu_verifikasi',
             'status_persetujuan_pembimbing' => 'diizinkan',
+            'persetujuan_pembimbing_1' => 'diizinkan',
+            'persetujuan_pembimbing_2' => 'diizinkan',
             'batch_pengajuan' => 1,
             'status_ujian' => 'lulus',
         ]);

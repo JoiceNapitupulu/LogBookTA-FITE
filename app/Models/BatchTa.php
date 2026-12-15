@@ -31,6 +31,7 @@ class BatchTa extends Model
         'enroll_key',
         'status',
         'created_by',
+        'min_logbook_approved',
     ];
 
     protected static function booted(): void

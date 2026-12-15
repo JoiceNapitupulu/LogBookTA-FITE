@@ -32,6 +32,7 @@ class StoreBatchTaRequest extends FormRequest
             'tahun_ajaran' => ['required', 'string', 'max:20'],
             'deskripsi' => ['nullable', 'string', 'max:1000'],
             'enroll_key' => ['nullable', 'string', 'alpha_dash:ascii', 'min:6', 'max:32', Rule::unique('batch_ta', 'enroll_key')],
+            'min_logbook_approved' => ['nullable', 'integer', 'min:1', 'max:255'],
         ];
     }
 
