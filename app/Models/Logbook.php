@@ -14,6 +14,7 @@ class Logbook extends Model
 
     protected $fillable = [
         'tugas_akhir_id',
+        'janji_bimbingan_id',
         'tanggal',
         'bab_progress',
         'bab_progresses',
@@ -38,6 +39,11 @@ class Logbook extends Model
     public function tugasAkhir(): BelongsTo
     {
         return $this->belongsTo(TugasAkhir::class, 'tugas_akhir_id');
+    }
+
+    public function janjiBimbingan(): BelongsTo
+    {
+        return $this->belongsTo(JanjiBimbingan::class, 'janji_bimbingan_id');
     }
 
     public function verifiedBy(): BelongsTo

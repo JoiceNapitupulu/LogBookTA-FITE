@@ -50,6 +50,7 @@ class UpdateBatchTaRequest extends FormRequest
                 'max:32',
                 Rule::unique('batch_ta', 'enroll_key')->ignore($batchId),
             ],
+            'min_logbook_approved' => ['nullable', 'integer', 'min:1', 'max:255'],
         ];
     }
 

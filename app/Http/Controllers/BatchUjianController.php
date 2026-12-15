@@ -112,6 +112,10 @@ class BatchUjianController extends Controller
 
         abort_unless($belongsToBatch, 404);
 
+        if ($request->status_dokumen === 'berkas_lengkap' && ! $ujian->allSupervisorsApproved()) {
+            return redirect()->back()->with('error', 'Berkas belum dapat dinyatakan lengkap sebelum seluruh dosen pembimbing menyetujui Form Siap Maju.');
+        }
+
         $validated = $request->validated();
 
         DB::transaction(function () use ($ujian, $validated) {

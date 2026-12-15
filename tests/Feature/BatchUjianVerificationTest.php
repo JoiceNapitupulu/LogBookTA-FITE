@@ -139,6 +139,7 @@ class BatchUjianVerificationTest extends TestCase
 
         // Koordinator sekaligus Pembimbing 1 tim ini
         [, , $ujian] = $this->createStudentTaInBatch($batch, $koorProfile, 'Mhs Bimbingan Koor', '12S23111', 'Judul Tim Koor');
+        $ujian->update(['status_persetujuan_pembimbing' => 'diizinkan']);
 
         $this->actingAs($koor)
             ->patch(route('koordinator.batch-ta.ujian.verifikasi', ['batchTa' => $batch->id, 'ujian' => $ujian->id]), [
@@ -154,7 +155,7 @@ class BatchUjianVerificationTest extends TestCase
         $this->assertSame('Berkas fisik & digital lengkap.', $ujian->catatan_verifikasi_ta);
         $this->assertSame($koor->id, $ujian->verified_by_ta_id);
         // Persetujuan pembimbing tetap tidak berubah karena diproses terpisah di /ujian
-        $this->assertSame('menunggu_verifikasi', $ujian->status_persetujuan_pembimbing);
+        $this->assertSame('diizinkan', $ujian->status_persetujuan_pembimbing);
     }
 
     public function test_non_manager_koordinator_sees_read_only_batch_ujian_and_gets_403_on_verification_while_retaining_supervisor_role_on_ujian(): void
@@ -208,7 +209,8 @@ class BatchUjianVerificationTest extends TestCase
             ->assertSessionHas('success');
 
         $ujianSamuel->refresh();
-        $this->assertSame('diizinkan', $ujianSamuel->status_persetujuan_pembimbing);
+        $this->assertSame('menunggu_verifikasi', $ujianSamuel->status_persetujuan_pembimbing);
+        $this->assertSame('diizinkan', $ujianSamuel->persetujuan_pembimbing_1);
         $this->assertSame('Siap maju seminar TA 1.', $ujianSamuel->catatan_persetujuan_pembimbing);
         $this->assertSame('menunggu_verifikasi', $ujianSamuel->status_dokumen);
     }

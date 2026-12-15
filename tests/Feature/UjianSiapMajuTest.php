@@ -45,6 +45,7 @@ class UjianSiapMajuTest extends TestCase
     {
         Storage::fake('public');
         [$student, $ta] = $this->createStudentWithTa();
+        $this->createApprovedLogbooks($ta, 8);
         $ujian = $this->createExam($ta, [
             'status_persetujuan_pembimbing' => 'tidak_diizinkan',
             'pengajuan_ulang_setelah' => now()->addWeek(),
@@ -230,6 +231,60 @@ class UjianSiapMajuTest extends TestCase
         ])->assertForbidden();
     }
 
+    public function test_exam_registration_is_rejected_when_approved_logbooks_are_below_batch_minimum(): void
+    {
+        Storage::fake('public');
+        [$student, $ta] = $this->createStudentWithTa();
+        $coordinator = $this->createCoordinator();
+        $batch = BatchTa::create([
+            'nama' => 'TA minimum logbook',
+            'tahun_ajaran' => '2025/2026',
+            'enroll_key' => 'TA2526-LOG8',
+            'created_by' => $coordinator->id,
+            'min_logbook_approved' => 2,
+        ]);
+        $ta->update(['batch_ta_id' => $batch->id]);
+        $this->createApprovedLogbooks($ta, 1);
+
+        $this->actingAs($student)->post(route('ujian.store'), [
+            'jenis_ujian' => 'seminar_proposal',
+            'file_persyaratan' => UploadedFile::fake()->create('proposal.pdf', 100, 'application/pdf'),
+            'konfirmasi_persetujuan_pembimbing' => '1',
+        ])->assertSessionHas('error', 'Pendaftaran ujian gagal: Minimal 2 logbook harus disetujui Dosen Pembimbing (saat ini: 1).');
+
+        $this->assertDatabaseCount('ujian_ta', 0);
+    }
+
+    public function test_both_supervisors_must_approve_before_form_siap_maju_is_allowed(): void
+    {
+        [, $ta] = $this->createStudentWithTa();
+        $first = $this->createLecturer();
+        $second = $this->createLecturer();
+        $ta->update([
+            'dosen_pembimbing_1_id' => $first->id,
+            'dosen_pembimbing_2_id' => $second->id,
+        ]);
+        $ujian = $this->createExam($ta);
+
+        $this->actingAs($first->user)->patch(route('ujian.verifikasi', $ujian), [
+            'status_persetujuan_pembimbing' => 'diizinkan',
+        ])->assertSessionHas('success');
+
+        $ujian->refresh();
+        $this->assertSame('diizinkan', $ujian->persetujuan_pembimbing_1);
+        $this->assertNull($ujian->persetujuan_pembimbing_2);
+        $this->assertSame('menunggu_verifikasi', $ujian->status_persetujuan_pembimbing);
+        $this->assertFalse($ujian->allSupervisorsApproved());
+
+        $this->actingAs($second->user)->patch(route('ujian.verifikasi', $ujian), [
+            'status_persetujuan_pembimbing' => 'diizinkan',
+        ])->assertSessionHas('success');
+
+        $ujian->refresh();
+        $this->assertSame('diizinkan', $ujian->status_persetujuan_pembimbing);
+        $this->assertTrue($ujian->allSupervisorsApproved());
+    }
+
     private function createStudentWithTa(): array
     {
         $student = User::factory()->create(['role' => 'mahasiswa']);
@@ -292,5 +347,18 @@ class UjianSiapMajuTest extends TestCase
             'batch_pengajuan' => 1,
             'status_ujian' => 'diajukan',
         ], $attributes));
+    }
+
+    private function createApprovedLogbooks(TugasAkhir $ta, int $count): void
+    {
+        for ($i = 1; $i <= $count; $i++) {
+            $ta->logbooks()->create([
+                'tanggal' => now()->subDays($i)->toDateString(),
+                'bab_progress' => 'BAB 1',
+                'bab_progresses' => ['BAB 1'],
+                'deskripsi_kegiatan' => 'Logbook approved '.$i,
+                'status_verifikasi' => 'disetujui',
+            ]);
+        }
     }
 }

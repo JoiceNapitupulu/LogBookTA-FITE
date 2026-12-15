@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreLogbookRequest;
+use App\Http\Requests\CreateLogbookFromAppointmentRequest;
 use App\Http\Requests\UpdateLogbookReviewRequest;
 use App\Models\DosenProfile;
 use App\Models\Logbook;
@@ -107,6 +108,25 @@ class LogbookController extends Controller
 
         return redirect()->back()
             ->with('success', 'Entri logbook baru berhasil dicatat dan diajukan ke Dosen Pembimbing.');
+    }
+
+    public function fromAppointment(CreateLogbookFromAppointmentRequest $request, \App\Models\JanjiBimbingan $janjiBimbingan): RedirectResponse
+    {
+        $user = $request->user();
+        $ta = $user->tugasAkhir();
+        abort_unless($ta && $ta->isAnggota($user) && $janjiBimbingan->tugas_akhir_id === $ta->id, 403);
+        abort_unless($janjiBimbingan->status === 'selesai', 422, 'Logbook hanya dapat dibuat dari janji bimbingan yang selesai.');
+
+        $janjiBimbingan->logbooks()->firstOrCreate([], [
+            'tugas_akhir_id' => $ta->id,
+            'tanggal' => $janjiBimbingan->tanggal_waktu->toDateString(),
+            'bab_progress' => 'Lainnya',
+            'bab_progresses' => ['Lainnya'],
+            'deskripsi_kegiatan' => $janjiBimbingan->catatan_hasil,
+            'status_verifikasi' => 'pending',
+        ]);
+
+        return redirect()->route('logbook.index')->with('success', 'Draf logbook dari hasil bimbingan telah dibuat untuk direview dosen pembimbing.');
     }
 
     public function updateReview(UpdateLogbookReviewRequest $request, Logbook $logbook): RedirectResponse
