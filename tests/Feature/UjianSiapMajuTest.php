@@ -260,6 +260,40 @@ class UjianSiapMajuTest extends TestCase
         $this->assertDatabaseCount('ujian_ta', 0);
     }
 
+    public function test_final_exam_requires_latest_logbook_to_cover_all_five_chapters(): void
+    {
+        [$student, $ta] = $this->createStudentWithTa();
+        $coordinator = $this->createCoordinator();
+        $batch = BatchTa::create([
+            'nama' => 'TA syarat bab', 'tahun_ajaran' => '2025/2026', 'enroll_key' => 'TA-BAB-5',
+            'created_by' => $coordinator->id, 'min_logbook_approved' => 1,
+        ]);
+        $ta->update(['batch_ta_id' => $batch->id]);
+        $ta->logbooks()->create([
+            'tanggal' => now()->toDateString(), 'bab_progress' => 'BAB 5', 'bab_progresses' => ['BAB 1', 'BAB 2', 'BAB 3', 'BAB 4'],
+            'deskripsi_kegiatan' => 'Progres bab', 'status_verifikasi' => 'disetujui',
+        ]);
+        $ta->logbooks()->create([
+            'tanggal' => now()->subDay()->toDateString(), 'bab_progress' => 'BAB 5', 'bab_progresses' => ['BAB 5'],
+            'deskripsi_kegiatan' => 'Progres bab lima sebelumnya', 'status_verifikasi' => 'disetujui',
+        ]);
+        UjianTa::create([
+            'tugas_akhir_id' => $ta->id, 'jenis_ujian' => 'seminar_hasil', 'file_persyaratan' => 'semhas.pdf',
+            'status_ujian' => 'lulus', 'status_dokumen' => 'berkas_lengkap', 'status_persetujuan_pembimbing' => 'diizinkan',
+        ]);
+
+        $response = $this->actingAs($student)->post(route('ujian.store'), [
+            'jenis_ujian' => 'seminar_skripsi',
+            'file_persyaratan' => UploadedFile::fake()->create('sidang.pdf', 100, 'application/pdf'),
+            'file_bukti_plagiarisme' => UploadedFile::fake()->create('plagiarisme.pdf', 100, 'application/pdf'),
+            'file_persetujuan_naskah' => UploadedFile::fake()->create('persetujuan.pdf', 100, 'application/pdf'),
+            'konfirmasi_persetujuan_pembimbing' => '1',
+        ]);
+
+        $response->assertSessionHas('error', 'Pendaftaran sidang akhir gagal: logbook terakhir yang disetujui harus mencatat progres BAB 1 sampai BAB 5.');
+        $this->assertDatabaseMissing('ujian_ta', ['tugas_akhir_id' => $ta->id, 'jenis_ujian' => 'seminar_skripsi']);
+    }
+
     public function test_both_supervisors_must_approve_before_form_siap_maju_is_allowed(): void
     {
         [, $ta] = $this->createStudentWithTa();

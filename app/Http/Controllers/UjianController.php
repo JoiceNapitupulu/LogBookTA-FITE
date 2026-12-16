@@ -167,6 +167,11 @@ class UjianController extends Controller
             $path = $request->file('file_persyaratan')->store('uploads/persyaratan', 'public');
             $validated['file_persyaratan'] = $path;
         }
+        foreach (['file_bukti_plagiarisme', 'file_persetujuan_naskah'] as $field) {
+            if ($request->hasFile($field)) {
+                $validated[$field] = $request->file($field)->store('uploads/persyaratan-ujian', 'public');
+            }
+        }
 
         $validated['status_dokumen'] = 'menunggu_verifikasi';
         $validated['status_ujian'] = 'diajukan';

@@ -75,6 +75,16 @@ class UjianTaService
             }
         }
 
+        if ($jenisUjian === UjianTa::JENIS_UJIAN_SIDANG_AKHIR) {
+            $latestLogbook = $tugasAkhir->logbooks()->latest('tanggal')->latest('id')->first();
+            $progress = $latestLogbook?->bab_progresses ?: array_filter([$latestLogbook?->bab_progress]);
+            $progress = array_map(fn ($bab) => strtoupper(str_replace('BAB', 'BAB', trim((string) $bab))), $progress);
+            $missing = array_diff(['BAB 1', 'BAB 2', 'BAB 3', 'BAB 4', 'BAB 5'], $progress);
+            if ($missing !== []) {
+                return ['error' => 'Pendaftaran sidang akhir gagal: logbook terakhir yang disetujui harus mencatat progres BAB 1 sampai BAB 5.', 'latest' => $latest];
+            }
+        }
+
         return ['error' => null, 'latest' => $latest];
     }
 

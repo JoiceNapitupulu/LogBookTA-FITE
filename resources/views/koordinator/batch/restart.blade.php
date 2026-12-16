@@ -84,6 +84,12 @@
                            placeholder="Alasan penolakan formal"
                            maxlength="1000"
                            required>
+                    <div class="w-100 d-flex flex-column gap-1">
+                      <span class="small text-secondary">Anggota yang melanjutkan ke Batch 2</span>
+                      @foreach ($ta->anggotaKelompok as $member)
+                        <label class="small"><input type="checkbox" name="anggota_lanjut[]" value="{{ $member->id }}" checked> {{ $member->mahasiswa?->user?->name ?? 'Mahasiswa' }}</label>
+                      @endforeach
+                    </div>
                     <button type="submit" class="btn btn-sm btn-outline-danger text-nowrap">Tolak formal</button>
                   </form>
                 @else

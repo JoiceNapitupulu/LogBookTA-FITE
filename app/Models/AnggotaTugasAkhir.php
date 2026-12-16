@@ -15,7 +15,14 @@ class AnggotaTugasAkhir extends Model
     protected $fillable = [
         'tugas_akhir_id',
         'mahasiswa_id',
+        'status_keanggotaan',
+        'batch2_diputuskan_at',
     ];
+
+    protected function casts(): array
+    {
+        return ['batch2_diputuskan_at' => 'datetime'];
+    }
 
     protected static function booted(): void
     {

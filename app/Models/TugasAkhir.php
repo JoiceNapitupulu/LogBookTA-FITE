@@ -160,6 +160,11 @@ class TugasAkhir extends Model
         return $this->hasOne(ArsipTugasAkhir::class, 'tugas_akhir_id');
     }
 
+    public function changeRequests(): HasMany
+    {
+        return $this->hasMany(TugasAkhirChangeRequest::class, 'tugas_akhir_id');
+    }
+
     /**
      * Scope Tugas Akhir milik Ruang TA tertentu, dengan fallback tahun_ajaran untuk data arsip legacy.
      */

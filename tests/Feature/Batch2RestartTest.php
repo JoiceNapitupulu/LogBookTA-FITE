@@ -48,6 +48,25 @@ class Batch2RestartTest extends TestCase
         $this->assertSame('sempro', $ta->fresh()->fase);
     }
 
+    public function test_koordinator_dapat_memisahkan_anggota_yang_lanjut_ke_batch_2(): void
+    {
+        [$student, $ta, $profile] = $this->createStudentWithTa(['fase' => 'sempro']);
+        $other = User::factory()->create(['role' => 'mahasiswa']);
+        $otherProfile = MahasiswaProfile::create([
+            'user_id' => $other->id, 'nim' => 'TEST'.$other->id, 'prodi' => 'S1 Informatika', 'angkatan' => 2022, 'is_ta' => true,
+        ]);
+        $member = AnggotaTugasAkhir::create(['tugas_akhir_id' => $ta->id, 'mahasiswa_id' => $otherProfile->id]);
+
+        $this->actingAs($this->createCoordinator())->post(route('koordinator.batch2.store', $ta), [
+            'catatan' => 'Kelompok dipisah',
+            'anggota_lanjut' => [$ta->anggotaKelompok()->where('mahasiswa_id', $profile->id)->first()->id],
+        ])->assertSessionHas('success');
+
+        $this->assertSame('lanjut_batch_2', $ta->anggotaKelompok()->where('mahasiswa_id', $profile->id)->first()->status_keanggotaan);
+        $this->assertSame('gugur', $member->fresh()->status_keanggotaan);
+        $this->assertDatabaseHas('anggota_tugas_akhir', ['id' => $member->id, 'tugas_akhir_id' => $ta->id]);
+    }
+
     public function test_bukan_koordinator_tidak_dapat_menolak_formal(): void
     {
         [$student, $ta] = $this->createStudentWithTa(['fase' => 'sempro']);
