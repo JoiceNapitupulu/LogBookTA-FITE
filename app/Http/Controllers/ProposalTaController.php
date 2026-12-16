@@ -144,6 +144,16 @@ class ProposalTaController extends Controller
             if ($attempt > 2) {
                 return 'Kesempatan Batch 2 sudah digunakan. Hubungi Koordinator TA untuk tindak lanjut.';
             }
+            if ($attempt === 2) {
+                $anggotaGugur = AnggotaTugasAkhir::query()
+                    ->whereIn('mahasiswa_id', $seluruhAnggotaIds)
+                    ->where('status_keanggotaan', 'gugur')
+                    ->whereHas('tugasAkhir', fn ($query) => $query->where('batch_ta_id', $batchTerkunci->id)->gagalBatch1())
+                    ->exists();
+                if ($anggotaGugur) {
+                    return 'Salah satu anggota kelompok telah dinyatakan gugur oleh Koordinator dan tidak dapat mengikuti Batch 2.';
+                }
+            }
 
             // Hanya proposal AKTIF pada attempt yang sama yang memblokir
             // (ditolak/tidak_lolos boleh ajukan lagi; proposal attempt 1 tidak ikut memblokir).

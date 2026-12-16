@@ -52,6 +52,8 @@ class BatchRestartController extends Controller
 
         $validated = $request->validate([
             'catatan' => ['required', 'string', 'max:1000'],
+            'anggota_lanjut' => ['sometimes', 'array', 'min:1'],
+            'anggota_lanjut.*' => ['integer', 'distinct', 'exists:anggota_tugas_akhir,id'],
         ]);
 
         $error = DB::transaction(function () use ($tugasAkhir, $validated) {
@@ -67,6 +69,22 @@ class BatchRestartController extends Controller
 
             if (! in_array($ta->fase, self::FASE_BISA_DITOLAK, true)) {
                 return 'TA pada fase "'.($ta->fase ?? '-').'" tidak dapat ditolak formal.';
+            }
+
+            $members = $ta->anggotaKelompok()->lockForUpdate()->get();
+            $selected = $validated['anggota_lanjut'] ?? $members->pluck('id')->all();
+            if ($members->isNotEmpty() && collect($selected)->contains(fn ($id) => ! $members->contains('id', (int) $id))) {
+                return 'Pilihan anggota Batch 2 tidak valid.';
+            }
+            if ($members->isNotEmpty() && ! $members->contains(fn ($member) => in_array($member->id, $selected) || in_array((string) $member->id, $selected, true))) {
+                return 'Pilih minimal satu anggota untuk melanjutkan ke Batch 2.';
+            }
+
+            foreach ($members as $member) {
+                $member->update([
+                    'status_keanggotaan' => in_array($member->id, $selected) || in_array((string) $member->id, $selected, true) ? 'lanjut_batch_2' : 'gugur',
+                    'batch2_diputuskan_at' => now(),
+                ]);
             }
 
             // Tidak ada data yang dihapus: hanya fase dan catatan audit.

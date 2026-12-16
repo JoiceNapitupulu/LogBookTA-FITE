@@ -86,6 +86,7 @@ Route::middleware('auth')->group(function () {
     // Panel Koordinator TA (Hanya Koordinator TA, Mahasiswa dilarang keras)
     Route::middleware(['ensure.staff', 'role:koordinator'])->group(function () {
         Route::get('/koordinator', [KoordinatorController::class, 'index'])->name('koordinator.index');
+        Route::patch('/koordinator/perubahan-ta/{changeRequest}', [KoordinatorController::class, 'decideChangeRequest'])->name('koordinator.perubahan-ta.decide');
         // Pengelolaan Publikasi Topik & Rekapitulasi Proposal Lolos
         Route::patch('/topik/{topik}/publikasi', [TopikTaController::class, 'togglePublikasi'])->name('topik.publikasi');
         Route::patch('/topik/{topik}/tahap1', [TopikTaController::class, 'tandaiTahap1'])->name('topik.tahap1');
@@ -122,4 +123,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/koordinator/batch-2-restart', [BatchRestartController::class, 'index'])->name('koordinator.batch2.index');
         Route::post('/koordinator/batch-2-restart/{tugasAkhir}', [BatchRestartController::class, 'store'])->name('koordinator.batch2.store');
     });
+    Route::post('/tugas-akhir/perubahan', [KoordinatorController::class, 'storeChangeRequest'])->name('tugas-akhir.perubahan.store');
+    Route::patch('/tugas-akhir/perubahan/{changeRequest}/persetujuan', [KoordinatorController::class, 'decideChangeRequest'])->name('tugas-akhir.perubahan.decide');
+    Route::get('/tugas-akhir/perubahan', [KoordinatorController::class, 'changeRequests'])->name('tugas-akhir.perubahan.index');
 });

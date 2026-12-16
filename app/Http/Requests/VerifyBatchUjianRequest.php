@@ -55,6 +55,12 @@ class VerifyBatchUjianRequest extends FormRequest
             if (! $ujian->allSupervisorsApproved()) {
                 $validator->errors()->add('status_dokumen', 'Seluruh dosen pembimbing harus menyetujui Form Siap Maju sebelum berkas dinyatakan lengkap.');
             }
+
+            if ($ujian->jenis_ujian === UjianTa::JENIS_UJIAN_SIDANG_AKHIR
+                && (blank($ujian->file_bukti_plagiarisme) || blank($ujian->file_persetujuan_naskah))) {
+                $validator->errors()->add('status_dokumen', 'Bukti cek plagiarisme dan persetujuan naskah wajib tersedia sebelum verifikasi sidang akhir.');
+            }
+
         });
     }
 

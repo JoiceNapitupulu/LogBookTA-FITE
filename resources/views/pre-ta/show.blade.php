@@ -47,6 +47,7 @@
       </ul>
 
       <div class="d-flex flex-wrap align-items-center gap-1.5">
+        <a href="{{ route('tugas-akhir.perubahan.index') }}" class="btn btn-sm btn-outline-dark">Ajukan perubahan TA</a>
         @foreach ($formalStages as $item)
           <a href="{{ $item['url'] }}"
              class="btn btn-sm {{ $item['slug'] === $stage['slug'] ? 'btn-dark' : 'btn-outline-secondary' }}">

@@ -408,6 +408,19 @@
               <input type="file" name="file_persyaratan" required accept=".pdf,.zip,.rar" class="form-control form-control-sm">
             </div>
 
+            @if (($formStage['jenis_ujian'] ?? null) === \App\Models\UjianTa::JENIS_UJIAN_SIDANG_AKHIR)
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold text-secondary small">Bukti cek plagiarisme (PDF)</label>
+                  <input type="file" name="file_bukti_plagiarisme" required accept=".pdf" class="form-control form-control-sm">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold text-secondary small">Persetujuan naskah (PDF)</label>
+                  <input type="file" name="file_persetujuan_naskah" required accept=".pdf" class="form-control form-control-sm">
+                </div>
+              </div>
+            @endif
+
             <div class="form-check">
               <input class="form-check-input" type="checkbox" name="konfirmasi_persetujuan_pembimbing" value="1" id="konfirmasi_persetujuan_pembimbing" required>
               <label class="form-check-label small text-secondary" for="konfirmasi_persetujuan_pembimbing">
