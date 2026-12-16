@@ -285,7 +285,19 @@ class BatchUjianVerificationTest extends TestCase
 
         [$mhsUser, , $ujian] = $this->createStudentTaInBatch($batch, $dosenProfile, 'Mhs Proteksi', '12S23130', 'Judul Proteksi');
 
-        foreach ([$mhsUser, $dosenBiasa, $baak, $taUser] as $unauthorized) {
+        // Dosen biasa dapat melihat daftar ujian dalam mode Hanya Lihat (200 OK), tapi dilarang memverifikasi berkas (403)
+        $this->actingAs($dosenBiasa)
+            ->get(route('koordinator.batch-ta.ujian.index', $batch))
+            ->assertOk()
+            ->assertSee('Hanya Lihat');
+
+        $this->actingAs($dosenBiasa)
+            ->patch(route('koordinator.batch-ta.ujian.verifikasi', ['batchTa' => $batch->id, 'ujian' => $ujian->id]), [
+                'status_dokumen' => 'berkas_lengkap',
+            ])
+            ->assertForbidden();
+
+        foreach ([$mhsUser, $baak, $taUser] as $unauthorized) {
             $this->actingAs($unauthorized)
                 ->get(route('koordinator.batch-ta.ujian.index', $batch))
                 ->assertForbidden();

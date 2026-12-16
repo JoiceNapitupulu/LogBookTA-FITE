@@ -383,6 +383,13 @@
 
               @if (auth()->check() && ! auth()->user()->isMahasiswa())
                 @if (auth()->user()->isDosen())
+                  <a href="{{ route('koordinator.batch-ta.index') }}"
+                     class="nav-link-academic {{ request()->routeIs('koordinator.batch-ta.*') ? 'active' : '' }}"
+                     title="Ruang & Periode TA">
+                    <i class="bi bi-collection text-center" style="width: 18px;"></i>
+                    <span class="text-truncate">Ruang &amp; Periode TA</span>
+                  </a>
+
                   <a href="{{ route('dosen.proposal.index') }}"
                      class="nav-link-academic {{ request()->routeIs('dosen.proposal.*') || request()->routeIs('topik.*') ? 'active' : '' }}"
                      title="Seleksi Proposal Topik">
@@ -423,12 +430,6 @@
                 Kelola Koordinator TA
               </div>
               <div class="d-flex flex-column gap-1">
-                <a href="{{ route('koordinator.batch-ta.index') }}"
-                   class="nav-link-academic {{ request()->routeIs('koordinator.batch-ta.*') ? 'active' : '' }}"
-                   title="Ruang & Periode TA">
-                  <i class="bi bi-collection text-center" style="width: 18px;"></i>
-                  <span class="text-truncate">Ruang &amp; Periode TA</span>
-                </a>
                 <a href="{{ route('koordinator.rekap-proposal') }}"
                    class="nav-link-academic {{ request()->routeIs('koordinator.rekap-proposal') ? 'active' : '' }}"
                    title="Rekap Proposal Topik">

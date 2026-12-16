@@ -101,12 +101,14 @@
       </p>
     </div>
 
-    <div class="d-flex align-items-center gap-2 flex-shrink-0">
-      <a href="{{ route('koordinator.batch-ta.create') }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
-        <i class="bi bi-plus-lg"></i>
-        <span>New TA</span>
-      </a>
-    </div>
+    @if (auth()->user()->isKoordinator())
+      <div class="d-flex align-items-center gap-2 flex-shrink-0">
+        <a href="{{ route('koordinator.batch-ta.create') }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
+          <i class="bi bi-plus-lg"></i>
+          <span>New TA</span>
+        </a>
+      </div>
+    @endif
   </div>
 
   <!-- Filter Ringkas & Pencarian -->
@@ -164,10 +166,12 @@
           @if ($selectedStatus || $search !== '')
             <a href="{{ route('koordinator.batch-ta.index') }}" class="btn btn-outline-secondary btn-sm">Reset Filter</a>
           @endif
-          <a href="{{ route('koordinator.batch-ta.create') }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
-            <i class="bi bi-plus-lg"></i>
-            <span>New TA</span>
-          </a>
+          @if (auth()->user()->isKoordinator())
+            <a href="{{ route('koordinator.batch-ta.create') }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
+              <i class="bi bi-plus-lg"></i>
+              <span>New TA</span>
+            </a>
+          @endif
         </div>
       </div>
     </div>

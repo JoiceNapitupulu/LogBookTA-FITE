@@ -346,7 +346,28 @@ class BatchTaTest extends TestCase
         $baak = User::factory()->create(['role' => 'baak']);
         $ta = User::factory()->create(['role' => 'teaching_assistant']);
 
-        foreach ([$mhsTa, $dosen, $baak, $ta] as $unauthorizedUser) {
+        // Dosen biasa dapat melihat daftar & detail Ruang TA (mode Hanya Lihat), tapi dilarang buat/edit/hapus (403)
+        $this->actingAs($dosen)->get(route('koordinator.batch-ta.index'))
+            ->assertOk()
+            ->assertSee('Hanya Lihat')
+            ->assertDontSee('New TA');
+        $this->actingAs($dosen)->get(route('koordinator.batch-ta.show', $room))
+            ->assertOk()
+            ->assertSee('Hanya Lihat')
+            ->assertDontSee(route('koordinator.batch-ta.edit', $room), false);
+        $this->actingAs($dosen)->get(route('koordinator.batch-ta.create'))->assertForbidden();
+        $this->actingAs($dosen)->post(route('koordinator.batch-ta.store'), [
+            'nama' => 'Ilegal',
+            'tahun_ajaran' => '2026/2027',
+        ])->assertForbidden();
+        $this->actingAs($dosen)->get(route('koordinator.batch-ta.edit', $room))->assertForbidden();
+        $this->actingAs($dosen)->put(route('koordinator.batch-ta.update', $room), [
+            'nama' => 'Ilegal Edit',
+            'tahun_ajaran' => '2026/2027',
+            'enroll_key' => 'TA2627-PROT',
+        ])->assertForbidden();
+
+        foreach ([$mhsTa, $baak, $ta] as $unauthorizedUser) {
             $this->actingAs($unauthorizedUser)->get(route('koordinator.batch-ta.index'))->assertForbidden();
             $this->actingAs($unauthorizedUser)->get(route('koordinator.batch-ta.create'))->assertForbidden();
             $this->actingAs($unauthorizedUser)->post(route('koordinator.batch-ta.store'), [

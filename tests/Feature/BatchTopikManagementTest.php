@@ -339,7 +339,22 @@ class BatchTopikManagementTest extends TestCase
 
         $batch = $this->createBatch($koorUser, 'TA 2026/2027', '2026/2027', 'TA2627-AUTH');
 
-        foreach ([$mhsUser, $dosenUser, $baakUser, $taUser] as $unauthorized) {
+        // Dosen biasa dapat melihat daftar topik dalam mode Hanya Lihat (200 OK), tapi dilarang menambah topik (403)
+        $this->actingAs($dosenUser)
+            ->get(route('koordinator.batch-ta.topik.index', $batch))
+            ->assertOk()
+            ->assertSee('Hanya Lihat')
+            ->assertDontSee('Tambah Topik &amp; Dospem', false);
+
+        $this->actingAs($dosenUser)
+            ->post(route('koordinator.batch-ta.topik.store', $batch), [
+                'judul_topik' => 'Akses Ilegal',
+                'prodi' => 'S1 Informatika',
+                'dosen_ids' => [$dosenProfile->id],
+            ])
+            ->assertForbidden();
+
+        foreach ([$mhsUser, $baakUser, $taUser] as $unauthorized) {
             $this->actingAs($unauthorized)
                 ->get(route('koordinator.batch-ta.topik.index', $batch))
                 ->assertForbidden();

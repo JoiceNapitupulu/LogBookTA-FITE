@@ -319,7 +319,13 @@ class BatchMonitoringTest extends TestCase
 
         $batch = $this->createBatch($koorUser, 'Ruang Auth', '2026/2027', 'TA2627-MONX');
 
-        foreach ([$mhsUser, $dosenUser, $baakUser, $taUser] as $unauthorized) {
+        // Dosen biasa dapat melihat Monitoring Kelompok TA dalam mode hanya-lihat (200 OK)
+        $this->actingAs($dosenUser)
+            ->get(route('koordinator.batch-ta.monitoring.index', $batch))
+            ->assertOk()
+            ->assertSee('Hanya Lihat');
+
+        foreach ([$mhsUser, $baakUser, $taUser] as $unauthorized) {
             $this->actingAs($unauthorized)
                 ->get(route('koordinator.batch-ta.monitoring.index', $batch))
                 ->assertForbidden();
@@ -475,8 +481,15 @@ class BatchMonitoringTest extends TestCase
             ->get(route('koordinator.batch-ta.monitoring.show', ['batchTa' => $batchB->id, 'tugasAkhir' => $taMilikKoor->id]))
             ->assertNotFound();
 
-        // 5. Non-koordinator ditolak 403
+        // 5. Dosen pembimbing biasa dapat melihat detail kelompok TA (Bimbingan Anda untuk timnya)
         $this->actingAs($dosenLainUser)
+            ->get(route('koordinator.batch-ta.monitoring.show', ['batchTa' => $batchA->id, 'tugasAkhir' => $taBukanMilikKoor->id]))
+            ->assertOk()
+            ->assertSee('Bimbingan Anda');
+
+        // 6. Mahasiswa ditolak 403
+        $mhsNonStaff = User::factory()->create(['role' => 'mahasiswa']);
+        $this->actingAs($mhsNonStaff)
             ->get(route('koordinator.batch-ta.monitoring.show', ['batchTa' => $batchA->id, 'tugasAkhir' => $taBukanMilikKoor->id]))
             ->assertForbidden();
     }

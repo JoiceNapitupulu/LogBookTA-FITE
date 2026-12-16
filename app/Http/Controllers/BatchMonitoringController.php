@@ -18,7 +18,7 @@ class BatchMonitoringController extends Controller
      */
     public function index(Request $request, BatchTa $batchTa): View
     {
-        abort_unless(auth()->user()?->isKoordinator(), 403);
+        abort_unless(auth()->user()?->isDosen(), 403);
 
         $batchTa->loadMissing('creator');
 
@@ -166,7 +166,7 @@ class BatchMonitoringController extends Controller
      */
     public function show(BatchTa $batchTa, TugasAkhir $tugasAkhir): View
     {
-        abort_unless(auth()->user()?->isKoordinator(), 403);
+        abort_unless(auth()->user()?->isDosen(), 403);
 
         $belongsToBatch = TugasAkhir::forBatch($batchTa)
             ->whereKey($tugasAkhir->id)
