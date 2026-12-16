@@ -96,19 +96,37 @@ class TopikTaController extends Controller
                     === ($attemptPerBatch[(int) $proposal->batch_ta_id] ?? 1)
             )->values();
 
-            // Daftar calon anggota kelompok dari batch yang sama.
+            // Daftar calon anggota kelompok yang SUDAH ENROLL di batch yang sama (untuk pencarian Nama / NIM).
             $mahasiswaList = collect();
 
-            if ($mahasiswa) {
-                $mahasiswaList = MahasiswaProfile::with('user')
+            if ($mahasiswa && $batchIds->isNotEmpty()) {
+                $mahasiswaList = MahasiswaProfile::with([
+                    'user:id,name',
+                    'batchTa:id',
+                ])
                     ->where('is_ta', true)
                     ->whereHas('batchTa', function ($query) use ($batchIds) {
                         $query->whereIn('batch_ta.id', $batchIds);
                     })
                     ->where('id', '!=', $mahasiswa->id)
-                    ->orderBy('id')
+                    ->orderBy('nim')
                     ->get();
             }
+
+            $enrolledTeammatesPayload = $mahasiswaList->map(function (MahasiswaProfile $mhs) use ($batchIds) {
+                return [
+                    'id' => (int) $mhs->id,
+                    'name' => (string) ($mhs->user->name ?? 'Mahasiswa'),
+                    'nim' => (string) ($mhs->nim ?? '-'),
+                    'prodi' => (string) ($mhs->prodi ?? ''),
+                    'batch_ids' => $mhs->batchTa
+                        ->pluck('id')
+                        ->map(fn ($id) => (int) $id)
+                        ->intersect($batchIds->map(fn ($id) => (int) $id))
+                        ->values()
+                        ->all(),
+                ];
+            })->values()->all();
 
             $hasAcceptedProposal = $hasTugasAkhir
                 || $proposalsAttemptIni->contains(
@@ -135,6 +153,7 @@ class TopikTaController extends Controller
                 'attemptSaatIni',
                 'kesempatanPengajuanTersedia',
                 'mahasiswaList',
+                'enrolledTeammatesPayload',
                 'hasAcceptedProposal',
                 'tugasAkhir',
                 'hasTugasAkhir',

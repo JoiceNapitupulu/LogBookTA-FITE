@@ -40,7 +40,7 @@ class KaprodiKoordinatorTest extends TestCase
         $this->actingAs($koordinator)
             ->get(route('koordinator.batch-ta.monitoring.index', $batch))
             ->assertOk()
-            ->assertSee('Monitoring Kelompok Tugas Akhir')
+            ->assertSee('Monitoring Kelompok TA')
             ->assertSee('TA 2026/2027');
 
         $this->actingAs($koordinator)

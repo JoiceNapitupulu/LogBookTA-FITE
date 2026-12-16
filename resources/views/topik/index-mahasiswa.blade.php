@@ -8,9 +8,52 @@
     activeTab: '{{ ($hasTugasAkhir ?? false) ? 'topik_saya' : 'topik' }}',
     selectedTopik: null,
     submitModalOpen: false,
+    teammates: @js($enrolledTeammatesPayload ?? []),
+    teammateSearch: '',
+    selectedAnggotaIds: @js(collect(old('anggota_ids', []))->map(fn ($id) => (int) $id)->values()->all()),
     openSubmit(topik) {
         this.selectedTopik = topik;
+        this.teammateSearch = '';
+        const allowedIds = this.teammatesForCurrentBatch().map((m) => m.id);
+        this.selectedAnggotaIds = this.selectedAnggotaIds.filter((id) => allowedIds.includes(id));
         this.submitModalOpen = true;
+    },
+    teammatesForCurrentBatch() {
+        if (!this.selectedTopik || !this.selectedTopik.batch_ta_id) {
+            return [];
+        }
+        const batchId = Number(this.selectedTopik.batch_ta_id);
+        return this.teammates.filter((m) => Array.isArray(m.batch_ids) && m.batch_ids.includes(batchId));
+    },
+    filteredTeammates() {
+        const list = this.teammatesForCurrentBatch();
+        const q = (this.teammateSearch || '').trim().toLowerCase();
+        if (!q) return list;
+        return list.filter((m) =>
+            (m.name || '').toLowerCase().includes(q) ||
+            (m.nim || '').toLowerCase().includes(q)
+        );
+    },
+    isTeammateSelected(id) {
+        return this.selectedAnggotaIds.includes(Number(id));
+    },
+    toggleTeammate(id) {
+        const numericId = Number(id);
+        if (this.isTeammateSelected(numericId)) {
+            this.selectedAnggotaIds = this.selectedAnggotaIds.filter((item) => item !== numericId);
+        } else if (this.selectedAnggotaIds.length < 2) {
+            this.selectedAnggotaIds.push(numericId);
+        }
+    },
+    removeTeammate(id) {
+        const numericId = Number(id);
+        this.selectedAnggotaIds = this.selectedAnggotaIds.filter((item) => item !== numericId);
+    },
+    selectedTeammates() {
+        const batchList = this.teammatesForCurrentBatch();
+        return this.selectedAnggotaIds
+            .map((id) => batchList.find((m) => m.id === Number(id)))
+            .filter(Boolean);
     }
 }">
 
@@ -133,7 +176,9 @@
                                 <span class="badge bg-primary text-white">Topik TA Aktif</span>
                                 <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">{{ $tugasAkhir->prodi }}</span>
                                 <span class="badge bg-success-subtle text-success border border-success-subtle">TA {{ $tugasAkhir->tahun_ajaran }}</span>
-                                <span class="badge bg-light text-dark border">Status: {{ strtoupper($tugasAkhir->status) }}</span>
+                                <span class="badge bg-light text-dark border">
+                                    Status: {{ $tugasAkhir->status === 'selesai' ? 'Selesai' : ucwords(str_replace('_', ' ', $tugasAkhir->status)) }}
+                                </span>
                             </div>
 
                             <h2 class="h5 fw-bold text-dark lh-sm mb-2">{{ $tugasAkhir->judul }}</h2>
@@ -186,44 +231,25 @@
     <!-- TAB KATALOG TOPIK -->
     <div x-show="activeTab === 'topik'" class="d-flex flex-column gap-3">
 
-        <!-- FILTER DAN PENCARIAN -->
+        <!-- PENCARIAN TOPIK -->
         <div class="card shadow-sm border-light-subtle">
             <div class="card-body p-3">
-                <form action="{{ route('topik.index') }}" method="GET" class="row g-2 align-items-center">
-                    <div class="col-12 col-md-5">
-                        <div class="input-group input-group-sm">
-                            <span class="input-group-text bg-white border-end-0 text-secondary">
-                                <i class="bi bi-search"></i>
-                            </span>
-                            <input type="text" name="search" value="{{ request('search') }}"
-                                placeholder="Cari topik, kata kunci, bidang riset..."
-                                class="form-control border-start-0">
-                        </div>
+                <form action="{{ route('topik.index') }}" method="GET" class="d-flex flex-column flex-sm-row align-items-sm-center gap-2">
+                    <div class="input-group input-group-sm flex-grow-1">
+                        <span class="input-group-text bg-white border-end-0 text-secondary">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" name="search" value="{{ request('search') }}"
+                            placeholder="Cari judul atau deskripsi topik penelitian..."
+                            class="form-control border-start-0">
                     </div>
 
-                    <div class="col-12 col-md-4">
-                        <select name="prodi" class="form-select form-select-sm" onchange="this.form.submit()">
-                            <option value="semua" {{ request('prodi') === 'semua' || !request('prodi') ? 'selected' : '' }}>
-                                Semua Program Studi
-                            </option>
-                            <option value="S1 Sistem Informasi" {{ request('prodi') === 'S1 Sistem Informasi' ? 'selected' : '' }}>
-                                S1 Sistem Informasi
-                            </option>
-                            <option value="S1 Informatika" {{ request('prodi') === 'S1 Informatika' ? 'selected' : '' }}>
-                                S1 Informatika
-                            </option>
-                            <option value="S1 Teknik Elektro" {{ request('prodi') === 'S1 Teknik Elektro' ? 'selected' : '' }}>
-                                S1 Teknik Elektro
-                            </option>
-                        </select>
-                    </div>
+                    <div class="d-flex gap-2 flex-shrink-0">
+                        <button type="submit" class="btn btn-dark btn-sm px-3">Cari</button>
 
-                    <div class="col-12 col-md-3 d-flex gap-2">
-                        <button type="submit" class="btn btn-dark btn-sm flex-fill">Terapkan Filter</button>
-
-                        @if (request()->hasAny(['search', 'prodi']))
-                            <a href="{{ route('topik.index') }}" class="btn btn-outline-secondary btn-sm" title="Reset Filter">
-                                <i class="bi bi-arrow-counterclockwise"></i>
+                        @if (request()->filled('search'))
+                            <a href="{{ route('topik.index') }}" class="btn btn-outline-secondary btn-sm" title="Reset Pencarian">
+                                Reset
                             </a>
                         @endif
                     </div>
@@ -243,15 +269,12 @@
                         <div class="card-body p-3.5 d-flex flex-column flex-grow-1">
 
                             <div class="d-flex flex-wrap align-items-center justify-content-between gap-1 mb-2">
-                                <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle" style="font-size: 0.7rem;">
-                                    {{ $topik->prodi }}
+                                <span class="badge bg-light text-dark border fw-medium" style="font-size: 0.7rem;">
+                                    {{ $topik->batchTa->nama ?? $topik->prodi }}
                                 </span>
-
-                                @if ($topik->bidang)
-                                    <span class="badge bg-light text-dark border" style="font-size: 0.7rem;">
-                                        {{ $topik->bidang }}
-                                    </span>
-                                @endif
+                                <span class="badge bg-light text-secondary border font-monospace" style="font-size: 0.65rem;">
+                                    <i class="bi bi-lock-fill me-0.5"></i> Blind
+                                </span>
                             </div>
 
                             <h2 class="h6 fw-bold text-dark mb-2 lh-base" style="font-size: 0.9375rem;">
@@ -272,9 +295,7 @@
 
                                 <div class="d-flex align-items-center justify-content-between text-secondary">
                                     <span>Dosen Pembimbing:</span>
-                                    <span class="badge bg-light text-secondary border font-monospace" style="font-size: 0.65rem;">
-                                        <i class="bi bi-lock-fill me-0.5"></i> Dirahasiakan (Blind)
-                                    </span>
+                                    <span class="text-secondary fw-medium">Dirahasiakan</span>
                                 </div>
                             </div>
 
@@ -299,6 +320,8 @@
                                     <button type="button"
                                         @click="openSubmit({
                                             id: {{ $topik->id }},
+                                            batch_ta_id: {{ (int) $topik->batch_ta_id }},
+                                            batch_nama: @js($topik->batchTa->nama ?? ''),
                                             judul_topik: @js($topik->judul_topik),
                                             prodi: @js($topik->prodi)
                                         })"
@@ -544,31 +567,86 @@
                                     @enderror
                                 </div>
 
-                                <!-- ANGGOTA KELOMPOK -->
+                                <!-- ANGGOTA KELOMPOK (PENCARIAN NAMA / NIM — KHUSUS ENROLLED) -->
                                 <div>
-                                    <label class="form-label fw-semibold text-dark small mb-1">
-                                        Anggota Kelompok (Opsional)
-                                    </label>
+                                    <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                                        <label class="form-label fw-semibold text-dark small mb-0">
+                                            Anggota Kelompok Tambahan (Opsional, Maks. 2)
+                                        </label>
+                                        <span class="badge bg-light text-dark border" style="font-size: 0.7rem;"
+                                              x-text="selectedAnggotaIds.length + '/2 dipilih'"></span>
+                                    </div>
 
-                                    <select name="anggota_ids[]"
-                                        multiple
-                                        class="form-select form-select-sm"
-                                        size="5">
+                                    <!-- Hidden inputs untuk anggota_ids[] -->
+                                    <template x-for="id in selectedAnggotaIds" :key="'hidden-anggota-' + id">
+                                        <input type="hidden" name="anggota_ids[]" :value="id">
+                                    </template>
 
-                                        @foreach (($mahasiswaList ?? collect()) as $anggota)
-                                            @if ($anggota->id !== auth()->user()->mahasiswaProfile?->id)
-                                                <option value="{{ $anggota->id }}"
-                                                    @selected(in_array($anggota->id, old('anggota_ids', [])))>
-                                                    {{ $anggota->user->name ?? 'Mahasiswa' }}
-                                                    ({{ $anggota->nim ?? '-' }})
-                                                </option>
-                                            @endif
-                                        @endforeach
-                                    </select>
+                                    <!-- Chip teman yang sudah dipilih -->
+                                    <div class="d-flex flex-wrap gap-1.5 mb-2" x-show="selectedTeammates().length > 0">
+                                        <template x-for="member in selectedTeammates()" :key="'chip-' + member.id">
+                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle d-inline-flex align-items-center gap-1.5 py-1 px-2 fw-normal">
+                                                <span class="font-monospace fw-semibold" x-text="member.nim"></span>
+                                                <span x-text="member.name"></span>
+                                                <button type="button"
+                                                        @click="removeTeammate(member.id)"
+                                                        class="btn-close"
+                                                        style="font-size: 0.55rem;"
+                                                        aria-label="Hapus anggota"></button>
+                                            </span>
+                                        </template>
+                                    </div>
+
+                                    <!-- Kolom pencarian teman berdasarkan Nama atau NIM -->
+                                    <div class="input-group input-group-sm mb-2">
+                                        <span class="input-group-text bg-white text-secondary">
+                                            <i class="bi bi-search"></i>
+                                        </span>
+                                        <input type="text"
+                                               x-model="teammateSearch"
+                                               placeholder="Cari teman satu kelompok berdasarkan nama atau NIM..."
+                                               class="form-control">
+                                    </div>
+
+                                    <!-- Daftar mahasiswa yang sudah enroll di ruang TA yang sama -->
+                                    <div class="border rounded p-2 bg-white d-flex flex-column gap-1.5"
+                                         style="max-height: 185px; overflow-y: auto;">
+                                        <template x-if="teammatesForCurrentBatch().length === 0">
+                                            <div class="text-secondary small text-center py-2">
+                                                Belum ada mahasiswa lain yang sudah enroll pada ruang TA ini.
+                                            </div>
+                                        </template>
+
+                                        <template x-if="teammatesForCurrentBatch().length > 0 && filteredTeammates().length === 0">
+                                            <div class="text-secondary small text-center py-2">
+                                                Tidak ada teman enrolled yang cocok dengan pencarian "<span x-text="teammateSearch"></span>".
+                                            </div>
+                                        </template>
+
+                                        <template x-for="mhs in filteredTeammates()" :key="'opt-' + mhs.id">
+                                            <label class="d-flex align-items-center justify-content-between gap-2 px-2.5 py-1.5 rounded border mb-0"
+                                                   :class="isTeammateSelected(mhs.id) ? 'border-primary bg-primary-subtle bg-opacity-25' : 'border-light-subtle bg-light bg-opacity-25'"
+                                                   :style="!isTeammateSelected(mhs.id) && selectedAnggotaIds.length >= 2 ? 'opacity: 0.55; cursor: not-allowed;' : 'cursor: pointer;'">
+                                                <div class="d-flex align-items-center gap-2 min-w-0">
+                                                    <input type="checkbox"
+                                                           class="form-check-input mt-0 flex-shrink-0"
+                                                           :checked="isTeammateSelected(mhs.id)"
+                                                           :disabled="!isTeammateSelected(mhs.id) && selectedAnggotaIds.length >= 2"
+                                                           @change="toggleTeammate(mhs.id)">
+                                                    <div class="min-w-0">
+                                                        <span class="fw-medium text-dark d-block text-truncate" x-text="mhs.name"></span>
+                                                        <span class="text-secondary font-monospace" style="font-size: 0.72rem;" x-text="mhs.nim"></span>
+                                                    </div>
+                                                </div>
+                                                <span class="badge bg-white text-secondary border fw-normal flex-shrink-0"
+                                                      style="font-size: 0.68rem;"
+                                                      x-text="isTeammateSelected(mhs.id) ? 'Dipilih' : 'Enrolled'"></span>
+                                            </label>
+                                        </template>
+                                    </div>
 
                                     <small class="text-secondary d-block mt-1" style="font-size: 0.72rem;">
-                                        Pilih maksimal 2 anggota tambahan. Ketua kelompok adalah mahasiswa yang mengajukan proposal.
-                                        Tekan Ctrl untuk memilih lebih dari satu anggota.
+                                        Anda otomatis tercatat sebagai ketua kelompok. Hanya teman yang sudah enroll di ruang TA yang sama yang muncul di daftar ini.
                                     </small>
 
                                     @error('anggota_ids')

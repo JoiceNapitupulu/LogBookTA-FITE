@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\AnggotaTugasAkhir;
+use App\Models\BatchEnrollment;
 use App\Models\BatchTa;
 use App\Models\DosenProfile;
 use App\Models\MahasiswaProfile;
@@ -1011,5 +1012,109 @@ class TopikProposalTest extends TestCase
             ->assertForbidden();
 
         $this->assertEquals(ProposalTa::STATUS_DIAJUKAN, $proposal->fresh()->status);
+    }
+
+    public function test_katalog_mahasiswa_hanya_menampilkan_calon_anggota_yang_sudah_enroll_di_ruang_yang_sama(): void
+    {
+        $koor = DosenProfile::where('is_koordinator_ta', true)->with('user')->firstOrFail();
+
+        $batchTarget = BatchTa::create([
+            'nama' => 'Ruang TA Search Teammate '.uniqid(),
+            'tahun_ajaran' => '2026/2027',
+            'enroll_key' => 'SRC-'.uniqid(),
+            'status' => 'buka',
+            'created_by' => $koor->user_id,
+        ]);
+
+        $batchLain = BatchTa::create([
+            'nama' => 'Ruang TA Lain '.uniqid(),
+            'tahun_ajaran' => '2026/2027',
+            'enroll_key' => 'OTH-'.uniqid(),
+            'status' => 'buka',
+            'created_by' => $koor->user_id,
+        ]);
+
+        $topik = TopikTa::create([
+            'batch_ta_id' => $batchTarget->id,
+            'dosen_id' => $koor->id,
+            'judul_topik' => 'Topik Uji Cari Teman Enrolled',
+            'prodi' => 'S1 Sistem Informasi',
+            'kuota' => 99,
+            'status' => 'dipublikasikan',
+        ]);
+
+        $ketuaUser = User::factory()->create(['name' => 'Ketua Enrolled', 'role' => 'mahasiswa']);
+        $ketua = MahasiswaProfile::create([
+            'user_id' => $ketuaUser->id,
+            'nim' => '12S23901',
+            'prodi' => 'S1 Sistem Informasi',
+            'angkatan' => 2023,
+            'is_ta' => true,
+        ]);
+
+        $temanEnrolledUser = User::factory()->create(['name' => 'Teman Sudah Enroll', 'role' => 'mahasiswa']);
+        $temanEnrolled = MahasiswaProfile::create([
+            'user_id' => $temanEnrolledUser->id,
+            'nim' => '12S23902',
+            'prodi' => 'S1 Sistem Informasi',
+            'angkatan' => 2023,
+            'is_ta' => true,
+        ]);
+
+        $temanBelumEnrollUser = User::factory()->create(['name' => 'Teman Belum Enroll', 'role' => 'mahasiswa']);
+        $temanBelumEnroll = MahasiswaProfile::create([
+            'user_id' => $temanBelumEnrollUser->id,
+            'nim' => '12S23903',
+            'prodi' => 'S1 Sistem Informasi',
+            'angkatan' => 2023,
+            'is_ta' => true,
+        ]);
+
+        $temanBatchLainUser = User::factory()->create(['name' => 'Teman Batch Lain', 'role' => 'mahasiswa']);
+        $temanBatchLain = MahasiswaProfile::create([
+            'user_id' => $temanBatchLainUser->id,
+            'nim' => '12S23904',
+            'prodi' => 'S1 Sistem Informasi',
+            'angkatan' => 2023,
+            'is_ta' => true,
+        ]);
+
+        BatchEnrollment::create(['batch_ta_id' => $batchTarget->id, 'mahasiswa_id' => $ketua->id]);
+        BatchEnrollment::create(['batch_ta_id' => $batchTarget->id, 'mahasiswa_id' => $temanEnrolled->id]);
+        BatchEnrollment::create(['batch_ta_id' => $batchLain->id, 'mahasiswa_id' => $temanBatchLain->id]);
+
+        $response = $this->actingAs($ketuaUser)->get(route('topik.index'));
+
+        $response->assertOk()
+            ->assertViewHas('enrolledTeammatesPayload', function (array $payload) use ($temanEnrolled, $temanBelumEnroll, $temanBatchLain, $batchTarget) {
+                $ids = collect($payload)->pluck('id')->all();
+                $entry = collect($payload)->firstWhere('id', $temanEnrolled->id);
+
+                return in_array($temanEnrolled->id, $ids, true)
+                    && ! in_array($temanBelumEnroll->id, $ids, true)
+                    && ! in_array($temanBatchLain->id, $ids, true)
+                    && $entry !== null
+                    && $entry['name'] === 'Teman Sudah Enroll'
+                    && $entry['nim'] === '12S23902'
+                    && in_array($batchTarget->id, $entry['batch_ids'], true);
+            })
+            ->assertSee('Cari teman satu kelompok berdasarkan nama atau NIM...');
+
+        // Submit proposal dengan teman belum enroll ditolak
+        $this->actingAs($ketuaUser)
+            ->post(route('proposal.store', $topik), [
+                'judul_proposal' => 'Proposal Dengan Teman Belum Enroll',
+                'anggota_ids' => [$temanBelumEnroll->id],
+            ])
+            ->assertSessionHas('error');
+
+        // Submit proposal dengan teman yang sudah enroll berhasil
+        $this->actingAs($ketuaUser)
+            ->post(route('proposal.store', $topik), [
+                'judul_proposal' => 'Proposal Dengan Teman Enrolled',
+                'anggota_ids' => [$temanEnrolled->id],
+            ])
+            ->assertRedirect(route('topik.index'))
+            ->assertSessionHas('success');
     }
 }
