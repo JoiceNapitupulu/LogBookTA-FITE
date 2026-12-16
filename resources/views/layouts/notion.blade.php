@@ -190,6 +190,7 @@
       border-color: #ced4da;
     }
   </style>
+  @stack('styles')
 </head>
 <body class="antialiased overflow-x-hidden" x-data="{ notifDropdownOpen: false }">
 

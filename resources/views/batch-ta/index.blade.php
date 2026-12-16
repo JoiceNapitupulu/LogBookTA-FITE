@@ -6,15 +6,16 @@
 @push('styles')
 <style>
   .ecourse-card {
-    border: 1px solid #e5e7eb;
+    border: 1px solid #d1d5db;
     border-radius: 10px;
     background: #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
     transition: box-shadow 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
   }
 
   .ecourse-card:hover {
-    border-color: #d1d5db;
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07);
+    border-color: #9ca3af;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
     transform: translateY(-1px);
   }
 
