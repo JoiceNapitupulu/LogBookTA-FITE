@@ -43,6 +43,10 @@ class UjianTa extends Model
         'ruangan',
         'link_zoom',
         'status_ujian',
+        'status_revisi',
+        'catatan_revisi_penguji',
+        'file_revisi_mahasiswa',
+        'link_revisi_mahasiswa',
     ];
 
     protected function casts(): array

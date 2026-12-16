@@ -4,7 +4,7 @@
 @section('breadcrumb', 'Pustaka Arsip TA')
 
 @section('content')
-<div class="d-flex flex-column gap-3" x-data="{ uploadModal: false }">
+<div class="d-flex flex-column gap-3" x-data="{ uploadModal: @js($openUpload ?? false) }">
 
   <!-- Header Halaman Akademik -->
   <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 pb-3 border-bottom">
@@ -13,11 +13,11 @@
       <p class="text-secondary small mb-0">Basis repositori digital naskah ilmiah skripsi alumni FITE IT Del yang dapat diakses oleh seluruh mahasiswa dan dosen.</p>
     </div>
 
-    @if (auth()->user()->isTA())
-      <button @click="uploadModal = true" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5 shrink-0">
+    @if (auth()->user()->isTA() || auth()->user()->isKoordinator())
+      <a href="{{ route('arsip.create') }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5 shrink-0">
         <i class="bi bi-cloud-arrow-up"></i>
         <span>Unggah Arsip Tugas Akhir</span>
-      </button>
+      </a>
     @else
       <div class="badge bg-light text-secondary border px-2.5 py-1.5 fw-normal align-self-start align-self-md-center">
         Akses: <strong class="text-dark">Katalog Publik</strong>
@@ -142,7 +142,7 @@
                 </p>
                 @if (request()->hasAny(['q', 'prodi', 'tahun']))
                   <a href="{{ route('arsip.index') }}" class="btn btn-outline-dark btn-sm mt-2">Reset Filter</a>
-                @elseif (auth()->user()->isTA())
+                @elseif (auth()->user()->isTA() || auth()->user()->isKoordinator())
                   <p class="text-secondary small mb-0">Klik "Unggah Arsip Tugas Akhir" untuk menambahkan naskah pertama.</p>
                 @endif
               </td>
@@ -159,7 +159,7 @@
     @endif
   </div>
 
-  @if (auth()->user()->isTA())
+  @if (auth()->user()->isTA() || auth()->user()->isKoordinator())
   <!-- MODAL: UNGGAH ARSIP TUGAS AKHIR (Teaching Assistant) -->
   <div x-show="uploadModal" x-cloak class="modal-backdrop-custom">
     <div class="modal-dialog modal-dialog-centered w-100 mx-3" style="max-width: 540px;" @click.away="uploadModal = false">
@@ -176,6 +176,20 @@
         <form action="{{ route('arsip.store') }}" method="POST" enctype="multipart/form-data">
           @csrf
           <div class="modal-body p-4 d-flex flex-column gap-3" style="font-size: 0.8125rem;">
+
+            <div>
+              <label class="form-label fw-semibold text-secondary small mb-1">Tugas Akhir Lulus Final <span class="text-danger">*</span></label>
+              <select name="tugas_akhir_id" required class="form-select form-select-sm">
+                <option value="">Pilih Tugas Akhir</option>
+                @foreach ($archiveableTugasAkhir as $ta)
+                  <option value="{{ $ta->id }}" @selected(old('tugas_akhir_id') == $ta->id)>{{ $ta->judul }} — {{ $ta->mahasiswa?->user?->name ?? 'Mahasiswa' }}</option>
+                @endforeach
+              </select>
+              @error('tugas_akhir_id')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+              @if ($archiveableTugasAkhir->isEmpty())
+                <div class="form-text">Belum ada Tugas Akhir yang lulus final dan siap diarsipkan.</div>
+              @endif
+            </div>
 
             <div>
               <label class="form-label fw-semibold text-secondary small mb-1">Judul Lengkap Tugas Akhir</label>

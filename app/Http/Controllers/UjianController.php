@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreUjianTaRequest;
+use App\Http\Requests\StoreExamRevisionRequest;
+use App\Http\Requests\ReviewExamRevisionRequest;
+use App\Http\Requests\StoreUjianResultRequest;
 use App\Models\DosenProfile;
 use App\Models\UjianTa;
 use App\Services\PreTaStageService;
@@ -528,7 +531,7 @@ class UjianController extends Controller
             ->with('success', 'Fasilitas ruangan, jam pelaksanaan ujian/sidang, dan link Zoom berhasil diterbitkan oleh BAAK IT Del.');
     }
 
-    public function simpanHasil(Request $request, UjianTa $ujian): RedirectResponse
+    public function simpanHasil(StoreUjianResultRequest $request, UjianTa $ujian): RedirectResponse
     {
         $user = Auth::user();
         $ujian->loadMissing('tugasAkhir');
@@ -549,10 +552,12 @@ class UjianController extends Controller
             return redirect()->back()->with('error', 'Hasil ujian hanya dapat diinput setelah ujian berstatus Terjadwal oleh BAAK.');
         }
 
-        $validated = $request->validate([
-            'status_ujian' => ['required', 'in:lulus,revisi,tidak_lulus'],
-            'catatan_hasil_ujian' => ['nullable', 'string', 'max:2000'],
-        ]);
+        $validated = $request->validated();
+        if ($ujian->jenis_ujian === UjianTa::JENIS_UJIAN_SIDANG_AKHIR
+            && $validated['status_ujian'] === 'revisi'
+            && blank($validated['catatan_hasil_ujian'] ?? null)) {
+            return redirect()->back()->with('error', 'Catatan revisi wajib diisi untuk hasil Lulus dengan Revisi.');
+        }
 
         DB::transaction(function () use ($ujian, $validated) {
             $lockedUjian = UjianTa::with('tugasAkhir')->whereKey($ujian->id)->lockForUpdate()->firstOrFail();
@@ -560,6 +565,15 @@ class UjianController extends Controller
             $updateData = [
                 'status_ujian' => $validated['status_ujian'],
             ];
+
+            $isSidangAkhir = $lockedUjian->jenis_ujian === UjianTa::JENIS_UJIAN_SIDANG_AKHIR;
+            if ($isSidangAkhir && $validated['status_ujian'] === 'revisi') {
+                $updateData['status_revisi'] = 'menunggu_revisi';
+                $updateData['catatan_revisi_penguji'] = $validated['catatan_hasil_ujian'] ?? null;
+            } elseif ($isSidangAkhir && $validated['status_ujian'] === 'lulus') {
+                $updateData['status_revisi'] = 'tidak_ada';
+                $updateData['catatan_revisi_penguji'] = null;
+            }
 
             if (! empty($validated['catatan_hasil_ujian'])) {
                 $prefix = '[Hasil Sidang - ' . strtoupper($validated['status_ujian']) . '] ';
@@ -577,21 +591,65 @@ class UjianController extends Controller
                     UjianTa::JENIS_UJIAN_SEMINAR_PROPOSAL => ['fase' => 'ta_1', 'status' => 'pengerjaan'],
                     UjianTa::JENIS_UJIAN_TA_1 => ['fase' => 'semhas', 'status' => 'pengerjaan'],
                     UjianTa::JENIS_UJIAN_SEMHAS => ['fase' => 'sidang_akhir', 'status' => 'sidang_akhir'],
-                    UjianTa::JENIS_UJIAN_SIDANG_AKHIR => ['fase' => 'selesai', 'status' => 'selesai'],
+                    UjianTa::JENIS_UJIAN_SIDANG_AKHIR => ['fase' => 'selesai', 'status' => 'lulus_final'],
                     default => null,
                 };
 
                 if ($nextProgression !== null) {
                     $lockedUjian->tugasAkhir->update($nextProgression);
                 }
+            } elseif ($isSidangAkhir && $validated['status_ujian'] === 'revisi' && $lockedUjian->tugasAkhir) {
+                $lockedUjian->tugasAkhir->update(['status' => 'revisi']);
             }
         });
 
-        $pesan = $validated['status_ujian'] === 'lulus'
+        $pesan = $ujian->jenis_ujian === UjianTa::JENIS_UJIAN_SIDANG_AKHIR && $validated['status_ujian'] === 'revisi'
+            ? 'Hasil sidang akhir LULUS DENGAN REVISI disimpan. Mahasiswa dapat mengunggah perbaikan naskah.'
+            : ($validated['status_ujian'] === 'lulus'
             ? 'Hasil ujian LULUS berhasil disimpan. Fase Tugas Akhir mahasiswa otomatis naik ke tahap berikutnya.'
-            : 'Status hasil ujian (' . strtoupper($validated['status_ujian']) . ') berhasil disimpan.';
+            : 'Status hasil ujian (' . strtoupper($validated['status_ujian']) . ') berhasil disimpan.');
 
         return redirect()->back()->with('success', $pesan);
+    }
+
+    public function submitRevisi(StoreExamRevisionRequest $request, UjianTa $ujian): RedirectResponse
+    {
+        $validated = $request->validated();
+        $filePath = $request->hasFile('file_revisi_mahasiswa')
+            ? $request->file('file_revisi_mahasiswa')->store('uploads/revisi-sidang', 'public')
+            : null;
+
+        DB::transaction(function () use ($ujian, $validated, $filePath): void {
+            $locked = UjianTa::whereKey($ujian->id)->lockForUpdate()->firstOrFail();
+            abort_unless($locked->status_revisi === 'menunggu_revisi', 409);
+            $locked->update([
+                'file_revisi_mahasiswa' => $filePath ?? $locked->file_revisi_mahasiswa,
+                'link_revisi_mahasiswa' => $validated['link_revisi_mahasiswa'] ?? null,
+            ]);
+        });
+
+        return redirect()->back()->with('success', 'Berkas perbaikan revisi berhasil dikirim kepada Dosen Penguji.');
+    }
+
+    public function reviewRevisi(ReviewExamRevisionRequest $request, UjianTa $ujian): RedirectResponse
+    {
+        DB::transaction(function () use ($ujian, $request): void {
+            $locked = UjianTa::with('tugasAkhir')->whereKey($ujian->id)->lockForUpdate()->firstOrFail();
+            abort_unless($locked->status_revisi === 'menunggu_revisi', 409);
+            abort_unless($locked->file_revisi_mahasiswa || $locked->link_revisi_mahasiswa, 422, 'Mahasiswa belum mengirim berkas perbaikan revisi.');
+
+            $locked->update([
+                'status_revisi' => 'revisi_disetujui',
+                'catatan_revisi_penguji' => $request->validated('catatan_revisi_penguji')
+                    ?: $locked->catatan_revisi_penguji,
+            ]);
+            $locked->tugasAkhir?->update([
+                'status' => 'lulus_final',
+                'fase' => 'selesai',
+            ]);
+        });
+
+        return redirect()->back()->with('success', 'Revisi pasca-sidang disetujui dan Tugas Akhir ditetapkan lulus final.');
     }
 
     private function cekBentrokJadwal(

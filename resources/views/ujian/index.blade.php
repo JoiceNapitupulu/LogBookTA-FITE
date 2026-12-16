@@ -298,6 +298,28 @@
       </div>
     @endif
 
+    @if ($myUjian && $myUjian->status_revisi === 'menunggu_revisi')
+      <div class="card border-warning-subtle shadow-sm">
+        <div class="card-body p-3">
+          <h2 class="h6 fw-bold text-dark">Revisi Pasca-Sidang</h2>
+          <p class="small text-secondary">{{ $myUjian->catatan_revisi_penguji }}</p>
+          @if ($myUjian->file_revisi_mahasiswa || $myUjian->link_revisi_mahasiswa)
+            <div class="small mb-2">Berkas perbaikan telah dikirim dan menunggu pemeriksaan Dosen Penguji.</div>
+          @else
+            <form action="{{ route('ujian.revisi.store', $myUjian) }}" method="POST" enctype="multipart/form-data" class="d-flex flex-column gap-2">
+              @csrf
+              <label class="form-label small fw-semibold mb-0">Unggah berkas revisi PDF/DOCX/ZIP atau tautkan dokumen</label>
+              <input type="file" name="file_revisi_mahasiswa" accept=".pdf,.docx,.zip" class="form-control form-control-sm">
+              <input type="url" name="link_revisi_mahasiswa" placeholder="https://tautan-dokumen-revisi" class="form-control form-control-sm">
+              <button type="submit" class="btn btn-dark btn-sm align-self-start">Kirim Revisi ke Penguji</button>
+            </form>
+          @endif
+        </div>
+      </div>
+    @elseif ($myUjian && $myUjian->status_revisi === 'revisi_disetujui')
+      <div class="alert alert-success small mb-0">Revisi pasca-sidang telah disetujui. Tugas Akhir Anda berstatus lulus final.</div>
+    @endif
+
     <!-- Formulir Pendaftaran Ujian Baru / Kirim Ulang -->
     @if ($myTugasAkhir && $myTugasAkhir->status !== 'selesai')
       <div id="formulir-pendaftaran-ujian" class="card shadow-sm border-light-subtle">
@@ -741,6 +763,18 @@
                         Input Hasil
                       </button>
                     @endif
+                    @if (auth()->user()->isDosen()
+                      && $item->jenis_ujian === \App\Models\UjianTa::JENIS_UJIAN_SIDANG_AKHIR
+                      && $item->status_revisi === 'menunggu_revisi'
+                      && ($item->file_revisi_mahasiswa || $item->link_revisi_mahasiswa)
+                      && in_array((int) ($currentDosenProfileId ?? 0), [(int) $item->dosen_penguji_1_id, (int) $item->dosen_penguji_2_id], true))
+                      <form action="{{ route('ujian.revisi.verify', $item) }}" method="POST" class="d-inline">
+                        @csrf
+                        @method('PATCH')
+                        <input type="hidden" name="keputusan" value="revisi_disetujui">
+                        <button type="submit" class="btn btn-outline-success btn-sm py-0.5 px-2">Setujui Revisi</button>
+                      </form>
+                    @endif
                   </div>
                 </td>
               </tr>
@@ -950,11 +984,11 @@
                 <div class="d-flex flex-column gap-2">
                   <label class="btn btn-outline-success btn-sm text-start d-flex align-items-center gap-2 py-2 px-3 mb-0">
                     <input type="radio" name="status_ujian" value="lulus" :checked="selectedUjian?.status_ujian === 'lulus' || selectedUjian?.status_ujian === 'terjadwal'" class="form-check-input mt-0">
-                    <span><strong>Lulus</strong> — Mahasiswa dinyatakan lulus dan naik ke fase berikutnya</span>
+                    <span><strong>Lulus Tanpa Revisi</strong> — Mahasiswa dinyatakan lulus final pada sidang akhir</span>
                   </label>
                   <label class="btn btn-outline-warning btn-sm text-start d-flex align-items-center gap-2 py-2 px-3 mb-0">
                     <input type="radio" name="status_ujian" value="revisi" :checked="selectedUjian?.status_ujian === 'revisi'" class="form-check-input mt-0">
-                    <span><strong>Lulus dengan Revisi</strong> — Wajib memperbaiki naskah sebelum naik fase</span>
+                    <span><strong>Lulus dengan Revisi</strong> — Catatan wajib diisi dan perbaikan harus disetujui penguji</span>
                   </label>
                   <label class="btn btn-outline-danger btn-sm text-start d-flex align-items-center gap-2 py-2 px-3 mb-0">
                     <input type="radio" name="status_ujian" value="tidak_lulus" :checked="selectedUjian?.status_ujian === 'tidak_lulus'" class="form-check-input mt-0">
