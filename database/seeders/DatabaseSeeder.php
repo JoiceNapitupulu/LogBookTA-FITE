@@ -463,14 +463,14 @@ class DatabaseSeeder extends Seeder
                 'batch_ta_id' => $batch2526->id,
                 'proposal_ta_id' => $proposal2526_1->id,
                 'attempt' => 1,
-                'fase' => 'ta_1',
+                'fase' => 'selesai',
                 'dosen_pembimbing_1_id' => $dosen1Profile->id,
                 'dosen_pembimbing_2_id' => $dosen2Profile->id,
                 'judul' => 'Pengembangan Sistem Deteksi Anomali Akses Informasi Akademik Berbasis Deep Learning di IT Del',
                 'abstrak' => 'Penelitian ini mengembangkan arsitektur Convolutional Neural Network (CNN) 1D dan Bidirectional LSTM untuk mendeteksi anomali akses siber secara real-time pada sistem informasi internal Institut Teknologi Del.',
                 'prodi' => 'S1 Sistem Informasi',
                 'tahun_ajaran' => '2025/2026',
-                'status' => 'seminar_ta',
+                'status' => 'selesai',
             ]
         );
 
@@ -539,14 +539,14 @@ class DatabaseSeeder extends Seeder
                 'batch_ta_id' => $batch2526->id,
                 'proposal_ta_id' => $proposal2526_2->id,
                 'attempt' => 1,
-                'fase' => 'ta_1',
+                'fase' => 'selesai',
                 'dosen_pembimbing_1_id' => $dosen2Profile->id,
                 'dosen_pembimbing_2_id' => $dosen3Profile->id,
                 'judul' => 'Perancangan Tata Kelola dan Evaluasi Kematangan Keamanan Siber Berdasarkan Kerangka Kerja NIST CSF',
                 'abstrak' => 'Evaluasi tingkat maturitas sistem informasi akademik menggunakan framework NIST CSF untuk mengidentifikasi celah keamanan data pribadi mahasiswa.',
                 'prodi' => 'S1 Sistem Informasi',
                 'tahun_ajaran' => '2025/2026',
-                'status' => 'pengerjaan',
+                'status' => 'selesai',
             ]
         );
 
@@ -630,14 +630,14 @@ class DatabaseSeeder extends Seeder
                 'batch_ta_id' => $batch2526->id,
                 'proposal_ta_id' => $proposal2526_3->id,
                 'attempt' => 1,
-                'fase' => 'sempro',
+                'fase' => 'selesai',
                 'dosen_pembimbing_1_id' => $dosen6Profile->id,
                 'dosen_pembimbing_2_id' => $dosen5Profile->id,
                 'judul' => 'Rancang Bangun Dashboard Business Intelligence untuk Pemantauan SLA Layanan TI Kampus IT Del',
                 'abstrak' => 'Implementasi ETL pipeline dan dashboard Business Intelligence untuk analisis pencapaian service level agreement layanan teknologi informasi.',
                 'prodi' => 'S1 Sistem Informasi',
                 'tahun_ajaran' => '2025/2026',
-                'status' => 'pengerjaan',
+                'status' => 'selesai',
             ]
         );
 

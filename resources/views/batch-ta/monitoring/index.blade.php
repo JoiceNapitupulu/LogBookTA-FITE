@@ -218,8 +218,8 @@
 
                 <td class="px-3 py-2.5 text-nowrap">
                   <div class="d-flex flex-column gap-1">
-                    @forelse ($supervisors as $idx => $supervisor)
-                      <span class="{{ $idx === 0 ? 'text-dark fw-medium' : 'text-secondary' }}">{{ $supervisor }}</span>
+                    @forelse ($supervisors as $supervisor)
+                      <span class="text-dark fw-medium">{{ $supervisor }}</span>
                     @empty
                       <span class="text-secondary">-</span>
                     @endforelse

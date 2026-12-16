@@ -308,15 +308,19 @@
                   <span class="fw-medium text-dark">{{ $ta->pembimbing1->user->name ?? '-' }}</span>
                 </td>
                 <td class="px-3 py-2.5 text-nowrap">
-                  <span class="text-secondary">{{ $ta->pembimbing2->user->name ?? '-' }}</span>
+                  <span class="fw-medium text-dark">{{ $ta->pembimbing2->user->name ?? '-' }}</span>
                 </td>
                 <td class="px-3 py-2.5 text-nowrap">
                   <span class="badge bg-success-subtle text-success border border-success-subtle">{{ $ta->logbooks->count() }} Sesi</span>
                 </td>
                 <td class="px-3 py-2.5 text-nowrap">
-                  <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle text-uppercase">
-                    {{ str_replace('_', ' ', $ta->status) }}
-                  </span>
+                  @if ($ta->status === 'selesai')
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">Lulus</span>
+                  @else
+                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle text-uppercase">
+                      {{ str_replace('_', ' ', $ta->status) }}
+                    </span>
+                  @endif
                 </td>
               </tr>
             @endforeach
