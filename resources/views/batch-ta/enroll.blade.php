@@ -5,28 +5,32 @@
 
 @section('content')
 <div class="d-flex flex-column gap-4">
-  <!-- Header Ruang eCourse Mahasiswa -->
-  <div class="d-flex flex-column gap-2 pb-3 border-bottom">
-    <div class="d-flex flex-wrap align-items-center gap-2 small text-secondary">
-      <a href="{{ route('dashboard') }}" class="text-decoration-none text-secondary d-inline-flex align-items-center gap-1">
-        <i class="bi bi-arrow-left"></i>
-        <span>Dashboard</span>
-      </a>
-      <span>&middot;</span>
-      <span>TA {{ $batchTa->tahun_ajaran }}</span>
-      @if ($batchTa->isBuka())
-        <span class="badge bg-success-subtle text-success border border-success-subtle fw-medium" style="font-size: 11px;">Dibuka</span>
-      @else
-        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle fw-medium" style="font-size: 11px;">Ditutup</span>
-      @endif
-    </div>
+  @if ($isEnrolled)
+    @include('batch-ta.partials.student-course-header', ['batchTa' => $batchTa, 'activeStudentTab' => 'ringkasan'])
+  @else
+    <!-- Header Ruang eCourse Sebelum Enroll -->
+    <div class="d-flex flex-column gap-2 pb-3 border-bottom">
+      <div class="d-flex flex-wrap align-items-center gap-2 small text-secondary">
+        <a href="{{ route('dashboard') }}" class="text-decoration-none text-secondary d-inline-flex align-items-center gap-1">
+          <i class="bi bi-arrow-left"></i>
+          <span>Dashboard</span>
+        </a>
+        <span>&middot;</span>
+        <span>TA {{ $batchTa->tahun_ajaran }}</span>
+        @if ($batchTa->isBuka())
+          <span class="badge bg-success-subtle text-success border border-success-subtle fw-medium" style="font-size: 11px;">Dibuka</span>
+        @else
+          <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle fw-medium" style="font-size: 11px;">Ditutup</span>
+        @endif
+      </div>
 
-    <h1 class="h3 fw-bold text-dark mb-0">{{ $batchTa->nama }}</h1>
+      <h1 class="h3 fw-bold text-dark mb-0">{{ $batchTa->nama }}</h1>
 
-    <div class="text-secondary small">
-      Pengelola: <strong class="text-dark">{{ $batchTa->creator->name ?? 'Koordinator TA' }}</strong>
+      <div class="text-secondary small">
+        Pengelola: <strong class="text-dark">{{ $batchTa->creator->name ?? 'Koordinator TA' }}</strong>
+      </div>
     </div>
-  </div>
+  @endif
 
   <div class="card shadow-sm border-light-subtle bg-white">
     <div class="card-body p-3 p-md-4">

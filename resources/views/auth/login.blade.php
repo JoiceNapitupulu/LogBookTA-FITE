@@ -92,12 +92,12 @@
           </button>
 
           <div x-show="openDemo" x-cloak class="mt-2.5 grid grid-cols-2 gap-1.5 text-left text-[11px]">
-            <a href="{{ route('demo.login', 'mahasiswa_ta') }}" class="p-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 transition-colors">
-              <span class="font-bold text-black block">1. Mahasiswa TA</span>
-              <span class="text-gray-500 text-[10px] truncate block">Samuel Siahaan</span>
+            <a href="{{ route('demo.login', 'mahasiswa_baru') }}" class="p-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 transition-colors">
+              <span class="font-bold text-black block">1. Mhs Belum Enroll</span>
+              <span class="text-gray-500 text-[10px] truncate block">Bintang Sihombing</span>
             </a>
             <a href="{{ route('demo.login', 'mahasiswa_topik') }}" class="p-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 transition-colors">
-              <span class="font-bold text-black block">2. Mhs Cari Topik</span>
+              <span class="font-bold text-black block">2. Mhs Sudah Enroll</span>
               <span class="text-gray-500 text-[10px] truncate block">Nia Silalahi</span>
             </a>
             <a href="{{ route('demo.login', 'dosen') }}" class="p-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 transition-colors">

@@ -57,6 +57,9 @@
     }
 }">
 
+    <!-- HEADER RUANG eCOURSE MAHASISWA -->
+    @include('batch-ta.partials.student-course-header', ['activeStudentTab' => 'topik'])
+
     <!-- BANNER STATUS BATCH 2 -->
     @include('topik._batch2-banner')
 

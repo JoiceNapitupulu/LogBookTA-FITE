@@ -1120,5 +1120,24 @@ class DatabaseSeeder extends Seeder
         $proposal2627_2->anggota()->sync([
             $mhsTopikProfile->id => ['peran' => 'ketua'],
         ]);
+
+        // Mahasiswa TA Baru (Belum Enroll ke Ruang TA manapun — untuk demo alur enroll dari awal)
+        $mhsBaruUser = User::updateOrCreate(
+            ['email' => 'mhs.baru@students.del.ac.id'],
+            [
+                'name' => 'Bintang Sihombing',
+                'password' => Hash::make('password'),
+                'role' => 'mahasiswa',
+            ]
+        );
+        MahasiswaProfile::updateOrCreate(
+            ['user_id' => $mhsBaruUser->id],
+            [
+                'nim' => '12S23035',
+                'prodi' => 'S1 Sistem Informasi',
+                'angkatan' => 2023,
+                'is_ta' => true,
+            ]
+        );
     }
 }

@@ -287,15 +287,15 @@
             </div>
           </div>
 
-          <!-- Pelaksanaan TA (Bimbingan & Seminar) -->
-          @if (auth()->check())
+          <!-- Pelaksanaan TA (Khusus Dosen, Koordinator, BAAK, TA — untuk Mahasiswa berada di dalam kartu Ruang TA setelah enroll) -->
+          @if (auth()->check() && ! auth()->user()->isMahasiswa())
           <div class="mb-3">
             <div class="px-2 mb-1 text-secondary text-uppercase fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">
               Pelaksanaan TA
             </div>
             <div class="d-flex flex-column gap-1">
-              @if ((auth()->user()->isMahasiswaTa() && !auth()->user()->tugasAkhir()) || (auth()->user()->isDosen() && !auth()->user()->isKoordinator()))
-              <!-- Topik & Proposal Topik (Mahasiswa TA belum punya TA, dan Dosen non-Koordinator) -->
+              @if (auth()->user()->isDosen() && !auth()->user()->isKoordinator())
+              <!-- Topik & Proposal Topik (Dosen non-Koordinator) -->
               <a href="{{ route('topik.index') }}" 
                  class="nav-link-academic {{ request()->routeIs('topik.*') ? 'active' : '' }}"
                  title="Topik & Proposal Topik">
@@ -304,7 +304,7 @@
               </a>
               @endif
 
-              @if (auth()->user()->isMahasiswaTa() || auth()->user()->isDosen())
+              @if (auth()->user()->isDosen())
               <!-- Logbook Bimbingan -->
               <a href="{{ route('logbook.index') }}" 
                  class="nav-link-academic {{ request()->routeIs('logbook.*') ? 'active' : '' }}"

@@ -40,6 +40,10 @@
   }
 }">
 
+  @if (auth()->user()->isMahasiswa())
+    @include('batch-ta.partials.student-course-header', ['activeStudentTab' => 'ujian'])
+  @endif
+
   <!-- Header Halaman Akademik -->
   <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3 pb-3 border-bottom">
     <div>

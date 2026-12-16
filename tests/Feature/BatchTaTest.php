@@ -401,7 +401,7 @@ class BatchTaTest extends TestCase
         $ta2627 = BatchTa::where('enroll_key', 'TA2627-FITE')->firstOrFail();
 
         $this->assertSame(10, DosenProfile::where('prodi', 'S1 Sistem Informasi')->count());
-        $this->assertSame(12, MahasiswaProfile::where('prodi', 'S1 Sistem Informasi')->count());
+        $this->assertSame(13, MahasiswaProfile::where('prodi', 'S1 Sistem Informasi')->count());
 
         $this->assertSame(3, TugasAkhir::aktif()->forBatch($ta2526)->count());
         $this->assertSame(3, $ta2526->topikTa()->count());
