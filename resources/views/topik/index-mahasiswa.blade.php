@@ -265,6 +265,12 @@
                     @foreach ($topikList as $topik)
                         @php
                             $alreadyApplied = ($proposalsAttemptIni ?? $myProposals)->contains(fn ($p) => $p->topik_ta_id === $topik->id);
+                            $topikDosens = ($topik->dosens && $topik->dosens->isNotEmpty()
+                                ? $topik->dosens
+                                : ($topik->dosen ? collect([$topik->dosen]) : collect()))
+                                ->map(fn ($d) => $d->user?->name)
+                                ->filter()
+                                ->values();
                         @endphp
 
                         <div class="list-group-item px-3 px-md-4 py-3 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 {{ $alreadyApplied ? 'bg-primary-subtle bg-opacity-10' : 'bg-white' }}">
@@ -283,6 +289,15 @@
                                 <p class="text-secondary small mb-1.5 lh-sm" style="font-size: 0.8125rem;">
                                     {{ Str::limit($topik->deskripsi ?: 'Tidak ada deskripsi rinci untuk topik ini.', 180) }}
                                 </p>
+
+                                @if ($topikDosens->isNotEmpty())
+                                    <div class="d-flex flex-wrap align-items-center gap-1.5 mb-1.5" style="font-size: 0.78rem;">
+                                        <span class="text-secondary">Calon Dosen Pembimbing:</span>
+                                        @foreach ($topikDosens as $namaDosen)
+                                            <span class="badge bg-light text-dark border fw-medium">{{ $namaDosen }}</span>
+                                        @endforeach
+                                    </div>
+                                @endif
 
                                 <div class="d-flex flex-wrap align-items-center gap-2 text-secondary" style="font-size: 0.75rem;">
                                     <span>{{ $topik->batchTa->nama ?? $topik->prodi }}</span>
@@ -315,7 +330,8 @@
                                             batch_ta_id: {{ (int) $topik->batch_ta_id }},
                                             batch_nama: @js($topik->batchTa->nama ?? ''),
                                             judul_topik: @js($topik->judul_topik),
-                                            prodi: @js($topik->prodi)
+                                            prodi: @js($topik->prodi),
+                                            dosens: @js($topikDosens->all())
                                         })"
                                         class="btn btn-dark btn-sm text-nowrap d-inline-flex align-items-center gap-1.5"
                                         style="font-size: 0.8rem;">
@@ -508,8 +524,11 @@
 
                                     <p class="fw-bold text-dark mb-1" x-text="selectedTopik.judul_topik"></p>
 
-                                    <div class="d-flex align-items-center gap-2 mt-1">
+                                    <div class="d-flex flex-wrap align-items-center gap-1.5 mt-1">
                                         <span class="badge bg-white text-dark border" x-text="selectedTopik.batch_nama || selectedTopik.prodi"></span>
+                                        <template x-for="namaDosen in (selectedTopik.dosens || [])" :key="namaDosen">
+                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-normal" x-text="namaDosen"></span>
+                                        </template>
                                     </div>
                                 </div>
 

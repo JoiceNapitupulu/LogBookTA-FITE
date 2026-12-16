@@ -127,6 +127,7 @@ Route::middleware('auth')->group(function () {
         ->group(function () {
             Route::get('/', [BatchTaController::class, 'index'])->name('index');
             Route::get('/{batchTa}', [BatchTaController::class, 'show'])->name('show');
+            Route::get('/{batchTa}/seleksi-proposal', [TopikTaController::class, 'seleksiBatch'])->name('seleksi.index');
             Route::get('/{batchTa}/monitoring', [BatchMonitoringController::class, 'index'])->name('monitoring.index');
             Route::get('/{batchTa}/monitoring/{tugasAkhir}', [BatchMonitoringController::class, 'show'])->name('monitoring.show');
             Route::get('/{batchTa}/ujian', [BatchUjianController::class, 'index'])->name('ujian.index');

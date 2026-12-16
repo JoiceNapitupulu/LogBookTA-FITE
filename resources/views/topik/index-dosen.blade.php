@@ -115,17 +115,33 @@
               $proposalMembers = ($proposal->anggota && $proposal->anggota->isNotEmpty()
                   ? $proposal->anggota
                   : ($proposal->mahasiswa ? collect([$proposal->mahasiswa]) : collect()))->values();
+              $memberCount = max($proposalMembers->count(), 1);
+              $evalPayload = [
+                  'id' => $proposal->id,
+                  'judul_proposal' => $proposal->judul_proposal,
+                  'topik_judul' => $proposal->topik->judul_topik ?? '-',
+                  'jumlah_anggota' => $memberCount,
+                  'catatan' => $catatanTampil ?? '',
+              ];
             @endphp
             <tr>
               <td class="px-3 py-2.5 text-nowrap">
-                <div class="d-flex flex-column gap-1">
-                  @foreach ($proposalMembers as $member)
-                    <div>
-                      <span class="font-monospace text-secondary me-1">{{ $member->nim ?? '-' }}</span>
-                      <span class="text-dark fw-medium">{{ $member->user->name ?? '-' }}</span>
-                    </div>
-                  @endforeach
-                </div>
+                @if ($proposal->isDiterima())
+                  <div class="d-flex flex-column gap-1">
+                    @foreach ($proposalMembers as $member)
+                      <div>
+                        <span class="font-monospace text-secondary me-1">{{ $member->nim ?? '-' }}</span>
+                        <span class="text-dark fw-medium">{{ $member->user->name ?? '-' }}</span>
+                      </div>
+                    @endforeach
+                  </div>
+                @else
+                  <div class="d-flex align-items-center gap-1.5 text-secondary">
+                    <i class="bi bi-incognito"></i>
+                    <span class="fw-medium text-dark">Kelompok Pengaju (Anonim)</span>
+                  </div>
+                  <span class="text-secondary small">{{ $memberCount }} Mahasiswa</span>
+                @endif
               </td>
               <td class="px-3 py-2.5" style="min-width: 200px; max-width: 280px;">
                 <span class="fw-semibold text-dark d-block">{{ Str::limit($proposal->topik->judul_topik ?? '-', 65) }}</span>
@@ -177,7 +193,7 @@
               <td class="px-3 py-2.5 text-end text-nowrap">
                 @if ($proposal->isDiajukan() || $proposal->isTahap1Direview())
                   <button type="button"
-                          @click="openEval({{ json_encode($proposal) }})"
+                          @click='openEval(@json($evalPayload))'
                           class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1">
                     <i class="bi bi-clipboard-check"></i>
                     <span>Review</span>
@@ -221,28 +237,16 @@
 
             <div class="modal-body p-4 d-flex flex-column gap-3" style="font-size: 0.8125rem;">
 
-              <!-- Profil Kelompok & Proposal -->
+              <!-- Profil Kelompok Anonim & Proposal -->
               <div class="p-3 rounded bg-light border border-light-subtle">
-                <span class="text-secondary small fw-bold text-uppercase d-block mb-1" style="font-size: 0.65rem;">Kelompok Pengusul:</span>
-                <div class="d-flex flex-column gap-1 mb-2">
-                  <template x-if="selectedProposal.anggota && selectedProposal.anggota.length > 0">
-                    <template x-for="m in selectedProposal.anggota" :key="m.id">
-                      <div class="small">
-                        <span class="font-monospace text-secondary me-1" x-text="m.nim || '-'"></span>
-                        <span class="fw-semibold text-dark" x-text="m.user?.name || 'Mahasiswa'"></span>
-                      </div>
-                    </template>
-                  </template>
-                  <template x-if="!selectedProposal.anggota || selectedProposal.anggota.length === 0">
-                    <div class="small">
-                      <span class="font-monospace text-secondary me-1" x-text="selectedProposal.mahasiswa?.nim || '-'"></span>
-                      <span class="fw-semibold text-dark" x-text="selectedProposal.mahasiswa?.user?.name || 'Mahasiswa'"></span>
-                    </div>
-                  </template>
-                </div>
+                <span class="text-secondary small fw-bold text-uppercase d-block mb-1" style="font-size: 0.65rem;">Pengaju:</span>
+                <p class="fw-semibold text-dark mb-2" x-text="'Kelompok Pengaju (Anonim) · ' + (selectedProposal.jumlah_anggota || 1) + ' Mahasiswa'"></p>
+
+                <span class="text-secondary small fw-bold text-uppercase d-block mb-1" style="font-size: 0.65rem;">Topik Penelitian:</span>
+                <p class="text-secondary small mb-2" x-text="selectedProposal.topik_judul"></p>
 
                 <span class="text-secondary small fw-bold text-uppercase d-block mb-1" style="font-size: 0.65rem;">Judul Proposal:</span>
-                <p class="text-dark small fw-medium mb-0" x-text="selectedProposal.judul_proposal"></p>
+                <p class="text-dark small fw-semibold mb-0" x-text="selectedProposal.judul_proposal"></p>
               </div>
 
               <!-- Pilihan Keputusan -->
@@ -267,7 +271,7 @@
               <!-- Catatan Evaluasi Dosen -->
               <div>
                 <label class="form-label fw-semibold text-dark small mb-1">Catatan Evaluasi / Masukan Dosen (Opsional)</label>
-                <textarea name="catatan_dosen" rows="3" :value="selectedProposal.catatan_review ?? selectedProposal.catatan_dosen ?? ''" placeholder="Tuliskan catatan perbaikan rumusan masalah, metodologi, atau alasan penolakan..." class="form-control form-control-sm"></textarea>
+                <textarea name="catatan_dosen" rows="3" :value="selectedProposal.catatan || ''" placeholder="Tuliskan catatan perbaikan rumusan masalah, metodologi, atau alasan penolakan..." class="form-control form-control-sm"></textarea>
               </div>
 
             </div>

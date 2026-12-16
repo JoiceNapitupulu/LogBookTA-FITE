@@ -135,6 +135,32 @@
         <span>{{ $canManage ? 'Kelola Topik & Dospem' : 'Daftar Topik & Dospem' }}</span>
       </a>
 
+      @php
+        $headerDosenId = auth()->user()?->dosenProfile?->id;
+        $headerPendingSeleksi = 0;
+        if ($headerDosenId) {
+            $headerPendingSeleksi = \App\Models\ProposalTa::whereIn('status', ['diajukan', 'tahap1_direview'])
+                ->where(function ($q) use ($batchTa) {
+                    $q->where('batch_ta_id', $batchTa->id)
+                        ->orWhereHas('topik', fn ($tq) => $tq->where('batch_ta_id', $batchTa->id));
+                })
+                ->whereHas('topik', function ($tq) use ($headerDosenId) {
+                    $tq->where('dosen_id', $headerDosenId)
+                        ->orWhereHas('dosens', fn ($dq) => $dq->where('dosen_profiles.id', $headerDosenId));
+                })
+                ->count();
+        }
+      @endphp
+      <a href="{{ route('koordinator.batch-ta.seleksi.index', $batchTa) }}"
+         class="ecourse-nav-link {{ $activePage === 'seleksi' ? 'is-active' : '' }}">
+        <span>Seleksi Proposal</span>
+        @if ($headerPendingSeleksi > 0)
+          <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill" style="font-size: 11px;">
+            {{ $headerPendingSeleksi }}
+          </span>
+        @endif
+      </a>
+
       <a href="{{ route('koordinator.batch-ta.monitoring.index', $batchTa) }}"
          class="ecourse-nav-link {{ $activePage === 'monitoring' ? 'is-active' : '' }}">
         <span>Monitoring Kelompok TA</span>

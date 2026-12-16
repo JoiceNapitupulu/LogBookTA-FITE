@@ -390,13 +390,6 @@
                     <span class="text-truncate">Ruang &amp; Periode TA</span>
                   </a>
 
-                  <a href="{{ route('dosen.proposal.index') }}"
-                     class="nav-link-academic {{ request()->routeIs('dosen.proposal.*') || request()->routeIs('topik.*') ? 'active' : '' }}"
-                     title="Seleksi Proposal Topik">
-                    <i class="bi bi-inbox text-center" style="width: 18px;"></i>
-                    <span class="text-truncate">Seleksi Proposal Topik</span>
-                  </a>
-
                   <a href="{{ route('logbook.index') }}"
                      class="nav-link-academic {{ request()->routeIs('logbook.*') ? 'active' : '' }}"
                      title="Logbook Bimbingan">

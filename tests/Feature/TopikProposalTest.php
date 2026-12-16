@@ -124,7 +124,7 @@ class TopikProposalTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Topik Blind Test Khusus Mahasiswa');
-        $response->assertDontSee($dosen->user->name);
+        $response->assertSee($dosen->user->name);
     }
 
     /**
@@ -1180,12 +1180,17 @@ class TopikProposalTest extends TestCase
             'status' => ProposalTa::STATUS_DIAJUKAN,
         ]);
 
-        // 1. Koordinator dapat membuka menu Seleksi Proposal Topik dan hanya melihat proposal topiknya sendiri
+        // 1. Koordinator dapat membuka tab Seleksi Proposal di dalam Ruang TA:
+        //    - hanya melihat proposal topiknya sendiri pada batch tersebut
+        //    - identitas mahasiswa pengaju ANONIM sebelum diterima
         $this->actingAs($koor->user)
-            ->get(route('dosen.proposal.index'))
+            ->get(route('koordinator.batch-ta.seleksi.index', $batch))
             ->assertOk()
-            ->assertSee('Seleksi Proposal Topik')
+            ->assertSee('Seleksi Proposal')
             ->assertSee('Proposal Masuk Khusus Koordinator Dospem')
+            ->assertSee('Kelompok Pengaju (Anonim)')
+            ->assertDontSee('Mhs Pengaju Inbox Koor')
+            ->assertDontSee('12S23980')
             ->assertDontSee('Proposal Milik Dosen Lain Tidak Tampil di Koor');
 
         // 2. Koordinator dapat langsung Accept proposal pada topiknya sendiri
@@ -1198,7 +1203,17 @@ class TopikProposalTest extends TestCase
 
         $this->assertSame(ProposalTa::STATUS_DITERIMA, $proposalUntukKoor->fresh()->status);
 
-        // 3. Mahasiswa tidak boleh mengakses inbox seleksi dosen (403)
+        // 3. Setelah diterima, identitas mahasiswa bimbingan resmi ditampilkan
+        $this->actingAs($koor->user)
+            ->get(route('koordinator.batch-ta.seleksi.index', $batch))
+            ->assertOk()
+            ->assertSee('Mhs Pengaju Inbox Koor')
+            ->assertSee('12S23980');
+
+        // 4. Mahasiswa tidak boleh mengakses tab seleksi proposal dosen (403)
+        $this->actingAs($mhsUser)
+            ->get(route('koordinator.batch-ta.seleksi.index', $batch))
+            ->assertForbidden();
         $this->actingAs($mhsUser)
             ->get(route('dosen.proposal.index'))
             ->assertForbidden();
