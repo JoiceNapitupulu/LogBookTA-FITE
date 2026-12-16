@@ -167,7 +167,7 @@
       </div>
     @else
       <div class="table-responsive">
-        <table class="table table-bordered align-middle mb-0" style="font-size: 0.8125rem; border-color: #e2e8f0;">
+        <table class="table table-hover align-middle mb-0" style="font-size: 0.8125rem;">
           <thead class="table-light">
             <tr>
               <th class="py-2.5 px-3">Mahasiswa</th>
@@ -177,7 +177,7 @@
             </tr>
           </thead>
           <tbody>
-            @foreach ($tugasAkhirList as $groupIndex => $ta)
+            @foreach ($tugasAkhirList as $ta)
               @php
                 $members = ($ta->anggota && $ta->anggota->isNotEmpty()
                     ? $ta->anggota
@@ -186,7 +186,6 @@
                     $ta->pembimbing1?->user?->name,
                     $ta->pembimbing2?->user?->name,
                 ])->filter()->values();
-                $rowCount = max($members->count(), $supervisors->count(), 1);
                 $statusDisplay = match ($ta->status) {
                     'selesai' => ['label' => 'Lulus', 'class' => 'bg-success-subtle text-success border border-success-subtle'],
                     'sidang_akhir' => ['label' => 'Sidang Akhir', 'class' => 'bg-primary-subtle text-primary border border-primary-subtle'],
@@ -197,43 +196,42 @@
                     default => ['label' => ucwords(str_replace('_', ' ', $ta->status)), 'class' => 'bg-light text-secondary border'],
                 };
               @endphp
-              @for ($i = 0; $i < $rowCount; $i++)
-                @php
-                  $member = $members->get($i);
-                  $supervisor = $supervisors->get($i);
-                  $isFirstRow = $i === 0;
-                @endphp
-                <tr @if ($isFirstRow && $groupIndex > 0) style="border-top: 2px solid #cbd5e1;" @endif>
-                  <td class="px-3 py-2 text-nowrap">
-                    @if ($member)
-                      <span class="font-monospace text-secondary me-1">{{ $member->nim }}</span>
-                      <span class="text-dark">{{ $member->user->name ?? '-' }}</span>
-                    @endif
-                  </td>
+              <tr>
+                <td class="px-3 py-2.5 text-nowrap">
+                  <div class="d-flex flex-column gap-1">
+                    @foreach ($members as $member)
+                      <div>
+                        <span class="font-monospace text-secondary me-1">{{ $member->nim }}</span>
+                        <span class="text-dark fw-medium">{{ $member->user->name ?? '-' }}</span>
+                      </div>
+                    @endforeach
+                  </div>
+                </td>
 
-                  @if ($isFirstRow)
-                    <td rowspan="{{ $rowCount }}" class="px-3 py-2.5 align-middle" style="min-width: 260px; max-width: 380px;">
-                      <a href="{{ route('koordinator.batch-ta.monitoring.show', ['batchTa' => $batchTa->id, 'tugasAkhir' => $ta->id]) }}"
-                         class="fw-semibold text-decoration-none d-block"
-                         style="color: #0f4c81;">
-                        {{ $ta->judul }}
-                      </a>
-                    </td>
-                  @endif
+                <td class="px-3 py-2.5" style="min-width: 260px; max-width: 380px;">
+                  <a href="{{ route('koordinator.batch-ta.monitoring.show', ['batchTa' => $batchTa->id, 'tugasAkhir' => $ta->id]) }}"
+                     class="fw-semibold text-decoration-none d-block"
+                     style="color: #0f4c81;">
+                    {{ $ta->judul }}
+                  </a>
+                </td>
 
-                  <td class="px-3 py-2 text-nowrap text-dark">
-                    {{ $supervisor ?? '' }}
-                  </td>
+                <td class="px-3 py-2.5 text-nowrap">
+                  <div class="d-flex flex-column gap-1">
+                    @forelse ($supervisors as $idx => $supervisor)
+                      <span class="{{ $idx === 0 ? 'text-dark fw-medium' : 'text-secondary' }}">{{ $supervisor }}</span>
+                    @empty
+                      <span class="text-secondary">-</span>
+                    @endforelse
+                  </div>
+                </td>
 
-                  @if ($isFirstRow)
-                    <td rowspan="{{ $rowCount }}" class="px-3 py-2.5 align-middle text-nowrap">
-                      <span class="badge {{ $statusDisplay['class'] }} fw-medium">
-                        {{ $statusDisplay['label'] }}
-                      </span>
-                    </td>
-                  @endif
-                </tr>
-              @endfor
+                <td class="px-3 py-2.5 text-nowrap">
+                  <span class="badge {{ $statusDisplay['class'] }} fw-medium">
+                    {{ $statusDisplay['label'] }}
+                  </span>
+                </td>
+              </tr>
             @endforeach
           </tbody>
         </table>
