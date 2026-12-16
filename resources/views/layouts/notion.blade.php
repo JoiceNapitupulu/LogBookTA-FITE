@@ -27,19 +27,33 @@
     }
 
     body {
-      font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: #f8f9fa;
-      color: #212529;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.875rem;
+      line-height: 1.55;
+      background-color: #ffffff;
+      color: #111827;
+      -webkit-font-smoothing: auto;
+      -moz-osx-font-smoothing: auto;
+      text-rendering: optimizeLegibility;
     }
 
-    /* GitHub Light Mode inline collapsible sidebar (pushes main content, no overlay) */
+    .text-secondary {
+      color: #4b5563 !important;
+    }
+
+    h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
+      color: #111827;
+      letter-spacing: -0.015em;
+    }
+
+    /* GitHub Light Mode inline collapsible sidebar (Acme soft surface) */
     .gh-sidebar {
       width: 256px;
       height: 100vh;
       min-height: 100vh;
       max-height: 100vh;
-      background-color: #ffffff;
-      border-right: 1px solid #d0d7de;
+      background-color: #fbfbfc;
+      border-right: 1px solid #e5e7eb;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -158,21 +172,79 @@
       left: 0;
       width: 100vw;
       height: 100vh;
-      background-color: rgba(15, 23, 42, 0.65);
-      backdrop-filter: blur(2px);
+      background-color: rgba(15, 23, 42, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
       z-index: 1055;
     }
 
-    /* Normalize legacy utilities for clean academic spacing */
-    .p-5 { padding: 1.25rem !important; }
-    .pb-5 { padding-bottom: 1.25rem !important; }
-    .pt-5 { padding-top: 1.25rem !important; }
-    .py-5 { padding-top: 1.25rem !important; padding-bottom: 1.25rem !important; }
-    .px-5 { padding-left: 1.25rem !important; padding-right: 1.25rem !important; }
-    .mb-5 { margin-bottom: 1.25rem !important; }
+    /* Acme-style clean cards, tables, and generous section rhythm */
+    .card {
+      border: 1px solid #e5e7eb !important;
+      border-radius: 12px !important;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+      background-color: #ffffff;
+    }
+
+    .card-header {
+      padding: 1rem 1.25rem !important;
+      border-bottom: 1px solid #f1f5f9 !important;
+      background-color: #ffffff !important;
+      border-top-left-radius: 12px !important;
+      border-top-right-radius: 12px !important;
+    }
+
+    .card-body {
+      padding: 1.25rem !important;
+    }
+
+    .card-footer {
+      padding: 0.9rem 1.25rem !important;
+      border-top: 1px solid #f1f5f9 !important;
+      background-color: #ffffff !important;
+      border-bottom-left-radius: 12px !important;
+      border-bottom-right-radius: 12px !important;
+    }
+
+    .table {
+      font-size: 0.84rem !important;
+      color: #111827;
+    }
+
+    .table > thead > tr > th {
+      background-color: #f9fafb !important;
+      color: #4b5563 !important;
+      font-weight: 500 !important;
+      font-size: 0.78rem !important;
+      padding: 0.75rem 1.15rem !important;
+      border-bottom: 1px solid #e5e7eb !important;
+    }
+
+    .table > tbody > tr > td {
+      padding: 0.85rem 1.15rem !important;
+      border-bottom: 1px solid #f1f5f9 !important;
+      color: #111827;
+    }
+
+    .table-hover > tbody > tr:hover > * {
+      background-color: #f9fafb !important;
+    }
+
+    .main-workspace-canvas {
+      padding: 1.5rem 1.25rem 2.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .main-workspace-canvas {
+        padding: 1.75rem 2.5rem 3rem;
+      }
+    }
+
+    .main-workspace-canvas > .d-flex.flex-column.gap-4,
+    .main-workspace-canvas > .d-flex.flex-column.gap-3 {
+      gap: 1.75rem !important;
+    }
 
     /* Compatible Pills mapping to clean Bootstrap Badges */
     .notion-pill-green {
@@ -425,7 +497,7 @@
   </style>
   @stack('styles')
 </head>
-<body class="antialiased overflow-x-hidden" x-data="{
+<body class="overflow-x-hidden" x-data="{
     notifDropdownOpen: false,
     sidebarOpen: localStorage.getItem('ta_fite_sidebar_open') !== 'false',
     toggleSidebar(state) {
@@ -602,10 +674,10 @@
     <!-- ================================================================= -->
     <!-- MAIN CONTENT & TOP HEADER                                         -->
     <!-- ================================================================= -->
-    <div class="flex-grow-1 d-flex flex-column h-100 overflow-hidden" style="background-color: #f8f9fa; min-width: 0;">
+    <div class="flex-grow-1 d-flex flex-column h-100 overflow-hidden bg-white" style="min-width: 0;">
       
       <!-- Top Header 56px -->
-      <header class="bg-white border-bottom px-3 px-md-4 d-flex align-items-center justify-content-between flex-shrink-0" style="height: 56px; border-color: #e9ecef !important;">
+      <header class="bg-white border-bottom px-3 px-md-4 d-flex align-items-center justify-content-between flex-shrink-0" style="height: 56px; border-color: #f1f5f9 !important;">
         
         <!-- Left: Hamburger Toggle Button (shown when sidebar collapsed) + Breadcrumb -->
         <div class="d-flex align-items-center gap-2.5 min-w-0">
@@ -710,8 +782,8 @@
 
       </header>
 
-      <!-- Main Canvas View (Consistent 16px / 24px padding) -->
-      <main class="flex-grow-1 overflow-y-auto p-3 p-md-4 w-100 mx-auto" style="max-width: 1240px;">
+      <!-- Main Canvas View (Generous Acme-style breathing room) -->
+      <main class="flex-grow-1 overflow-y-auto main-workspace-canvas w-100 mx-auto" style="max-width: 1200px;">
         @yield('content')
       </main>
 
