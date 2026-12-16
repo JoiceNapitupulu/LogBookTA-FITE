@@ -273,9 +273,8 @@
 
                   <td class="px-3 py-2.5" style="min-width: 220px;">
                     <div class="d-flex flex-column align-items-start gap-1">
-                      @forelse ($assignedDosens as $idx => $dospem)
+                      @forelse ($assignedDosens as $dospem)
                         <span class="badge bg-light text-dark border fw-normal">
-                          <span class="fw-semibold text-primary">#{{ $dospem->pivot->urutan ?? ($idx + 1) }}</span>
                           {{ $dospem->user->name ?? '-' }}
                           @if ($dospem->kode_dosen)
                             <span class="text-secondary">({{ $dospem->kode_dosen }})</span>
