@@ -100,52 +100,6 @@
     </div>
   @endif
 
-  <!-- Callout 1: Mahasiswa Enrolled yang Belum Mengajukan Proposal Topik -->
-  @if ($belumEntryMhs->isNotEmpty())
-    <div class="alert alert-warning border border-warning-subtle d-flex align-items-start gap-2.5 mb-0" role="alert">
-      <i class="bi bi-exclamation-triangle-fill fs-5 shrink-0 mt-0.5"></i>
-      <div class="w-100">
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
-          <strong class="text-dark">Belum Mengajukan Proposal Topik ({{ $belumEntryMhs->count() }} Mahasiswa Enrolled)</strong>
-        </div>
-        <p class="small text-secondary mb-2">
-          Mahasiswa TA berikut sudah melakukan enrollment pada ruang <strong>{{ $batchTa->nama }}</strong>, tetapi belum mengajukan Proposal Topik atau belum tergabung ke kelompok mana pun:
-        </p>
-        <div class="d-flex flex-wrap gap-1.5">
-          @foreach ($belumEntryMhs as $mhs)
-            <span class="badge bg-white text-dark border border-warning-subtle fw-normal">
-              <span class="fw-semibold">{{ $mhs->user->name ?? '-' }}</span>
-              <span class="text-secondary">({{ $mhs->nim }})</span>
-            </span>
-          @endforeach
-        </div>
-      </div>
-    </div>
-  @endif
-
-  <!-- Callout 2: Mahasiswa Enrolled yang Menunggu Keputusan Calon Dosen Pembimbing -->
-  @if ($menungguReviewMhs->isNotEmpty())
-    <div class="alert alert-info border border-info-subtle d-flex align-items-start gap-2.5 mb-0" role="alert">
-      <i class="bi bi-hourglass-split fs-5 shrink-0 mt-0.5"></i>
-      <div class="w-100">
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
-          <strong class="text-dark">Menunggu Keputusan Calon Dosen Pembimbing ({{ $menungguReviewMhs->count() }} Mahasiswa Enrolled)</strong>
-        </div>
-        <p class="small text-secondary mb-2">
-          Mahasiswa berikut sudah mengajukan Proposal Topik di ruang <strong>{{ $batchTa->nama }}</strong> dan sedang menunggu keputusan Accept / Reject dari calon dosen pembimbing:
-        </p>
-        <div class="d-flex flex-wrap gap-1.5">
-          @foreach ($menungguReviewMhs as $mhs)
-            <span class="badge bg-white text-dark border border-info-subtle fw-normal">
-              <span class="fw-semibold">{{ $mhs->user->name ?? '-' }}</span>
-              <span class="text-secondary">({{ $mhs->nim }})</span>
-            </span>
-          @endforeach
-        </div>
-      </div>
-    </div>
-  @endif
-
   <!-- Tabel Rekapitulasi Kelompok Tugas Akhir Aktif (Scoped ke $batchTa) -->
   <div class="card shadow-sm border-light-subtle bg-white">
     <div class="card-header bg-white py-3">
