@@ -28,11 +28,21 @@
       ),
   ])
 
-  <!-- Kartu Enrollment Key (Penentu Akses Mahasiswa) -->
-  <div class="card shadow-sm border-light-subtle bg-white">
-    <div class="card-body p-3 p-md-4 d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
-      <div>
-        <div class="d-flex align-items-center gap-2 mb-1">
+  <!-- Bagian 0 (General): Enrollment Key Pendaftaran -->
+  <div class="ecourse-section-card">
+    <div class="px-3 px-md-4 py-3 d-flex align-items-center justify-content-between gap-2">
+      <div class="d-flex align-items-center gap-2.5 min-w-0">
+        <button
+          type="button"
+          class="ecourse-section-toggle"
+          data-bs-toggle="collapse"
+          data-bs-target="#section-general"
+          aria-expanded="true"
+          aria-controls="section-general"
+          aria-label="Toggle Enrollment Key">
+          <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="d-flex flex-wrap align-items-center gap-2 min-w-0">
           <h2 class="h6 fw-bold text-dark mb-0">Enrollment Key Pendaftaran</h2>
           @if ($batchTa->isBuka())
             <span class="badge bg-success-subtle text-success border border-success-subtle">Pendaftaran Aktif</span>
@@ -40,6 +50,20 @@
             <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Arsip / Ditutup</span>
           @endif
         </div>
+      </div>
+
+      <button
+        type="button"
+        id="js-toggle-all-sections"
+        class="btn btn-link btn-sm text-decoration-none p-0 flex-shrink-0"
+        style="color: #0f4c81; font-weight: 500;"
+        data-all-expanded="true">
+        Tutup semua
+      </button>
+    </div>
+
+    <div id="section-general" class="collapse show js-ecourse-section">
+      <div class="px-3 px-md-4 pb-3 pt-1 d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
         <p class="text-secondary small mb-0">
           @if ($batchTa->isBuka())
             Ruang ini sedang dibuka. Mahasiswa TA dapat bergabung ke periode {{ $batchTa->tahun_ajaran }} menggunakan kunci akses berikut.
@@ -47,82 +71,94 @@
             Enrollment key kosong sehingga mahasiswa baru tidak dapat mendaftar ke ruang ini (mode arsip / periode lalu).
           @endif
         </p>
-      </div>
 
-      @if ($batchTa->isBuka())
-        <div class="d-flex flex-wrap align-items-center gap-2 shrink-0">
-          <div class="px-3 py-1.5 rounded bg-light border">
-            <code id="detail-enroll-key" class="fw-bold text-dark fs-6">{{ $batchTa->enroll_key }}</code>
+        @if ($batchTa->isBuka())
+          <div class="d-flex flex-wrap align-items-center gap-2 flex-shrink-0">
+            <div class="px-3 py-1.5 rounded bg-light border">
+              <code id="detail-enroll-key" class="fw-bold text-dark fs-6">{{ $batchTa->enroll_key }}</code>
+            </div>
+
+            <button
+              type="button"
+              class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5 js-copy-key"
+              data-copy-key="{{ $batchTa->enroll_key }}">
+              <i class="bi bi-clipboard"></i>
+              <span class="js-copy-label">Salin Key</span>
+            </button>
+
+            @if ($canManage)
+              <form method="POST"
+                    action="{{ route('koordinator.batch-ta.regenerate-key', $batchTa) }}"
+                    class="m-0"
+                    onsubmit="return confirm('Buat enrollment key baru? Key lama tidak akan berlaku lagi.');">
+                @csrf
+                <button type="submit" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1.5">
+                  <i class="bi bi-arrow-repeat"></i>
+                  <span>Regenerate Key</span>
+                </button>
+              </form>
+
+              <form method="POST"
+                    action="{{ route('koordinator.batch-ta.update-status', $batchTa) }}"
+                    class="m-0"
+                    onsubmit="return confirm('Tutup pendaftaran ruang TA ini? Enrollment key akan dihapus.');">
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="action" value="close">
+                <button type="submit" class="btn btn-outline-danger btn-sm d-inline-flex align-items-center gap-1.5">
+                  <i class="bi bi-lock"></i>
+                  <span>Tutup Pendaftaran</span>
+                </button>
+              </form>
+            @endif
           </div>
-
-          <button
-            type="button"
-            class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5 js-copy-key"
-            data-copy-key="{{ $batchTa->enroll_key }}">
-            <i class="bi bi-clipboard"></i>
-            <span class="js-copy-label">Salin Key</span>
-          </button>
-
-          @if ($canManage)
-            <form method="POST"
-                  action="{{ route('koordinator.batch-ta.regenerate-key', $batchTa) }}"
-                  class="m-0"
-                  onsubmit="return confirm('Buat enrollment key baru? Key lama tidak akan berlaku lagi.');">
-              @csrf
-              <button type="submit" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1.5">
-                <i class="bi bi-arrow-repeat"></i>
-                <span>Regenerate Key</span>
-              </button>
-            </form>
-
-            <form method="POST"
-                  action="{{ route('koordinator.batch-ta.update-status', $batchTa) }}"
-                  class="m-0"
-                  onsubmit="return confirm('Tutup pendaftaran ruang TA ini? Enrollment key akan dihapus.');">
+        @elseif ($canManage)
+          <div class="flex-shrink-0">
+            <form method="POST" action="{{ route('koordinator.batch-ta.update-status', $batchTa) }}" class="m-0">
               @csrf
               @method('PATCH')
-              <input type="hidden" name="action" value="close">
-              <button type="submit" class="btn btn-outline-danger btn-sm d-inline-flex align-items-center gap-1.5">
-                <i class="bi bi-lock"></i>
-                <span>Tutup Pendaftaran</span>
+              <input type="hidden" name="action" value="open">
+              <button type="submit" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
+                <i class="bi bi-unlock"></i>
+                <span>Buka Pendaftaran (Buat Enrollment Key)</span>
               </button>
             </form>
-          @endif
-        </div>
-      @elseif ($canManage)
-        <div class="shrink-0">
-          <form method="POST" action="{{ route('koordinator.batch-ta.update-status', $batchTa) }}" class="m-0">
-            @csrf
-            @method('PATCH')
-            <input type="hidden" name="action" value="open">
-            <button type="submit" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
-              <i class="bi bi-unlock"></i>
-              <span>Buka Pendaftaran (Buat Enrollment Key)</span>
-            </button>
-          </form>
-        </div>
-      @endif
+          </div>
+        @endif
+      </div>
     </div>
   </div>
 
   <!-- Bagian 1: Daftar Topik & Calon Dosen Pembimbing -->
-  <div class="card shadow-sm border-light-subtle bg-white">
-    <div class="card-header bg-white py-3 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
-      <div>
-        <h2 class="h6 fw-bold text-dark mb-0">Daftar Topik &amp; Calon Dosen Pembimbing</h2>
-        <p class="text-secondary small mb-0">Koordinator bebas menetapkan satu atau beberapa dosen pembimbing sesuai topik penelitian.</p>
+  <div class="ecourse-section-card">
+    <div class="px-3 px-md-4 py-3 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
+      <div class="d-flex align-items-center gap-2.5 min-w-0">
+        <button
+          type="button"
+          class="ecourse-section-toggle"
+          data-bs-toggle="collapse"
+          data-bs-target="#section-topik"
+          aria-expanded="true"
+          aria-controls="section-topik"
+          aria-label="Toggle Daftar Topik">
+          <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="min-w-0">
+          <h2 class="h6 fw-bold text-dark mb-0">Daftar Topik &amp; Calon Dosen Pembimbing</h2>
+          <p class="text-secondary small mb-0">{{ $topikList->count() }} topik terdaftar pada periode {{ $batchTa->tahun_ajaran }}</p>
+        </div>
       </div>
-      <div class="d-flex align-items-center gap-2 shrink-0">
-        <span class="badge bg-light text-dark border">{{ $topikList->count() }} Topik</span>
-        <a href="{{ route('koordinator.batch-ta.topik.index', $batchTa) }}" class="btn {{ $canManage ? 'btn-dark' : 'btn-outline-secondary' }} btn-sm d-inline-flex align-items-center gap-1.5">
-          <i class="bi {{ $canManage ? 'bi-lightbulb' : 'bi-eye' }}"></i>
+      <div class="d-flex align-items-center gap-2 flex-shrink-0">
+        <a href="{{ route('koordinator.batch-ta.topik.index', $batchTa) }}" class="btn btn-link btn-sm text-decoration-none p-0 d-inline-flex align-items-center gap-1" style="color: #0f4c81; font-weight: 500;">
           <span>{{ $canManage ? 'Kelola Topik & Dospem' : 'Lihat Topik & Dospem' }}</span>
+          <i class="bi bi-arrow-right"></i>
         </a>
       </div>
     </div>
 
+    <div id="section-topik" class="collapse show js-ecourse-section border-top">
     @if ($topikList->isEmpty())
-      <div class="card-body p-4 text-center">
+      <div class="p-4 text-center">
         <div class="mx-auto mb-2 rounded-circle bg-light border d-inline-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
           <i class="bi bi-lightbulb text-secondary fs-5"></i>
         </div>
@@ -140,7 +176,7 @@
         <table class="table table-hover align-middle mb-0" style="font-size: 0.8125rem;">
           <thead class="table-light">
             <tr>
-              <th class="py-2.5 px-3">Judul Topik &amp; Bidang</th>
+              <th class="py-2.5 px-3">Judul Topik</th>
               <th class="py-2.5 px-3">Program Studi</th>
               <th class="py-2.5 px-3">Calon Dosen Pembimbing</th>
               <th class="py-2.5 px-3">Proposal Masuk / Diterima</th>
@@ -158,7 +194,6 @@
               <tr>
                 <td class="px-3 py-2.5" style="max-width: 360px;">
                   <p class="fw-semibold text-dark mb-0">{{ $topik->judul_topik }}</p>
-                  <span class="text-secondary small">{{ $topik->bidang ?: 'Umum' }}</span>
                 </td>
                 <td class="px-3 py-2.5 text-nowrap">{{ $topik->prodi }}</td>
                 <td class="px-3 py-2.5">
@@ -186,26 +221,39 @@
         </table>
       </div>
     @endif
+    </div>
   </div>
 
   <!-- Bagian 2: Daftar Kelompok & Mahasiswa Tugas Akhir -->
-  <div class="card shadow-sm border-light-subtle bg-white">
-    <div class="card-header bg-white py-3 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
-      <div>
-        <h2 class="h6 fw-bold text-dark mb-0">Kelompok &amp; Mahasiswa Tugas Akhir ({{ $batchTa->tahun_ajaran }})</h2>
-        <p class="text-secondary small mb-0">Rekap seluruh kelompok mahasiswa TA, pembimbing, dan capaian bimbingan pada periode ini.</p>
+  <div class="ecourse-section-card">
+    <div class="px-3 px-md-4 py-3 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
+      <div class="d-flex align-items-center gap-2.5 min-w-0">
+        <button
+          type="button"
+          class="ecourse-section-toggle"
+          data-bs-toggle="collapse"
+          data-bs-target="#section-kelompok"
+          aria-expanded="true"
+          aria-controls="section-kelompok"
+          aria-label="Toggle Kelompok Tugas Akhir">
+          <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="min-w-0">
+          <h2 class="h6 fw-bold text-dark mb-0">Kelompok &amp; Mahasiswa Tugas Akhir ({{ $batchTa->tahun_ajaran }})</h2>
+          <p class="text-secondary small mb-0">{{ $tugasAkhirList->count() }} kelompok aktif &middot; rekap pembimbing dan capaian bimbingan</p>
+        </div>
       </div>
-      <div class="d-flex align-items-center gap-2 shrink-0">
-        <span class="badge bg-light text-dark border">{{ $tugasAkhirList->count() }} Kelompok</span>
-        <a href="{{ route('koordinator.batch-ta.monitoring.index', $batchTa) }}" class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1.5">
-          <i class="bi bi-diagram-3"></i>
+      <div class="d-flex align-items-center gap-2 flex-shrink-0">
+        <a href="{{ route('koordinator.batch-ta.monitoring.index', $batchTa) }}" class="btn btn-link btn-sm text-decoration-none p-0 d-inline-flex align-items-center gap-1" style="color: #0f4c81; font-weight: 500;">
           <span>Monitoring Kelompok TA</span>
+          <i class="bi bi-arrow-right"></i>
         </a>
       </div>
     </div>
 
+    <div id="section-kelompok" class="collapse show js-ecourse-section border-top">
     @if ($tugasAkhirList->isEmpty())
-      <div class="card-body p-4 text-center">
+      <div class="p-4 text-center">
         <div class="mx-auto mb-2 rounded-circle bg-light border d-inline-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
           <i class="bi bi-people text-secondary fs-5"></i>
         </div>
@@ -273,31 +321,35 @@
         </table>
       </div>
     @endif
+    </div>
   </div>
 
   <!-- Bagian 3: Daftar Mahasiswa Enrolled & Status Pengajuan Proposal Topik -->
-  <div class="card shadow-sm border-light-subtle bg-white">
-    <div class="card-header bg-white py-3 d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-2">
-      <div>
-        <h2 class="h6 fw-bold text-dark mb-0">Daftar Mahasiswa Enrolled ({{ $batchTa->tahun_ajaran }})</h2>
-        <p class="text-secondary small mb-0">Daftar seluruh mahasiswa TA yang sudah masuk ke ruang ini beserta status pengajuan Proposal Topik.</p>
-      </div>
-      <div class="d-flex flex-wrap align-items-center gap-1.5 flex-shrink-0">
-        <span class="badge bg-light text-dark border">{{ $enrolledCount }} Total Enrolled</span>
-        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
-          {{ $enrolledSummary['belum_ajukan'] ?? 0 }} Belum Ajukan Proposal
-        </span>
-        <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">
-          {{ $enrolledSummary['menunggu_review'] ?? 0 }} Menunggu Review
-        </span>
-        <span class="badge bg-success-subtle text-success border border-success-subtle">
-          {{ $enrolledSummary['sudah_ta'] ?? 0 }} Sudah Kelompok TA
-        </span>
+  <div class="ecourse-section-card">
+    <div class="px-3 px-md-4 py-3 d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-2">
+      <div class="d-flex align-items-center gap-2.5 min-w-0">
+        <button
+          type="button"
+          class="ecourse-section-toggle"
+          data-bs-toggle="collapse"
+          data-bs-target="#section-enrolled"
+          aria-expanded="true"
+          aria-controls="section-enrolled"
+          aria-label="Toggle Mahasiswa Enrolled">
+          <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="min-w-0">
+          <h2 class="h6 fw-bold text-dark mb-0">Daftar Mahasiswa Enrolled ({{ $batchTa->tahun_ajaran }})</h2>
+          <p class="text-secondary small mb-0">
+            {{ $enrolledCount }} peserta &middot; {{ $enrolledSummary['belum_ajukan'] ?? 0 }} belum ajukan &middot; {{ $enrolledSummary['menunggu_review'] ?? 0 }} menunggu review &middot; {{ $enrolledSummary['sudah_ta'] ?? 0 }} sudah kelompok TA
+          </p>
+        </div>
       </div>
     </div>
 
+    <div id="section-enrolled" class="collapse show js-ecourse-section border-top">
     @if ($enrolledStudents->isEmpty())
-      <div class="card-body p-4 text-center">
+      <div class="p-4 text-center">
         <div class="mx-auto mb-2 rounded-circle bg-light border d-inline-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
           <i class="bi bi-person-check text-secondary fs-5"></i>
         </div>
@@ -354,6 +406,7 @@
         </table>
       </div>
     @endif
+    </div>
   </div>
 
 </div>
@@ -379,6 +432,23 @@
         });
       });
     });
+
+    const toggleAllBtn = document.getElementById('js-toggle-all-sections');
+    if (toggleAllBtn && window.bootstrap) {
+      toggleAllBtn.addEventListener('click', function () {
+        const allExpanded = toggleAllBtn.getAttribute('data-all-expanded') === 'true';
+        document.querySelectorAll('.js-ecourse-section').forEach(function (el) {
+          const instance = window.bootstrap.Collapse.getOrCreateInstance(el, { toggle: false });
+          if (allExpanded) {
+            instance.hide();
+          } else {
+            instance.show();
+          }
+        });
+        toggleAllBtn.setAttribute('data-all-expanded', allExpanded ? 'false' : 'true');
+        toggleAllBtn.textContent = allExpanded ? 'Buka semua' : 'Tutup semua';
+      });
+    }
   });
 </script>
 @endpush
