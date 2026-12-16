@@ -322,12 +322,15 @@
               </a>
               @endif
 
-              <!-- Seminar & Ujian TA -->
+              <!-- Seminar & Ujian TA / Persetujuan Seminar -->
+              @php
+                $ujianMenuLabel = auth()->user()->isDosen() ? 'Persetujuan Seminar' : 'Seminar & Ujian TA';
+              @endphp
               <a href="{{ route('ujian.index') }}" 
                  class="nav-link-academic {{ request()->routeIs('ujian.*') ? 'active' : '' }}"
-                 title="Seminar & Ujian TA">
+                 title="{{ $ujianMenuLabel }}">
                 <i class="bi bi-mortarboard text-center" style="width: 18px;"></i>
-                <span class="text-truncate">Seminar &amp; Ujian TA</span>
+                <span class="text-truncate">{{ $ujianMenuLabel }}</span>
               </a>
             </div>
           </div>
