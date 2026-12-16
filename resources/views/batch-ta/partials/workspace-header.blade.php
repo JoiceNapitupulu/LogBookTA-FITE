@@ -1,8 +1,6 @@
 @php
   $badge = $batchTa->statusBadge;
   $activePage = $activePage ?? 'ringkasan';
-  $heading = $heading ?? $batchTa->nama;
-  $subtitle = $subtitle ?? ($batchTa->deskripsi ?: 'Ruang pelaksanaan Tugas Akhir terstruktur FITE Institut Teknologi Del.');
   $canManage = $batchTa->isManagedBy(auth()->user());
 @endphp
 
@@ -92,10 +90,6 @@
           <i class="bi bi-arrow-left"></i>
           <span>Daftar TA</span>
         </a>
-        @if ($activePage !== 'ringkasan')
-          <span>&middot;</span>
-          <span class="fw-medium text-dark">{{ $batchTa->nama }}</span>
-        @endif
         <span>&middot;</span>
         <span>TA {{ $batchTa->tahun_ajaran }}</span>
         <span class="badge {{ $badge['class'] }} fw-medium" style="font-size: 11px;">
@@ -108,13 +102,13 @@
         @endif
       </div>
 
-      <h1 class="h3 fw-bold text-dark mb-1">{{ $heading }}</h1>
+      <h1 class="h3 fw-bold text-dark mb-1">{{ $batchTa->nama }}</h1>
 
-      @isset($metaLine)
-        <div class="text-secondary small">{!! $metaLine !!}</div>
-      @else
-        <p class="text-secondary small mb-0">{!! $subtitle !!}</p>
-      @endisset
+      <div class="text-secondary small">
+        Pengelola: <strong class="text-dark">{{ $batchTa->creator->name ?? 'Koordinator TA' }}</strong>
+        <span class="mx-1">&middot;</span>
+        Diperbarui: <span class="text-dark">{{ $batchTa->updated_at?->format('d M Y, H:i') ?? '-' }}</span>
+      </div>
     </div>
 
     <div class="d-flex flex-wrap align-items-center gap-2 flex-shrink-0 pt-md-1">
@@ -158,14 +152,4 @@
       </div>
     @endisset
   </div>
-
-  @if (! $canManage)
-    <div class="alert alert-light border border-secondary-subtle d-flex align-items-start gap-2.5 mt-2 mb-0 py-2.5 px-3" role="alert">
-      <i class="bi bi-lock-fill text-secondary fs-6 flex-shrink-0 mt-0.5"></i>
-      <div class="small text-secondary">
-        <strong class="text-dark">Mode Hanya Lihat (Read-Only):</strong>
-        Ruang TA ini dikelola oleh <strong class="text-dark">{{ $batchTa->creator->name ?? 'Koordinator TA periode lain' }}</strong>. Anda dapat meninjau seluruh data periode ini, tetapi tidak dapat mengubah pengaturan, enrollment key, topik, atau status kelompok.
-      </div>
-    </div>
-  @endif
 </div>

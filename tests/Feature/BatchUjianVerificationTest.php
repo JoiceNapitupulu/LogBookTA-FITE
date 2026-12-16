@@ -175,7 +175,7 @@ class BatchUjianVerificationTest extends TestCase
         $this->actingAs($activeKoor)
             ->get(route('koordinator.batch-ta.ujian.index', $ta2526))
             ->assertOk()
-            ->assertSee('Mode Hanya Lihat (Read-Only)')
+            ->assertSee('Hanya Lihat')
             ->assertSee('Daftar Ujian TA')
             ->assertDontSee('Simpan Verifikasi Berkas')
             ->assertDontSee('Aksi Koordinator');

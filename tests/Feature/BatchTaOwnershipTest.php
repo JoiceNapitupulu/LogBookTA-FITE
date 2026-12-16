@@ -85,7 +85,7 @@ class BatchTaOwnershipTest extends TestCase
         $this->actingAs($johannes)
             ->get(route('koordinator.batch-ta.show', $ta2526))
             ->assertOk()
-            ->assertSee('Mode Hanya Lihat (Read-Only)')
+            ->assertSee('Hanya Lihat')
             ->assertSee($samuel->name)
             ->assertSee('Lihat Topik &amp; Dospem', false)
             ->assertDontSee('Buka Pendaftaran (Buat Enrollment Key)')
@@ -95,7 +95,7 @@ class BatchTaOwnershipTest extends TestCase
         $this->actingAs($johannes)
             ->get(route('koordinator.batch-ta.topik.index', $ta2526))
             ->assertOk()
-            ->assertSee('Mode Hanya Lihat (Read-Only)')
+            ->assertSee('Hanya Lihat')
             ->assertDontSee('Tambah Topik &amp; Dospem', false)
             ->assertDontSee('Aksi Koordinator');
 
@@ -103,7 +103,7 @@ class BatchTaOwnershipTest extends TestCase
         $this->actingAs($johannes)
             ->get(route('koordinator.batch-ta.monitoring.index', $ta2526))
             ->assertOk()
-            ->assertSee('Mode Hanya Lihat (Read-Only)')
+            ->assertSee('Hanya Lihat')
             ->assertDontSee(route('koordinator.batch2.index', ['batch_ta_id' => $ta2526->id]), false);
 
         $this->actingAs($johannes)
@@ -332,7 +332,7 @@ class BatchTaOwnershipTest extends TestCase
         $this->actingAs($marlina)
             ->get(route('koordinator.batch-ta.show', $batch2627))
             ->assertOk()
-            ->assertSee('Mode Hanya Lihat (Read-Only)');
+            ->assertSee('Hanya Lihat');
 
         $this->actingAs($marlina)
             ->get(route('koordinator.batch-ta.edit', $batch2627))
@@ -368,7 +368,7 @@ class BatchTaOwnershipTest extends TestCase
         $this->actingAs($koorAktif)
             ->get(route('koordinator.batch-ta.show', $orphanBatch))
             ->assertOk()
-            ->assertSee('Mode Hanya Lihat (Read-Only)');
+            ->assertSee('Hanya Lihat');
 
         $this->actingAs($koorAktif)
             ->get(route('koordinator.batch-ta.edit', $orphanBatch))
