@@ -269,34 +269,45 @@
         <table class="table table-hover align-middle mb-0" style="font-size: 0.8125rem;">
           <thead class="table-light">
             <tr>
-              <th class="py-2.5 px-3">Anggota Kelompok</th>
+              <th class="py-2.5 px-3">Mahasiswa</th>
               <th class="py-2.5 px-3">Judul Tugas Akhir</th>
-              <th class="py-2.5 px-3">Pembimbing 1</th>
-              <th class="py-2.5 px-3">Pembimbing 2</th>
-              <th class="py-2.5 px-3">Logbook</th>
-              <th class="py-2.5 px-3">Tahap</th>
+              <th class="py-2.5 px-3">Dosen Pembimbing</th>
+              <th class="py-2.5 px-3">Status</th>
+              <th class="py-2.5 px-3 text-end">Aksi</th>
             </tr>
           </thead>
           <tbody>
             @foreach ($tugasAkhirList as $ta)
               @php
-                $members = $ta->anggota && $ta->anggota->isNotEmpty()
+                $members = ($ta->anggota && $ta->anggota->isNotEmpty()
                   ? $ta->anggota
-                  : ($ta->mahasiswa ? collect([$ta->mahasiswa]) : collect());
+                  : ($ta->mahasiswa ? collect([$ta->mahasiswa]) : collect()))->values();
+                $supervisors = collect([
+                  $ta->pembimbing1?->user?->name,
+                  $ta->pembimbing2?->user?->name,
+                ])->filter()->values();
+                $statusDisplay = match ($ta->status) {
+                  'selesai' => ['label' => 'Selesai', 'class' => 'bg-success-subtle text-success border border-success-subtle'],
+                  'sidang_akhir' => ['label' => 'Sidang Akhir', 'class' => 'bg-primary-subtle text-primary border border-primary-subtle'],
+                  'seminar_ta' => ['label' => 'Seminar TA', 'class' => 'bg-info-subtle text-info-emphasis border border-info-subtle'],
+                  'sempro' => ['label' => 'Sempro', 'class' => 'bg-info-subtle text-info-emphasis border border-info-subtle'],
+                  'revisi' => ['label' => 'Revisi', 'class' => 'bg-warning-subtle text-warning-emphasis border border-warning-subtle'],
+                  'pengerjaan' => ['label' => 'Pengerjaan', 'class' => 'bg-light text-dark border'],
+                  default => ['label' => ucwords(str_replace('_', ' ', $ta->status)), 'class' => 'bg-light text-secondary border'],
+                };
               @endphp
               <tr>
-                <td class="px-3 py-2.5">
-                  <div class="d-flex flex-wrap gap-1 mb-1">
+                <td class="px-3 py-2.5 text-nowrap">
+                  <div class="d-flex flex-column gap-1">
                     @foreach ($members as $member)
-                      <span class="badge bg-light text-dark border">
-                        <span class="fw-semibold">{{ $member->user->name ?? '-' }}</span>
-                        <span class="text-secondary">({{ $member->nim }})</span>
-                      </span>
+                      <div>
+                        <span class="font-monospace text-secondary me-1">{{ $member->nim }}</span>
+                        <span class="text-dark fw-medium">{{ $member->user->name ?? '-' }}</span>
+                      </div>
                     @endforeach
                   </div>
-                  <span class="text-secondary small">{{ $ta->prodi }}</span>
                 </td>
-                <td class="px-3 py-2.5" style="max-width: 300px;">
+                <td class="px-3 py-2.5" style="min-width: 260px; max-width: 380px;">
                   <a href="{{ route('koordinator.batch-ta.monitoring.show', ['batchTa' => $batchTa->id, 'tugasAkhir' => $ta->id]) }}"
                      class="fw-semibold text-decoration-none d-block"
                      style="color: #0f4c81;">
@@ -304,22 +315,27 @@
                   </a>
                 </td>
                 <td class="px-3 py-2.5 text-nowrap">
-                  <span class="fw-medium text-dark">{{ $ta->pembimbing1->user->name ?? '-' }}</span>
+                  <div class="d-flex flex-column gap-1">
+                    @forelse ($supervisors as $supervisor)
+                      <span class="text-dark fw-medium">{{ $supervisor }}</span>
+                    @empty
+                      <span class="text-secondary">-</span>
+                    @endforelse
+                  </div>
                 </td>
                 <td class="px-3 py-2.5 text-nowrap">
-                  <span class="fw-medium text-dark">{{ $ta->pembimbing2->user->name ?? '-' }}</span>
+                  <span class="badge {{ $statusDisplay['class'] }} fw-medium">
+                    {{ $statusDisplay['label'] }}
+                  </span>
                 </td>
-                <td class="px-3 py-2.5 text-nowrap">
-                  <span class="badge bg-success-subtle text-success border border-success-subtle">{{ $ta->logbooks->count() }} Sesi</span>
-                </td>
-                <td class="px-3 py-2.5 text-nowrap">
-                  @if ($ta->status === 'selesai')
-                    <span class="badge bg-success-subtle text-success border border-success-subtle">Selesai</span>
-                  @else
-                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle text-uppercase">
-                      {{ str_replace('_', ' ', $ta->status) }}
-                    </span>
-                  @endif
+                <td class="px-3 py-2.5 text-end text-nowrap">
+                  <a href="{{ route('koordinator.batch-ta.monitoring.show', ['batchTa' => $batchTa->id, 'tugasAkhir' => $ta->id]) }}"
+                     class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center justify-content-center"
+                     style="width: 32px; height: 32px; padding: 0;"
+                     title="View Detail"
+                     aria-label="View Detail">
+                    <i class="bi bi-eye"></i>
+                  </a>
                 </td>
               </tr>
             @endforeach

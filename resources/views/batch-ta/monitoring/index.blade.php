@@ -174,6 +174,7 @@
               <th class="py-2.5 px-3">Judul Tugas Akhir</th>
               <th class="py-2.5 px-3">Dosen Pembimbing</th>
               <th class="py-2.5 px-3">Status</th>
+              <th class="py-2.5 px-3 text-end">Aksi</th>
             </tr>
           </thead>
           <tbody>
@@ -230,6 +231,15 @@
                   <span class="badge {{ $statusDisplay['class'] }} fw-medium">
                     {{ $statusDisplay['label'] }}
                   </span>
+                </td>
+                <td class="px-3 py-2.5 text-end text-nowrap">
+                  <a href="{{ route('koordinator.batch-ta.monitoring.show', ['batchTa' => $batchTa->id, 'tugasAkhir' => $ta->id]) }}"
+                     class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center justify-content-center"
+                     style="width: 32px; height: 32px; padding: 0;"
+                     title="View Detail"
+                     aria-label="View Detail">
+                    <i class="bi bi-eye"></i>
+                  </a>
                 </td>
               </tr>
             @endforeach
