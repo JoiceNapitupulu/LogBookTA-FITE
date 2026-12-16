@@ -63,7 +63,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/topik', [TopikTaController::class, 'index'])->name('topik.index');
         Route::post('/topik/{topik}/proposal', [ProposalTaController::class, 'store'])->name('proposal.store');
 
-        // Aksi Pengelolaan Topik & Keputusan Proposal oleh Dosen
+        // Aksi Pengelolaan Topik & Keputusan Proposal oleh Dosen (termasuk Koordinator sebagai Dospem)
+        Route::get('/dosen/proposal-masuk', [TopikTaController::class, 'inboxDosen'])->name('dosen.proposal.index');
         Route::post('/topik', [TopikTaController::class, 'store'])->name('topik.store');
         Route::put('/topik/{topik}', [TopikTaController::class, 'update'])->name('topik.update');
         Route::delete('/topik/{topik}', [TopikTaController::class, 'destroy'])->name('topik.destroy');

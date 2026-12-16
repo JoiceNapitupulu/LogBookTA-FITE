@@ -1117,4 +1117,90 @@ class TopikProposalTest extends TestCase
             ->assertRedirect(route('topik.index'))
             ->assertSessionHas('success');
     }
+
+    public function test_koordinator_sebagai_dospem_dapat_mengakses_inbox_seleksi_proposal_dan_accept_atau_reject(): void
+    {
+        $koor = DosenProfile::where('is_koordinator_ta', true)->with('user')->firstOrFail();
+        $dosenLain = DosenProfile::where('is_koordinator_ta', false)->with('user')->firstOrFail();
+
+        $batch = BatchTa::create([
+            'nama' => 'Ruang Inbox Koor '.uniqid(),
+            'tahun_ajaran' => '2026/2027',
+            'enroll_key' => 'INBX-'.uniqid(),
+            'status' => 'buka',
+            'created_by' => $koor->user_id,
+        ]);
+
+        $topikKoor = TopikTa::create([
+            'batch_ta_id' => $batch->id,
+            'dosen_id' => $koor->id,
+            'judul_topik' => 'Topik Bimbingan Koordinator',
+            'prodi' => 'S1 Sistem Informasi',
+            'kuota' => 99,
+            'status' => 'dipublikasikan',
+        ]);
+        $topikKoor->dosens()->sync([$koor->id => ['urutan' => 1]]);
+
+        $topikOrangLain = TopikTa::create([
+            'batch_ta_id' => $batch->id,
+            'dosen_id' => $dosenLain->id,
+            'judul_topik' => 'Topik Milik Dosen Lain',
+            'prodi' => 'S1 Sistem Informasi',
+            'kuota' => 99,
+            'status' => 'dipublikasikan',
+        ]);
+        $topikOrangLain->dosens()->sync([$dosenLain->id => ['urutan' => 1]]);
+
+        $mhsUser = User::factory()->create(['name' => 'Mhs Pengaju Inbox Koor', 'role' => 'mahasiswa']);
+        $mhs = MahasiswaProfile::create([
+            'user_id' => $mhsUser->id,
+            'nim' => '12S23980',
+            'prodi' => 'S1 Sistem Informasi',
+            'angkatan' => 2023,
+            'is_ta' => true,
+        ]);
+        BatchEnrollment::create(['batch_ta_id' => $batch->id, 'mahasiswa_id' => $mhs->id]);
+
+        $proposalUntukKoor = ProposalTa::create([
+            'batch_ta_id' => $batch->id,
+            'topik_ta_id' => $topikKoor->id,
+            'mahasiswa_id' => $mhs->id,
+            'attempt' => 1,
+            'judul_proposal' => 'Proposal Masuk Khusus Koordinator Dospem',
+            'status' => ProposalTa::STATUS_DIAJUKAN,
+        ]);
+        $proposalUntukKoor->anggota()->sync([$mhs->id => ['peran' => 'ketua']]);
+
+        $proposalUntukLain = ProposalTa::create([
+            'batch_ta_id' => $batch->id,
+            'topik_ta_id' => $topikOrangLain->id,
+            'mahasiswa_id' => $mhs->id,
+            'attempt' => 1,
+            'judul_proposal' => 'Proposal Milik Dosen Lain Tidak Tampil di Koor',
+            'status' => ProposalTa::STATUS_DIAJUKAN,
+        ]);
+
+        // 1. Koordinator dapat membuka menu Seleksi Proposal Topik dan hanya melihat proposal topiknya sendiri
+        $this->actingAs($koor->user)
+            ->get(route('dosen.proposal.index'))
+            ->assertOk()
+            ->assertSee('Seleksi Proposal Topik')
+            ->assertSee('Proposal Masuk Khusus Koordinator Dospem')
+            ->assertDontSee('Proposal Milik Dosen Lain Tidak Tampil di Koor');
+
+        // 2. Koordinator dapat langsung Accept proposal pada topiknya sendiri
+        $this->actingAs($koor->user)
+            ->patch(route('proposal.keputusan', $proposalUntukKoor), [
+                'keputusan' => 'diterima',
+                'catatan_dosen' => 'Diterima oleh Koordinator sebagai Pembimbing 1.',
+            ])
+            ->assertRedirect();
+
+        $this->assertSame(ProposalTa::STATUS_DITERIMA, $proposalUntukKoor->fresh()->status);
+
+        // 3. Mahasiswa tidak boleh mengakses inbox seleksi dosen (403)
+        $this->actingAs($mhsUser)
+            ->get(route('dosen.proposal.index'))
+            ->assertForbidden();
+    }
 }

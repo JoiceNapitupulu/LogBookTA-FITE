@@ -382,16 +382,14 @@
               </a>
 
               @if (auth()->check() && ! auth()->user()->isMahasiswa())
-                @if (auth()->user()->isDosen() && !auth()->user()->isKoordinator())
-                  <a href="{{ route('topik.index') }}"
-                     class="nav-link-academic {{ request()->routeIs('topik.*') ? 'active' : '' }}"
-                     title="Topik & Proposal Topik">
-                    <i class="bi bi-lightbulb text-center" style="width: 18px;"></i>
-                    <span class="text-truncate">Topik &amp; Proposal Topik</span>
-                  </a>
-                @endif
-
                 @if (auth()->user()->isDosen())
+                  <a href="{{ route('dosen.proposal.index') }}"
+                     class="nav-link-academic {{ request()->routeIs('dosen.proposal.*') || request()->routeIs('topik.*') ? 'active' : '' }}"
+                     title="Seleksi Proposal Topik">
+                    <i class="bi bi-inbox text-center" style="width: 18px;"></i>
+                    <span class="text-truncate">Seleksi Proposal Topik</span>
+                  </a>
+
                   <a href="{{ route('logbook.index') }}"
                      class="nav-link-academic {{ request()->routeIs('logbook.*') ? 'active' : '' }}"
                      title="Logbook Bimbingan">
