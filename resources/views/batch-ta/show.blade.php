@@ -34,9 +34,8 @@
       <div class="d-flex align-items-center gap-2.5 min-w-0">
         <button
           type="button"
-          class="ecourse-section-toggle"
-          data-bs-toggle="collapse"
-          data-bs-target="#section-general"
+          class="ecourse-section-toggle js-section-toggle"
+          data-target="section-general"
           aria-expanded="true"
           aria-controls="section-general"
           aria-label="Toggle Enrollment Key">
@@ -62,7 +61,7 @@
       </button>
     </div>
 
-    <div id="section-general" class="collapse show js-ecourse-section">
+    <div id="section-general" class="ecourse-section-body js-ecourse-section">
       <div class="px-3 px-md-4 pb-3 pt-1 d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
         <p class="text-secondary small mb-0">
           @if ($batchTa->isBuka())
@@ -135,9 +134,8 @@
       <div class="d-flex align-items-center gap-2.5 min-w-0">
         <button
           type="button"
-          class="ecourse-section-toggle"
-          data-bs-toggle="collapse"
-          data-bs-target="#section-topik"
+          class="ecourse-section-toggle js-section-toggle"
+          data-target="section-topik"
           aria-expanded="true"
           aria-controls="section-topik"
           aria-label="Toggle Daftar Topik">
@@ -156,7 +154,7 @@
       </div>
     </div>
 
-    <div id="section-topik" class="collapse show js-ecourse-section border-top">
+    <div id="section-topik" class="ecourse-section-body js-ecourse-section border-top">
     @if ($topikList->isEmpty())
       <div class="p-4 text-center">
         <div class="mx-auto mb-2 rounded-circle bg-light border d-inline-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
@@ -230,9 +228,8 @@
       <div class="d-flex align-items-center gap-2.5 min-w-0">
         <button
           type="button"
-          class="ecourse-section-toggle"
-          data-bs-toggle="collapse"
-          data-bs-target="#section-kelompok"
+          class="ecourse-section-toggle js-section-toggle"
+          data-target="section-kelompok"
           aria-expanded="true"
           aria-controls="section-kelompok"
           aria-label="Toggle Kelompok Tugas Akhir">
@@ -251,7 +248,7 @@
       </div>
     </div>
 
-    <div id="section-kelompok" class="collapse show js-ecourse-section border-top">
+    <div id="section-kelompok" class="ecourse-section-body js-ecourse-section border-top">
     @if ($tugasAkhirList->isEmpty())
       <div class="p-4 text-center">
         <div class="mx-auto mb-2 rounded-circle bg-light border d-inline-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
@@ -330,9 +327,8 @@
       <div class="d-flex align-items-center gap-2.5 min-w-0">
         <button
           type="button"
-          class="ecourse-section-toggle"
-          data-bs-toggle="collapse"
-          data-bs-target="#section-enrolled"
+          class="ecourse-section-toggle js-section-toggle"
+          data-target="section-enrolled"
           aria-expanded="true"
           aria-controls="section-enrolled"
           aria-label="Toggle Mahasiswa Enrolled">
@@ -347,7 +343,7 @@
       </div>
     </div>
 
-    <div id="section-enrolled" class="collapse show js-ecourse-section border-top">
+    <div id="section-enrolled" class="ecourse-section-body js-ecourse-section border-top">
     @if ($enrolledStudents->isEmpty())
       <div class="p-4 text-center">
         <div class="mx-auto mb-2 rounded-circle bg-light border d-inline-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
@@ -433,20 +429,43 @@
       });
     });
 
+    const sections = Array.from(document.querySelectorAll('.js-ecourse-section'));
+    const toggleButtons = Array.from(document.querySelectorAll('.js-section-toggle'));
     const toggleAllBtn = document.getElementById('js-toggle-all-sections');
-    if (toggleAllBtn && window.bootstrap) {
+
+    function syncToggleAllLabel() {
+      if (!toggleAllBtn) return;
+      const anyExpanded = sections.some(function (sec) {
+        return !sec.classList.contains('is-collapsed');
+      });
+      toggleAllBtn.setAttribute('data-all-expanded', anyExpanded ? 'true' : 'false');
+      toggleAllBtn.textContent = anyExpanded ? 'Tutup semua' : 'Buka semua';
+    }
+
+    toggleButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const targetId = btn.getAttribute('data-target');
+        const target = targetId ? document.getElementById(targetId) : null;
+        if (!target) return;
+
+        const isCollapsed = target.classList.toggle('is-collapsed');
+        btn.classList.toggle('is-collapsed', isCollapsed);
+        btn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+        syncToggleAllLabel();
+      });
+    });
+
+    if (toggleAllBtn) {
       toggleAllBtn.addEventListener('click', function () {
-        const allExpanded = toggleAllBtn.getAttribute('data-all-expanded') === 'true';
-        document.querySelectorAll('.js-ecourse-section').forEach(function (el) {
-          const instance = window.bootstrap.Collapse.getOrCreateInstance(el, { toggle: false });
-          if (allExpanded) {
-            instance.hide();
-          } else {
-            instance.show();
-          }
+        const shouldCollapse = toggleAllBtn.getAttribute('data-all-expanded') === 'true';
+        sections.forEach(function (sec) {
+          sec.classList.toggle('is-collapsed', shouldCollapse);
         });
-        toggleAllBtn.setAttribute('data-all-expanded', allExpanded ? 'false' : 'true');
-        toggleAllBtn.textContent = allExpanded ? 'Buka semua' : 'Tutup semua';
+        toggleButtons.forEach(function (btn) {
+          btn.classList.toggle('is-collapsed', shouldCollapse);
+          btn.setAttribute('aria-expanded', shouldCollapse ? 'false' : 'true');
+        });
+        syncToggleAllLabel();
       });
     }
   });

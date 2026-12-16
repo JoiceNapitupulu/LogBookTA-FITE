@@ -24,7 +24,6 @@
     color: #0f4c81;
     text-decoration: none;
     border-bottom: 3px solid transparent;
-    margin-bottom: -1px;
     white-space: nowrap;
     transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
     border-top-left-radius: 6px;
@@ -50,6 +49,10 @@
     overflow: hidden;
   }
 
+  .ecourse-section-body.is-collapsed {
+    display: none;
+  }
+
   .ecourse-section-toggle {
     width: 30px;
     height: 30px;
@@ -68,7 +71,7 @@
     background-color: #dbeafe;
   }
 
-  .ecourse-section-toggle.collapsed i {
+  .ecourse-section-toggle.is-collapsed i {
     transform: rotate(-90deg);
   }
 
@@ -127,7 +130,7 @@
 
   <!-- Navigasi Tab Horizontal ala eCourse -->
   <div class="d-flex flex-column flex-xl-row align-items-xl-end justify-content-between gap-2 ecourse-nav-tabs mt-1">
-    <nav class="d-flex align-items-center overflow-x-auto" aria-label="Navigasi Ruang TA">
+    <nav class="d-flex flex-wrap align-items-center" aria-label="Navigasi Ruang TA">
       <a href="{{ route('koordinator.batch-ta.show', $batchTa) }}"
          class="ecourse-nav-link {{ $activePage === 'ringkasan' ? 'is-active' : '' }}">
         <span>Ringkasan Ruang</span>
