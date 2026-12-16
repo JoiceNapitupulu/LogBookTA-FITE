@@ -236,17 +236,25 @@
             @method('PATCH')
 
             <div class="modal-body d-flex flex-column gap-3">
-              <div class="p-3 rounded-3 border bg-light bg-opacity-50 d-flex flex-column gap-2" style="border-color: #e5e7eb !important;">
-                <div class="d-flex align-items-center justify-content-between gap-2">
-                  <span class="text-secondary small">Pengaju</span>
-                  <span class="fw-medium text-dark small" x-text="'Kelompok Anonim · ' + (selectedProposal.jumlah_anggota || 1) + ' Mahasiswa'"></span>
-                </div>
-                <div class="border-top pt-2" style="border-color: #e5e7eb !important;">
-                  <span class="text-secondary d-block mb-0.5" style="font-size: 0.72rem;">Topik Penelitian</span>
-                  <p class="text-secondary small mb-2" x-text="selectedProposal.topik_judul"></p>
-                  <span class="text-secondary d-block mb-0.5" style="font-size: 0.72rem;">Judul Proposal</span>
-                  <p class="text-dark fw-semibold small mb-0" x-text="selectedProposal.judul_proposal"></p>
-                </div>
+              <div>
+                <label class="form-label">Pengaju</label>
+                <div class="px-3 py-2 rounded-3 border bg-light bg-opacity-50 small fw-medium text-dark"
+                     style="border-color: #e5e7eb !important;"
+                     x-text="'Kelompok Anonim · ' + (selectedProposal.jumlah_anggota || 1) + ' Mahasiswa'"></div>
+              </div>
+
+              <div>
+                <label class="form-label">Topik Penelitian</label>
+                <div class="px-3 py-2 rounded-3 border bg-light bg-opacity-50 small text-secondary"
+                     style="border-color: #e5e7eb !important;"
+                     x-text="selectedProposal.topik_judul"></div>
+              </div>
+
+              <div>
+                <label class="form-label">Judul Proposal</label>
+                <div class="px-3 py-2 rounded-3 border bg-light bg-opacity-50 small fw-semibold text-dark"
+                     style="border-color: #e5e7eb !important;"
+                     x-text="selectedProposal.judul_proposal"></div>
               </div>
 
               <div>
