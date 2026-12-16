@@ -658,23 +658,28 @@
                                     @enderror
                                 </div>
 
-                                <!-- FILE PROPOSAL -->
-                                <div>
-                                    <label class="form-label fw-semibold text-dark small mb-1">
-                                        Unggah Dokumen Proposal (Opsional)
+                                <!-- FILE PROPOSAL (CLEAN DROPZONE) -->
+                                <div x-data="{ fileName: '' }">
+                                    <label class="form-label">
+                                        Dokumen Proposal <span class="text-secondary fw-normal">(Opsional)</span>
                                     </label>
 
-                                    <input type="file"
-                                        name="file_proposal"
-                                        accept=".pdf,.docx"
-                                        class="form-control form-control-sm">
-
-                                    <span class="text-secondary small d-block mt-0.5" style="font-size: 0.72rem;">
-                                        Format PDF atau DOCX (Maksimal 25 MB).
-                                    </span>
+                                    <label class="clean-dropzone mb-0">
+                                        <input type="file"
+                                               name="file_proposal"
+                                               accept=".pdf,.docx"
+                                               class="d-none"
+                                               @change="fileName = $event.target.files[0]?.name || ''">
+                                        <i class="bi bi-cloud-arrow-up fs-5 text-secondary d-block mb-1"></i>
+                                        <span class="d-block fw-medium text-dark small"
+                                              x-text="fileName || 'Pilih file dokumen proposal'"></span>
+                                        <span class="d-block text-secondary mt-0.5" style="font-size: 0.72rem;">
+                                            PDF atau DOCX, ukuran maksimal 25 MB
+                                        </span>
+                                    </label>
 
                                     @error('file_proposal')
-                                        <small class="text-danger">{{ $message }}</small>
+                                        <small class="text-danger d-block mt-1">{{ $message }}</small>
                                     @enderror
                                 </div>
 
@@ -697,17 +702,16 @@
 
                             </div>
 
-                            <div class="modal-footer border-top py-2 px-4 d-flex justify-content-end gap-2">
+                            <div class="modal-footer d-flex justify-content-end gap-2">
                                 <button type="button"
                                     @click="submitModalOpen = false"
-                                    class="btn btn-outline-secondary btn-sm">
+                                    class="btn btn-outline-secondary btn-sm px-3 py-2">
                                     Batal
                                 </button>
 
                                 <button type="submit"
-                                    class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
-                                    <i class="bi bi-send"></i>
-                                    <span>Kirim Proposal Topik</span>
+                                    class="btn btn-dark btn-sm px-3 py-2">
+                                    Kirim Proposal Topik
                                 </button>
                             </div>
                         </form>

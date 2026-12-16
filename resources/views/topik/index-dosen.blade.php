@@ -217,68 +217,77 @@
     </div>
   </div>
 
-  <!-- MODAL: EVALUASI / KEPUTUSAN PROPOSAL (DOSEN) -->
+  <!-- MODAL: EVALUASI / KEPUTUSAN PROPOSAL (CLEAN MINIMALIST) -->
   <div x-show="evalModalOpen" x-cloak class="modal-backdrop-custom">
-    <div class="modal-dialog modal-dialog-centered w-100 mx-3" style="max-width: 520px;" @click.away="evalModalOpen = false">
-      <div class="modal-content bg-white shadow-lg border-0 rounded-3">
+    <div class="modal-dialog modal-dialog-centered w-100 mx-3" style="max-width: 500px;" @click.away="evalModalOpen = false">
+      <div class="modal-content bg-white">
 
-        <div class="modal-header border-bottom py-3 px-4">
+        <div class="modal-header d-flex align-items-start justify-content-between gap-3">
           <div>
-            <h5 class="modal-title fs-6 fw-bold text-dark mb-0">Evaluasi Keputusan Proposal Topik</h5>
-            <p class="text-secondary small mb-0">Tentukan apakah proposal ini diterima untuk Anda bimbing.</p>
+            <h5 class="modal-title fs-6 fw-bold text-dark mb-1">Review Proposal Topik</h5>
+            <p class="text-secondary small mb-0">Identitas pengaju dirahasiakan hingga proposal diterima.</p>
           </div>
-          <button type="button" class="btn-close" @click="evalModalOpen = false"></button>
+          <button type="button" class="btn-close mt-0.5" @click="evalModalOpen = false" aria-label="Tutup"></button>
         </div>
 
         <template x-if="selectedProposal">
-          <form :action="'/proposal/' + selectedProposal.id + '/keputusan'" method="POST">
+          <form :action="'/proposal/' + selectedProposal.id + '/keputusan'" method="POST" x-data="{ decision: 'diterima' }">
             @csrf
             @method('PATCH')
 
-            <div class="modal-body p-4 d-flex flex-column gap-3" style="font-size: 0.8125rem;">
-
-              <!-- Profil Kelompok Anonim & Proposal -->
-              <div class="p-3 rounded bg-light border border-light-subtle">
-                <span class="text-secondary small fw-bold text-uppercase d-block mb-1" style="font-size: 0.65rem;">Pengaju:</span>
-                <p class="fw-semibold text-dark mb-2" x-text="'Kelompok Pengaju (Anonim) · ' + (selectedProposal.jumlah_anggota || 1) + ' Mahasiswa'"></p>
-
-                <span class="text-secondary small fw-bold text-uppercase d-block mb-1" style="font-size: 0.65rem;">Topik Penelitian:</span>
-                <p class="text-secondary small mb-2" x-text="selectedProposal.topik_judul"></p>
-
-                <span class="text-secondary small fw-bold text-uppercase d-block mb-1" style="font-size: 0.65rem;">Judul Proposal:</span>
-                <p class="text-dark small fw-semibold mb-0" x-text="selectedProposal.judul_proposal"></p>
-              </div>
-
-              <!-- Pilihan Keputusan -->
-              <div>
-                <label class="form-label fw-semibold text-dark small mb-2">Keputusan Seleksi <span class="text-danger">*</span></label>
-                <div class="d-flex gap-2">
-                  <label class="btn btn-outline-success btn-sm flex-fill d-flex align-items-center justify-content-center gap-2 py-2" style="cursor: pointer;">
-                    <input type="radio" name="keputusan" value="diterima" checked class="form-check-input mt-0">
-                    <span class="fw-semibold">Accept / Terima</span>
-                  </label>
-                  <label class="btn btn-outline-danger btn-sm flex-fill d-flex align-items-center justify-content-center gap-2 py-2" style="cursor: pointer;">
-                    <input type="radio" name="keputusan" value="ditolak" class="form-check-input mt-0">
-                    <span class="fw-semibold">Reject / Tolak</span>
-                  </label>
+            <div class="modal-body d-flex flex-column gap-3">
+              <div class="p-3 rounded-3 border bg-light bg-opacity-50 d-flex flex-column gap-2" style="border-color: #e5e7eb !important;">
+                <div class="d-flex align-items-center justify-content-between gap-2">
+                  <span class="text-secondary small">Pengaju</span>
+                  <span class="fw-medium text-dark small" x-text="'Kelompok Anonim · ' + (selectedProposal.jumlah_anggota || 1) + ' Mahasiswa'"></span>
                 </div>
-                <div class="alert alert-light border mt-2 mb-0 py-2 px-3 small text-secondary" style="font-size: 0.75rem;">
-                  <i class="bi bi-info-circle me-1 text-primary"></i>
-                  Jika <strong>Accept</strong>, kelompok mahasiswa otomatis terhubung ke daftar bimbingan Tugas Akhir dengan Anda sebagai Pembimbing 1.
+                <div class="border-top pt-2" style="border-color: #e5e7eb !important;">
+                  <span class="text-secondary d-block mb-0.5" style="font-size: 0.72rem;">Topik Penelitian</span>
+                  <p class="text-secondary small mb-2" x-text="selectedProposal.topik_judul"></p>
+                  <span class="text-secondary d-block mb-0.5" style="font-size: 0.72rem;">Judul Proposal</span>
+                  <p class="text-dark fw-semibold small mb-0" x-text="selectedProposal.judul_proposal"></p>
                 </div>
               </div>
 
-              <!-- Catatan Evaluasi Dosen -->
               <div>
-                <label class="form-label fw-semibold text-dark small mb-1">Catatan Evaluasi / Masukan Dosen (Opsional)</label>
-                <textarea name="catatan_dosen" rows="3" :value="selectedProposal.catatan || ''" placeholder="Tuliskan catatan perbaikan rumusan masalah, metodologi, atau alasan penolakan..." class="form-control form-control-sm"></textarea>
+                <label class="form-label">Keputusan <span class="text-danger">*</span></label>
+                <div class="row g-2">
+                  <div class="col-6">
+                    <label class="decision-option d-flex align-items-center gap-2 w-100 mb-0"
+                           :class="{ 'is-accept': decision === 'diterima' }">
+                      <input type="radio" name="keputusan" value="diterima" x-model="decision" class="form-check-input mt-0">
+                      <div>
+                        <span class="d-block fw-semibold text-dark small">Terima</span>
+                        <span class="d-block text-secondary" style="font-size: 0.72rem;">Tetapkan sebagai bimbingan</span>
+                      </div>
+                    </label>
+                  </div>
+                  <div class="col-6">
+                    <label class="decision-option d-flex align-items-center gap-2 w-100 mb-0"
+                           :class="{ 'is-reject': decision === 'ditolak' }">
+                      <input type="radio" name="keputusan" value="ditolak" x-model="decision" class="form-check-input mt-0">
+                      <div>
+                        <span class="d-block fw-semibold text-dark small">Tolak</span>
+                        <span class="d-block text-secondary" style="font-size: 0.72rem;">Mahasiswa pilih topik lain</span>
+                      </div>
+                    </label>
+                  </div>
+                </div>
               </div>
 
+              <div>
+                <label class="form-label">Catatan Evaluasi <span class="text-secondary fw-normal">(Opsional)</span></label>
+                <textarea name="catatan_dosen"
+                          rows="3"
+                          :value="selectedProposal.catatan || ''"
+                          placeholder="Tambahkan masukan singkat atau alasan keputusan..."
+                          class="form-control"></textarea>
+              </div>
             </div>
 
-            <div class="modal-footer border-top py-2 px-4 d-flex justify-content-end gap-2">
-              <button type="button" @click="evalModalOpen = false" class="btn btn-outline-secondary btn-sm">Batal</button>
-              <button type="submit" class="btn btn-dark btn-sm">Simpan Keputusan</button>
+            <div class="modal-footer d-flex justify-content-end gap-2">
+              <button type="button" @click="evalModalOpen = false" class="btn btn-outline-secondary btn-sm px-3 py-2">Batal</button>
+              <button type="submit" class="btn btn-dark btn-sm px-3 py-2">Simpan Keputusan</button>
             </div>
           </form>
         </template>

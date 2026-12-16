@@ -277,6 +277,151 @@
       color: #000000;
       border-color: #ced4da;
     }
+
+    /* Clean minimalist form & modal design system (global) */
+    .form-control,
+    .form-select {
+      background-color: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      color: #111827;
+      font-size: 0.84rem;
+      padding: 0.5rem 0.75rem;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .form-control-sm,
+    .form-select-sm {
+      font-size: 0.82rem;
+      padding: 0.44rem 0.7rem;
+      border-radius: 8px;
+    }
+
+    .form-control::placeholder {
+      color: #9ca3af;
+    }
+
+    .form-control:hover:not(:disabled):not(:focus),
+    .form-select:hover:not(:disabled):not(:focus) {
+      border-color: #d1d5db;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+      background-color: #ffffff;
+      border-color: #94a3b8;
+      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.06) !important;
+      outline: none;
+    }
+
+    .input-group .form-control {
+      background-color: #f9fafb;
+    }
+
+    .input-group .input-group-text {
+      background-color: #f9fafb;
+      border-color: #e5e7eb;
+      border-radius: 8px 0 0 8px;
+      color: #9ca3af;
+    }
+
+    .form-label {
+      color: #111827;
+      font-weight: 500;
+      font-size: 0.82rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .modal-content {
+      border: 1px solid #e5e7eb !important;
+      border-radius: 14px !important;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.12) !important;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      border-bottom: 1px solid #f1f5f9 !important;
+      padding: 1.15rem 1.5rem !important;
+      background-color: #ffffff;
+    }
+
+    .modal-body {
+      padding: 1.25rem 1.5rem !important;
+    }
+
+    .modal-footer {
+      border-top: 1px solid #f1f5f9 !important;
+      padding: 0.9rem 1.5rem !important;
+      background-color: #ffffff;
+    }
+
+    .btn {
+      border-radius: 8px;
+      font-weight: 500;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-dark {
+      background-color: #111827;
+      border-color: #111827;
+    }
+
+    .btn-dark:hover {
+      background-color: #1f2937;
+      border-color: #1f2937;
+    }
+
+    .btn-outline-secondary {
+      border-color: #e5e7eb;
+      color: #374151;
+      background-color: #ffffff;
+    }
+
+    .btn-outline-secondary:hover {
+      background-color: #f9fafb;
+      border-color: #d1d5db;
+      color: #111827;
+    }
+
+    .clean-dropzone {
+      border: 1.5px dashed #d1d5db;
+      border-radius: 10px;
+      background-color: #fafafa;
+      padding: 1rem 1.25rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      display: block;
+    }
+
+    .clean-dropzone:hover {
+      border-color: #9ca3af;
+      background-color: #f3f4f6;
+    }
+
+    .decision-option {
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      background-color: #f9fafb;
+      padding: 0.7rem 0.9rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .decision-option:hover {
+      border-color: #cbd5e1;
+      background-color: #ffffff;
+    }
+
+    .decision-option.is-accept {
+      border-color: #16a34a;
+      background-color: #f0fdf4;
+    }
+
+    .decision-option.is-reject {
+      border-color: #dc2626;
+      background-color: #fef2f2;
+    }
   </style>
   @stack('styles')
 </head>
