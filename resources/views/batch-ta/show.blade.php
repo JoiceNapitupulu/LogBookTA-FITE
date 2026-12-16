@@ -62,12 +62,13 @@
     </div>
 
     <div id="section-general" class="ecourse-section-body js-ecourse-section">
-      <div class="px-3 px-md-4 pb-3 pt-1 d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
-        <p class="text-secondary small mb-0">
+      <div class="px-3 px-md-4 pb-3 pt-1 d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3"
+           @if (! $batchTa->isBuka() && ! $canManage) style="cursor: not-allowed;" title="Pendaftaran ruang TA ini sudah ditutup" @endif>
+        <p class="text-secondary small mb-0" @if (! $batchTa->isBuka()) style="cursor: not-allowed;" title="Pendaftaran ruang TA ini sudah ditutup" @endif>
           @if ($batchTa->isBuka())
             Ruang ini sedang dibuka. Mahasiswa TA dapat bergabung ke periode {{ $batchTa->tahun_ajaran }} menggunakan kunci akses berikut.
           @else
-            Enrollment key kosong sehingga mahasiswa baru tidak dapat mendaftar ke ruang ini (mode arsip / periode lalu).
+            Pendaftaran sudah ditutup.
           @endif
         </p>
 
@@ -123,6 +124,14 @@
               </button>
             </form>
           </div>
+        @else
+          <span class="btn btn-light btn-sm border text-secondary d-inline-flex align-items-center gap-1.5 flex-shrink-0"
+                style="cursor: not-allowed; opacity: 0.75;"
+                title="Pendaftaran ruang TA ini sudah ditutup"
+                aria-disabled="true">
+            <i class="bi bi-lock-fill"></i>
+            <span>Sudah Ditutup</span>
+          </span>
         @endif
       </div>
     </div>
