@@ -8,6 +8,8 @@ use App\Models\JanjiBimbingan;
 use App\Models\TugasAkhir;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
+use App\Notifications\AcademicStatusNotification;
 use Tests\TestCase;
 
 class LogbookMultiBabTest extends TestCase
@@ -65,6 +67,7 @@ class LogbookMultiBabTest extends TestCase
 
     public function test_student_can_create_pending_logbook_from_completed_appointment(): void
     {
+        Notification::fake();
         $user = User::factory()->create(['role' => 'mahasiswa']);
         $profile = MahasiswaProfile::create([
             'user_id' => $user->id,
@@ -94,9 +97,20 @@ class LogbookMultiBabTest extends TestCase
             'tanggal_waktu' => '2026-12-01 10:00:00',
             'topik_pembahasan' => 'Evaluasi rancangan',
             'metode' => 'offline',
+            'status' => 'menunggu_persetujuan',
+        ]);
+
+        $this->actingAs($dosenUser)->patch(route('bimbingan.status', $appointment), [
+            'status' => 'disetujui',
+            'tanggal_waktu' => '2026-12-01 11:00:00',
+        ])->assertSessionHas('success');
+        Notification::assertSentTo($user, AcademicStatusNotification::class);
+
+        $this->actingAs($dosenUser)->patch(route('bimbingan.status', $appointment), [
             'status' => 'selesai',
             'catatan_hasil' => 'Perbaiki evaluasi hasil dan tambahkan analisis pembanding.',
-        ]);
+        ])->assertSessionHas('success');
+        $appointment->refresh();
 
         $this->actingAs($user)
             ->post(route('logbook.from-appointment', $appointment))

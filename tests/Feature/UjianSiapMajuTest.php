@@ -12,6 +12,8 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Notification;
+use App\Notifications\AcademicStatusNotification;
 use Tests\TestCase;
 
 class UjianSiapMajuTest extends TestCase
@@ -80,7 +82,8 @@ class UjianSiapMajuTest extends TestCase
 
     public function test_coordinator_approval_allows_baak_to_schedule_exam(): void
     {
-        [, $ta] = $this->createStudentWithTa();
+        Notification::fake();
+        [$student, $ta] = $this->createStudentWithTa();
         $coordinator = $this->createCoordinator();
         $ta->update(['dosen_pembimbing_1_id' => $coordinator->dosenProfile->id]);
         $firstExaminer = $this->createLecturer();
@@ -101,6 +104,8 @@ class UjianSiapMajuTest extends TestCase
             'jam_mulai' => '09:00',
             'jam_selesai' => '11:00',
         ])->assertSessionHas('success');
+
+        Notification::assertSentTo($student, AcademicStatusNotification::class);
 
         $this->assertDatabaseHas('ujian_ta', [
             'id' => $ujian->id,

@@ -424,13 +424,6 @@
 
       <!-- CANVAS UTAMA: Menampilkan Screen Aktif -->
       <main class="flex-1 overflow-y-auto bg-[#FFFFFF]">
-        @include('screens.login')
-        @include('screens.mahasiswa-dashboard')
-        @include('screens.dosen-workspace')
-        @include('screens.janji-bimbingan')
-        @include('screens.ujian-ta')
-        @include('screens.pustaka-ta')
-        @include('screens.panel-eksekutif')
       </main>
 
     </div>

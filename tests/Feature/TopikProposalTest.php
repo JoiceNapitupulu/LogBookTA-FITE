@@ -12,6 +12,8 @@ use App\Models\TugasAkhir;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
+use Illuminate\Support\Facades\Notification;
+use App\Notifications\AcademicStatusNotification;
 
 class TopikProposalTest extends TestCase
 {
@@ -238,6 +240,7 @@ class TopikProposalTest extends TestCase
      */
     public function test_dosen_dapat_menerima_proposal_dan_sinkron_tugas_akhir(): void
     {
+        Notification::fake();
         $dosen = DosenProfile::with('user')->first();
         $this->assertNotNull($dosen);
 
@@ -282,6 +285,7 @@ class TopikProposalTest extends TestCase
             ]);
 
         $response->assertSessionHas('success');
+        Notification::assertSentTo($mhsUser, AcademicStatusNotification::class);
 
         $this->assertEquals(ProposalTa::STATUS_DITERIMA, $proposal->fresh()->status);
         $this->assertEquals(

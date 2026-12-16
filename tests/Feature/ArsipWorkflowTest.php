@@ -11,6 +11,8 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Notification;
+use App\Notifications\AcademicStatusNotification;
 use Tests\TestCase;
 
 class ArsipWorkflowTest extends TestCase
@@ -83,6 +85,7 @@ class ArsipWorkflowTest extends TestCase
     public function test_final_exam_revision_upload_and_examiner_approval_grant_final_status(): void
     {
         Storage::fake('public');
+        Notification::fake();
         [$ta, $exam, $student, $examiner] = $this->createRevisionCase();
 
         $this->actingAs($examiner->user)->patch(route('ujian.hasil', $exam), [
@@ -106,6 +109,7 @@ class ArsipWorkflowTest extends TestCase
         $this->assertSame('revisi_disetujui', $exam->fresh()->status_revisi);
         $this->assertSame('lulus_final', $ta->fresh()->status);
         $this->assertSame('selesai', $ta->fresh()->fase);
+        Notification::assertSentTo($student, AcademicStatusNotification::class);
     }
 
     public function test_final_exam_without_revisions_is_marked_final_immediately(): void

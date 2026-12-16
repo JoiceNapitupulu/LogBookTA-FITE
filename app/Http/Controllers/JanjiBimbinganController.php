@@ -134,6 +134,7 @@ class JanjiBimbinganController extends Controller
 
         $validated = $request->validate([
             'status' => ['required', 'in:disetujui,ditolak,selesai'],
+            'tanggal_waktu' => ['nullable', 'date'],
             'catatan_hasil' => [
                 'nullable',
                 'required_if:status,selesai',
@@ -150,10 +151,14 @@ class JanjiBimbinganController extends Controller
             'catatan_hasil.max' => 'Catatan hasil bimbingan maksimal berisi 2000 karakter.',
         ]);
 
+        $previousDate = $janjiBimbingan->tanggal_waktu?->toDateTimeString();
         DB::transaction(function () use ($validated, $janjiBimbingan) {
             $data = [
                 'status' => $validated['status'],
             ];
+            if (! empty($validated['tanggal_waktu'])) {
+                $data['tanggal_waktu'] = $validated['tanggal_waktu'];
+            }
 
             if ($validated['status'] === 'selesai') {
                 $data['catatan_hasil'] = $validated['catatan_hasil'];
@@ -163,6 +168,23 @@ class JanjiBimbinganController extends Controller
 
             $janjiBimbingan->update($data);
         });
+
+        $newDate = $janjiBimbingan->fresh()->tanggal_waktu?->toDateTimeString();
+        if ($validated['status'] === 'disetujui' || ($newDate !== null && $newDate !== $previousDate)) {
+            $tugasAkhir = $janjiBimbingan->tugasAkhir()->with(['anggota.user', 'mahasiswa.user'])->first();
+            $recipients = $tugasAkhir
+                ? $tugasAkhir->anggota->pluck('user')->push($tugasAkhir->mahasiswa?->user)->filter()->unique('id')
+                : collect();
+            $rescheduled = $newDate !== null && $newDate !== $previousDate;
+            $message = $rescheduled
+                ? 'Janji bimbingan dijadwalkan ulang ke '.$janjiBimbingan->fresh()->tanggal_waktu->format('d M Y H:i').'.'
+                : 'Janji bimbingan Anda telah disetujui oleh Dosen Pembimbing.';
+            $recipients->each(fn ($recipient) => $recipient->notify(new \App\Notifications\AcademicStatusNotification(
+                $rescheduled ? 'Janji bimbingan dijadwalkan ulang' : 'Janji bimbingan disetujui',
+                $message,
+                route('bimbingan.index')
+            )));
+        }
 
         $message = match ($validated['status']) {
             'disetujui' => 'Janji bimbingan berhasil disetujui!',
