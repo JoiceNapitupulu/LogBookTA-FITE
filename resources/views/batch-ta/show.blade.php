@@ -362,7 +362,7 @@
         <div class="min-w-0">
           <h2 class="h6 fw-bold text-dark mb-0">Daftar Mahasiswa Enrolled ({{ $batchTa->tahun_ajaran }})</h2>
           <p class="text-secondary small mb-0">
-            {{ $enrolledCount }} peserta terdaftar di ruang ini
+            {{ $enrolledCount }} peserta terdaftar pada ruang TA ini
           </p>
         </div>
       </div>

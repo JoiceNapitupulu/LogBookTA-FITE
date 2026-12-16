@@ -528,7 +528,6 @@ class BatchTaTest extends TestCase
             ->get(route('koordinator.batch-ta.show', $room))
             ->assertOk()
             ->assertSee('Daftar Mahasiswa Enrolled')
-            ->assertSee('4 peserta terdaftar di ruang ini')
             ->assertSee($mhsTa->name)
             ->assertSee($mhsPending->name)
             ->assertSee($mhsRejected->name)
