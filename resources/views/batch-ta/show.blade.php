@@ -283,17 +283,17 @@
                   ? $ta->anggota
                   : ($ta->mahasiswa ? collect([$ta->mahasiswa]) : collect()))->values();
                 $supervisors = collect([
-                  $ta->pembimbing1?->user?->name,
-                  $ta->pembimbing2?->user?->name,
+                    $ta->pembimbing1?->user?->name,
+                    $ta->pembimbing2?->user?->name,
                 ])->filter()->values();
                 $statusDisplay = match ($ta->status) {
-                  'selesai' => ['label' => 'Selesai', 'class' => 'bg-success-subtle text-success border border-success-subtle'],
-                  'sidang_akhir' => ['label' => 'Sidang Akhir', 'class' => 'bg-primary-subtle text-primary border border-primary-subtle'],
-                  'seminar_ta' => ['label' => 'Seminar TA', 'class' => 'bg-info-subtle text-info-emphasis border border-info-subtle'],
-                  'sempro' => ['label' => 'Sempro', 'class' => 'bg-info-subtle text-info-emphasis border border-info-subtle'],
-                  'revisi' => ['label' => 'Revisi', 'class' => 'bg-warning-subtle text-warning-emphasis border border-warning-subtle'],
-                  'pengerjaan' => ['label' => 'Pengerjaan', 'class' => 'bg-light text-dark border'],
-                  default => ['label' => ucwords(str_replace('_', ' ', $ta->status)), 'class' => 'bg-light text-secondary border'],
+                    'selesai' => ['label' => 'Selesai', 'class' => 'bg-success-subtle text-success border border-success-subtle'],
+                    'sidang_akhir' => ['label' => 'Sidang Akhir', 'class' => 'bg-primary-subtle text-primary border border-primary-subtle'],
+                    'seminar_ta' => ['label' => 'Seminar TA', 'class' => 'bg-info-subtle text-info-emphasis border border-info-subtle'],
+                    'sempro' => ['label' => 'Sempro', 'class' => 'bg-info-subtle text-info-emphasis border border-info-subtle'],
+                    'revisi' => ['label' => 'Revisi', 'class' => 'bg-warning-subtle text-warning-emphasis border border-warning-subtle'],
+                    'pengerjaan' => ['label' => 'Pengerjaan', 'class' => 'bg-light text-dark border'],
+                    default => ['label' => ucwords(str_replace('_', ' ', $ta->status)), 'class' => 'bg-light text-secondary border'],
                 };
               @endphp
               <tr>
@@ -331,7 +331,7 @@
                 <td class="px-3 py-2.5 text-end text-nowrap">
                   <a href="{{ route('koordinator.batch-ta.monitoring.show', ['batchTa' => $batchTa->id, 'tugasAkhir' => $ta->id]) }}"
                      class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center justify-content-center"
-                     style="width: 32px; height: 32px; padding: 0;"
+                     style="width: 30px; height: 30px; padding: 0;"
                      title="View Detail"
                      aria-label="View Detail">
                     <i class="bi bi-eye"></i>
