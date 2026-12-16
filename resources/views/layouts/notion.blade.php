@@ -32,27 +32,31 @@
       color: #212529;
     }
 
-    /* GitHub Light Mode slide-over drawer styling */
-    .gh-drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background-color: rgba(15, 23, 42, 0.28);
-      z-index: 1040;
-    }
-
-    .gh-drawer-panel {
-      position: fixed;
-      top: 0;
-      left: 0;
-      bottom: 0;
-      width: 300px;
-      max-width: 85vw;
+    /* GitHub Light Mode inline collapsible sidebar (pushes main content, no overlay) */
+    .gh-sidebar {
+      width: 256px;
+      height: 100vh;
+      min-height: 100vh;
+      max-height: 100vh;
       background-color: #ffffff;
       border-right: 1px solid #d0d7de;
-      border-top-right-radius: 12px;
-      border-bottom-right-radius: 12px;
-      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14);
-      z-index: 1045;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+      overflow: hidden;
+      transition: width 0.2s ease, border-color 0.2s ease;
+    }
+
+    .gh-sidebar.is-collapsed {
+      width: 0;
+      border-right-color: transparent;
+    }
+
+    .gh-sidebar-inner {
+      width: 256px;
+      min-width: 256px;
+      height: 100%;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -276,7 +280,14 @@
   </style>
   @stack('styles')
 </head>
-<body class="antialiased overflow-x-hidden" x-data="{ notifDropdownOpen: false, sidebarOpen: false }" @keydown.escape.window="sidebarOpen = false">
+<body class="antialiased overflow-x-hidden" x-data="{
+    notifDropdownOpen: false,
+    sidebarOpen: localStorage.getItem('ta_fite_sidebar_open') !== 'false',
+    toggleSidebar(state) {
+      this.sidebarOpen = typeof state === 'boolean' ? state : !this.sidebarOpen;
+      localStorage.setItem('ta_fite_sidebar_open', this.sidebarOpen ? 'true' : 'false');
+    }
+  }">
 
   <!-- Flash Toast Notifications (Bootstrap Style) -->
   @if (session('success'))
@@ -331,160 +342,152 @@
     </div>
   @endif
 
-  <!-- ================================================================= -->
-  <!-- GITHUB LIGHT-MODE SLIDE-OVER NAVIGATION DRAWER                    -->
-  <!-- ================================================================= -->
-  <div x-show="sidebarOpen"
-       x-cloak
-       x-transition.opacity.duration.150ms
-       @click="sidebarOpen = false"
-       class="gh-drawer-backdrop"
-       aria-hidden="true"></div>
-
-  <aside x-show="sidebarOpen"
-         x-cloak
-         x-transition:enter="transition ease-out duration-200"
-         x-transition:enter-start="-translate-x-full opacity-90"
-         x-transition:enter-end="translate-x-0 opacity-100"
-         x-transition:leave="transition ease-in duration-150"
-         x-transition:leave-start="translate-x-0 opacity-100"
-         x-transition:leave-end="-translate-x-full opacity-90"
-         class="gh-drawer-panel select-none"
-         role="dialog"
-         aria-modal="true"
-         aria-label="Navigasi Utama">
-
-    <!-- Top Section -->
-    <div class="overflow-y-auto flex-grow-1">
-      <!-- Drawer Header: Logo Del & Tombol Close (X) ala GitHub -->
-      <div class="px-3 py-3 d-flex align-items-center justify-content-between">
-        <a href="{{ route('dashboard') }}" class="d-flex align-items-center gap-2 text-decoration-none min-w-0">
-          <img src="{{ asset('images/logo-del.png') }}" alt="Logo Institut Teknologi Del" class="flex-shrink-0 object-contain" style="width: 28px; height: 28px;">
-          <div style="min-width: 0;">
-            <span class="d-block fw-bold text-dark lh-1 text-nowrap" style="font-size: 13.5px; letter-spacing: -0.2px;">TA FITE IT Del</span>
-            <span class="d-block text-secondary lh-1 mt-1 text-nowrap" style="font-size: 10.5px;">Workspace Akademik</span>
-          </div>
-        </a>
-
-        <button type="button"
-                @click="sidebarOpen = false"
-                class="gh-close-btn"
-                title="Tutup menu"
-                aria-label="Tutup menu">
-          <i class="bi bi-x-lg" style="font-size: 0.8rem;"></i>
-        </button>
-      </div>
-
-      <!-- Navigation Items ala GitHub Light Mode -->
-      <nav class="px-3 pb-3">
-        <div class="d-flex flex-column gap-1">
-          <a href="{{ route('dashboard') }}"
-             class="nav-link-academic {{ request()->routeIs('dashboard') || request()->routeIs('workspace') ? 'active' : '' }}"
-             title="Dashboard">
-            <i class="bi bi-house-door text-center" style="width: 18px;"></i>
-            <span class="text-truncate">Dashboard</span>
-          </a>
-
-          @if (auth()->check() && ! auth()->user()->isMahasiswa())
-            @if (auth()->user()->isDosen() && !auth()->user()->isKoordinator())
-              <a href="{{ route('topik.index') }}"
-                 class="nav-link-academic {{ request()->routeIs('topik.*') ? 'active' : '' }}"
-                 title="Topik & Proposal Topik">
-                <i class="bi bi-lightbulb text-center" style="width: 18px;"></i>
-                <span class="text-truncate">Topik &amp; Proposal Topik</span>
-              </a>
-            @endif
-
-            @if (auth()->user()->isDosen())
-              <a href="{{ route('logbook.index') }}"
-                 class="nav-link-academic {{ request()->routeIs('logbook.*') ? 'active' : '' }}"
-                 title="Logbook Bimbingan">
-                <i class="bi bi-journal-text text-center" style="width: 18px;"></i>
-                <span class="text-truncate">Logbook Bimbingan</span>
-              </a>
-
-              <a href="{{ route('bimbingan.index') }}"
-                 class="nav-link-academic {{ request()->routeIs('bimbingan.*') ? 'active' : '' }}"
-                 title="Janji Bimbingan">
-                <i class="bi bi-calendar-check text-center" style="width: 18px;"></i>
-                <span class="text-truncate">Janji Bimbingan</span>
-              </a>
-            @endif
-
-            @php
-              $ujianMenuLabel = auth()->user()->isDosen() ? 'Persetujuan Seminar' : 'Seminar & Ujian TA';
-            @endphp
-            <a href="{{ route('ujian.index') }}"
-               class="nav-link-academic {{ request()->routeIs('ujian.*') ? 'active' : '' }}"
-               title="{{ $ujianMenuLabel }}">
-              <i class="bi bi-mortarboard text-center" style="width: 18px;"></i>
-              <span class="text-truncate">{{ $ujianMenuLabel }}</span>
-            </a>
-          @endif
-        </div>
-
-        @if (auth()->check() && auth()->user()->isKoordinator())
-          <div class="gh-nav-divider"></div>
-          <div class="px-2 mb-1 text-secondary fw-semibold" style="font-size: 11px;">
-            Kelola Koordinator TA
-          </div>
-          <div class="d-flex flex-column gap-1">
-            <a href="{{ route('koordinator.batch-ta.index') }}"
-               class="nav-link-academic {{ request()->routeIs('koordinator.batch-ta.*') ? 'active' : '' }}"
-               title="Ruang & Periode TA">
-              <i class="bi bi-collection text-center" style="width: 18px;"></i>
-              <span class="text-truncate">Ruang &amp; Periode TA</span>
-            </a>
-            <a href="{{ route('koordinator.rekap-proposal') }}"
-               class="nav-link-academic {{ request()->routeIs('koordinator.rekap-proposal') ? 'active' : '' }}"
-               title="Rekap Proposal Topik">
-              <i class="bi bi-file-earmark-check text-center" style="width: 18px;"></i>
-              <span class="text-truncate">Rekap Proposal Topik</span>
-            </a>
-          </div>
-        @endif
-
-        <div class="gh-nav-divider"></div>
-
-        <div class="d-flex flex-column gap-1">
-          <a href="{{ route('arsip.index') }}"
-             class="nav-link-academic {{ request()->routeIs('arsip.*') ? 'active' : '' }}"
-             title="Pustaka Arsip TA">
-            <i class="bi bi-archive text-center" style="width: 18px;"></i>
-            <span class="text-truncate">Pustaka Arsip TA</span>
-          </a>
-        </div>
-      </nav>
-    </div>
-
-    <!-- Drawer Footer -->
-    <div class="px-3 py-2.5 border-top text-center flex-shrink-0" style="border-color: #e5e7eb !important; background-color: #f6f8fa; border-bottom-right-radius: 12px;">
-      <span class="text-secondary d-block" style="font-size: 11px;">
-        LogBookTA &middot; FITE IT Del
-      </span>
-    </div>
-  </aside>
-
   <div class="d-flex h-100" style="height: 100vh; overflow: hidden;">
     <!-- ================================================================= -->
-    <!-- MAIN CONTENT & TOP HEADER (FULL WIDTH WHEN DRAWER IS CLOSED)      -->
+    <!-- GITHUB LIGHT-MODE INLINE COLLAPSIBLE SIDEBAR (NO OVERLAY)         -->
     <!-- ================================================================= -->
-    <div class="flex-grow-1 d-flex flex-column h-100 overflow-hidden" style="background-color: #f8f9fa;">
+    <aside class="gh-sidebar select-none"
+           :class="{ 'is-collapsed': !sidebarOpen }"
+           aria-label="Navigasi Utama">
+      <div class="gh-sidebar-inner">
+        <!-- Top Section -->
+        <div class="overflow-y-auto flex-grow-1">
+          <!-- Sidebar Header: Logo Del & Tombol Close (X) ala GitHub -->
+          <div class="px-3 d-flex align-items-center justify-content-between border-bottom" style="height: 56px; border-color: #e5e7eb !important;">
+            <a href="{{ route('dashboard') }}" class="d-flex align-items-center gap-2 text-decoration-none min-w-0">
+              <img src="{{ asset('images/logo-del.png') }}" alt="Logo Institut Teknologi Del" class="flex-shrink-0 object-contain" style="width: 28px; height: 28px;">
+              <div style="min-width: 0;">
+                <span class="d-block fw-bold text-dark lh-1 text-nowrap" style="font-size: 13.5px; letter-spacing: -0.2px;">TA FITE IT Del</span>
+                <span class="d-block text-secondary lh-1 mt-1 text-nowrap" style="font-size: 10.5px;">Workspace Akademik</span>
+              </div>
+            </a>
+
+            <button type="button"
+                    @click="toggleSidebar(false)"
+                    class="gh-close-btn"
+                    title="Tutup menu"
+                    aria-label="Tutup menu">
+              <i class="bi bi-x-lg" style="font-size: 0.8rem;"></i>
+            </button>
+          </div>
+
+          <!-- Navigation Items ala GitHub Light Mode -->
+          <nav class="px-3 py-3">
+            <div class="d-flex flex-column gap-1">
+              <a href="{{ route('dashboard') }}"
+                 class="nav-link-academic {{ request()->routeIs('dashboard') || request()->routeIs('workspace') ? 'active' : '' }}"
+                 title="Dashboard">
+                <i class="bi bi-house-door text-center" style="width: 18px;"></i>
+                <span class="text-truncate">Dashboard</span>
+              </a>
+
+              @if (auth()->check() && ! auth()->user()->isMahasiswa())
+                @if (auth()->user()->isDosen() && !auth()->user()->isKoordinator())
+                  <a href="{{ route('topik.index') }}"
+                     class="nav-link-academic {{ request()->routeIs('topik.*') ? 'active' : '' }}"
+                     title="Topik & Proposal Topik">
+                    <i class="bi bi-lightbulb text-center" style="width: 18px;"></i>
+                    <span class="text-truncate">Topik &amp; Proposal Topik</span>
+                  </a>
+                @endif
+
+                @if (auth()->user()->isDosen())
+                  <a href="{{ route('logbook.index') }}"
+                     class="nav-link-academic {{ request()->routeIs('logbook.*') ? 'active' : '' }}"
+                     title="Logbook Bimbingan">
+                    <i class="bi bi-journal-text text-center" style="width: 18px;"></i>
+                    <span class="text-truncate">Logbook Bimbingan</span>
+                  </a>
+
+                  <a href="{{ route('bimbingan.index') }}"
+                     class="nav-link-academic {{ request()->routeIs('bimbingan.*') ? 'active' : '' }}"
+                     title="Janji Bimbingan">
+                    <i class="bi bi-calendar-check text-center" style="width: 18px;"></i>
+                    <span class="text-truncate">Janji Bimbingan</span>
+                  </a>
+                @endif
+
+                @php
+                  $ujianMenuLabel = auth()->user()->isDosen() ? 'Persetujuan Seminar' : 'Seminar & Ujian TA';
+                @endphp
+                <a href="{{ route('ujian.index') }}"
+                   class="nav-link-academic {{ request()->routeIs('ujian.*') ? 'active' : '' }}"
+                   title="{{ $ujianMenuLabel }}">
+                  <i class="bi bi-mortarboard text-center" style="width: 18px;"></i>
+                  <span class="text-truncate">{{ $ujianMenuLabel }}</span>
+                </a>
+              @endif
+            </div>
+
+            @if (auth()->check() && auth()->user()->isKoordinator())
+              <div class="gh-nav-divider"></div>
+              <div class="px-2 mb-1 text-secondary fw-semibold" style="font-size: 11px;">
+                Kelola Koordinator TA
+              </div>
+              <div class="d-flex flex-column gap-1">
+                <a href="{{ route('koordinator.batch-ta.index') }}"
+                   class="nav-link-academic {{ request()->routeIs('koordinator.batch-ta.*') ? 'active' : '' }}"
+                   title="Ruang & Periode TA">
+                  <i class="bi bi-collection text-center" style="width: 18px;"></i>
+                  <span class="text-truncate">Ruang &amp; Periode TA</span>
+                </a>
+                <a href="{{ route('koordinator.rekap-proposal') }}"
+                   class="nav-link-academic {{ request()->routeIs('koordinator.rekap-proposal') ? 'active' : '' }}"
+                   title="Rekap Proposal Topik">
+                  <i class="bi bi-file-earmark-check text-center" style="width: 18px;"></i>
+                  <span class="text-truncate">Rekap Proposal Topik</span>
+                </a>
+              </div>
+            @endif
+
+            <div class="gh-nav-divider"></div>
+
+            <div class="d-flex flex-column gap-1">
+              <a href="{{ route('arsip.index') }}"
+                 class="nav-link-academic {{ request()->routeIs('arsip.*') ? 'active' : '' }}"
+                 title="Pustaka Arsip TA">
+                <i class="bi bi-archive text-center" style="width: 18px;"></i>
+                <span class="text-truncate">Pustaka Arsip TA</span>
+              </a>
+            </div>
+          </nav>
+        </div>
+
+        <!-- Sidebar Footer -->
+        <div class="px-3 py-2.5 border-top text-center flex-shrink-0" style="border-color: #e5e7eb !important; background-color: #f6f8fa;">
+          <span class="text-secondary d-block" style="font-size: 11px;">
+            LogBookTA &middot; FITE IT Del
+          </span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ================================================================= -->
+    <!-- MAIN CONTENT & TOP HEADER                                         -->
+    <!-- ================================================================= -->
+    <div class="flex-grow-1 d-flex flex-column h-100 overflow-hidden" style="background-color: #f8f9fa; min-width: 0;">
       
       <!-- Top Header 56px -->
       <header class="bg-white border-bottom px-3 px-md-4 d-flex align-items-center justify-content-between flex-shrink-0" style="height: 56px; border-color: #e9ecef !important;">
         
-        <!-- Left: Hamburger Menu Button (GitHub Style) + Logo + Breadcrumb -->
+        <!-- Left: Hamburger Toggle Button (shown when sidebar collapsed) + Breadcrumb -->
         <div class="d-flex align-items-center gap-2.5 min-w-0">
           <button type="button"
-                  @click="sidebarOpen = true"
+                  x-show="!sidebarOpen"
+                  x-cloak
+                  @click="toggleSidebar(true)"
                   class="gh-icon-btn flex-shrink-0"
                   title="Buka menu navigasi"
                   aria-label="Buka menu navigasi">
             <i class="bi bi-list fs-5"></i>
           </button>
 
-          <a href="{{ route('dashboard') }}" class="d-inline-flex align-items-center flex-shrink-0" title="Dashboard TA FITE IT Del">
+          <a href="{{ route('dashboard') }}"
+             x-show="!sidebarOpen"
+             x-cloak
+             class="flex-shrink-0"
+             style="line-height: 0;"
+             title="Dashboard TA FITE IT Del">
             <img src="{{ asset('images/logo-del.png') }}" alt="Logo Institut Teknologi Del" class="object-contain" style="width: 26px; height: 26px;">
           </a>
 
