@@ -5,57 +5,41 @@
 
 @push('styles')
 <style>
-  .ecourse-card {
-    border: 1px solid #d1d5db;
-    border-radius: 10px;
-    background: #ffffff;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-    transition: box-shadow 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
-  }
-
-  .ecourse-card:hover {
-    border-color: #9ca3af;
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
-    transform: translateY(-1px);
-  }
-
-  .ecourse-banner {
-    display: block;
-    height: 112px;
-    border-top-left-radius: 9px;
-    border-top-right-radius: 9px;
+  .folder-tile {
     position: relative;
-    overflow: hidden;
-    background-size: cover;
-    background-position: center;
+    border-radius: 18px;
+    padding: 22px 18px 18px;
+    background-color: #f6f7f9;
+    border: 1px solid transparent;
+    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+    text-align: center;
   }
 
-  .ecourse-banner-open {
-    background-color: #0d9488;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='120' viewBox='0 0 360 120'%3E%3Crect width='360' height='120' fill='%230d9488'/%3E%3Cpolygon points='0,0 90,0 45,60' fill='%2314b8a6' fill-opacity='0.55'/%3E%3Cpolygon points='90,0 180,0 135,60' fill='%230f766e' fill-opacity='0.45'/%3E%3Cpolygon points='180,0 270,0 225,60' fill='%232dd4bf' fill-opacity='0.35'/%3E%3Cpolygon points='270,0 360,0 315,60' fill='%230f766e' fill-opacity='0.5'/%3E%3Cpolygon points='45,60 135,60 90,120' fill='%2314b8a6' fill-opacity='0.45'/%3E%3Cpolygon points='135,60 225,60 180,120' fill='%230f766e' fill-opacity='0.35'/%3E%3Cpolygon points='225,60 315,60 270,120' fill='%232dd4bf' fill-opacity='0.3'/%3E%3Cpolygon points='0,120 90,120 45,60' fill='%230f766e' fill-opacity='0.5'/%3E%3Cpolygon points='270,120 360,120 315,60' fill='%2314b8a6' fill-opacity='0.4'/%3E%3C/svg%3E");
+  .folder-tile:hover {
+    background-color: #f1f3f7;
+    border-color: #e5e7eb;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
   }
 
-  .ecourse-banner-closed {
-    background-color: #cbd5e1;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='120' viewBox='0 0 360 120'%3E%3Crect width='360' height='120' fill='%23cbd5e1'/%3E%3Cpolygon points='0,60 60,0 120,60 60,120' fill='%2394a3b8' fill-opacity='0.35'/%3E%3Cpolygon points='120,60 180,0 240,60 180,120' fill='%23e2e8f0' fill-opacity='0.65'/%3E%3Cpolygon points='240,60 300,0 360,60 300,120' fill='%2394a3b8' fill-opacity='0.3'/%3E%3Cpolygon points='60,0 180,0 120,60' fill='%23f1f5f9' fill-opacity='0.5'/%3E%3Cpolygon points='180,120 300,120 240,60' fill='%2364748b' fill-opacity='0.22'/%3E%3C/svg%3E");
+  .folder-graphic-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 156px;
+    height: 118px;
+    margin: 0 auto 12px;
+    transition: transform 0.2s ease;
   }
 
-  .ecourse-status-pill {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    font-size: 11px;
-    font-weight: 600;
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(4px);
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+  .folder-tile:hover .folder-graphic-wrap {
+    transform: translateY(-2px) scale(1.02);
   }
 
-  .ecourse-card-title {
-    color: #0f4c81;
+  .folder-title {
+    color: #111827;
     font-size: 0.95rem;
+    font-weight: 600;
     line-height: 1.35;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -63,28 +47,34 @@
     overflow: hidden;
   }
 
-  .ecourse-card-title:hover {
-    color: #0a355c;
-    text-decoration: underline !important;
+  .folder-title:hover {
+    color: #0f4c81;
   }
 
-  .ecourse-kebab-btn {
+  .folder-kebab {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+  }
+
+  .folder-kebab-btn {
     width: 30px;
     height: 30px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 50%;
-    color: #475569;
+    border-radius: 8px;
+    color: #6b7280;
     border: none;
     background: transparent;
     transition: background-color 0.15s ease, color 0.15s ease;
   }
 
-  .ecourse-kebab-btn:hover,
-  .ecourse-kebab-btn:focus {
-    background-color: #f1f5f9;
-    color: #0f172a;
+  .folder-kebab-btn:hover,
+  .folder-kebab-btn:focus {
+    background-color: rgba(15, 23, 42, 0.06);
+    color: #111827;
   }
 </style>
 @endpush
@@ -103,7 +93,7 @@
 
     @if (auth()->user()->isKoordinator())
       <div class="d-flex align-items-center gap-2 flex-shrink-0">
-        <a href="{{ route('koordinator.batch-ta.create') }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
+        <a href="{{ route('koordinator.batch-ta.create') }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5 px-3 py-2">
           <i class="bi bi-plus-lg"></i>
           <span>New TA</span>
         </a>
@@ -133,7 +123,7 @@
         <input type="hidden" name="status" value="{{ $selectedStatus }}">
       @endif
       <div class="input-group input-group-sm" style="min-width: 240px;">
-        <span class="input-group-text bg-white text-secondary">
+        <span class="input-group-text">
           <i class="bi bi-search"></i>
         </span>
         <input
@@ -147,12 +137,12 @@
     </form>
   </div>
 
-  <!-- Grid Card Bergaya eCourse -->
+  <!-- Grid Folder 3D -->
   @if ($batches->isEmpty())
-    <div class="card shadow-sm border-light-subtle">
+    <div class="card">
       <div class="card-body py-5 text-center">
         <div class="mx-auto mb-3 rounded-circle bg-light border d-inline-flex align-items-center justify-content-center" style="width: 56px; height: 56px;">
-          <i class="bi bi-collection fs-4 text-secondary"></i>
+          <i class="bi bi-folder2-open fs-4 text-secondary"></i>
         </div>
         <h2 class="h6 fw-bold text-dark mb-1">Belum Ada Ruang Tugas Akhir</h2>
         <p class="text-secondary small mb-3">
@@ -176,87 +166,162 @@
       </div>
     </div>
   @else
-    <div class="row g-3">
+    <div class="row g-4">
       @foreach ($batches as $batch)
         @php
           $canManage = $batch->isManagedBy(auth()->user());
+          $creatorName = $batch->creator->name ?? 'Koordinator TA';
+          $initials = collect(explode(' ', preg_replace('/[^A-Za-z\s]/', '', $creatorName)))
+              ->filter()
+              ->take(2)
+              ->map(fn ($w) => strtoupper(substr($w, 0, 1)))
+              ->implode('');
+          $initials = $initials !== '' ? $initials : 'TA';
+          $gradId = 'fg_' . $batch->id;
         @endphp
-        <div class="col-12 col-md-6 col-xl-4">
-          <div class="ecourse-card h-100 d-flex flex-column">
-            <!-- Banner Geometris eCourse -->
-            <a href="{{ route('koordinator.batch-ta.show', $batch) }}"
-               class="ecourse-banner {{ $batch->isBuka() ? 'ecourse-banner-open' : 'ecourse-banner-closed' }}"
-               aria-label="Buka {{ $batch->nama }}">
-              <span class="ecourse-status-pill {{ $batch->isBuka() ? 'text-success' : 'text-secondary' }}">
-                {{ $batch->isBuka() ? 'Dibuka' : 'Ditutup' }}
-              </span>
+        <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+          <div class="folder-tile h-100 d-flex flex-column align-items-center">
+            <!-- Kebab Menu Pojok Kanan Atas -->
+            <div class="dropdown folder-kebab">
+              <button
+                type="button"
+                class="folder-kebab-btn"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+                aria-label="Aksi {{ $batch->nama }}">
+                <i class="bi bi-three-dots-vertical"></i>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end shadow-sm border-light-subtle small text-start">
+                <li>
+                  <a class="dropdown-item d-flex align-items-center gap-2" href="{{ route('koordinator.batch-ta.show', $batch) }}">
+                    <i class="bi {{ $canManage ? 'bi-folder2-open' : 'bi-eye' }} text-secondary"></i>
+                    <span>{{ $canManage ? 'Buka Ruang TA' : 'Lihat Ruang TA' }}</span>
+                  </a>
+                </li>
+                @if ($canManage)
+                  <li>
+                    <a class="dropdown-item d-flex align-items-center gap-2" href="{{ route('koordinator.batch-ta.edit', $batch) }}">
+                      <i class="bi bi-pencil text-secondary"></i>
+                      <span>Edit Ruang TA</span>
+                    </a>
+                  </li>
+                @endif
+                @if ($batch->isBuka())
+                  <li><hr class="dropdown-divider my-1"></li>
+                  <li>
+                    <button
+                      type="button"
+                      class="dropdown-item d-flex align-items-center gap-2 js-copy-key"
+                      data-copy-key="{{ $batch->enroll_key }}">
+                      <i class="bi bi-clipboard text-secondary"></i>
+                      <span class="js-copy-label">Salin Key ({{ $batch->enroll_key }})</span>
+                    </button>
+                  </li>
+                @endif
+              </ul>
+            </div>
+
+            <!-- Ilustrasi Folder 3D Berlapis -->
+            <a href="{{ route('koordinator.batch-ta.show', $batch) }}" class="folder-graphic-wrap text-decoration-none" aria-label="Buka {{ $batch->nama }}">
+              @if ($batch->isBuka())
+                <svg width="152" height="114" viewBox="0 0 152 114" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="{{ $gradId }}_back" x1="14" y1="12" x2="138" y2="104" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#60A5FA"/>
+                      <stop offset="1" stop-color="#3B82F6"/>
+                    </linearGradient>
+                    <linearGradient id="{{ $gradId }}_front" x1="12" y1="36" x2="140" y2="106" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#93C5FD"/>
+                      <stop offset="0.35" stop-color="#60A5FA"/>
+                      <stop offset="1" stop-color="#3B82F6"/>
+                    </linearGradient>
+                    <filter id="{{ $gradId }}_shadow" x="4" y="34" width="144" height="78" filterUnits="userSpaceOnUse">
+                      <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#1D4ED8" flood-opacity="0.18"/>
+                    </filter>
+                  </defs>
+                  <!-- Back Folder Body -->
+                  <path d="M14 24C14 17.3726 19.3726 12 26 12H58C62.2 12 66.1 14.1 68.4 17.6L71 21.5C72.2 23.3 74.2 24.4 76.4 24.4H126C132.627 24.4 138 29.7726 138 36.4V92C138 98.6274 132.627 104 126 104H26C19.3726 104 14 98.6274 14 92V24Z" fill="url(#{{ $gradId }}_back)"/>
+                  <!-- Paper Cards Peeking Out -->
+                  <rect x="26" y="18" width="44" height="52" rx="7" transform="rotate(-7 26 18)" fill="#E0F2FE" stroke="#FFFFFF" stroke-width="2"/>
+                  <rect x="54" y="10" width="46" height="54" rx="7" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+                  <rect x="63" y="21" width="28" height="4" rx="2" fill="#CBD5E1"/>
+                  <rect x="63" y="29" width="22" height="4" rx="2" fill="#E2E8F0"/>
+                  <rect x="88" y="16" width="38" height="46" rx="7" transform="rotate(8 88 16)" fill="#FDE68A" stroke="#FFFFFF" stroke-width="2"/>
+                  <!-- Front Folder Flap -->
+                  <g filter="url(#{{ $gradId }}_shadow)">
+                    <path d="M12 46C12 40.4772 16.4772 36 22 36H130C135.523 36 140 40.4772 140 46V93C140 99.6274 134.627 105 128 105H24C17.3726 105 12 99.6274 12 93V46Z" fill="url(#{{ $gradId }}_front)"/>
+                  </g>
+                  <!-- Subtle Top Highlight -->
+                  <path d="M22 36.75H130C134.9 36.75 138.9 40.6 139.2 45.4C138.8 41.2 135 38 130 38H22C17 38 13.2 41.2 12.8 45.4C13.1 40.6 17.1 36.75 22 36.75Z" fill="#FFFFFF" fill-opacity="0.45"/>
+                  <!-- Initials Pill Left -->
+                  <circle cx="32" cy="85" r="11" fill="#1E3A8A" fill-opacity="0.32"/>
+                  <text x="32" y="89" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="9" font-weight="600">{{ $initials }}</text>
+                  <!-- Status Pill Right -->
+                  <rect x="86" y="75" width="44" height="20" rx="10" fill="#FFFFFF" fill-opacity="0.28"/>
+                  <text x="108" y="88" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="9.5" font-weight="600">Dibuka</text>
+                </svg>
+              @else
+                <svg width="152" height="114" viewBox="0 0 152 114" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="{{ $gradId }}_back" x1="14" y1="12" x2="138" y2="104" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#475569"/>
+                      <stop offset="1" stop-color="#334155"/>
+                    </linearGradient>
+                    <linearGradient id="{{ $gradId }}_front" x1="12" y1="36" x2="140" y2="106" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#CBD5E1"/>
+                      <stop offset="0.4" stop-color="#94A3B8"/>
+                      <stop offset="1" stop-color="#475569"/>
+                    </linearGradient>
+                    <filter id="{{ $gradId }}_shadow" x="4" y="34" width="144" height="78" filterUnits="userSpaceOnUse">
+                      <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.16"/>
+                    </filter>
+                  </defs>
+                  <!-- Back Folder Body -->
+                  <path d="M14 24C14 17.3726 19.3726 12 26 12H58C62.2 12 66.1 14.1 68.4 17.6L71 21.5C72.2 23.3 74.2 24.4 76.4 24.4H126C132.627 24.4 138 29.7726 138 36.4V92C138 98.6274 132.627 104 126 104H26C19.3726 104 14 98.6274 14 92V24Z" fill="url(#{{ $gradId }}_back)"/>
+                  <!-- Layered White Document Sheets -->
+                  <rect x="28" y="13" width="46" height="54" rx="6" transform="rotate(-5 28 13)" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+                  <rect x="37" y="23" width="24" height="3.5" rx="1.75" transform="rotate(-5 37 23)" fill="#CBD5E1"/>
+                  <rect x="38" y="30" width="18" height="3.5" rx="1.75" transform="rotate(-5 38 30)" fill="#E2E8F0"/>
+                  <rect x="74" y="12" width="48" height="54" rx="6" transform="rotate(5 74 12)" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+                  <rect x="83" y="23" width="26" height="3.5" rx="1.75" transform="rotate(5 83 23)" fill="#CBD5E1"/>
+                  <rect x="82" y="30" width="20" height="3.5" rx="1.75" transform="rotate(5 82 30)" fill="#E2E8F0"/>
+                  <!-- Front Folder Flap -->
+                  <g filter="url(#{{ $gradId }}_shadow)">
+                    <path d="M12 46C12 40.4772 16.4772 36 22 36H130C135.523 36 140 40.4772 140 46V93C140 99.6274 134.627 105 128 105H24C17.3726 105 12 99.6274 12 93V46Z" fill="url(#{{ $gradId }}_front)"/>
+                  </g>
+                  <!-- Subtle Top Highlight -->
+                  <path d="M22 36.75H130C134.9 36.75 138.9 40.6 139.2 45.4C138.8 41.2 135 38 130 38H22C17 38 13.2 41.2 12.8 45.4C13.1 40.6 17.1 36.75 22 36.75Z" fill="#FFFFFF" fill-opacity="0.45"/>
+                  <!-- Initials Pill Left -->
+                  <circle cx="32" cy="85" r="11" fill="#0F172A" fill-opacity="0.32"/>
+                  <text x="32" y="89" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="9" font-weight="600">{{ $initials }}</text>
+                  <!-- Status Pill Right -->
+                  <rect x="86" y="75" width="44" height="20" rx="10" fill="#FFFFFF" fill-opacity="0.24"/>
+                  <text x="108" y="88" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="9.5" font-weight="600">Arsip</text>
+                </svg>
+              @endif
             </a>
 
-            <!-- Konten Ringkas eCourse -->
-            <div class="p-3 d-flex flex-column flex-grow-1">
-              <a href="{{ route('koordinator.batch-ta.show', $batch) }}"
-                 class="ecourse-card-title fw-semibold text-decoration-none mb-1"
-                 title="{{ $batch->nama }}">
-                {{ $batch->nama }}
-              </a>
+            <!-- Judul & Ringkasan Minimalis di Bawah Folder -->
+            <a href="{{ route('koordinator.batch-ta.show', $batch) }}"
+               class="folder-title text-decoration-none mb-1"
+               title="{{ $batch->nama }}">
+              {{ $batch->nama }}
+            </a>
 
-              <div class="text-secondary small text-truncate">
-                TA {{ $batch->tahun_ajaran }} &middot; {{ $batch->creator->name ?? 'Koordinator TA' }}
-              </div>
+            <div class="text-secondary" style="font-size: 0.78rem;">
+              {{ $batch->topik_ta_count ?? 0 }} Topik &middot; {{ $batch->enrollments_count ?? 0 }} Enrolled
+            </div>
 
-              <div class="mt-auto pt-3 d-flex align-items-center justify-content-between gap-2">
-                <div class="d-flex align-items-center gap-2 min-w-0" style="font-size: 12px;">
-                  <span class="text-secondary text-truncate">
-                    {{ $batch->topik_ta_count ?? 0 }} Topik &middot; {{ $batch->enrollments_count ?? 0 }} Enrolled
-                  </span>
-                  <span class="text-muted">&middot;</span>
-                  @if ($canManage)
-                    <span class="text-primary fw-medium flex-shrink-0">Pengelola Anda</span>
-                  @else
-                    <span class="text-secondary flex-shrink-0">Hanya Lihat</span>
-                  @endif
-                </div>
+            <div class="text-secondary text-truncate w-100 mt-1" style="font-size: 0.74rem;" title="{{ $creatorName }}">
+              {{ $creatorName }}
+            </div>
 
-                <!-- Menu Aksi Minimalis (Kebab eCourse) -->
-                <div class="dropdown flex-shrink-0">
-                  <button
-                    type="button"
-                    class="ecourse-kebab-btn"
-                    data-bs-toggle="dropdown"
-                    aria-expanded="false"
-                    aria-label="Aksi {{ $batch->nama }}">
-                    <i class="bi bi-three-dots-vertical"></i>
-                  </button>
-                  <ul class="dropdown-menu dropdown-menu-end shadow-sm border-light-subtle small">
-                    <li>
-                      <a class="dropdown-item d-flex align-items-center gap-2" href="{{ route('koordinator.batch-ta.show', $batch) }}">
-                        <i class="bi {{ $canManage ? 'bi-box-arrow-in-right' : 'bi-eye' }} text-secondary"></i>
-                        <span>{{ $canManage ? 'Buka Ruang TA' : 'Lihat Ruang TA' }}</span>
-                      </a>
-                    </li>
-                    @if ($canManage)
-                      <li>
-                        <a class="dropdown-item d-flex align-items-center gap-2" href="{{ route('koordinator.batch-ta.edit', $batch) }}">
-                          <i class="bi bi-pencil text-secondary"></i>
-                          <span>Edit Ruang TA</span>
-                        </a>
-                      </li>
-                    @endif
-                    @if ($batch->isBuka())
-                      <li><hr class="dropdown-divider my-1"></li>
-                      <li>
-                        <button
-                          type="button"
-                          class="dropdown-item d-flex align-items-center gap-2 js-copy-key"
-                          data-copy-key="{{ $batch->enroll_key }}">
-                          <i class="bi bi-clipboard text-secondary"></i>
-                          <span class="js-copy-label">Salin Key ({{ $batch->enroll_key }})</span>
-                        </button>
-                      </li>
-                    @endif
-                  </ul>
-                </div>
-              </div>
+            <div class="mt-2">
+              @if ($canManage)
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-medium" style="font-size: 0.7rem;">Pengelola Anda</span>
+              @else
+                <span class="badge bg-white text-secondary border fw-normal" style="font-size: 0.7rem;">Hanya Lihat</span>
+              @endif
             </div>
           </div>
         </div>
