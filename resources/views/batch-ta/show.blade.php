@@ -298,7 +298,11 @@
                   <span class="text-secondary small">{{ $ta->prodi }}</span>
                 </td>
                 <td class="px-3 py-2.5" style="max-width: 300px;">
-                  <p class="fw-medium text-dark mb-0">{{ $ta->judul }}</p>
+                  <a href="{{ route('koordinator.batch-ta.monitoring.show', ['batchTa' => $batchTa->id, 'tugasAkhir' => $ta->id]) }}"
+                     class="fw-semibold text-decoration-none d-block"
+                     style="color: #0f4c81;">
+                    {{ $ta->judul }}
+                  </a>
                 </td>
                 <td class="px-3 py-2.5 text-nowrap">
                   <span class="fw-medium text-dark">{{ $ta->pembimbing1->user->name ?? '-' }}</span>

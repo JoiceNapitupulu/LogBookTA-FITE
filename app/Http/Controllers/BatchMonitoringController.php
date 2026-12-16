@@ -158,4 +158,110 @@ class BatchMonitoringController extends Controller
             'gagalBatch1Count'
         ));
     }
+
+    /**
+     * Halaman detail Kelompok TA di dalam Ruang TA:
+     * menampilkan progres tahap formal dan riwayat logbook kelompok.
+     * Jika Koordinator bukan dosen pembimbing kelompok ini, tampilan strictly view-only.
+     */
+    public function show(BatchTa $batchTa, TugasAkhir $tugasAkhir): View
+    {
+        abort_unless(auth()->user()?->isKoordinator(), 403);
+
+        $belongsToBatch = TugasAkhir::forBatch($batchTa)
+            ->whereKey($tugasAkhir->id)
+            ->exists();
+
+        abort_unless($belongsToBatch, 404);
+
+        $batchTa->loadMissing('creator');
+        $tugasAkhir->load([
+            'mahasiswa.user',
+            'anggota.user',
+            'pembimbing1.user',
+            'pembimbing2.user',
+            'logbooks' => fn ($q) => $q->with('verifiedBy.user')->orderByDesc('tanggal')->orderByDesc('id'),
+            'ujianTa' => fn ($q) => $q->with(['penguji1.user', 'penguji2.user'])->orderByDesc('id'),
+        ]);
+
+        $dosenProfileId = auth()->user()->dosenProfile?->id;
+        $isPembimbingKelompok = $dosenProfileId !== null && in_array(
+            (int) $dosenProfileId,
+            array_filter([
+                $tugasAkhir->dosen_pembimbing_1_id ? (int) $tugasAkhir->dosen_pembimbing_1_id : null,
+                $tugasAkhir->dosen_pembimbing_2_id ? (int) $tugasAkhir->dosen_pembimbing_2_id : null,
+            ]),
+            true
+        );
+
+        $members = $tugasAkhir->anggota && $tugasAkhir->anggota->isNotEmpty()
+            ? $tugasAkhir->anggota
+            : ($tugasAkhir->mahasiswa ? collect([$tugasAkhir->mahasiswa]) : collect());
+
+        $stageDefinitions = [
+            [
+                'key' => UjianTa::JENIS_UJIAN_SEMINAR_PROPOSAL,
+                'label' => 'Sempro',
+                'subtitle' => 'Seminar Proposal',
+            ],
+            [
+                'key' => UjianTa::JENIS_UJIAN_TA_1,
+                'label' => 'TA 1',
+                'subtitle' => 'Seminar Kemajuan TA 1',
+            ],
+            [
+                'key' => UjianTa::JENIS_UJIAN_SEMHAS,
+                'label' => 'Semhas',
+                'subtitle' => 'Seminar Hasil',
+            ],
+            [
+                'key' => UjianTa::JENIS_UJIAN_SIDANG_AKHIR,
+                'label' => 'Sidang Akhir',
+                'subtitle' => 'Sidang Skripsi / TA Akhir',
+            ],
+        ];
+
+        $formalStages = collect($stageDefinitions)->map(function (array $stage) use ($tugasAkhir) {
+            $ujian = $tugasAkhir->ujianTa->firstWhere('jenis_ujian', $stage['key']);
+
+            if (! $ujian) {
+                $statusLabel = 'Belum Dimulai';
+                $badgeClass = 'bg-light text-secondary border';
+            } elseif ($ujian->hasPassedFormalStage()) {
+                $statusLabel = 'Selesai / Lulus';
+                $badgeClass = 'bg-success-subtle text-success border border-success-subtle';
+            } elseif ($ujian->status_ujian === 'tidak_lulus') {
+                $statusLabel = 'Tidak Lulus';
+                $badgeClass = 'bg-danger-subtle text-danger border border-danger-subtle';
+            } else {
+                $statusLabel = 'Dalam Proses';
+                $badgeClass = 'bg-primary-subtle text-primary border border-primary-subtle';
+            }
+
+            return (object) [
+                'key' => $stage['key'],
+                'label' => $stage['label'],
+                'subtitle' => $stage['subtitle'],
+                'ujian' => $ujian,
+                'status_label' => $statusLabel,
+                'badge_class' => $badgeClass,
+            ];
+        });
+
+        $logbookStats = [
+            'total' => $tugasAkhir->logbooks->count(),
+            'disetujui' => $tugasAkhir->logbooks->where('status_verifikasi', 'disetujui')->count(),
+            'menunggu' => $tugasAkhir->logbooks->where('status_verifikasi', 'menunggu')->count(),
+            'revisi' => $tugasAkhir->logbooks->where('status_verifikasi', 'revisi')->count(),
+        ];
+
+        return view('batch-ta.monitoring.show', compact(
+            'batchTa',
+            'tugasAkhir',
+            'members',
+            'isPembimbingKelompok',
+            'formalStages',
+            'logbookStats'
+        ));
+    }
 }

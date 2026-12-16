@@ -105,6 +105,7 @@ Route::middleware('auth')->group(function () {
             Route::delete('/{batchTa}', [BatchTaController::class, 'destroy'])->name('destroy');
 
             Route::get('/{batchTa}/monitoring', [BatchMonitoringController::class, 'index'])->name('monitoring.index');
+            Route::get('/{batchTa}/monitoring/{tugasAkhir}', [BatchMonitoringController::class, 'show'])->name('monitoring.show');
             Route::get('/{batchTa}/ujian', [BatchUjianController::class, 'index'])->name('ujian.index');
             Route::patch('/{batchTa}/ujian/{ujian}/verifikasi', [BatchUjianController::class, 'verifikasi'])->name('ujian.verifikasi');
 
