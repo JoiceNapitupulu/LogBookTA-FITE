@@ -135,14 +135,15 @@ class BatchTopikController extends Controller
         $validated = $request->validated();
         $dosenIds = array_values($validated['dosen_ids']);
 
-        DB::transaction(function () use ($validated, $batchTa, $dosenIds) {
+        $resolvedProdi = $validated['prodi'] ?? request()->user()?->dosenProfile?->prodi ?? 'S1 Sistem Informasi';
+        DB::transaction(function () use ($validated, $batchTa, $dosenIds, $resolvedProdi) {
             $topik = TopikTa::create([
                 'batch_ta_id' => $batchTa->id,
                 'dosen_id' => $dosenIds[0],
                 'judul_topik' => $validated['judul_topik'],
                 'deskripsi' => $validated['deskripsi'] ?? null,
                 'bidang' => $validated['bidang'] ?? null,
-                'prodi' => $validated['prodi'],
+                'prodi' => $resolvedProdi,
                 'kuota' => $validated['kuota'] ?? 99,
                 'status' => $validated['status'] ?? 'dipublikasikan',
             ]);
@@ -168,7 +169,8 @@ class BatchTopikController extends Controller
             return back()->withInput()->with('error', 'Topik hanya dapat dipublikasikan pada ruang TA yang aktif.');
         }
 
-        DB::transaction(function () use ($validated, $topik, $dosenIds) {
+        $resolvedProdi = $validated['prodi'] ?? request()->user()?->dosenProfile?->prodi ?? null;
+        DB::transaction(function () use ($validated, $topik, $dosenIds, $resolvedProdi) {
             $locked = TopikTa::whereKey($topik->id)->lockForUpdate()->firstOrFail();
 
             $locked->update([
@@ -177,7 +179,7 @@ class BatchTopikController extends Controller
                 'deskripsi' => $validated['deskripsi'] ?? null,
                 'bidang' => $validated['bidang'] ?? null,
                 'kuota' => $validated['kuota'] ?? $locked->kuota,
-                'prodi' => $validated['prodi'],
+                'prodi' => $resolvedProdi ?? $locked->prodi,
                 'status' => $validated['status'] ?? $locked->status,
             ]);
 

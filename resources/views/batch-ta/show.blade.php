@@ -40,19 +40,68 @@
             <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Arsip / Ditutup</span>
           @endif
         </div>
-        <p class="text-secondary small mb-0">
+      </div>
+
+      <button
+        type="button"
+        id="js-toggle-all-sections"
+        class="btn btn-link btn-sm text-decoration-none p-0 flex-shrink-0"
+        style="color: #0f4c81; font-weight: 500;"
+        data-all-expanded="true">
+        Tutup semua
+      </button>
+    </div>
+
+    <div id="section-general" class="ecourse-section-body js-ecourse-section">
+      <div class="px-3 px-md-4 pb-3 pt-1 d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3"
+           @if (! $batchTa->isBuka() && ! $canManage) style="cursor: not-allowed;" title="Pendaftaran ruang TA ini sudah ditutup" @endif>
+        <p class="text-secondary small mb-0" @if (! $batchTa->isBuka()) style="cursor: not-allowed;" title="Pendaftaran ruang TA ini sudah ditutup" @endif>
           @if ($batchTa->isBuka())
             Ruang ini sedang dibuka. Mahasiswa TA dapat bergabung ke periode {{ $batchTa->tahun_ajaran }} menggunakan kunci akses berikut.
           @else
-            Enrollment key kosong sehingga mahasiswa baru tidak dapat mendaftar ke ruang ini (mode arsip / periode lalu).
+            Pendaftaran sudah ditutup.
           @endif
         </p>
-      </div>
 
-      @if ($batchTa->isBuka())
-        <div class="d-flex flex-wrap align-items-center gap-2 shrink-0">
-          <div class="px-3 py-1.5 rounded bg-light border">
-            <code id="detail-enroll-key" class="fw-bold text-dark fs-6">{{ $batchTa->enroll_key }}</code>
+        @if ($batchTa->isBuka())
+          <div class="d-flex flex-wrap align-items-center gap-2 flex-shrink-0">
+            <div class="px-3 py-1.5 rounded bg-light border">
+              <code id="detail-enroll-key" class="fw-bold text-dark fs-6">{{ $batchTa->enroll_key }}</code>
+            </div>
+
+            <button
+              type="button"
+              class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5 js-copy-key"
+              data-copy-key="{{ $batchTa->enroll_key }}">
+              <i class="bi bi-clipboard"></i>
+              <span class="js-copy-label">Salin Key</span>
+            </button>
+
+            @if ($canManage)
+              <form method="POST"
+                    action="{{ route('koordinator.batch-ta.regenerate-key', $batchTa) }}"
+                    class="m-0"
+                    onsubmit="return confirm('Buat enrollment key baru? Key lama tidak akan berlaku lagi.');">
+                @csrf
+                <button type="submit" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1.5">
+                  <i class="bi bi-arrow-repeat"></i>
+                  <span>Regenerate Key</span>
+                </button>
+              </form>
+
+              <form method="POST"
+                    action="{{ route('koordinator.batch-ta.update-status', $batchTa) }}"
+                    class="m-0"
+                    onsubmit="return confirm('Tutup pendaftaran ruang TA ini? Enrollment key akan dihapus.');">
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="action" value="close">
+                <button type="submit" class="btn btn-outline-danger btn-sm d-inline-flex align-items-center gap-1.5">
+                  <i class="bi bi-lock"></i>
+                  <span>Tutup Pendaftaran</span>
+                </button>
+              </form>
+            @endif
           </div>
 
           <button
@@ -121,8 +170,9 @@
       </div>
     </div>
 
+    <div id="section-topik" class="ecourse-section-body js-ecourse-section border-top">
     @if ($topikList->isEmpty())
-      <div class="card-body p-4 text-center">
+      <div class="p-4 text-center">
         <div class="mx-auto mb-2 rounded-circle bg-light border d-inline-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
           <i class="bi bi-lightbulb text-secondary fs-5"></i>
         </div>
@@ -156,9 +206,8 @@
                     : ($topik->dosen ? collect([$topik->dosen]) : collect());
               @endphp
               <tr>
-                <td class="px-3 py-2.5" style="max-width: 360px;">
+                <td class="px-3 py-2.5" style="max-width: 380px;">
                   <p class="fw-semibold text-dark mb-0">{{ $topik->judul_topik }}</p>
-                  <span class="text-secondary small">{{ $topik->bidang ?: 'Umum' }}</span>
                 </td>
                 <td class="px-3 py-2.5 text-nowrap">{{ $topik->prodi }}</td>
                 <td class="px-3 py-2.5">
@@ -186,6 +235,7 @@
         </table>
       </div>
     @endif
+    </div>
   </div>
 
   <!-- Bagian 2: Daftar Kelompok & Mahasiswa Tugas Akhir -->
@@ -204,8 +254,9 @@
       </div>
     </div>
 
+    <div id="section-kelompok" class="ecourse-section-body js-ecourse-section border-top">
     @if ($tugasAkhirList->isEmpty())
-      <div class="card-body p-4 text-center">
+      <div class="p-4 text-center">
         <div class="mx-auto mb-2 rounded-circle bg-light border d-inline-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
           <i class="bi bi-people text-secondary fs-5"></i>
         </div>
@@ -223,49 +274,73 @@
         <table class="table table-hover align-middle mb-0" style="font-size: 0.8125rem;">
           <thead class="table-light">
             <tr>
-              <th class="py-2.5 px-3">Anggota Kelompok</th>
+              <th class="py-2.5 px-3">Mahasiswa</th>
               <th class="py-2.5 px-3">Judul Tugas Akhir</th>
-              <th class="py-2.5 px-3">Pembimbing 1</th>
-              <th class="py-2.5 px-3">Pembimbing 2</th>
-              <th class="py-2.5 px-3">Logbook</th>
-              <th class="py-2.5 px-3">Tahap</th>
+              <th class="py-2.5 px-3">Dosen Pembimbing</th>
+              <th class="py-2.5 px-3">Status</th>
+              <th class="py-2.5 px-3 text-end">Aksi</th>
             </tr>
           </thead>
           <tbody>
             @foreach ($tugasAkhirList as $ta)
               @php
-                $members = $ta->anggota && $ta->anggota->isNotEmpty()
+                $members = ($ta->anggota && $ta->anggota->isNotEmpty()
                   ? $ta->anggota
-                  : ($ta->mahasiswa ? collect([$ta->mahasiswa]) : collect());
+                  : ($ta->mahasiswa ? collect([$ta->mahasiswa]) : collect()))->values();
+                $supervisors = collect([
+                    $ta->pembimbing1?->user?->name,
+                    $ta->pembimbing2?->user?->name,
+                ])->filter()->values();
+                $statusDisplay = match ($ta->status) {
+                    'selesai' => ['label' => 'Selesai', 'class' => 'bg-success-subtle text-success border border-success-subtle'],
+                    'sidang_akhir' => ['label' => 'Sidang Akhir', 'class' => 'bg-primary-subtle text-primary border border-primary-subtle'],
+                    'seminar_ta' => ['label' => 'Seminar TA', 'class' => 'bg-info-subtle text-info-emphasis border border-info-subtle'],
+                    'sempro' => ['label' => 'Sempro', 'class' => 'bg-info-subtle text-info-emphasis border border-info-subtle'],
+                    'revisi' => ['label' => 'Revisi', 'class' => 'bg-warning-subtle text-warning-emphasis border border-warning-subtle'],
+                    'pengerjaan' => ['label' => 'Pengerjaan', 'class' => 'bg-light text-dark border'],
+                    default => ['label' => ucwords(str_replace('_', ' ', $ta->status)), 'class' => 'bg-light text-secondary border'],
+                };
               @endphp
               <tr>
-                <td class="px-3 py-2.5">
-                  <div class="d-flex flex-wrap gap-1 mb-1">
+                <td class="px-3 py-2.5 text-nowrap">
+                  <div class="d-flex flex-column gap-1">
                     @foreach ($members as $member)
-                      <span class="badge bg-light text-dark border">
-                        <span class="fw-semibold">{{ $member->user->name ?? '-' }}</span>
-                        <span class="text-secondary">({{ $member->nim }})</span>
-                      </span>
+                      <div>
+                        <span class="font-monospace text-secondary me-1">{{ $member->nim }}</span>
+                        <span class="text-dark fw-medium">{{ $member->user->name ?? '-' }}</span>
+                      </div>
                     @endforeach
                   </div>
-                  <span class="text-secondary small">{{ $ta->prodi }}</span>
                 </td>
-                <td class="px-3 py-2.5" style="max-width: 300px;">
-                  <p class="fw-medium text-dark mb-0">{{ $ta->judul }}</p>
-                </td>
-                <td class="px-3 py-2.5 text-nowrap">
-                  <span class="fw-medium text-dark">{{ $ta->pembimbing1->user->name ?? '-' }}</span>
-                </td>
-                <td class="px-3 py-2.5 text-nowrap">
-                  <span class="text-secondary">{{ $ta->pembimbing2->user->name ?? '-' }}</span>
+                <td class="px-3 py-2.5" style="min-width: 260px; max-width: 380px;">
+                  <a href="{{ route('koordinator.batch-ta.monitoring.show', ['batchTa' => $batchTa->id, 'tugasAkhir' => $ta->id]) }}"
+                     class="fw-semibold text-decoration-none d-block"
+                     style="color: #0f4c81;">
+                    {{ $ta->judul }}
+                  </a>
                 </td>
                 <td class="px-3 py-2.5 text-nowrap">
-                  <span class="badge bg-success-subtle text-success border border-success-subtle">{{ $ta->logbooks->count() }} Sesi</span>
+                  <div class="d-flex flex-column gap-1">
+                    @forelse ($supervisors as $supervisor)
+                      <span class="text-dark fw-medium">{{ $supervisor }}</span>
+                    @empty
+                      <span class="text-secondary">-</span>
+                    @endforelse
+                  </div>
                 </td>
                 <td class="px-3 py-2.5 text-nowrap">
-                  <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle text-uppercase">
-                    {{ str_replace('_', ' ', $ta->status) }}
+                  <span class="badge {{ $statusDisplay['class'] }} fw-medium">
+                    {{ $statusDisplay['label'] }}
                   </span>
+                </td>
+                <td class="px-3 py-2.5 text-end text-nowrap">
+                  <a href="{{ route('koordinator.batch-ta.monitoring.show', ['batchTa' => $batchTa->id, 'tugasAkhir' => $ta->id]) }}"
+                     class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center justify-content-center"
+                     style="width: 30px; height: 30px; padding: 0;"
+                     title="View Detail"
+                     aria-label="View Detail">
+                    <i class="bi bi-eye"></i>
+                  </a>
                 </td>
               </tr>
             @endforeach
@@ -273,6 +348,82 @@
         </table>
       </div>
     @endif
+    </div>
+  </div>
+
+  <!-- Bagian 3: Daftar Mahasiswa Enrolled -->
+  <div class="ecourse-section-card">
+    <div class="px-3 px-md-4 py-3 d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-2">
+      <div class="d-flex align-items-center gap-2.5 min-w-0">
+        <button
+          type="button"
+          class="ecourse-section-toggle js-section-toggle"
+          data-target="section-enrolled"
+          aria-expanded="true"
+          aria-controls="section-enrolled"
+          aria-label="Toggle Mahasiswa Enrolled">
+          <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="min-w-0">
+          <h2 class="h6 fw-bold text-dark mb-0">Daftar Mahasiswa Enrolled ({{ $batchTa->tahun_ajaran }})</h2>
+          <p class="text-secondary small mb-0">
+            {{ $enrolledCount }} peserta terdaftar pada ruang TA ini
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div id="section-enrolled" class="ecourse-section-body js-ecourse-section border-top">
+    @if ($enrolledStudents->isEmpty())
+      <div class="p-4 text-center">
+        <div class="mx-auto mb-2 rounded-circle bg-light border d-inline-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+          <i class="bi bi-person-check text-secondary fs-5"></i>
+        </div>
+        <p class="fw-semibold text-dark small mb-1">Belum ada mahasiswa yang melakukan enrollment</p>
+        <p class="text-secondary small mb-0">
+          Mahasiswa TA yang bergabung ke ruang ini menggunakan enrollment key akan tampil di daftar peserta ini.
+        </p>
+        <a href="{{ route('koordinator.batch-ta.monitoring.index', $batchTa) }}" class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1.5">
+          <i class="bi bi-diagram-3"></i>
+          <span>Monitoring Kelompok TA</span>
+        </a>
+      </div>
+    @else
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" style="font-size: 0.8125rem;">
+          <thead class="table-light">
+            <tr>
+              <th class="py-2.5 px-3">Mahasiswa &amp; NIM</th>
+              <th class="py-2.5 px-3">Program Studi</th>
+              <th class="py-2.5 px-3">Waktu Enroll</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach ($enrolledStudents as $item)
+              @php
+                $mhs = $item->mahasiswa;
+              @endphp
+              <tr>
+                <td class="px-3 py-2.5">
+                  <p class="fw-semibold text-dark mb-0">{{ $mhs->user->name ?? '-' }}</p>
+                  <span class="text-secondary small font-monospace">{{ $mhs->nim }}</span>
+                </td>
+                <td class="px-3 py-2.5 text-nowrap">
+                  <span class="text-dark">{{ $mhs->prodi }}</span>
+                  @if ($mhs->angkatan)
+                    <span class="text-secondary small d-block">Angkatan {{ $mhs->angkatan }}</span>
+                  @endif
+                </td>
+                <td class="px-3 py-2.5 text-nowrap text-secondary">
+                  {{ $item->enrolled_at ? \Illuminate\Support\Carbon::parse($item->enrolled_at)->format('d M Y, H:i') : '-' }}
+                </td>
+              </tr>
+            @endforeach
+          </tbody>
+        </table>
+      </div>
+    @endif
+    </div>
   </div>
 
   <!-- Bagian 3: Daftar Mahasiswa Enrolled & Status Pengajuan Proposal Topik -->
@@ -379,6 +530,46 @@
         });
       });
     });
+
+    const sections = Array.from(document.querySelectorAll('.js-ecourse-section'));
+    const toggleButtons = Array.from(document.querySelectorAll('.js-section-toggle'));
+    const toggleAllBtn = document.getElementById('js-toggle-all-sections');
+
+    function syncToggleAllLabel() {
+      if (!toggleAllBtn) return;
+      const anyExpanded = sections.some(function (sec) {
+        return !sec.classList.contains('is-collapsed');
+      });
+      toggleAllBtn.setAttribute('data-all-expanded', anyExpanded ? 'true' : 'false');
+      toggleAllBtn.textContent = anyExpanded ? 'Tutup semua' : 'Buka semua';
+    }
+
+    toggleButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const targetId = btn.getAttribute('data-target');
+        const target = targetId ? document.getElementById(targetId) : null;
+        if (!target) return;
+
+        const isCollapsed = target.classList.toggle('is-collapsed');
+        btn.classList.toggle('is-collapsed', isCollapsed);
+        btn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+        syncToggleAllLabel();
+      });
+    });
+
+    if (toggleAllBtn) {
+      toggleAllBtn.addEventListener('click', function () {
+        const shouldCollapse = toggleAllBtn.getAttribute('data-all-expanded') === 'true';
+        sections.forEach(function (sec) {
+          sec.classList.toggle('is-collapsed', shouldCollapse);
+        });
+        toggleButtons.forEach(function (btn) {
+          btn.classList.toggle('is-collapsed', shouldCollapse);
+          btn.setAttribute('aria-expanded', shouldCollapse ? 'false' : 'true');
+        });
+        syncToggleAllLabel();
+      });
+    }
   });
 </script>
 @endpush

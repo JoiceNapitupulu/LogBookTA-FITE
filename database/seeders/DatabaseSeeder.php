@@ -470,7 +470,7 @@ class DatabaseSeeder extends Seeder
                 'abstrak' => 'Penelitian ini mengembangkan arsitektur Convolutional Neural Network (CNN) 1D dan Bidirectional LSTM untuk mendeteksi anomali akses siber secara real-time pada sistem informasi internal Institut Teknologi Del.',
                 'prodi' => 'S1 Sistem Informasi',
                 'tahun_ajaran' => '2025/2026',
-                'status' => 'seminar_ta',
+                'status' => 'selesai',
             ]
         );
 
@@ -546,7 +546,7 @@ class DatabaseSeeder extends Seeder
                 'abstrak' => 'Evaluasi tingkat maturitas sistem informasi akademik menggunakan framework NIST CSF untuk mengidentifikasi celah keamanan data pribadi mahasiswa.',
                 'prodi' => 'S1 Sistem Informasi',
                 'tahun_ajaran' => '2025/2026',
-                'status' => 'pengerjaan',
+                'status' => 'selesai',
             ]
         );
 
@@ -637,7 +637,7 @@ class DatabaseSeeder extends Seeder
                 'abstrak' => 'Implementasi ETL pipeline dan dashboard Business Intelligence untuk analisis pencapaian service level agreement layanan teknologi informasi.',
                 'prodi' => 'S1 Sistem Informasi',
                 'tahun_ajaran' => '2025/2026',
-                'status' => 'pengerjaan',
+                'status' => 'selesai',
             ]
         );
 
@@ -1120,5 +1120,24 @@ class DatabaseSeeder extends Seeder
         $proposal2627_2->anggota()->sync([
             $mhsTopikProfile->id => ['peran' => 'ketua'],
         ]);
+
+        // Mahasiswa TA Baru (Belum Enroll ke Ruang TA manapun — untuk demo alur enroll dari awal)
+        $mhsBaruUser = User::updateOrCreate(
+            ['email' => 'mhs.baru@students.del.ac.id'],
+            [
+                'name' => 'Bintang Sihombing',
+                'password' => Hash::make('password'),
+                'role' => 'mahasiswa',
+            ]
+        );
+        MahasiswaProfile::updateOrCreate(
+            ['user_id' => $mhsBaruUser->id],
+            [
+                'nim' => '12S23035',
+                'prodi' => 'S1 Sistem Informasi',
+                'angkatan' => 2023,
+                'is_ta' => true,
+            ]
+        );
     }
 }

@@ -339,7 +339,17 @@ class BatchTopikManagementTest extends TestCase
 
         $batch = $this->createBatch($koorUser, 'TA 2026/2027', '2026/2027', 'TA2627-AUTH');
 
-        foreach ([$mhsUser, $dosenUser, $baakUser, $taUser] as $unauthorized) {
+        $this->actingAs($dosenUser)
+            ->get(route('koordinator.batch-ta.topik.index', $batch))
+            ->assertOk()
+            ->assertSee('Hanya Lihat')
+            ->assertDontSee('Tambah Topik &amp; Dospem', false);
+        $this->actingAs($dosenUser)
+            ->post(route('koordinator.batch-ta.topik.store', $batch), [
+                'judul_topik' => 'Akses Ilegal', 'prodi' => 'S1 Informatika', 'dosen_ids' => [$dosenProfile->id],
+            ])->assertForbidden();
+
+        foreach ([$mhsUser, $baakUser, $taUser] as $unauthorized) {
             $this->actingAs($unauthorized)
                 ->get(route('koordinator.batch-ta.topik.index', $batch))
                 ->assertForbidden();
@@ -426,5 +436,75 @@ class BatchTopikManagementTest extends TestCase
             ->assertSee('Proposal Lolos Ruang A')
             ->assertDontSee('Proposal Lolos Ruang B')
             ->assertSee(route('koordinator.batch-ta.topik.index', $batchA), false);
+    }
+
+    public function test_topic_form_auto_assigns_coordinator_prodi_allows_cross_prodi_and_multiple_supervisors(): void
+    {
+        $this->withoutVite();
+
+        $koorSiUser = User::factory()->create([
+            'name' => 'Koordinator SI',
+            'role' => 'dosen',
+        ]);
+        DosenProfile::create([
+            'user_id' => $koorSiUser->id,
+            'nidn' => '0199009101',
+            'kode_dosen' => 'KSI',
+            'prodi' => 'S1 Sistem Informasi',
+            'is_koordinator_ta' => true,
+            'is_kaprodi' => false,
+        ]);
+
+        [, $dosenSi] = $this->createDosenBiasa('DSI', '91');
+        $dosenSi->update(['prodi' => 'S1 Sistem Informasi']);
+        [, $dosenIf] = $this->createDosenBiasa('DIF', '92');
+        $dosenIf->update(['prodi' => 'S1 Informatika']);
+        [, $dosenTe] = $this->createDosenBiasa('DTE', '93');
+        $dosenTe->update(['prodi' => 'S1 Teknik Elektro']);
+
+        $batch = $this->createBatch($koorSiUser, 'TA 2026/2027 SI', '2026/2027', 'TA2627-SI01');
+
+        // Modal tidak lagi menampilkan field Program Studi Tujuan, Bidang / Peminatan, atau Status Awal
+        $this->actingAs($koorSiUser)
+            ->get(route('koordinator.batch-ta.topik.index', $batch))
+            ->assertOk()
+            ->assertSee('Calon Dosen Pembimbing (Multi-Dospem)')
+            ->assertSee('S1 Informatika')
+            ->assertSee('S1 Teknik Elektro')
+            ->assertSee('Program Studi Tujuan')
+            ->assertSee('Bidang / Peminatan')
+            ->assertSee('Status Awal');
+
+        // Prodi fallback ke prodi Koordinator dan tidak ada batas jumlah calon dosen.
+        $this->actingAs($koorSiUser)
+            ->post(route('koordinator.batch-ta.topik.store', $batch), [
+                'judul_topik' => 'Topik Lintas Prodi SI',
+                'deskripsi' => 'Deskripsi topik kolaborasi lintas prodi.',
+                'dosen_ids' => [$dosenSi->id, $dosenIf->id],
+            ])
+            ->assertRedirect(route('koordinator.batch-ta.topik.index', $batch))
+            ->assertSessionHas('success');
+
+        $created = TopikTa::where('judul_topik', 'Topik Lintas Prodi SI')->firstOrFail();
+        $this->assertSame('S1 Sistem Informasi', $created->prodi);
+        $this->assertSame('dipublikasikan', $created->status);
+        $this->assertNull($created->bidang);
+        $this->assertSame([$dosenSi->id, $dosenIf->id], $created->dosens()->pluck('dosen_profiles.id')->all());
+
+        // Tiga dosen lintas prodi dapat disimpan pada topik.
+        $this->actingAs($koorSiUser)
+            ->post(route('koordinator.batch-ta.topik.store', $batch), [
+                'judul_topik' => 'Topik Multi Dospem',
+                'dosen_ids' => [$dosenSi->id, $dosenIf->id, $dosenTe->id],
+            ])
+            ->assertSessionHas('success');
+
+        $this->actingAs($koorSiUser)
+            ->put(route('koordinator.batch-ta.topik.update', ['batchTa' => $batch->id, 'topik' => $created->id]), [
+                'judul_topik' => 'Topik Edit Multi Dospem',
+                'dosen_ids' => [$dosenSi->id, $dosenIf->id, $dosenTe->id],
+            ])
+            ->assertSessionHas('success');
+        $this->assertCount(3, $created->fresh()->dosens);
     }
 }

@@ -719,6 +719,7 @@
                   </label>
                 @endforeach
               </div>
+              <span class="text-secondary small d-block mt-1">Pilih satu atau lebih calon dosen pembimbing. Urutan klik menentukan urutan preferensi.</span>
             </div>
           </div>
 

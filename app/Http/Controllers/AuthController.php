@@ -78,6 +78,7 @@ class AuthController extends Controller
     public function demoLogin(string $role): RedirectResponse
     {
         $emailMap = [
+            'mahasiswa_baru' => 'mhs.baru@students.del.ac.id',
             'mahasiswa_ta' => 'mhs.ta@students.del.ac.id',
             'mahasiswa_topik' => 'mhs.topik@students.del.ac.id',
             'dosen' => 'dosen1@del.ac.id',

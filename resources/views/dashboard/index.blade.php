@@ -94,21 +94,15 @@
     @else
       @include('dashboard.partials.batch-list', ['batchTaTerbuka' => $batchTaTerbuka, 'batchTaDiikuti' => $batchTaDiikuti])
 
-      <div class="alert alert-info d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4 border-info-subtle" role="alert">
-        <div class="d-flex align-items-start gap-2">
-          <i class="bi bi-info-circle-fill fs-5 mt-0.5"></i>
-          <div>
-            <strong class="d-block">Tahap Pendaftaran Ruang TA &amp; Proposal Topik</strong>
-            <span class="small">Gabung ke ruang TA aktif dengan enrollment key, lalu pilih topik dan ajukan Proposal Topik untuk diverifikasi calon dosen pembimbing.</span>
+      @if ($batchTaDiikuti->isEmpty())
+        <div class="alert alert-light border border-light-subtle d-flex align-items-start gap-2.5 mb-4" role="alert">
+          <i class="bi bi-key text-primary fs-5 flex-shrink-0 mt-0.5"></i>
+          <div class="small text-secondary">
+            <strong class="d-block text-dark mb-1">Cara Memulai Tugas Akhir (Enrollment Ruang TA)</strong>
+            <span>Klik kartu ruang TA pada bagian <strong>Ruang yang dibuka</strong> di atas, lalu masukkan <strong>Enrollment Key</strong> yang dibagikan Koordinator TA. Setelah terdaftar, seluruh menu pelaksanaan TA (<strong>Topik &amp; Proposal Topik</strong>, <strong>Logbook Bimbingan</strong>, <strong>Janji Bimbingan</strong>, dan <strong>Seminar &amp; Ujian TA</strong>) akan otomatis terbuka di dalam kartu ruang tersebut.</span>
           </div>
         </div>
-        @if ($batchTaDiikuti->isNotEmpty())
-          <a href="{{ route('topik.index') }}" class="btn btn-dark btn-sm shrink-0 d-inline-flex align-items-center gap-1.5">
-            <i class="bi bi-lightbulb"></i>
-            <span>Pilih Topik &amp; Proposal Topik</span>
-          </a>
-        @endif
-      </div>
+      @endif
     @endif
 
   @endif

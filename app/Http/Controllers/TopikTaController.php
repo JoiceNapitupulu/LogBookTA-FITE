@@ -96,19 +96,37 @@ class TopikTaController extends Controller
                     === ($attemptPerBatch[(int) $proposal->batch_ta_id] ?? 1)
             )->values();
 
-            // Daftar calon anggota kelompok dari batch yang sama.
+            // Daftar calon anggota kelompok yang SUDAH ENROLL di batch yang sama (untuk pencarian Nama / NIM).
             $mahasiswaList = collect();
 
-            if ($mahasiswa) {
-                $mahasiswaList = MahasiswaProfile::with('user')
+            if ($mahasiswa && $batchIds->isNotEmpty()) {
+                $mahasiswaList = MahasiswaProfile::with([
+                    'user:id,name',
+                    'batchTa:id',
+                ])
                     ->where('is_ta', true)
                     ->whereHas('batchTa', function ($query) use ($batchIds) {
                         $query->whereIn('batch_ta.id', $batchIds);
                     })
                     ->where('id', '!=', $mahasiswa->id)
-                    ->orderBy('id')
+                    ->orderBy('nim')
                     ->get();
             }
+
+            $enrolledTeammatesPayload = $mahasiswaList->map(function (MahasiswaProfile $mhs) use ($batchIds) {
+                return [
+                    'id' => (int) $mhs->id,
+                    'name' => (string) ($mhs->user->name ?? 'Mahasiswa'),
+                    'nim' => (string) ($mhs->nim ?? '-'),
+                    'prodi' => (string) ($mhs->prodi ?? ''),
+                    'batch_ids' => $mhs->batchTa
+                        ->pluck('id')
+                        ->map(fn ($id) => (int) $id)
+                        ->intersect($batchIds->map(fn ($id) => (int) $id))
+                        ->values()
+                        ->all(),
+                ];
+            })->values()->all();
 
             $hasAcceptedProposal = $hasTugasAkhir
                 || $proposalsAttemptIni->contains(
@@ -135,6 +153,7 @@ class TopikTaController extends Controller
                 'attemptSaatIni',
                 'kesempatanPengajuanTersedia',
                 'mahasiswaList',
+                'enrolledTeammatesPayload',
                 'hasAcceptedProposal',
                 'tugasAkhir',
                 'hasTugasAkhir',
@@ -146,54 +165,9 @@ class TopikTaController extends Controller
         // DOSEN
         // ==========================================
         if ($user->isDosen() && ! $user->isKoordinator()) {
-            $dosenProfile = $user->dosenProfile;
-
-            $myTopik = collect();
-            $incomingProposals = collect();
-            $pendingProposalsCount = 0;
-
-            if ($dosenProfile) {
-                $myTopik = TopikTa::where(function ($query) use ($dosenProfile) {
-                    $query->where('dosen_id', $dosenProfile->id)
-                        ->orWhereHas('dosens', function ($q) use ($dosenProfile) {
-                            $q->where('dosen_profiles.id', $dosenProfile->id);
-                        });
-                })
-                    ->with(['batchTa', 'dosens.user', 'dosen.user'])
-                    ->withCount('proposals')
-                    ->latest()
-                    ->get();
-
-                $topikIds = $myTopik->pluck('id');
-
-                $incomingProposals = ProposalTa::whereIn('topik_ta_id', $topikIds)
-                    ->with([
-                        'topik.batchTa',
-                        'batchTa',
-                        'mahasiswa.user',
-                        'anggota.user',
-                        'reviewer.user',
-                    ])
-                    ->latest()
-                    ->get();
-
-                // Hitung jumlah proposal baru/pending untuk badge notifikasi.
-                $pendingProposalsCount = $incomingProposals
-                    ->filter(fn ($p) => $p->isDiajukan() || $p->isTahap1Direview())
-                    ->count();
-            }
-
-            return view('topik.index-dosen', compact(
-                'myTopik',
-                'incomingProposals',
-                'dosenProfile',
-                'pendingProposalsCount'
-            ));
+            return $this->inboxDosen($request);
         }
 
-        // ==========================================
-        // KOORDINATOR -> Arahkan ke Ruang & Periode TA
-        // ==========================================
         if ($request->filled('batch_ta_id')) {
             $targetBatch = BatchTa::find($request->query('batch_ta_id'));
             if ($targetBatch) {
@@ -204,6 +178,163 @@ class TopikTaController extends Controller
         return redirect()
             ->route('koordinator.batch-ta.index')
             ->with('info', 'Pengelolaan Topik & Dospem dilakukan di dalam masing-masing Ruang & Periode TA.');
+    }
+
+    /**
+     * Halaman Inbox Seleksi Proposal Topik untuk seluruh Dosen Pembimbing
+     * (termasuk Koordinator TA ketika bertugas sebagai calon dosen pembimbing).
+     */
+    public function inboxDosen(Request $request): View
+    {
+        $user = Auth::user();
+        abort_unless($user && $user->isDosen(), 403);
+
+        $dosenProfile = $user->dosenProfile;
+        $selectedBatchId = $request->filled('batch_ta_id') ? (int) $request->query('batch_ta_id') : null;
+        $selectedStatus = trim((string) $request->query('status', ''));
+
+        $myTopik = collect();
+        $incomingProposals = collect();
+        $availableBatches = collect();
+        $pendingProposalsCount = 0;
+
+        if ($dosenProfile) {
+            $myTopik = TopikTa::where(function ($query) use ($dosenProfile) {
+                $query->where('dosen_id', $dosenProfile->id)
+                    ->orWhereHas('dosens', function ($q) use ($dosenProfile) {
+                        $q->where('dosen_profiles.id', $dosenProfile->id);
+                    });
+            })
+                ->with(['batchTa', 'dosens.user', 'dosen.user'])
+                ->withCount('proposals')
+                ->latest()
+                ->get();
+
+            $availableBatches = $myTopik
+                ->pluck('batchTa')
+                ->filter()
+                ->unique('id')
+                ->sortByDesc('id')
+                ->values();
+
+            $topikIds = $myTopik->pluck('id');
+
+            $allProposals = ProposalTa::whereIn('topik_ta_id', $topikIds)
+                ->with([
+                    'topik.batchTa',
+                    'batchTa',
+                    'mahasiswa.user',
+                    'anggota.user',
+                    'reviewer.user',
+                ])
+                ->latest()
+                ->get();
+
+            $pendingProposalsCount = $allProposals
+                ->filter(fn ($p) => $p->isDiajukan() || $p->isTahap1Direview())
+                ->count();
+
+            $incomingProposals = $allProposals
+                ->when($selectedBatchId, fn ($col) => $col->filter(
+                    fn ($p) => (int) ($p->batch_ta_id ?? $p->topik?->batch_ta_id) === $selectedBatchId
+                ))
+                ->when($selectedStatus !== '', function ($col) use ($selectedStatus) {
+                    return $col->filter(function ($p) use ($selectedStatus) {
+                        return match ($selectedStatus) {
+                            'menunggu' => $p->isDiajukan() || $p->isTahap1Direview(),
+                            'diterima' => $p->isDiterima(),
+                            'ditolak' => $p->isDitolak(),
+                            default => true,
+                        };
+                    });
+                })
+                ->values();
+        }
+
+        return view('topik.index-dosen', compact(
+            'myTopik',
+            'incomingProposals',
+            'dosenProfile',
+            'pendingProposalsCount',
+            'availableBatches',
+            'selectedBatchId',
+            'selectedStatus'
+        ));
+    }
+
+    /**
+     * Tab Seleksi Proposal Topik yang terisolasi di dalam satu Ruang & Periode TA.
+     * Dapat diakses seluruh Dosen Pembimbing & Koordinator TA (untuk topik yang ditugaskan kepadanya).
+     */
+    public function seleksiBatch(Request $request, BatchTa $batchTa): View
+    {
+        $user = Auth::user();
+        abort_unless($user && $user->isDosen(), 403);
+
+        $batchTa->loadMissing('creator');
+        $dosenProfile = $user->dosenProfile;
+        $selectedStatus = trim((string) $request->query('status', ''));
+
+        $myTopik = collect();
+        $incomingProposals = collect();
+        $pendingProposalsCount = 0;
+
+        if ($dosenProfile) {
+            $myTopik = TopikTa::where('batch_ta_id', $batchTa->id)
+                ->where(function ($query) use ($dosenProfile) {
+                    $query->where('dosen_id', $dosenProfile->id)
+                        ->orWhereHas('dosens', function ($q) use ($dosenProfile) {
+                            $q->where('dosen_profiles.id', $dosenProfile->id);
+                        });
+                })
+                ->with(['dosens.user', 'dosen.user'])
+                ->withCount('proposals')
+                ->latest()
+                ->get();
+
+            $topikIds = $myTopik->pluck('id');
+
+            $allProposals = ProposalTa::whereIn('topik_ta_id', $topikIds)
+                ->where(function ($q) use ($batchTa) {
+                    $q->where('batch_ta_id', $batchTa->id)
+                        ->orWhereHas('topik', fn ($tq) => $tq->where('batch_ta_id', $batchTa->id));
+                })
+                ->with([
+                    'topik.batchTa',
+                    'batchTa',
+                    'mahasiswa.user',
+                    'anggota.user',
+                    'reviewer.user',
+                ])
+                ->latest()
+                ->get();
+
+            $pendingProposalsCount = $allProposals
+                ->filter(fn ($p) => $p->isDiajukan() || $p->isTahap1Direview())
+                ->count();
+
+            $incomingProposals = $allProposals
+                ->when($selectedStatus !== '', function ($col) use ($selectedStatus) {
+                    return $col->filter(function ($p) use ($selectedStatus) {
+                        return match ($selectedStatus) {
+                            'menunggu' => $p->isDiajukan() || $p->isTahap1Direview(),
+                            'diterima' => $p->isDiterima(),
+                            'ditolak' => $p->isDitolak(),
+                            default => true,
+                        };
+                    });
+                })
+                ->values();
+        }
+
+        return view('batch-ta.seleksi.index', compact(
+            'batchTa',
+            'myTopik',
+            'incomingProposals',
+            'dosenProfile',
+            'pendingProposalsCount',
+            'selectedStatus'
+        ));
     }
 
     /**

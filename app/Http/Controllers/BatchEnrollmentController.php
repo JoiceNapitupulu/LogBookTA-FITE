@@ -23,7 +23,10 @@ class BatchEnrollmentController extends Controller
 
         abort_unless($isEnrolled || $batchTa->isBuka(), 404);
 
-        return view('batch-ta.enroll', compact('batchTa', 'isEnrolled'));
+        $batchTa->loadMissing('creator');
+        $hasTugasAkhir = $request->user()?->tugasAkhir() !== null;
+
+        return view('batch-ta.enroll', compact('batchTa', 'isEnrolled', 'hasTugasAkhir'));
     }
 
     public function store(EnrollBatchRequest $request, BatchTa $batchTa): RedirectResponse

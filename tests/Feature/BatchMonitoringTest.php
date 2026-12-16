@@ -6,10 +6,12 @@ use App\Models\AnggotaTugasAkhir;
 use App\Models\BatchEnrollment;
 use App\Models\BatchTa;
 use App\Models\DosenProfile;
+use App\Models\Logbook;
 use App\Models\MahasiswaProfile;
 use App\Models\ProposalTa;
 use App\Models\TopikTa;
 use App\Models\TugasAkhir;
+use App\Models\UjianTa;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -370,5 +372,117 @@ class BatchMonitoringTest extends TestCase
             ->assertOk()
             ->assertSee('TA Kandidat Batch A')
             ->assertDontSee('TA Kandidat Batch B');
+    }
+
+    public function test_koordinator_can_view_kelompok_detail_with_view_only_mode_for_non_bimbingan_and_actions_for_own_bimbingan(): void
+    {
+        $this->withoutVite();
+        [$koorUser, $koorDosen] = $this->createKoordinator();
+        [$dosenLainUser, $dosenLain] = $this->createDosenBiasa('DLN', '70');
+
+        [, $mhsBimbingan] = $this->createMahasiswaTa('Mhs Bimbingan Koor', '12S26071', 'S1 Sistem Informasi');
+        [, $mhsBukanBimbingan] = $this->createMahasiswaTa('Mhs Bimbingan Lain', '12S26072', 'S1 Sistem Informasi');
+
+        $batchA = $this->createBatch($koorUser, 'Ruang Detail A', '2026/2027', 'TA2627-DET1');
+        $batchB = $this->createBatch($koorUser, 'Ruang Detail B', '2026/2027', 'TA2627-DET2');
+
+        $taMilikKoor = TugasAkhir::create([
+            'batch_ta_id' => $batchA->id,
+            'mahasiswa_id' => $mhsBimbingan->id,
+            'dosen_pembimbing_1_id' => $koorDosen->id,
+            'dosen_pembimbing_2_id' => $dosenLain->id,
+            'judul' => 'TA Bimbingan Langsung Koordinator',
+            'prodi' => 'S1 Sistem Informasi',
+            'tahun_ajaran' => '2026/2027',
+            'status' => 'sempro',
+            'attempt' => 1,
+            'fase' => 'sempro',
+        ]);
+
+        $taBukanMilikKoor = TugasAkhir::create([
+            'batch_ta_id' => $batchA->id,
+            'mahasiswa_id' => $mhsBukanBimbingan->id,
+            'dosen_pembimbing_1_id' => $dosenLain->id,
+            'judul' => 'TA Bimbingan Dosen Lain',
+            'prodi' => 'S1 Sistem Informasi',
+            'tahun_ajaran' => '2026/2027',
+            'status' => 'pengerjaan',
+            'attempt' => 1,
+            'fase' => 'pre_ta',
+        ]);
+
+        Logbook::create([
+            'tugas_akhir_id' => $taMilikKoor->id,
+            'tanggal' => now()->toDateString(),
+            'bab_progress' => 'BAB 1',
+            'deskripsi_kegiatan' => 'Diskusi rumusan masalah dengan pembimbing 1',
+            'status_verifikasi' => 'disetujui',
+            'verified_by_dosen_id' => $koorDosen->id,
+            'catatan_dosen' => 'Sudah baik, lanjutkan ke metodologi.',
+        ]);
+
+        Logbook::create([
+            'tugas_akhir_id' => $taBukanMilikKoor->id,
+            'tanggal' => now()->toDateString(),
+            'bab_progress' => 'BAB 2',
+            'deskripsi_kegiatan' => 'Review literatur dan studi pustaka',
+            'status_verifikasi' => 'menunggu',
+        ]);
+
+        UjianTa::create([
+            'tugas_akhir_id' => $taMilikKoor->id,
+            'jenis_ujian' => UjianTa::JENIS_UJIAN_SEMINAR_PROPOSAL,
+            'file_persyaratan' => 'ujian/sempro-koor.pdf',
+            'status_dokumen' => 'berkas_lengkap',
+            'status_persetujuan_pembimbing' => 'diizinkan',
+            'persetujuan_pembimbing_1' => 'diizinkan',
+            'persetujuan_pembimbing_2' => 'diizinkan',
+            'status_ujian' => 'lulus',
+        ]);
+
+        // 1. Daftar monitoring menyediakan link ke halaman detail kelompok TA
+        $this->actingAs($koorUser)
+            ->get(route('koordinator.batch-ta.monitoring.index', $batchA))
+            ->assertOk()
+            ->assertSee(route('koordinator.batch-ta.monitoring.show', ['batchTa' => $batchA->id, 'tugasAkhir' => $taMilikKoor->id]), false)
+            ->assertSee(route('koordinator.batch-ta.monitoring.show', ['batchTa' => $batchA->id, 'tugasAkhir' => $taBukanMilikKoor->id]), false);
+
+        // 2. Jika kelompok adalah bimbingan Koordinator sendiri -> tampil badge Bimbingan Anda + shortcut aksi
+        $this->actingAs($koorUser)
+            ->get(route('koordinator.batch-ta.monitoring.show', ['batchTa' => $batchA->id, 'tugasAkhir' => $taMilikKoor->id]))
+            ->assertOk()
+            ->assertSee('TA Bimbingan Langsung Koordinator')
+            ->assertSee('Diskusi rumusan masalah dengan pembimbing 1')
+            ->assertSee('Selesai / Lulus')
+            ->assertSee('Bimbingan Anda')
+            ->assertSee('Evaluasi di Logbook Bimbingan')
+            ->assertSee('Kelola Form Siap Maju')
+            ->assertDontSee('Mode Hanya Lihat (View-Only)');
+
+        // 3. Jika kelompok BUKAN bimbingan Koordinator -> strictly view-only tanpa tombol evaluasi pembimbing
+        $this->actingAs($koorUser)
+            ->get(route('koordinator.batch-ta.monitoring.show', ['batchTa' => $batchA->id, 'tugasAkhir' => $taBukanMilikKoor->id]))
+            ->assertOk()
+            ->assertSee('TA Bimbingan Dosen Lain')
+            ->assertSee('Review literatur dan studi pustaka')
+            ->assertSee('Mode Hanya Lihat (View-Only)')
+            ->assertDontSee('Evaluasi di Logbook Bimbingan')
+            ->assertDontSee('Kelola Form Siap Maju');
+
+        // 4. Lintas batch ditolak 404
+        $this->actingAs($koorUser)
+            ->get(route('koordinator.batch-ta.monitoring.show', ['batchTa' => $batchB->id, 'tugasAkhir' => $taMilikKoor->id]))
+            ->assertNotFound();
+
+        // 5. Dosen pembimbing biasa tidak dapat membuka modul monitoring khusus Koordinator.
+        $this->actingAs($dosenLainUser)
+            ->get(route('koordinator.batch-ta.monitoring.show', ['batchTa' => $batchA->id, 'tugasAkhir' => $taBukanMilikKoor->id]))
+            ->assertForbidden();
+
+        // 6. Mahasiswa ditolak 403
+        $mhsNonStaff = User::factory()->create(['role' => 'mahasiswa']);
+        $this->actingAs($mhsNonStaff)
+            ->get(route('koordinator.batch-ta.monitoring.show', ['batchTa' => $batchA->id, 'tugasAkhir' => $taBukanMilikKoor->id]))
+            ->assertForbidden();
     }
 }

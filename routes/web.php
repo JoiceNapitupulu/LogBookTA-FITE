@@ -63,7 +63,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/topik', [TopikTaController::class, 'index'])->name('topik.index');
         Route::post('/topik/{topik}/proposal', [ProposalTaController::class, 'store'])->name('proposal.store');
 
-        // Aksi Pengelolaan Topik & Keputusan Proposal oleh Dosen
+        // Aksi Pengelolaan Topik & Keputusan Proposal oleh Dosen (termasuk Koordinator sebagai Dospem)
+        Route::get('/dosen/proposal-masuk', [TopikTaController::class, 'inboxDosen'])->name('dosen.proposal.index');
         Route::post('/topik', [TopikTaController::class, 'store'])->name('topik.store');
         Route::put('/topik/{topik}', [TopikTaController::class, 'update'])->name('topik.update');
         Route::delete('/topik/{topik}', [TopikTaController::class, 'destroy'])->name('topik.destroy');
@@ -83,7 +84,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/pre-ta/{tahap}', [PreTaController::class, 'show'])->name('pre-ta.show');
     });
 
-    // Panel Koordinator TA (Hanya Koordinator TA, Mahasiswa dilarang keras)
+    // Aksi Penulisan & Pengelolaan Koordinator TA (Hanya Koordinator TA, Dosen biasa / Mahasiswa dilarang)
     Route::middleware(['ensure.staff', 'role:koordinator'])->group(function () {
         Route::get('/koordinator', [KoordinatorController::class, 'index'])->name('koordinator.index');
         Route::patch('/koordinator/perubahan-ta/{changeRequest}', [KoordinatorController::class, 'decideChangeRequest'])->name('koordinator.perubahan-ta.decide');
@@ -92,12 +93,10 @@ Route::middleware('auth')->group(function () {
         Route::patch('/topik/{topik}/tahap1', [TopikTaController::class, 'tandaiTahap1'])->name('topik.tahap1');
         Route::get('/koordinator/rekap-proposal', [TopikTaController::class, 'rekapProposalLolos'])->name('koordinator.rekap-proposal');
 
-        // === F1: Batch TA Core ===
+        // === F1: Batch TA Core (Aksi Tulis — Khusus Koordinator TA) ===
         Route::prefix('koordinator/batch-ta')->name('koordinator.batch-ta.')->group(function () {
-            Route::get('/', [BatchTaController::class, 'index'])->name('index');
             Route::get('/create', [BatchTaController::class, 'create'])->name('create');
             Route::post('/', [BatchTaController::class, 'store'])->name('store');
-            Route::get('/{batchTa}', [BatchTaController::class, 'show'])->name('show');
             Route::get('/{batchTa}/edit', [BatchTaController::class, 'edit'])->name('edit');
             Route::put('/{batchTa}', [BatchTaController::class, 'update'])->name('update');
             Route::patch('/{batchTa}/status', [BatchTaController::class, 'updateStatus'])->name('update-status');
@@ -105,12 +104,11 @@ Route::middleware('auth')->group(function () {
             Route::delete('/{batchTa}', [BatchTaController::class, 'destroy'])->name('destroy');
 
             Route::get('/{batchTa}/monitoring', [BatchMonitoringController::class, 'index'])->name('monitoring.index');
-            Route::get('/{batchTa}/ujian', [BatchUjianController::class, 'index'])->name('ujian.index');
+            Route::get('/{batchTa}/monitoring/{tugasAkhir}', [BatchMonitoringController::class, 'show'])->name('monitoring.show');
             Route::patch('/{batchTa}/ujian/{ujian}/verifikasi', [BatchUjianController::class, 'verifikasi'])->name('ujian.verifikasi');
 
             // Sub-modul Kelola Topik & Dospem per Ruang TA (scoped bindings mencegah akses topik lintas batch)
             Route::scopeBindings()->group(function () {
-                Route::get('/{batchTa}/topik', [BatchTopikController::class, 'index'])->name('topik.index');
                 Route::post('/{batchTa}/topik', [BatchTopikController::class, 'store'])->name('topik.store');
                 Route::put('/{batchTa}/topik/{topik}', [BatchTopikController::class, 'update'])->name('topik.update');
                 Route::delete('/{batchTa}/topik/{topik}', [BatchTopikController::class, 'destroy'])->name('topik.destroy');
@@ -123,6 +121,20 @@ Route::middleware('auth')->group(function () {
         Route::get('/koordinator/batch-2-restart', [BatchRestartController::class, 'index'])->name('koordinator.batch2.index');
         Route::post('/koordinator/batch-2-restart/{tugasAkhir}', [BatchRestartController::class, 'store'])->name('koordinator.batch2.store');
     });
+
+    // Halaman ruang yang dapat ditinjau oleh dosen; monitoring tetap khusus Koordinator.
+    Route::middleware(['ensure.staff', 'role:dosen'])
+        ->prefix('koordinator/batch-ta')
+        ->name('koordinator.batch-ta.')
+        ->group(function () {
+            Route::get('/', [BatchTaController::class, 'index'])->name('index');
+            Route::get('/{batchTa}', [BatchTaController::class, 'show'])->name('show');
+            Route::get('/{batchTa}/seleksi-proposal', [TopikTaController::class, 'seleksiBatch'])->name('seleksi.index');
+            Route::get('/{batchTa}/ujian', [BatchUjianController::class, 'index'])->name('ujian.index');
+            Route::scopeBindings()->group(function () {
+                Route::get('/{batchTa}/topik', [BatchTopikController::class, 'index'])->name('topik.index');
+            });
+        });
     Route::post('/tugas-akhir/perubahan', [KoordinatorController::class, 'storeChangeRequest'])->name('tugas-akhir.perubahan.store');
     Route::patch('/tugas-akhir/perubahan/{changeRequest}/persetujuan', [KoordinatorController::class, 'decideChangeRequest'])->name('tugas-akhir.perubahan.decide');
     Route::get('/tugas-akhir/perubahan', [KoordinatorController::class, 'changeRequests'])->name('tugas-akhir.perubahan.index');

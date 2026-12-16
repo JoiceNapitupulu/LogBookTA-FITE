@@ -69,6 +69,12 @@
           <span>{{ $canManage ? 'Kelola Topik & Dospem' : 'Daftar Topik & Dospem' }}</span>
         </a>
 
+        <a href="{{ route('koordinator.batch-ta.seleksi.index', $batchTa) }}"
+           class="btn btn-sm text-nowrap {{ $activePage === 'seleksi' ? 'btn-dark' : 'btn-light text-secondary border-0' }} d-inline-flex align-items-center gap-1.5">
+          <i class="bi bi-inbox"></i>
+          <span>Seleksi Proposal</span>
+        </a>
+
         <a href="{{ route('koordinator.batch-ta.monitoring.index', $batchTa) }}"
            class="btn btn-sm text-nowrap {{ $activePage === 'monitoring' ? 'btn-dark' : 'btn-light text-secondary border-0' }} d-inline-flex align-items-center gap-1.5">
           <i class="bi bi-diagram-3"></i>
