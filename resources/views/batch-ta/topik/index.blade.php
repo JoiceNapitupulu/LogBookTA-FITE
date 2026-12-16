@@ -79,8 +79,8 @@
       'activePage' => 'topik',
       'heading' => $canManage ? 'Kelola Topik & Calon Dosen Pembimbing' : 'Daftar Topik & Calon Dosen Pembimbing',
       'subtitle' => $canManage
-          ? 'Seluruh topik, susunan multi-dospem, publikasi katalog, dan batas Tahap 1 di halaman ini terkunci otomatis pada ruang <strong>' . e($batchTa->nama) . '</strong>.'
-          : 'Menampilkan arsip daftar topik, susunan multi-dospem, dan rekap proposal diterima pada ruang <strong>' . e($batchTa->nama) . '</strong> dalam mode hanya lihat.',
+          ? 'Kelola daftar topik penelitian beserta calon dosen pembimbing (maks. 2 dosen lintas prodi) untuk ruang <strong>' . e($batchTa->nama) . '</strong>.'
+          : 'Menampilkan arsip daftar topik, calon dosen pembimbing, dan rekap proposal diterima pada ruang <strong>' . e($batchTa->nama) . '</strong> dalam mode hanya lihat.',
   ])
     @if ($canManage)
       @slot('contextActions')
@@ -110,11 +110,11 @@
     <div class="col-6 col-xl-3">
       <div class="card shadow-sm border-light-subtle h-100 p-3 bg-white">
         <span class="text-secondary small fw-semibold text-uppercase d-block mb-1" style="font-size: 0.7rem;">
-          Topik Terpublikasi
+          Total Topik
         </span>
-        <p class="h4 fw-bold text-dark mb-0">{{ $totalDipublikasikan }}</p>
+        <p class="h4 fw-bold text-dark mb-0">{{ $totalTopik }}</p>
         <span class="text-secondary small" style="font-size: 0.75rem;">
-          Dari total {{ $totalTopik }} topik di ruang ini
+          Topik terdaftar di ruang ini
         </span>
       </div>
     </div>
@@ -186,25 +186,11 @@
         <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
           <div>
             <h2 class="h6 fw-bold text-dark mb-0">Daftar Topik Penelitian ({{ $batchTa->nama }})</h2>
-            <p class="text-secondary small mb-0">Atur calon dosen pembimbing, publikasi blind katalog, penutupan Tahap 1, atau ubah data topik.</p>
+            <p class="text-secondary small mb-0">Atur judul, deskripsi, dan calon dosen pembimbing pada ruang TA ini.</p>
           </div>
 
           <form method="GET" action="{{ route('koordinator.batch-ta.topik.index', $batchTa) }}" class="d-flex flex-wrap align-items-center gap-2">
-            <select name="prodi" class="form-select form-select-sm" style="width: auto;">
-              <option value="">Semua Prodi</option>
-              @foreach (['S1 Informatika', 'S1 Sistem Informasi', 'S1 Teknik Elektro', 'Semua Prodi'] as $prodiOpt)
-                <option value="{{ $prodiOpt }}" @selected($selectedProdi === $prodiOpt)>{{ $prodiOpt }}</option>
-              @endforeach
-            </select>
-
-            <select name="status" class="form-select form-select-sm" style="width: auto;">
-              <option value="">Semua Status</option>
-              <option value="dipublikasikan" @selected($selectedStatus === 'dipublikasikan')>Dipublikasikan</option>
-              <option value="draft" @selected($selectedStatus === 'draft')>Draft</option>
-              <option value="ditutup" @selected($selectedStatus === 'ditutup')>Ditutup</option>
-            </select>
-
-            <div class="input-group input-group-sm" style="width: 220px;">
+            <div class="input-group input-group-sm" style="width: 240px;">
               <span class="input-group-text bg-white text-secondary">
                 <i class="bi bi-search"></i>
               </span>
@@ -215,9 +201,9 @@
                      placeholder="Cari judul atau dosen...">
             </div>
 
-            <button type="submit" class="btn btn-sm btn-outline-dark">Filter</button>
+            <button type="submit" class="btn btn-sm btn-outline-dark">Cari</button>
 
-            @if ($selectedProdi !== '' || $selectedStatus !== '' || $search !== '')
+            @if ($search !== '')
               <a href="{{ route('koordinator.batch-ta.topik.index', $batchTa) }}" class="btn btn-sm btn-outline-secondary">Reset</a>
             @endif
           </form>
@@ -251,12 +237,9 @@
           <table class="table table-hover align-middle mb-0" style="font-size: 0.8125rem;">
             <thead class="table-light">
               <tr>
-                <th class="py-2.5 px-3">Topik &amp; Bidang</th>
+                <th class="py-2.5 px-3">Judul &amp; Deskripsi Topik</th>
                 <th class="py-2.5 px-3">Calon Dosen Pembimbing</th>
-                <th class="py-2.5 px-3">Prodi</th>
                 <th class="py-2.5 px-3">Proposal</th>
-                <th class="py-2.5 px-3">Publikasi</th>
-                <th class="py-2.5 px-3">Tahap 1</th>
                 @if ($canManage)
                   <th class="py-2.5 px-3 text-end">Aksi Koordinator</th>
                 @endif
@@ -265,7 +248,6 @@
             <tbody>
               @foreach ($topikList as $topik)
                 @php
-                  $topikBadge = $topik->statusBadge;
                   $assignedDosens = $topik->dosens->isNotEmpty()
                       ? $topik->dosens
                       : ($topik->dosen ? collect([$topik->dosen]) : collect());
@@ -282,15 +264,14 @@
                   ];
                 @endphp
                 <tr>
-                  <td class="px-3 py-2.5" style="min-width: 240px; max-width: 340px;">
+                  <td class="px-3 py-2.5" style="min-width: 260px; max-width: 420px;">
                     <p class="fw-semibold text-dark mb-0">{{ $topik->judul_topik }}</p>
-                    <span class="text-secondary small d-block">{{ $topik->bidang ?: 'Umum' }}</span>
                     @if ($topik->deskripsi)
-                      <span class="text-secondary small d-block">{{ \Illuminate\Support\Str::limit($topik->deskripsi, 90) }}</span>
+                      <span class="text-secondary small d-block mt-0.5">{{ \Illuminate\Support\Str::limit($topik->deskripsi, 110) }}</span>
                     @endif
                   </td>
 
-                  <td class="px-3 py-2.5" style="min-width: 210px;">
+                  <td class="px-3 py-2.5" style="min-width: 220px;">
                     <div class="d-flex flex-wrap gap-1">
                       @forelse ($assignedDosens as $idx => $dospem)
                         <span class="badge bg-light text-dark border fw-normal">
@@ -306,23 +287,9 @@
                     </div>
                   </td>
 
-                  <td class="px-3 py-2.5 text-nowrap">{{ $topik->prodi }}</td>
-
                   <td class="px-3 py-2.5 text-nowrap">
                     <span class="badge bg-light text-dark border">{{ $topik->proposals_count ?? 0 }} Masuk</span>
                     <span class="badge bg-success-subtle text-success border border-success-subtle">{{ $topik->lolos_count ?? 0 }} Diterima</span>
-                  </td>
-
-                  <td class="px-3 py-2.5 text-nowrap">
-                    <span class="badge {{ $topikBadge['class'] }}">{{ $topikBadge['label'] }}</span>
-                  </td>
-
-                  <td class="px-3 py-2.5 text-nowrap">
-                    @if ($topik->tahap1_selesai)
-                      <span class="badge bg-dark text-white">Tahap 1 Selesai</span>
-                    @else
-                      <span class="badge bg-light text-secondary border">Terbuka</span>
-                    @endif
                   </td>
 
                   @if ($canManage)
@@ -336,34 +303,6 @@
                           <i class="bi bi-pencil"></i>
                           <span>Edit</span>
                         </button>
-
-                        <form method="POST"
-                              action="{{ route('koordinator.batch-ta.topik.publikasi', ['batchTa' => $batchTa->id, 'topik' => $topik->id]) }}"
-                              class="m-0">
-                          @csrf
-                          @method('PATCH')
-                          <button type="submit"
-                                  class="btn btn-xs {{ $topik->isDipublikasikan() ? 'btn-outline-secondary' : 'btn-outline-success' }}"
-                                  style="font-size: 0.75rem; padding: 0.25rem 0.55rem;"
-                                  title="{{ $topik->isDipublikasikan() ? 'Tarik ke Draft' : 'Publikasikan Topik' }}">
-                            <i class="bi {{ $topik->isDipublikasikan() ? 'bi-eye-slash' : 'bi-broadcast' }}"></i>
-                            <span>{{ $topik->isDipublikasikan() ? 'Draft' : 'Publikasikan' }}</span>
-                          </button>
-                        </form>
-
-                        <form method="POST"
-                              action="{{ route('koordinator.batch-ta.topik.tahap1', ['batchTa' => $batchTa->id, 'topik' => $topik->id]) }}"
-                              class="m-0">
-                          @csrf
-                          @method('PATCH')
-                          <button type="submit"
-                                  class="btn btn-xs {{ $topik->tahap1_selesai ? 'btn-outline-warning' : 'btn-outline-primary' }}"
-                                  style="font-size: 0.75rem; padding: 0.25rem 0.55rem;"
-                                  title="{{ $topik->tahap1_selesai ? 'Buka Kembali Tahap 1' : 'Tandai Tahap 1 Selesai' }}">
-                            <i class="bi {{ $topik->tahap1_selesai ? 'bi-unlock' : 'bi-check2-circle' }}"></i>
-                            <span>{{ $topik->tahap1_selesai ? 'Buka T1' : 'Tutup T1' }}</span>
-                          </button>
-                        </form>
 
                         <form method="POST"
                               action="{{ route('koordinator.batch-ta.topik.destroy', ['batchTa' => $batchTa->id, 'topik' => $topik->id]) }}"

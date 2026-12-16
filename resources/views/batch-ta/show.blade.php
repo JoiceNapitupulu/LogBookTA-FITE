@@ -175,25 +175,21 @@
           <thead class="table-light">
             <tr>
               <th class="py-2.5 px-3">Judul Topik</th>
-              <th class="py-2.5 px-3">Program Studi</th>
               <th class="py-2.5 px-3">Calon Dosen Pembimbing</th>
               <th class="py-2.5 px-3">Proposal Masuk / Diterima</th>
-              <th class="py-2.5 px-3">Status</th>
             </tr>
           </thead>
           <tbody>
             @foreach ($topikList as $topik)
               @php
-                $topikBadge = $topik->statusBadge;
                 $assignedDosens = $topik->dosens && $topik->dosens->isNotEmpty()
                     ? $topik->dosens
                     : ($topik->dosen ? collect([$topik->dosen]) : collect());
               @endphp
               <tr>
-                <td class="px-3 py-2.5" style="max-width: 360px;">
+                <td class="px-3 py-2.5" style="max-width: 380px;">
                   <p class="fw-semibold text-dark mb-0">{{ $topik->judul_topik }}</p>
                 </td>
-                <td class="px-3 py-2.5 text-nowrap">{{ $topik->prodi }}</td>
                 <td class="px-3 py-2.5">
                   <div class="d-flex flex-wrap gap-1">
                     @forelse ($assignedDosens as $idx => $dospem)
@@ -209,9 +205,6 @@
                 <td class="px-3 py-2.5 text-nowrap">
                   <span class="badge bg-light text-dark border">{{ $topik->proposals_count ?? 0 }} Masuk</span>
                   <span class="badge bg-success-subtle text-success border border-success-subtle">{{ $topik->lolos_count ?? 0 }} Diterima</span>
-                </td>
-                <td class="px-3 py-2.5 text-nowrap">
-                  <span class="badge {{ $topikBadge['class'] }}">{{ $topikBadge['label'] }}</span>
                 </td>
               </tr>
             @endforeach
