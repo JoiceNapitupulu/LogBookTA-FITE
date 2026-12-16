@@ -32,35 +32,119 @@
       color: #212529;
     }
 
-    /* Academic sidebar styling */
-    .sidebar-academic {
-      background-color: #ffffff;
-      border-right: 1px solid #e9ecef;
+    /* GitHub Light Mode slide-over drawer styling */
+    .gh-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.28);
+      z-index: 1040;
     }
-    
-    .nav-link-academic {
-      color: #495057;
+
+    .gh-drawer-panel {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 300px;
+      max-width: 85vw;
+      background-color: #ffffff;
+      border-right: 1px solid #d0d7de;
+      border-top-right-radius: 12px;
+      border-bottom-right-radius: 12px;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14);
+      z-index: 1045;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .gh-icon-btn {
+      width: 32px;
+      height: 32px;
       border-radius: 6px;
-      padding: 8px 12px;
-      font-size: 0.8125rem;
-      font-weight: 500;
+      border: 1px solid #d0d7de;
+      background-color: #ffffff;
+      color: #57606a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .gh-icon-btn:hover {
+      background-color: #f3f4f6;
+      color: #1f2328;
+      border-color: #afb8c1;
+    }
+
+    .gh-close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background-color: #f6f8fa;
+      color: #57606a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .gh-close-btn:hover {
+      background-color: #eaeef2;
+      color: #1f2328;
+    }
+
+    .gh-nav-divider {
+      border-top: 1px solid #e5e7eb;
+      margin: 10px 8px;
+    }
+
+    .nav-link-academic {
+      position: relative;
+      color: #1f2328;
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 0.875rem;
+      font-weight: 400;
       display: flex;
       align-items: center;
       gap: 10px;
-      transition: all 0.15s ease-in-out;
+      transition: background-color 0.12s ease, color 0.12s ease;
       text-decoration: none;
     }
-    .nav-link-academic:hover {
-      background-color: #f1f3f5;
-      color: #0d6efd;
+
+    .nav-link-academic i {
+      color: #656d76;
+      font-size: 0.95rem;
     }
+
+    .nav-link-academic:hover {
+      background-color: #f6f8fa;
+      color: #1f2328;
+    }
+
     .nav-link-academic.active {
-      background-color: #e7f1ff;
-      color: #0d6efd;
+      background-color: #eff1f3;
+      color: #1f2328;
       font-weight: 600;
     }
+
+    .nav-link-academic.active::before {
+      content: "";
+      position: absolute;
+      left: -8px;
+      top: 6px;
+      bottom: 6px;
+      width: 4px;
+      border-radius: 999px;
+      background-color: #0969da;
+    }
+
     .nav-link-academic.active i {
-      color: #0d6efd;
+      color: #1f2328;
     }
 
     /* Modal Backdrop for Alpine.js without Bootstrap !important display conflict */
@@ -192,7 +276,7 @@
   </style>
   @stack('styles')
 </head>
-<body class="antialiased overflow-x-hidden" x-data="{ notifDropdownOpen: false }">
+<body class="antialiased overflow-x-hidden" x-data="{ notifDropdownOpen: false, sidebarOpen: false }" @keydown.escape.window="sidebarOpen = false">
 
   <!-- Flash Toast Notifications (Bootstrap Style) -->
   @if (session('success'))
@@ -247,162 +331,171 @@
     </div>
   @endif
 
-  <div class="d-flex h-100" style="height: 100vh; overflow: hidden;">
-    
-    <!-- ================================================================= -->
-    <!-- LEFT SIDEBAR ACADEMIC (bg #ffffff, border-end #e9ecef) -->
-    <!-- ================================================================= -->
-    <aside class="sidebar-academic d-flex flex-column justify-content-between shrink-0 z-3 select-none"
-           style="width: 240px; height: 100vh; min-height: 100vh; max-height: 100vh;">
-      
-      <!-- Top Section (flex-grow-1 pushes user profile strictly to the bottom) -->
-      <div class="overflow-y-auto flex-grow-1">
-        
-        <!-- Logo Del & Brand Title -->
-        <div class="border-bottom px-3 py-2 d-flex align-items-center justify-content-between" style="height: 56px; border-color: #e9ecef !important;">
-          <a href="{{ route('dashboard') }}" class="d-flex align-items-center gap-2 text-decoration-none min-w-0">
-            <img src="{{ asset('images/logo-del.png') }}" alt="Logo Institut Teknologi Del" class="shrink-0 object-contain" style="width: 28px; height: 28px;">
-            <div style="min-width: 0;">
-              <span class="d-block fw-bold text-dark lh-1 text-nowrap" style="font-size: 13px; letter-spacing: -0.2px;">TA FITE IT Del</span>
-              <span class="d-block text-secondary lh-1 mt-1 text-nowrap" style="font-size: 10px;">Workspace Akademik</span>
-            </div>
-          </a>
-        </div>
+  <!-- ================================================================= -->
+  <!-- GITHUB LIGHT-MODE SLIDE-OVER NAVIGATION DRAWER                    -->
+  <!-- ================================================================= -->
+  <div x-show="sidebarOpen"
+       x-cloak
+       x-transition.opacity.duration.150ms
+       @click="sidebarOpen = false"
+       class="gh-drawer-backdrop"
+       aria-hidden="true"></div>
 
-        <!-- Sidebar Navigation Items with Bootstrap Icons -->
-        <nav class="p-2 space-y-3" style="font-size: 12.5px;">
-          
-          <!-- Ringkasan -->
-          <div class="mb-3">
-            <div class="px-2 mb-1 text-secondary text-uppercase fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">
-              Ringkasan
-            </div>
-            <div class="d-flex flex-column gap-1">
-              <a href="{{ route('dashboard') }}" 
-                 class="nav-link-academic {{ request()->routeIs('dashboard') || request()->routeIs('workspace') ? 'active' : '' }}"
-                 title="Dashboard">
-                <i class="bi bi-grid-1x2 text-center" style="width: 18px;"></i>
-                <span class="text-truncate">Dashboard</span>
-              </a>
-            </div>
+  <aside x-show="sidebarOpen"
+         x-cloak
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="-translate-x-full opacity-90"
+         x-transition:enter-end="translate-x-0 opacity-100"
+         x-transition:leave="transition ease-in duration-150"
+         x-transition:leave-start="translate-x-0 opacity-100"
+         x-transition:leave-end="-translate-x-full opacity-90"
+         class="gh-drawer-panel select-none"
+         role="dialog"
+         aria-modal="true"
+         aria-label="Navigasi Utama">
+
+    <!-- Top Section -->
+    <div class="overflow-y-auto flex-grow-1">
+      <!-- Drawer Header: Logo Del & Tombol Close (X) ala GitHub -->
+      <div class="px-3 py-3 d-flex align-items-center justify-content-between">
+        <a href="{{ route('dashboard') }}" class="d-flex align-items-center gap-2 text-decoration-none min-w-0">
+          <img src="{{ asset('images/logo-del.png') }}" alt="Logo Institut Teknologi Del" class="flex-shrink-0 object-contain" style="width: 28px; height: 28px;">
+          <div style="min-width: 0;">
+            <span class="d-block fw-bold text-dark lh-1 text-nowrap" style="font-size: 13.5px; letter-spacing: -0.2px;">TA FITE IT Del</span>
+            <span class="d-block text-secondary lh-1 mt-1 text-nowrap" style="font-size: 10.5px;">Workspace Akademik</span>
           </div>
+        </a>
 
-          <!-- Pelaksanaan TA (Khusus Dosen, Koordinator, BAAK, TA — untuk Mahasiswa berada di dalam kartu Ruang TA setelah enroll) -->
+        <button type="button"
+                @click="sidebarOpen = false"
+                class="gh-close-btn"
+                title="Tutup menu"
+                aria-label="Tutup menu">
+          <i class="bi bi-x-lg" style="font-size: 0.8rem;"></i>
+        </button>
+      </div>
+
+      <!-- Navigation Items ala GitHub Light Mode -->
+      <nav class="px-3 pb-3">
+        <div class="d-flex flex-column gap-1">
+          <a href="{{ route('dashboard') }}"
+             class="nav-link-academic {{ request()->routeIs('dashboard') || request()->routeIs('workspace') ? 'active' : '' }}"
+             title="Dashboard">
+            <i class="bi bi-house-door text-center" style="width: 18px;"></i>
+            <span class="text-truncate">Dashboard</span>
+          </a>
+
           @if (auth()->check() && ! auth()->user()->isMahasiswa())
-          <div class="mb-3">
-            <div class="px-2 mb-1 text-secondary text-uppercase fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">
-              Pelaksanaan TA
-            </div>
-            <div class="d-flex flex-column gap-1">
-              @if (auth()->user()->isDosen() && !auth()->user()->isKoordinator())
-              <!-- Topik & Proposal Topik (Dosen non-Koordinator) -->
-              <a href="{{ route('topik.index') }}" 
+            @if (auth()->user()->isDosen() && !auth()->user()->isKoordinator())
+              <a href="{{ route('topik.index') }}"
                  class="nav-link-academic {{ request()->routeIs('topik.*') ? 'active' : '' }}"
                  title="Topik & Proposal Topik">
                 <i class="bi bi-lightbulb text-center" style="width: 18px;"></i>
                 <span class="text-truncate">Topik &amp; Proposal Topik</span>
               </a>
-              @endif
+            @endif
 
-              @if (auth()->user()->isDosen())
-              <!-- Logbook Bimbingan -->
-              <a href="{{ route('logbook.index') }}" 
+            @if (auth()->user()->isDosen())
+              <a href="{{ route('logbook.index') }}"
                  class="nav-link-academic {{ request()->routeIs('logbook.*') ? 'active' : '' }}"
                  title="Logbook Bimbingan">
                 <i class="bi bi-journal-text text-center" style="width: 18px;"></i>
                 <span class="text-truncate">Logbook Bimbingan</span>
               </a>
 
-              <!-- Janji Bimbingan -->
-              <a href="{{ route('bimbingan.index') }}" 
+              <a href="{{ route('bimbingan.index') }}"
                  class="nav-link-academic {{ request()->routeIs('bimbingan.*') ? 'active' : '' }}"
                  title="Janji Bimbingan">
                 <i class="bi bi-calendar-check text-center" style="width: 18px;"></i>
                 <span class="text-truncate">Janji Bimbingan</span>
               </a>
-              @endif
+            @endif
 
-              <!-- Seminar & Ujian TA / Persetujuan Seminar -->
-              @php
-                $ujianMenuLabel = auth()->user()->isDosen() ? 'Persetujuan Seminar' : 'Seminar & Ujian TA';
-              @endphp
-              <a href="{{ route('ujian.index') }}" 
-                 class="nav-link-academic {{ request()->routeIs('ujian.*') ? 'active' : '' }}"
-                 title="{{ $ujianMenuLabel }}">
-                <i class="bi bi-mortarboard text-center" style="width: 18px;"></i>
-                <span class="text-truncate">{{ $ujianMenuLabel }}</span>
-              </a>
-            </div>
-          </div>
+            @php
+              $ujianMenuLabel = auth()->user()->isDosen() ? 'Persetujuan Seminar' : 'Seminar & Ujian TA';
+            @endphp
+            <a href="{{ route('ujian.index') }}"
+               class="nav-link-academic {{ request()->routeIs('ujian.*') ? 'active' : '' }}"
+               title="{{ $ujianMenuLabel }}">
+              <i class="bi bi-mortarboard text-center" style="width: 18px;"></i>
+              <span class="text-truncate">{{ $ujianMenuLabel }}</span>
+            </a>
           @endif
+        </div>
 
-          <!-- Kelola Koordinator TA (Khusus Koordinator TA) -->
-          @if (auth()->check() && auth()->user()->isKoordinator())
-          <div class="mb-3">
-            <div class="px-2 mb-1 text-secondary text-uppercase fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">
-              Kelola Koordinator TA
-            </div>
-            <div class="d-flex flex-column gap-1">
-              {{-- === F1: Ruang eCourse TA === --}}
-              <a href="{{ route('koordinator.batch-ta.index') }}" 
-                 class="nav-link-academic {{ request()->routeIs('koordinator.batch-ta.*') ? 'active' : '' }}"
-                 title="Ruang & Periode TA">
-                <i class="bi bi-collection text-center" style="width: 18px;"></i>
-                <span class="text-truncate">Ruang &amp; Periode TA</span>
-              </a>
-              <a href="{{ route('koordinator.rekap-proposal') }}" 
-                 class="nav-link-academic {{ request()->routeIs('koordinator.rekap-proposal') ? 'active' : '' }}"
-                 title="Rekap Proposal Topik">
-                <i class="bi bi-file-earmark-check text-center" style="width: 18px;"></i>
-                <span class="text-truncate">Rekap Proposal Topik</span>
-              </a>
-            </div>
+        @if (auth()->check() && auth()->user()->isKoordinator())
+          <div class="gh-nav-divider"></div>
+          <div class="px-2 mb-1 text-secondary fw-semibold" style="font-size: 11px;">
+            Kelola Koordinator TA
           </div>
-          @endif
-
-          <!-- Referensi & Arsip -->
-          <div>
-            <div class="px-2 mb-1 text-secondary text-uppercase fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">
-              Referensi
-            </div>
-            <div class="d-flex flex-column gap-1">
-              <!-- Pustaka Arsip TA -->
-              <a href="{{ route('arsip.index') }}" 
-                 class="nav-link-academic {{ request()->routeIs('arsip.*') ? 'active' : '' }}"
-                 title="Pustaka Arsip TA">
-                <i class="bi bi-archive text-center" style="width: 18px;"></i>
-                <span class="text-truncate">Pustaka Arsip TA</span>
-              </a>
-            </div>
+          <div class="d-flex flex-column gap-1">
+            <a href="{{ route('koordinator.batch-ta.index') }}"
+               class="nav-link-academic {{ request()->routeIs('koordinator.batch-ta.*') ? 'active' : '' }}"
+               title="Ruang & Periode TA">
+              <i class="bi bi-collection text-center" style="width: 18px;"></i>
+              <span class="text-truncate">Ruang &amp; Periode TA</span>
+            </a>
+            <a href="{{ route('koordinator.rekap-proposal') }}"
+               class="nav-link-academic {{ request()->routeIs('koordinator.rekap-proposal') ? 'active' : '' }}"
+               title="Rekap Proposal Topik">
+              <i class="bi bi-file-earmark-check text-center" style="width: 18px;"></i>
+              <span class="text-truncate">Rekap Proposal Topik</span>
+            </a>
           </div>
+        @endif
 
-        </nav>
-      </div>
+        <div class="gh-nav-divider"></div>
 
-      <!-- Sidebar Footer (System Version / Info) -->
-      <div class="p-2.5 border-top text-center mt-auto shrink-0 bg-light" style="border-color: #e9ecef !important;">
-        <span class="text-secondary small d-block" style="font-size: 11px;">
-          LogBookTA · FITE IT Del
-        </span>
-      </div>
+        <div class="d-flex flex-column gap-1">
+          <a href="{{ route('arsip.index') }}"
+             class="nav-link-academic {{ request()->routeIs('arsip.*') ? 'active' : '' }}"
+             title="Pustaka Arsip TA">
+            <i class="bi bi-archive text-center" style="width: 18px;"></i>
+            <span class="text-truncate">Pustaka Arsip TA</span>
+          </a>
+        </div>
+      </nav>
+    </div>
 
-    </aside>
+    <!-- Drawer Footer -->
+    <div class="px-3 py-2.5 border-top text-center flex-shrink-0" style="border-color: #e5e7eb !important; background-color: #f6f8fa; border-bottom-right-radius: 12px;">
+      <span class="text-secondary d-block" style="font-size: 11px;">
+        LogBookTA &middot; FITE IT Del
+      </span>
+    </div>
+  </aside>
 
+  <div class="d-flex h-100" style="height: 100vh; overflow: hidden;">
     <!-- ================================================================= -->
-    <!-- MAIN CONTENT & TOP HEADER -->
+    <!-- MAIN CONTENT & TOP HEADER (FULL WIDTH WHEN DRAWER IS CLOSED)      -->
     <!-- ================================================================= -->
     <div class="flex-grow-1 d-flex flex-column h-100 overflow-hidden" style="background-color: #f8f9fa;">
       
       <!-- Top Header 56px -->
-      <header class="bg-white border-bottom px-4 d-flex align-items-center justify-content-between shrink-0" style="height: 56px; border-color: #e9ecef !important;">
+      <header class="bg-white border-bottom px-3 px-md-4 d-flex align-items-center justify-content-between flex-shrink-0" style="height: 56px; border-color: #e9ecef !important;">
         
-        <!-- Breadcrumb Bootstrap Sederhana -->
-        <nav aria-label="breadcrumb">
-          <ol class="breadcrumb mb-0 text-xs" style="font-size: 12px;">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}" class="text-secondary text-decoration-none">TA FITE</a></li>
-            <li class="breadcrumb-item active text-dark fw-semibold" aria-current="page">@yield('breadcrumb', 'Workspace')</li>
-          </ol>
-        </nav>
+        <!-- Left: Hamburger Menu Button (GitHub Style) + Logo + Breadcrumb -->
+        <div class="d-flex align-items-center gap-2.5 min-w-0">
+          <button type="button"
+                  @click="sidebarOpen = true"
+                  class="gh-icon-btn flex-shrink-0"
+                  title="Buka menu navigasi"
+                  aria-label="Buka menu navigasi">
+            <i class="bi bi-list fs-5"></i>
+          </button>
+
+          <a href="{{ route('dashboard') }}" class="d-inline-flex align-items-center flex-shrink-0" title="Dashboard TA FITE IT Del">
+            <img src="{{ asset('images/logo-del.png') }}" alt="Logo Institut Teknologi Del" class="object-contain" style="width: 26px; height: 26px;">
+          </a>
+
+          <!-- Breadcrumb Bootstrap Sederhana -->
+          <nav aria-label="breadcrumb" class="min-w-0">
+            <ol class="breadcrumb mb-0 text-xs flex-nowrap" style="font-size: 12.5px;">
+              <li class="breadcrumb-item text-nowrap"><a href="{{ route('dashboard') }}" class="text-secondary text-decoration-none">TA FITE</a></li>
+              <li class="breadcrumb-item active text-dark fw-semibold text-truncate" aria-current="page">@yield('breadcrumb', 'Workspace')</li>
+            </ol>
+          </nav>
+        </div>
 
         <!-- Right Quick Actions -->
         <div class="d-flex align-items-center gap-3">
