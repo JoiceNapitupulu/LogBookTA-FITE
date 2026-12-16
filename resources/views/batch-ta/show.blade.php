@@ -315,7 +315,7 @@
                 </td>
                 <td class="px-3 py-2.5 text-nowrap">
                   @if ($ta->status === 'selesai')
-                    <span class="badge bg-success-subtle text-success border border-success-subtle">Lulus</span>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">Selesai</span>
                   @else
                     <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle text-uppercase">
                       {{ str_replace('_', ' ', $ta->status) }}

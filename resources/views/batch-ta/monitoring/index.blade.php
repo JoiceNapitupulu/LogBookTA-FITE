@@ -187,7 +187,7 @@
                     $ta->pembimbing2?->user?->name,
                 ])->filter()->values();
                 $statusDisplay = match ($ta->status) {
-                    'selesai' => ['label' => 'Lulus', 'class' => 'bg-success-subtle text-success border border-success-subtle'],
+                    'selesai' => ['label' => 'Selesai', 'class' => 'bg-success-subtle text-success border border-success-subtle'],
                     'sidang_akhir' => ['label' => 'Sidang Akhir', 'class' => 'bg-primary-subtle text-primary border border-primary-subtle'],
                     'seminar_ta' => ['label' => 'Seminar TA', 'class' => 'bg-info-subtle text-info-emphasis border border-info-subtle'],
                     'sempro' => ['label' => 'Sempro', 'class' => 'bg-info-subtle text-info-emphasis border border-info-subtle'],
