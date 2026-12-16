@@ -218,24 +218,24 @@
               <!-- Pengaju -->
               <div>
                 <label class="form-label">Pengaju</label>
-                <div class="px-3 py-2 rounded-3 border bg-light bg-opacity-50 small fw-medium text-dark"
-                     style="border-color: #e5e7eb !important;"
+                <div class="px-3 py-2 rounded-2 border small text-dark fw-medium"
+                     style="background-color: #f9fafb; border-color: #e5e7eb !important;"
                      x-text="'Kelompok Anonim · ' + (selectedProposal.jumlah_anggota || 1) + ' Mahasiswa'"></div>
               </div>
 
               <!-- Topik Penelitian -->
               <div>
                 <label class="form-label">Topik Penelitian</label>
-                <div class="px-3 py-2 rounded-3 border bg-light bg-opacity-50 small text-secondary"
-                     style="border-color: #e5e7eb !important;"
+                <div class="px-3 py-2 rounded-2 border small text-secondary"
+                     style="background-color: #f9fafb; border-color: #e5e7eb !important;"
                      x-text="selectedProposal.topik_judul"></div>
               </div>
 
               <!-- Judul Proposal -->
               <div>
                 <label class="form-label">Judul Proposal</label>
-                <div class="px-3 py-2 rounded-3 border bg-light bg-opacity-50 small fw-semibold text-dark"
-                     style="border-color: #e5e7eb !important;"
+                <div class="px-3 py-2 rounded-2 border small text-dark fw-semibold"
+                     style="background-color: #f9fafb; border-color: #e5e7eb !important;"
                      x-text="selectedProposal.judul_proposal"></div>
               </div>
 
