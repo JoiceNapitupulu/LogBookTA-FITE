@@ -45,6 +45,9 @@
             const target = listName === 'create' ? this.createDosenIds : this.editForm.dosen_ids;
             const idx = target.indexOf(id);
             if (idx === -1) {
+                if (target.length >= 2) {
+                    return;
+                }
                 target.push(id);
             } else {
                 target.splice(idx, 1);
@@ -498,10 +501,11 @@
               </div>
             @endif
 
-            <div class="p-2.5 rounded bg-light border d-flex align-items-center justify-content-between gap-2">
+            <div class="p-2.5 rounded bg-light border d-flex flex-wrap align-items-center justify-content-between gap-2">
               <div>
-                <span class="text-secondary text-uppercase fw-semibold d-block" style="font-size: 10px; letter-spacing: 0.4px;">Ruang TA Terkunci</span>
+                <span class="text-secondary text-uppercase fw-semibold d-block" style="font-size: 10px; letter-spacing: 0.4px;">Ruang TA &amp; Prodi Terkunci</span>
                 <span class="fw-bold text-dark small">{{ $batchTa->nama }} ({{ $batchTa->tahun_ajaran }})</span>
+                <span class="text-secondary small"> · {{ auth()->user()->dosenProfile?->prodi ?? 'S1 Sistem Informasi' }}</span>
               </div>
               <span class="badge {{ $badge['class'] }}">{{ $badge['label'] }}</span>
             </div>
@@ -517,38 +521,6 @@
                      class="form-control form-control-sm">
             </div>
 
-            <div class="row g-2">
-              <div class="col-md-4">
-                <label for="create_prodi" class="form-label small fw-semibold text-dark mb-1">Program Studi Tujuan <span class="text-danger">*</span></label>
-                <select id="create_prodi" name="prodi" class="form-select form-select-sm" required>
-                  @foreach (['S1 Informatika', 'S1 Sistem Informasi', 'S1 Teknik Elektro', 'Semua Prodi'] as $prodiOpt)
-                    <option value="{{ $prodiOpt }}" @selected(($hasCreateErrors ? old('prodi') : 'S1 Informatika') === $prodiOpt)>{{ $prodiOpt }}</option>
-                  @endforeach
-                </select>
-              </div>
-              <div class="col-md-3">
-                <label for="create_bidang" class="form-label small fw-semibold text-dark mb-1">Bidang / Peminatan</label>
-                <input id="create_bidang"
-                       type="text"
-                       name="bidang"
-                       value="{{ $hasCreateErrors ? old('bidang') : '' }}"
-                       placeholder="Misal: Keamanan Siber"
-                       class="form-control form-control-sm">
-              </div>
-              <div class="col-md-2">
-                <label for="create_kuota" class="form-label small fw-semibold text-dark mb-1">Kuota Kelompok</label>
-                <input id="create_kuota" type="number" name="kuota" min="1" max="100"
-                       value="{{ $hasCreateErrors ? old('kuota', 99) : 99 }}" class="form-control form-control-sm">
-              </div>
-              <div class="col-md-3">
-                <label for="create_status" class="form-label small fw-semibold text-dark mb-1">Status Awal</label>
-                <select id="create_status" name="status" class="form-select form-select-sm">
-                  <option value="dipublikasikan" @selected(($hasCreateErrors ? old('status', 'dipublikasikan') : 'dipublikasikan') === 'dipublikasikan')>Dipublikasikan</option>
-                  <option value="draft" @selected(($hasCreateErrors ? old('status') : '') === 'draft')>Draft</option>
-                </select>
-              </div>
-            </div>
-
             <div>
               <label for="create_deskripsi" class="form-label small fw-semibold text-dark mb-1">Deskripsi &amp; Ruang Lingkup</label>
               <textarea id="create_deskripsi"
@@ -561,25 +533,28 @@
             <div>
               <div class="d-flex align-items-center justify-content-between mb-1">
                 <label class="form-label small fw-semibold text-dark mb-0">
-                  Calon Dosen Pembimbing (Multi-Dospem) <span class="text-danger">*</span>
+                  Calon Dosen Pembimbing (Maks. 2, Lintas Prodi) <span class="text-danger">*</span>
                 </label>
-                <span class="badge bg-light text-dark border" x-text="createDosenIds.length + ' dipilih'"></span>
+                <span class="badge bg-light text-dark border" x-text="createDosenIds.length + ' / 2 dipilih'"></span>
               </div>
               <input type="text"
                      x-model="dosenSearchCreate"
-                     placeholder="Cari nama atau kode dosen..."
+                     placeholder="Cari nama, kode dosen, atau prodi..."
                      class="form-control form-control-sm mb-2">
               <div class="border rounded p-2 d-flex flex-column gap-1 overflow-y-auto" style="max-height: 185px;">
                 @foreach ($dosenCatalog as $dosenItem)
                   <label class="d-flex align-items-center justify-content-between gap-2 px-2 py-1.5 rounded bg-light-subtle border cursor-pointer small mb-0"
-                         x-show="dosenSearchCreate.trim() === '' || @js(strtolower($dosenItem['name'] . ' ' . $dosenItem['kode'])).includes(dosenSearchCreate.trim().toLowerCase())">
+                         :class="!createDosenIds.includes({{ $dosenItem['id'] }}) && createDosenIds.length >= 2 ? 'opacity-50' : ''"
+                         x-show="dosenSearchCreate.trim() === '' || @js(strtolower($dosenItem['name'] . ' ' . $dosenItem['kode'] . ' ' . $dosenItem['prodi'])).includes(dosenSearchCreate.trim().toLowerCase())">
                     <span class="d-inline-flex align-items-center gap-2 min-w-0">
                       <input type="checkbox"
                              class="form-check-input mt-0"
                              :checked="createDosenIds.includes({{ $dosenItem['id'] }})"
+                             :disabled="!createDosenIds.includes({{ $dosenItem['id'] }}) && createDosenIds.length >= 2"
                              @change="toggleDosen('create', {{ $dosenItem['id'] }})">
                       <span class="text-dark fw-medium text-truncate">{{ $dosenItem['name'] }}</span>
                       <span class="text-secondary">({{ $dosenItem['kode'] }})</span>
+                      <span class="badge bg-white text-secondary border fw-normal">{{ $dosenItem['prodi'] }}</span>
                     </span>
                     <span class="badge bg-primary-subtle text-primary border border-primary-subtle"
                           x-show="rankOf('create', {{ $dosenItem['id'] }}) !== null"
@@ -587,7 +562,7 @@
                   </label>
                 @endforeach
               </div>
-              <span class="text-secondary small d-block mt-1">Urutan klik menentukan urutan preferensi (#1, #2, ...) pada daftar calon pembimbing.</span>
+              <span class="text-secondary small d-block mt-1">Pilih 1 hingga 2 calon dosen pembimbing (diperbolehkan lintas program studi). Urutan klik menentukan urutan preferensi (#1, #2).</span>
             </div>
           </div>
 
@@ -649,38 +624,6 @@
                      class="form-control form-control-sm">
             </div>
 
-            <div class="row g-2">
-              <div class="col-md-4">
-                <label for="edit_prodi" class="form-label small fw-semibold text-dark mb-1">Program Studi Tujuan <span class="text-danger">*</span></label>
-                <select id="edit_prodi" name="prodi" x-model="editForm.prodi" class="form-select form-select-sm" required>
-                  @foreach (['S1 Informatika', 'S1 Sistem Informasi', 'S1 Teknik Elektro', 'Semua Prodi'] as $prodiOpt)
-                    <option value="{{ $prodiOpt }}">{{ $prodiOpt }}</option>
-                  @endforeach
-                </select>
-              </div>
-              <div class="col-md-3">
-                <label for="edit_bidang" class="form-label small fw-semibold text-dark mb-1">Bidang / Peminatan</label>
-                <input id="edit_bidang"
-                       type="text"
-                       name="bidang"
-                       x-model="editForm.bidang"
-                       class="form-control form-control-sm">
-              </div>
-              <div class="col-md-2">
-                <label for="edit_kuota" class="form-label small fw-semibold text-dark mb-1">Kuota Kelompok</label>
-                <input id="edit_kuota" type="number" name="kuota" min="1" max="100"
-                       x-model="editForm.kuota" class="form-control form-control-sm">
-              </div>
-              <div class="col-md-3">
-                <label for="edit_status" class="form-label small fw-semibold text-dark mb-1">Status</label>
-                <select id="edit_status" name="status" x-model="editForm.status" class="form-select form-select-sm">
-                  <option value="dipublikasikan">Dipublikasikan</option>
-                  <option value="draft">Draft</option>
-                  <option value="ditutup">Ditutup</option>
-                </select>
-              </div>
-            </div>
-
             <div>
               <label for="edit_deskripsi" class="form-label small fw-semibold text-dark mb-1">Deskripsi &amp; Ruang Lingkup</label>
               <textarea id="edit_deskripsi"
@@ -693,25 +636,28 @@
             <div>
               <div class="d-flex align-items-center justify-content-between mb-1">
                 <label class="form-label small fw-semibold text-dark mb-0">
-                  Calon Dosen Pembimbing (Multi-Dospem) <span class="text-danger">*</span>
+                  Calon Dosen Pembimbing (Maks. 2, Lintas Prodi) <span class="text-danger">*</span>
                 </label>
-                <span class="badge bg-light text-dark border" x-text="editForm.dosen_ids.length + ' dipilih'"></span>
+                <span class="badge bg-light text-dark border" x-text="editForm.dosen_ids.length + ' / 2 dipilih'"></span>
               </div>
               <input type="text"
                      x-model="dosenSearchEdit"
-                     placeholder="Cari nama atau kode dosen..."
+                     placeholder="Cari nama, kode dosen, atau prodi..."
                      class="form-control form-control-sm mb-2">
               <div class="border rounded p-2 d-flex flex-column gap-1 overflow-y-auto" style="max-height: 185px;">
                 @foreach ($dosenCatalog as $dosenItem)
                   <label class="d-flex align-items-center justify-content-between gap-2 px-2 py-1.5 rounded bg-light-subtle border cursor-pointer small mb-0"
-                         x-show="dosenSearchEdit.trim() === '' || @js(strtolower($dosenItem['name'] . ' ' . $dosenItem['kode'])).includes(dosenSearchEdit.trim().toLowerCase())">
+                         :class="!editForm.dosen_ids.includes({{ $dosenItem['id'] }}) && editForm.dosen_ids.length >= 2 ? 'opacity-50' : ''"
+                         x-show="dosenSearchEdit.trim() === '' || @js(strtolower($dosenItem['name'] . ' ' . $dosenItem['kode'] . ' ' . $dosenItem['prodi'])).includes(dosenSearchEdit.trim().toLowerCase())">
                     <span class="d-inline-flex align-items-center gap-2 min-w-0">
                       <input type="checkbox"
                              class="form-check-input mt-0"
                              :checked="editForm.dosen_ids.includes({{ $dosenItem['id'] }})"
+                             :disabled="!editForm.dosen_ids.includes({{ $dosenItem['id'] }}) && editForm.dosen_ids.length >= 2"
                              @change="toggleDosen('edit', {{ $dosenItem['id'] }})">
                       <span class="text-dark fw-medium text-truncate">{{ $dosenItem['name'] }}</span>
                       <span class="text-secondary">({{ $dosenItem['kode'] }})</span>
+                      <span class="badge bg-white text-secondary border fw-normal">{{ $dosenItem['prodi'] }}</span>
                     </span>
                     <span class="badge bg-primary-subtle text-primary border border-primary-subtle"
                           x-show="rankOf('edit', {{ $dosenItem['id'] }}) !== null"
@@ -719,6 +665,7 @@
                   </label>
                 @endforeach
               </div>
+              <span class="text-secondary small d-block mt-1">Pilih 1 hingga 2 calon dosen pembimbing (diperbolehkan lintas program studi). Urutan klik menentukan urutan preferensi (#1, #2).</span>
             </div>
           </div>
 
