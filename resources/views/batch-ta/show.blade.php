@@ -346,7 +346,7 @@
     </div>
   </div>
 
-  <!-- Bagian 3: Daftar Mahasiswa Enrolled & Status Pengajuan Proposal Topik -->
+  <!-- Bagian 3: Daftar Mahasiswa Enrolled -->
   <div class="ecourse-section-card">
     <div class="px-3 px-md-4 py-3 d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-2">
       <div class="d-flex align-items-center gap-2.5 min-w-0">
@@ -362,7 +362,7 @@
         <div class="min-w-0">
           <h2 class="h6 fw-bold text-dark mb-0">Daftar Mahasiswa Enrolled ({{ $batchTa->tahun_ajaran }})</h2>
           <p class="text-secondary small mb-0">
-            {{ $enrolledCount }} peserta &middot; {{ $enrolledSummary['belum_ajukan'] ?? 0 }} belum ajukan &middot; {{ $enrolledSummary['menunggu_review'] ?? 0 }} menunggu review &middot; {{ $enrolledSummary['sudah_ta'] ?? 0 }} sudah kelompok TA
+            {{ $enrolledCount }} peserta terdaftar di ruang ini
           </p>
         </div>
       </div>
@@ -387,8 +387,6 @@
               <th class="py-2.5 px-3">Mahasiswa &amp; NIM</th>
               <th class="py-2.5 px-3">Program Studi</th>
               <th class="py-2.5 px-3">Waktu Enroll</th>
-              <th class="py-2.5 px-3">Status Pengajuan Proposal</th>
-              <th class="py-2.5 px-3">Topik / Tugas Akhir</th>
             </tr>
           </thead>
           <tbody>
@@ -409,17 +407,6 @@
                 </td>
                 <td class="px-3 py-2.5 text-nowrap text-secondary">
                   {{ $item->enrolled_at ? \Illuminate\Support\Carbon::parse($item->enrolled_at)->format('d M Y, H:i') : '-' }}
-                </td>
-                <td class="px-3 py-2.5 text-nowrap">
-                  <span class="badge {{ $item->status_badge_class }} d-inline-flex align-items-center gap-1">
-                    <i class="bi {{ $item->status_icon }}"></i>
-                    <span>{{ $item->status_label }}</span>
-                  </span>
-                </td>
-                <td class="px-3 py-2.5" style="max-width: 340px;">
-                  <span class="{{ $item->status_key === 'belum_ajukan' ? 'text-secondary fst-italic' : 'text-dark' }}">
-                    {{ \Illuminate\Support\Str::limit($item->keterangan, 100) }}
-                  </span>
                 </td>
               </tr>
             @endforeach

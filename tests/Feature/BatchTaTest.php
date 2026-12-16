@@ -528,14 +528,14 @@ class BatchTaTest extends TestCase
             ->get(route('koordinator.batch-ta.show', $room))
             ->assertOk()
             ->assertSee('Daftar Mahasiswa Enrolled')
+            ->assertSee('4 peserta terdaftar di ruang ini')
             ->assertSee($mhsTa->name)
-            ->assertSee('Sudah Memiliki Kelompok TA')
             ->assertSee($mhsPending->name)
-            ->assertSee('Menunggu Review Dosen')
             ->assertSee($mhsRejected->name)
-            ->assertSee('Proposal Ditolak (Perlu Pilih Ulang)')
             ->assertSee($mhsBelum->name)
-            ->assertSee('Belum Mengajukan Proposal Topik')
+            ->assertDontSee('Status Pengajuan Proposal')
+            ->assertDontSee('Menunggu Review Dosen')
+            ->assertDontSee('Belum Mengajukan Proposal Topik')
             ->assertDontSee($mhsOtherBatch->name);
     }
 }
