@@ -106,7 +106,6 @@
       <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
         <div>
           <h2 class="h6 fw-bold text-dark mb-0">Rekapitulasi Kelompok Tugas Akhir Aktif ({{ $batchTa->nama }})</h2>
-          <p class="text-secondary small mb-0">Menampilkan kelompok TA, pembimbing resmi, aktivitas logbook, serta tahap ujian di periode ini.</p>
         </div>
 
         <form method="GET" action="{{ route('koordinator.batch-ta.monitoring.index', $batchTa) }}" class="d-flex flex-wrap align-items-center gap-2">
@@ -168,69 +167,73 @@
       </div>
     @else
       <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0" style="font-size: 0.8125rem;">
+        <table class="table table-bordered align-middle mb-0" style="font-size: 0.8125rem; border-color: #e2e8f0;">
           <thead class="table-light">
             <tr>
-              <th class="py-2.5 px-3">Kelompok Mahasiswa &amp; NIM</th>
+              <th class="py-2.5 px-3">Mahasiswa</th>
               <th class="py-2.5 px-3">Judul Tugas Akhir</th>
-              <th class="py-2.5 px-3">Dosen Pembimbing 1</th>
-              <th class="py-2.5 px-3">Dosen Pembimbing 2</th>
-              <th class="py-2.5 px-3">Logbook</th>
-              <th class="py-2.5 px-3">Attempt</th>
-              <th class="py-2.5 px-3">Status Tahap</th>
+              <th class="py-2.5 px-3">Dosen Pembimbing</th>
+              <th class="py-2.5 px-3">Status</th>
             </tr>
           </thead>
           <tbody>
-            @foreach ($tugasAkhirList as $ta)
+            @foreach ($tugasAkhirList as $groupIndex => $ta)
               @php
-                $members = $ta->anggota && $ta->anggota->isNotEmpty()
+                $members = ($ta->anggota && $ta->anggota->isNotEmpty()
                     ? $ta->anggota
-                    : ($ta->mahasiswa ? collect([$ta->mahasiswa]) : collect());
+                    : ($ta->mahasiswa ? collect([$ta->mahasiswa]) : collect()))->values();
+                $supervisors = collect([
+                    $ta->pembimbing1?->user?->name,
+                    $ta->pembimbing2?->user?->name,
+                ])->filter()->values();
+                $rowCount = max($members->count(), $supervisors->count(), 1);
+                $statusDisplay = match ($ta->status) {
+                    'selesai' => ['label' => 'Lulus', 'class' => 'bg-success-subtle text-success border border-success-subtle'],
+                    'sidang_akhir' => ['label' => 'Sidang Akhir', 'class' => 'bg-primary-subtle text-primary border border-primary-subtle'],
+                    'seminar_ta' => ['label' => 'Seminar TA', 'class' => 'bg-info-subtle text-info-emphasis border border-info-subtle'],
+                    'sempro' => ['label' => 'Sempro', 'class' => 'bg-info-subtle text-info-emphasis border border-info-subtle'],
+                    'revisi' => ['label' => 'Revisi', 'class' => 'bg-warning-subtle text-warning-emphasis border border-warning-subtle'],
+                    'pengerjaan' => ['label' => 'Pengerjaan', 'class' => 'bg-light text-dark border'],
+                    default => ['label' => ucwords(str_replace('_', ' ', $ta->status)), 'class' => 'bg-light text-secondary border'],
+                };
               @endphp
-              <tr>
-                <td class="px-3 py-2.5">
-                  <div class="d-flex flex-wrap gap-1 mb-1">
-                    @foreach ($members as $member)
-                      <span class="badge bg-light text-dark border">
-                        <span class="fw-semibold">{{ $member->user->name ?? '-' }}</span>
-                        <span class="text-secondary">({{ $member->nim }})</span>
+              @for ($i = 0; $i < $rowCount; $i++)
+                @php
+                  $member = $members->get($i);
+                  $supervisor = $supervisors->get($i);
+                  $isFirstRow = $i === 0;
+                @endphp
+                <tr @if ($isFirstRow && $groupIndex > 0) style="border-top: 2px solid #cbd5e1;" @endif>
+                  <td class="px-3 py-2 text-nowrap">
+                    @if ($member)
+                      <span class="font-monospace text-secondary me-1">{{ $member->nim }}</span>
+                      <span class="text-dark">{{ $member->user->name ?? '-' }}</span>
+                    @endif
+                  </td>
+
+                  @if ($isFirstRow)
+                    <td rowspan="{{ $rowCount }}" class="px-3 py-2.5 align-middle" style="min-width: 260px; max-width: 380px;">
+                      <a href="{{ route('koordinator.batch-ta.monitoring.show', ['batchTa' => $batchTa->id, 'tugasAkhir' => $ta->id]) }}"
+                         class="fw-semibold text-decoration-none d-block"
+                         style="color: #0f4c81;">
+                        {{ $ta->judul }}
+                      </a>
+                    </td>
+                  @endif
+
+                  <td class="px-3 py-2 text-nowrap text-dark">
+                    {{ $supervisor ?? '' }}
+                  </td>
+
+                  @if ($isFirstRow)
+                    <td rowspan="{{ $rowCount }}" class="px-3 py-2.5 align-middle text-nowrap">
+                      <span class="badge {{ $statusDisplay['class'] }} fw-medium">
+                        {{ $statusDisplay['label'] }}
                       </span>
-                    @endforeach
-                  </div>
-                  <span class="text-secondary small">{{ $ta->prodi }} · {{ $members->count() }} Mahasiswa</span>
-                </td>
-                <td class="px-3 py-2.5" style="max-width: 300px;">
-                  <a href="{{ route('koordinator.batch-ta.monitoring.show', ['batchTa' => $batchTa->id, 'tugasAkhir' => $ta->id]) }}"
-                     class="fw-semibold text-decoration-none d-block"
-                     style="color: #0f4c81;">
-                    {{ $ta->judul }}
-                  </a>
-                  <a href="{{ route('koordinator.batch-ta.monitoring.show', ['batchTa' => $batchTa->id, 'tugasAkhir' => $ta->id]) }}"
-                     class="small text-secondary text-decoration-none d-inline-flex align-items-center gap-1 mt-1">
-                    <span>Lihat logbook &amp; progres</span>
-                    <i class="bi bi-arrow-right"></i>
-                  </a>
-                </td>
-                <td class="px-3 py-2.5 text-nowrap">
-                  <span class="fw-medium text-dark">{{ $ta->pembimbing1->user->name ?? '-' }}</span>
-                </td>
-                <td class="px-3 py-2.5 text-nowrap">
-                  <span class="text-secondary">{{ $ta->pembimbing2->user->name ?? '-' }}</span>
-                </td>
-                <td class="px-3 py-2.5 text-nowrap">
-                  <span class="badge bg-success-subtle text-success border border-success-subtle">{{ $ta->logbooks->count() }} Sesi</span>
-                </td>
-                <td class="px-3 py-2.5 text-nowrap">
-                  <span class="badge {{ (int) ($ta->attempt ?? 1) === 2 ? 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' : 'bg-light text-dark border' }}">
-                    Batch {{ (int) ($ta->attempt ?? 1) }}
-                  </span>
-                </td>
-                <td class="px-3 py-2.5 text-nowrap">
-                  <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle text-uppercase">
-                    {{ str_replace('_', ' ', $ta->status) }}
-                  </span>
-                </td>
-              </tr>
+                    </td>
+                  @endif
+                </tr>
+              @endfor
             @endforeach
           </tbody>
         </table>
