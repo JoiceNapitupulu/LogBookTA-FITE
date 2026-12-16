@@ -137,19 +137,6 @@
                 </p>
             </div>
         </div>
-    @else
-        <div class="alert alert-info d-flex align-items-start gap-2.5 mb-0 shadow-xs border-info-subtle" role="alert">
-            <i class="bi bi-shield-lock-fill fs-5 text-primary shrink-0 mt-0.5"></i>
-            <div class="w-100" style="font-size: 0.8125rem;">
-                <strong class="text-dark d-block mb-0.5">Regulasi Seleksi Proposal (Blind Submission FITE IT Del)</strong>
-                <p class="text-secondary mb-0">
-                    Untuk menjamin objektivitas akademik, identitas dosen pembimbing atau pengusul topik
-                    <strong class="text-dark">dirahasiakan</strong>.
-                    Mahasiswa memilih topik berdasarkan kesesuaian minat keilmuan dan mengajukan Proposal Topik
-                    untuk diseleksi oleh dosen pembimbing terkait.
-                </p>
-            </div>
-        </div>
     @endif
 
     <!-- INFORMASI PROPOSAL LOLOS -->
@@ -272,9 +259,6 @@
                                 <span class="badge bg-light text-dark border fw-medium" style="font-size: 0.7rem;">
                                     {{ $topik->batchTa->nama ?? $topik->prodi }}
                                 </span>
-                                <span class="badge bg-light text-secondary border font-monospace" style="font-size: 0.65rem;">
-                                    <i class="bi bi-lock-fill me-0.5"></i> Blind
-                                </span>
                             </div>
 
                             <h2 class="h6 fw-bold text-dark mb-2 lh-base" style="font-size: 0.9375rem;">
@@ -286,16 +270,11 @@
                             </p>
 
                             <div class="border-top pt-2.5 mt-auto mb-3" style="font-size: 0.75rem;">
-                                <div class="d-flex align-items-center justify-content-between text-secondary mb-1">
+                                <div class="d-flex align-items-center justify-content-between text-secondary">
                                     <span>Kelompok Diterima:</span>
                                     <strong class="text-dark">
                                         {{ $topik->jumlahLolos() }} Kelompok
                                     </strong>
-                                </div>
-
-                                <div class="d-flex align-items-center justify-content-between text-secondary">
-                                    <span>Dosen Pembimbing:</span>
-                                    <span class="text-secondary fw-medium">Dirahasiakan</span>
                                 </div>
                             </div>
 
@@ -525,10 +504,7 @@
                                     <p class="fw-bold text-dark mb-1" x-text="selectedTopik.judul_topik"></p>
 
                                     <div class="d-flex align-items-center gap-2 mt-1">
-                                        <span class="badge bg-secondary-subtle text-secondary" x-text="selectedTopik.prodi"></span>
-                                        <span class="badge bg-white text-secondary border font-monospace text-[9px]">
-                                            <i class="bi bi-lock-fill me-0.5"></i> Dosen Dirahasiakan (Blind)
-                                        </span>
+                                        <span class="badge bg-white text-dark border" x-text="selectedTopik.batch_nama || selectedTopik.prodi"></span>
                                     </div>
                                 </div>
 
