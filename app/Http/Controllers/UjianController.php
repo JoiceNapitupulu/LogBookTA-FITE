@@ -9,6 +9,7 @@ use App\Http\Requests\StoreUjianResultRequest;
 use App\Models\DosenProfile;
 use App\Models\UjianTa;
 use App\Services\PreTaStageService;
+use App\Services\UjianTaService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -124,7 +125,7 @@ class UjianController extends Controller
         ));
     }
 
-    public function store(StoreUjianTaRequest $request): RedirectResponse
+    public function store(StoreUjianTaRequest $request, UjianTaService $ujianService): RedirectResponse
     {
         $user = $request->user() ?? Auth::user();
         if (! $user || ! $user->isMahasiswa()) {
@@ -151,98 +152,16 @@ class UjianController extends Controller
         $validated = $request->validated();
         unset($validated['konfirmasi_persetujuan_pembimbing']);
         $jenisUjian = $validated['jenis_ujian'];
-        $pengajuanTerakhir = UjianTa::where('tugas_akhir_id', $tugasAkhir->id)
-            ->where('jenis_ujian', $jenisUjian)
-            ->orderByDesc('id')
-            ->first();
-
-        if ($pengajuanTerakhir?->status_persetujuan_pembimbing === 'tidak_diizinkan') {
-            if ($pengajuanTerakhir->pengajuan_ulang_setelah?->isFuture()) {
-                return redirect()->back()->with(
-                    'error',
-                    'Pengajuan ulang belum dapat dikirim. Silakan tindak lanjuti feedback pembimbing dan ajukan kembali setelah '
-                        . $pengajuanTerakhir->pengajuan_ulang_setelah->format('d M Y H:i') . '.'
-                );
-            }
-        } elseif ($pengajuanTerakhir
-            && $pengajuanTerakhir->status_dokumen !== 'berkas_kurang'
-            && $pengajuanTerakhir->status_persetujuan_pembimbing !== 'tidak_diizinkan') {
-            return redirect()->back()->with('error', 'Pengajuan untuk tahap ujian ini masih diproses atau sudah disetujui.');
-        }
-
-        $urutanTahap = [
-            'seminar_proposal' => null,
-            'seminar_ta_1' => 'seminar_proposal',
-            'seminar_hasil' => 'seminar_ta_1',
-            'seminar_skripsi' => 'seminar_hasil',
-        ];
-
-        $labelTahap = [
-            'seminar_proposal' => 'Seminar Proposal',
-            'seminar_ta_1' => 'Seminar TA 1',
-            'seminar_hasil' => 'Seminar Hasil',
-            'seminar_skripsi' => 'Seminar Tugas Akhir / Skripsi',
-        ];
-
-        $prasyaratTahap = $urutanTahap[$jenisUjian] ?? null;
-        if ($prasyaratTahap !== null) {
-            $sudahLulusPrasyarat = UjianTa::where('tugas_akhir_id', $tugasAkhir->id)
-                ->where('jenis_ujian', $prasyaratTahap)
-                ->where('status_ujian', 'lulus')
-                ->exists();
-
-            if (! $sudahLulusPrasyarat) {
-                return redirect()->back()->with(
-                    'error',
-                    "Pendaftaran {$labelTahap[$jenisUjian]} gagal: Anda harus dinyatakan LULUS pada tahap {$labelTahap[$prasyaratTahap]} terlebih dahulu."
-                );
-            }
-        }
-
-        $approvedBabsCount = $tugasAkhir->logbooks()
-            ->where('status_verifikasi', 'disetujui')
-            ->get(['bab_progresses', 'bab_progress'])
-            ->flatMap(fn ($logbook) => $logbook->bab_progresses ?: [$logbook->bab_progress])
-            ->unique()
-            ->count();
-
-        $approvedLogbooksCount = $tugasAkhir->logbooks()
-            ->where('status_verifikasi', 'disetujui')
-            ->count();
-        $minimumApprovedLogbooks = $tugasAkhir->batchTa?->min_logbook_approved ?? 8;
-        if ($approvedLogbooksCount < $minimumApprovedLogbooks) {
-            return redirect()->back()->with('error', "Pendaftaran ujian gagal: Minimal {$minimumApprovedLogbooks} logbook harus disetujui Dosen Pembimbing (saat ini: {$approvedLogbooksCount}).");
-        }
-
-        if ($jenisUjian === 'seminar_proposal') {
-            $allowedStatuses = ['proposal', 'pengerjaan', 'sempro'];
-            if (! in_array($tugasAkhir->status, $allowedStatuses)) {
-                return redirect()->back()->with('error', 'Pendaftaran Seminar Proposal gagal: Status Tugas Akhir Anda saat ini belum memenuhi syarat untuk Sempro.');
-            }
-            if ($approvedBabsCount < 1) {
-                return redirect()->back()->with('error', "Pendaftaran Seminar Proposal gagal: Minimal 1 bab logbook harus disetujui oleh Dosen Pembimbing (saat ini: {$approvedBabsCount} bab disetujui).");
-            }
-        } elseif ($jenisUjian === 'seminar_ta_1') {
-            $isAdvanced = in_array($tugasAkhir->status, ['seminar_ta', 'sidang_akhir', 'selesai']);
-            if (! $isAdvanced && $approvedBabsCount < 3) {
-                return redirect()->back()->with('error', "Pendaftaran Seminar TA 1 gagal: Minimal 3 bab logbook harus disetujui oleh Dosen Pembimbing (saat ini: {$approvedBabsCount} bab disetujui).");
-            }
-        } elseif ($jenisUjian === 'seminar_hasil') {
-            $isAdvanced = in_array($tugasAkhir->status, ['sidang_akhir', 'selesai']);
-            if (! $isAdvanced && $approvedBabsCount < 4) {
-                return redirect()->back()->with('error', "Pendaftaran Seminar Hasil gagal: Minimal 4 bab logbook harus disetujui oleh Dosen Pembimbing (saat ini: {$approvedBabsCount} bab disetujui).");
-            }
-        } elseif ($jenisUjian === 'seminar_skripsi') {
-            $isAdvanced = in_array($tugasAkhir->status, ['sidang_akhir', 'selesai']);
-            if (! $isAdvanced && $approvedBabsCount < 5) {
-                return redirect()->back()->with('error', "Pendaftaran Seminar Tugas Akhir / Skripsi gagal: Minimal 5 bab logbook harus disetujui oleh Dosen Pembimbing (saat ini: {$approvedBabsCount} bab disetujui).");
-            }
+        $eligibility = $ujianService->checkRegistrationEligibility($tugasAkhir, $jenisUjian);
+        if ($eligibility['error'] !== null) {
+            return redirect()->back()->with('error', $eligibility['error']);
         }
 
         $validated['tugas_akhir_id'] = $tugasAkhir->id;
         $validated['status_persetujuan_pembimbing'] = 'menunggu_verifikasi';
-        $validated['batch_pengajuan'] = ($pengajuanTerakhir?->batch_pengajuan ?? 0)
-            + ($pengajuanTerakhir?->status_persetujuan_pembimbing === 'tidak_diizinkan' ? 1 : ($pengajuanTerakhir ? 0 : 1));
+        $latest = $eligibility['latest'];
+        $validated['batch_pengajuan'] = ($latest?->batch_pengajuan ?? 0)
+            + ($latest?->status_persetujuan_pembimbing === 'tidak_diizinkan' ? 1 : ($latest ? 0 : 1));
 
         if ($request->hasFile('file_persyaratan')) {
             $path = $request->file('file_persyaratan')->store('uploads/persyaratan', 'public');
@@ -252,9 +171,7 @@ class UjianController extends Controller
         $validated['status_dokumen'] = 'menunggu_verifikasi';
         $validated['status_ujian'] = 'diajukan';
 
-        DB::transaction(function () use ($validated) {
-            UjianTa::create($validated);
-        });
+        $ujianService->createRegistration($validated);
 
         return redirect()->back()
             ->with('success', 'Pendaftaran ujian berhasil dikirim! Berkas Anda sedang dalam antrean verifikasi Koordinator TA FITE.');
@@ -387,7 +304,7 @@ class UjianController extends Controller
         return redirect()->back()->with('success', $msg);
     }
 
-    public function tetapkanJadwal(Request $request, UjianTa $ujian): RedirectResponse
+    public function tetapkanJadwal(Request $request, UjianTa $ujian, UjianTaService $ujianService): RedirectResponse
     {
         $user = Auth::user();
         if (! $user || ! $user->isBaak()) {
@@ -425,49 +342,26 @@ class UjianController extends Controller
             'jam_selesai.after' => 'Jam selesai harus setelah jam mulai.',
         ]);
 
-        $pesanBentrok = $this->cekBentrokJadwal(
-            $ujian,
-            $validated['tanggal_ujian'],
-            $validated['jam_mulai'],
-            $validated['jam_selesai'],
-            $validated['ruangan'],
-            (int) $validated['dosen_penguji_1_id'],
-            (int) $validated['dosen_penguji_2_id']
-        );
-
+        $pesanBentrok = $ujianService->plotExaminers($ujian, $validated);
         if ($pesanBentrok !== null) {
-            return redirect()->back()->with('error', 'Penetapan jadwal gagal: ' . $pesanBentrok);
+            return redirect()->back()->with('error', 'Penetapan jadwal gagal: '.$pesanBentrok);
         }
 
-        DB::transaction(function () use ($validated, $ujian) {
-            $dataToUpdate = [
-                'tanggal_ujian' => $validated['tanggal_ujian'],
-                'dosen_penguji_1_id' => $validated['dosen_penguji_1_id'],
-                'dosen_penguji_2_id' => $validated['dosen_penguji_2_id'],
-                'status_ujian' => 'terjadwal',
-            ];
-
-            if (! empty($validated['ruangan'])) {
-                $dataToUpdate['ruangan'] = $validated['ruangan'];
-            }
-            if (! empty($validated['jam_mulai'])) {
-                $dataToUpdate['jam_mulai'] = $validated['jam_mulai'];
-            }
-            if (! empty($validated['jam_selesai'])) {
-                $dataToUpdate['jam_selesai'] = $validated['jam_selesai'];
-            }
-            if (array_key_exists('link_zoom', $validated)) {
-                $dataToUpdate['link_zoom'] = $validated['link_zoom'];
-            }
-
-            $ujian->update($dataToUpdate);
-        });
+        $ujian->loadMissing('tugasAkhir.anggota.user', 'tugasAkhir.mahasiswa.user');
+        $recipients = $ujian->tugasAkhir
+            ? $ujian->tugasAkhir->anggota->pluck('user')->push($ujian->tugasAkhir->mahasiswa?->user)->filter()->unique('id')
+            : collect();
+        $recipients->each(fn ($recipient) => $recipient->notify(new \App\Notifications\AcademicStatusNotification(
+            'Jadwal ujian diterbitkan',
+            "Jadwal {$ujian->jenis_ujian_label} telah diterbitkan pada {$validated['tanggal_ujian']} pukul {$validated['jam_mulai']}.",
+            route('ujian.index')
+        )));
 
         return redirect()->back()
             ->with('success', 'Tanggal pelaksanaan ujian, 2 Dosen Penguji, dan fasilitas berhasil diterbitkan oleh BAAK ITDel.');
     }
 
-    public function alokasiFasilitas(Request $request, UjianTa $ujian): RedirectResponse
+    public function alokasiFasilitas(Request $request, UjianTa $ujian, UjianTaService $ujianService): RedirectResponse
     {
         $user = Auth::user();
         if (! $user || ! $user->isBaak()) {
@@ -504,34 +398,16 @@ class UjianController extends Controller
             'jam_selesai.after' => 'Jam selesai harus setelah jam mulai.',
         ]);
 
-        $pesanBentrok = $this->cekBentrokJadwal(
-            $ujian,
-            $ujian->tanggal_ujian->toDateString(),
-            $validated['jam_mulai'],
-            $validated['jam_selesai'],
-            $validated['ruangan'],
-            (int) $ujian->dosen_penguji_1_id,
-            (int) $ujian->dosen_penguji_2_id
-        );
-
+        $pesanBentrok = $ujianService->updateFacilities($ujian, $validated);
         if ($pesanBentrok !== null) {
             return redirect()->back()->with('error', 'Alokasi fasilitas gagal: ' . $pesanBentrok);
         }
-
-        DB::transaction(function () use ($validated, $ujian) {
-            $ujian->update([
-                'ruangan' => $validated['ruangan'],
-                'jam_mulai' => $validated['jam_mulai'],
-                'jam_selesai' => $validated['jam_selesai'],
-                'link_zoom' => $validated['link_zoom'] ?? null,
-            ]);
-        });
 
         return redirect()->back()
             ->with('success', 'Fasilitas ruangan, jam pelaksanaan ujian/sidang, dan link Zoom berhasil diterbitkan oleh BAAK IT Del.');
     }
 
-    public function simpanHasil(StoreUjianResultRequest $request, UjianTa $ujian): RedirectResponse
+    public function simpanHasil(StoreUjianResultRequest $request, UjianTa $ujian, UjianTaService $ujianService): RedirectResponse
     {
         $user = Auth::user();
         $ujian->loadMissing('tugasAkhir');
@@ -559,49 +435,7 @@ class UjianController extends Controller
             return redirect()->back()->with('error', 'Catatan revisi wajib diisi untuk hasil Lulus dengan Revisi.');
         }
 
-        DB::transaction(function () use ($ujian, $validated) {
-            $lockedUjian = UjianTa::with('tugasAkhir')->whereKey($ujian->id)->lockForUpdate()->firstOrFail();
-
-            $updateData = [
-                'status_ujian' => $validated['status_ujian'],
-            ];
-
-            $isSidangAkhir = $lockedUjian->jenis_ujian === UjianTa::JENIS_UJIAN_SIDANG_AKHIR;
-            if ($isSidangAkhir && $validated['status_ujian'] === 'revisi') {
-                $updateData['status_revisi'] = 'menunggu_revisi';
-                $updateData['catatan_revisi_penguji'] = $validated['catatan_hasil_ujian'] ?? null;
-            } elseif ($isSidangAkhir && $validated['status_ujian'] === 'lulus') {
-                $updateData['status_revisi'] = 'tidak_ada';
-                $updateData['catatan_revisi_penguji'] = null;
-            }
-
-            if (! empty($validated['catatan_hasil_ujian'])) {
-                $prefix = '[Hasil Sidang - ' . strtoupper($validated['status_ujian']) . '] ';
-                $updateData['catatan_verifikasi_ta'] = trim(
-                    ($lockedUjian->catatan_verifikasi_ta ? $lockedUjian->catatan_verifikasi_ta . "\n\n" : '')
-                    . $prefix . $validated['catatan_hasil_ujian']
-                );
-            }
-
-            $lockedUjian->update($updateData);
-
-            // Jika LULUS, otomatis naikkan fase & status Tugas Akhir ke tahap berikutnya
-            if ($validated['status_ujian'] === 'lulus' && $lockedUjian->tugasAkhir) {
-                $nextProgression = match ($lockedUjian->jenis_ujian) {
-                    UjianTa::JENIS_UJIAN_SEMINAR_PROPOSAL => ['fase' => 'ta_1', 'status' => 'pengerjaan'],
-                    UjianTa::JENIS_UJIAN_TA_1 => ['fase' => 'semhas', 'status' => 'pengerjaan'],
-                    UjianTa::JENIS_UJIAN_SEMHAS => ['fase' => 'sidang_akhir', 'status' => 'sidang_akhir'],
-                    UjianTa::JENIS_UJIAN_SIDANG_AKHIR => ['fase' => 'selesai', 'status' => 'lulus_final'],
-                    default => null,
-                };
-
-                if ($nextProgression !== null) {
-                    $lockedUjian->tugasAkhir->update($nextProgression);
-                }
-            } elseif ($isSidangAkhir && $validated['status_ujian'] === 'revisi' && $lockedUjian->tugasAkhir) {
-                $lockedUjian->tugasAkhir->update(['status' => 'revisi']);
-            }
-        });
+        $ujianService->recordResult($ujian, $validated);
 
         $pesan = $ujian->jenis_ujian === UjianTa::JENIS_UJIAN_SIDANG_AKHIR && $validated['status_ujian'] === 'revisi'
             ? 'Hasil sidang akhir LULUS DENGAN REVISI disimpan. Mahasiswa dapat mengunggah perbaikan naskah.'
@@ -612,95 +446,33 @@ class UjianController extends Controller
         return redirect()->back()->with('success', $pesan);
     }
 
-    public function submitRevisi(StoreExamRevisionRequest $request, UjianTa $ujian): RedirectResponse
+    public function submitRevisi(StoreExamRevisionRequest $request, UjianTa $ujian, UjianTaService $ujianService): RedirectResponse
     {
         $validated = $request->validated();
         $filePath = $request->hasFile('file_revisi_mahasiswa')
             ? $request->file('file_revisi_mahasiswa')->store('uploads/revisi-sidang', 'public')
             : null;
 
-        DB::transaction(function () use ($ujian, $validated, $filePath): void {
-            $locked = UjianTa::whereKey($ujian->id)->lockForUpdate()->firstOrFail();
-            abort_unless($locked->status_revisi === 'menunggu_revisi', 409);
-            $locked->update([
-                'file_revisi_mahasiswa' => $filePath ?? $locked->file_revisi_mahasiswa,
-                'link_revisi_mahasiswa' => $validated['link_revisi_mahasiswa'] ?? null,
-            ]);
-        });
+        $ujianService->submitRevision($ujian, $filePath, $validated['link_revisi_mahasiswa'] ?? null);
 
         return redirect()->back()->with('success', 'Berkas perbaikan revisi berhasil dikirim kepada Dosen Penguji.');
     }
 
-    public function reviewRevisi(ReviewExamRevisionRequest $request, UjianTa $ujian): RedirectResponse
+    public function reviewRevisi(ReviewExamRevisionRequest $request, UjianTa $ujian, UjianTaService $ujianService): RedirectResponse
     {
-        DB::transaction(function () use ($ujian, $request): void {
-            $locked = UjianTa::with('tugasAkhir')->whereKey($ujian->id)->lockForUpdate()->firstOrFail();
-            abort_unless($locked->status_revisi === 'menunggu_revisi', 409);
-            abort_unless($locked->file_revisi_mahasiswa || $locked->link_revisi_mahasiswa, 422, 'Mahasiswa belum mengirim berkas perbaikan revisi.');
+        $ujianService->approveRevision($ujian, $request->validated('catatan_revisi_penguji'));
 
-            $locked->update([
-                'status_revisi' => 'revisi_disetujui',
-                'catatan_revisi_penguji' => $request->validated('catatan_revisi_penguji')
-                    ?: $locked->catatan_revisi_penguji,
-            ]);
-            $locked->tugasAkhir?->update([
-                'status' => 'lulus_final',
-                'fase' => 'selesai',
-            ]);
-        });
+        $ujian->loadMissing('tugasAkhir.anggota.user', 'tugasAkhir.mahasiswa.user');
+        $recipients = $ujian->tugasAkhir
+            ? $ujian->tugasAkhir->anggota->pluck('user')->push($ujian->tugasAkhir->mahasiswa?->user)->filter()->unique('id')
+            : collect();
+        $recipients->each(fn ($recipient) => $recipient->notify(new \App\Notifications\AcademicStatusNotification(
+            'Revisi sidang disetujui',
+            'Dosen Penguji telah menyetujui revisi pasca-ujian. Tugas Akhir berstatus lulus final.',
+            route('ujian.index')
+        )));
 
         return redirect()->back()->with('success', 'Revisi pasca-sidang disetujui dan Tugas Akhir ditetapkan lulus final.');
     }
 
-    private function cekBentrokJadwal(
-        UjianTa $ujian,
-        string $tanggalUjian,
-        string $jamMulai,
-        string $jamSelesai,
-        string $ruangan,
-        int $penguji1Id,
-        int $penguji2Id
-    ): ?string {
-        $ujian->loadMissing('tugasAkhir');
-        $ta = $ujian->tugasAkhir;
-        $pembimbingIds = array_filter([
-            (int) $ta?->dosen_pembimbing_1_id,
-            (int) $ta?->dosen_pembimbing_2_id,
-        ]);
-
-        if (in_array($penguji1Id, $pembimbingIds, true) || in_array($penguji2Id, $pembimbingIds, true)) {
-            return 'Dosen Pembimbing tim ini tidak dapat ditunjuk sebagai Dosen Penguji pada sidang yang sama.';
-        }
-
-        $bentrokRuangan = UjianTa::where('id', '!=', $ujian->id)
-            ->whereDate('tanggal_ujian', $tanggalUjian)
-            ->where('ruangan', $ruangan)
-            ->whereIn('status_ujian', ['terjadwal', 'selesai', 'lulus'])
-            ->where('jam_mulai', '<', $jamSelesai)
-            ->where('jam_selesai', '>', $jamMulai)
-            ->first();
-
-        if ($bentrokRuangan) {
-            return "Bentrok ruangan: {$ruangan} sudah digunakan pada tanggal tersebut pukul "
-                . substr($bentrokRuangan->jam_mulai, 0, 5) . ' - ' . substr($bentrokRuangan->jam_selesai, 0, 5) . ' WIB.';
-        }
-
-        $bentrokPenguji = UjianTa::where('id', '!=', $ujian->id)
-            ->whereDate('tanggal_ujian', $tanggalUjian)
-            ->whereIn('status_ujian', ['terjadwal', 'selesai', 'lulus'])
-            ->where('jam_mulai', '<', $jamSelesai)
-            ->where('jam_selesai', '>', $jamMulai)
-            ->where(function ($q) use ($penguji1Id, $penguji2Id) {
-                $q->whereIn('dosen_penguji_1_id', [$penguji1Id, $penguji2Id])
-                    ->orWhereIn('dosen_penguji_2_id', [$penguji1Id, $penguji2Id]);
-            })
-            ->first();
-
-        if ($bentrokPenguji) {
-            return 'Bentrok jadwal penguji: Salah satu dosen penguji sudah memiliki jadwal ujian lain pada rentang waktu yang sama ('
-                . substr($bentrokPenguji->jam_mulai, 0, 5) . ' - ' . substr($bentrokPenguji->jam_selesai, 0, 5) . ' WIB).';
-        }
-
-        return null;
-    }
 }

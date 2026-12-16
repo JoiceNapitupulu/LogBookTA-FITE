@@ -373,6 +373,18 @@ class ProposalTaController extends Controller
             return redirect()->back()->with('error', $error);
         }
 
+        $proposal->loadMissing('mahasiswa.user', 'anggota.user');
+        $recipients = $proposal->anggota->pluck('user')
+            ->push($proposal->mahasiswa?->user)
+            ->filter()
+            ->unique('id');
+        $statusLabel = $isAccept ? 'disetujui' : 'ditolak';
+        $recipients->each(fn ($recipient) => $recipient->notify(new \App\Notifications\AcademicStatusNotification(
+            'Proposal TA '.$statusLabel,
+            "Proposal TA {$proposal->judul_proposal} telah {$statusLabel} oleh dosen pemilik topik.",
+            route('topik.index')
+        )));
+
         $statusMsg = $isAccept
             ? "Proposal mahasiswa {$mahasiswa->user->name} berhasil DITERIMA. Pembimbing resmi telah ditetapkan."
             : "Proposal mahasiswa {$mahasiswa->user->name} dinyatakan DITOLAK.";

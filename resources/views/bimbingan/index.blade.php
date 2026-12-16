@@ -94,7 +94,8 @@
                           @csrf
                           @method('PATCH')
                           <input type="hidden" name="status" value="disetujui">
-                          <button type="submit" class="btn btn-success btn-sm">Setujui Jadwal</button>
+                          <input type="datetime-local" name="tanggal_waktu" value="{{ $item->tanggal_waktu->format('Y-m-d\TH:i') }}" class="form-control form-control-sm mb-2" aria-label="Tanggal dan waktu yang disetujui">
+                          <button type="submit" class="btn btn-success btn-sm">Setujui / Ubah Jadwal</button>
                         </form>
                       </div>
                     @else
