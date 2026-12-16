@@ -157,7 +157,8 @@
 
     <!-- TAB TOPIK TA SAYA -->
     @if (($hasTugasAkhir ?? false) && $tugasAkhir)
-        <div x-show="activeTab === 'topik_saya'" class="d-flex flex-column gap-3">
+        <div x-show="activeTab === 'topik_saya'" x-cloak>
+          <div class="d-flex flex-column gap-3">
             <div class="card shadow-sm border-primary-subtle bg-white">
                 <div class="card-body p-3.5 p-md-4">
                     <div class="d-flex flex-column flex-md-row align-items-md-start justify-content-between gap-3 mb-3">
@@ -215,11 +216,13 @@
                     @endif
                 </div>
             </div>
+          </div>
         </div>
     @endif
 
     <!-- TAB KATALOG TOPIK -->
-    <div x-show="activeTab === 'topik'" class="d-flex flex-column gap-3">
+    <div x-show="activeTab === 'topik'" x-cloak>
+      <div class="d-flex flex-column gap-3">
 
         <!-- PENCARIAN TOPIK -->
         <div class="card shadow-sm border-light-subtle">
@@ -247,55 +250,62 @@
             </div>
         </div>
 
-        <!-- GRID KARTU TOPIK -->
-        <div class="row g-3">
-            @forelse ($topikList as $topik)
-                @php
-                    $alreadyApplied = ($proposalsAttemptIni ?? $myProposals)->contains(fn ($p) => $p->topik_ta_id === $topik->id);
-                @endphp
+        <!-- DAFTAR TOPIK (LIST VERTIKAL KE BAWAH) -->
+        <div class="card shadow-sm border-light-subtle bg-white overflow-hidden">
+            @if ($topikList->isEmpty())
+                <div class="card-body py-5 text-center">
+                    <i class="bi bi-folder-x fs-1 text-secondary mb-2 d-block"></i>
+                    <h3 class="h6 fw-bold text-dark">Belum ada topik TA yang tersedia</h3>
+                    <p class="text-secondary small mb-0">
+                        Koordinator TA sedang menyusun daftar topik. Silakan cek kembali secara berkala.
+                    </p>
+                </div>
+            @else
+                <div class="list-group list-group-flush">
+                    @foreach ($topikList as $topik)
+                        @php
+                            $alreadyApplied = ($proposalsAttemptIni ?? $myProposals)->contains(fn ($p) => $p->topik_ta_id === $topik->id);
+                        @endphp
 
-                <div class="col-12 col-md-6 col-lg-4">
-                    <div class="card shadow-sm border-light-subtle h-100 d-flex flex-column {{ $alreadyApplied ? 'border-primary' : '' }}">
-                        <div class="card-body p-3.5 d-flex flex-column flex-grow-1">
+                        <div class="list-group-item px-3 px-md-4 py-3 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 {{ $alreadyApplied ? 'bg-primary-subtle bg-opacity-10' : 'bg-white' }}">
+                            <div class="min-w-0 flex-grow-1">
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                    <h2 class="h6 fw-bold text-dark mb-0" style="font-size: 0.9375rem;">
+                                        {{ $topik->judul_topik }}
+                                    </h2>
+                                    @if ($alreadyApplied)
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-medium" style="font-size: 0.7rem;">
+                                            Sudah Diajukan
+                                        </span>
+                                    @endif
+                                </div>
 
-                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-1 mb-2">
-                                <span class="badge bg-light text-dark border fw-medium" style="font-size: 0.7rem;">
-                                    {{ $topik->batchTa->nama ?? $topik->prodi }}
-                                </span>
-                            </div>
+                                <p class="text-secondary small mb-1.5 lh-sm" style="font-size: 0.8125rem;">
+                                    {{ Str::limit($topik->deskripsi ?: 'Tidak ada deskripsi rinci untuk topik ini.', 180) }}
+                                </p>
 
-                            <h2 class="h6 fw-bold text-dark mb-2 lh-base" style="font-size: 0.9375rem;">
-                                {{ $topik->judul_topik }}
-                            </h2>
-
-                            <p class="text-secondary small mb-3 flex-grow-1 lh-sm" style="font-size: 0.8125rem;">
-                                {{ Str::limit($topik->deskripsi ?: 'Tidak ada deskripsi rinci untuk topik ini.', 130) }}
-                            </p>
-
-                            <div class="border-top pt-2.5 mt-auto mb-3" style="font-size: 0.75rem;">
-                                <div class="d-flex align-items-center justify-content-between text-secondary">
-                                    <span>Kelompok Diterima:</span>
-                                    <strong class="text-dark">
-                                        {{ $topik->jumlahLolos() }} Kelompok
-                                    </strong>
+                                <div class="d-flex flex-wrap align-items-center gap-2 text-secondary" style="font-size: 0.75rem;">
+                                    <span>{{ $topik->batchTa->nama ?? $topik->prodi }}</span>
+                                    <span>&middot;</span>
+                                    <span>Kelompok Diterima: <strong class="text-dark">{{ $topik->jumlahLolos() }}</strong></span>
                                 </div>
                             </div>
 
-                            <div class="mt-auto">
+                            <div class="flex-shrink-0">
                                 @if ($hasTugasAkhir ?? false)
-                                    <div class="text-center py-1.5 px-2.5 rounded bg-light border text-secondary font-monospace" style="font-size: 0.75rem;">
+                                    <span class="badge bg-light text-secondary border py-2 px-2.5 fw-normal" style="font-size: 0.75rem;">
                                         <i class="bi bi-shield-check text-success me-1"></i> Topik TA Anda Sudah Aktif
-                                    </div>
+                                    </span>
                                 @elseif ($hasAcceptedProposal)
-                                    <button type="button" disabled class="btn btn-light border text-secondary btn-sm w-100" style="font-size: 0.8125rem;">
+                                    <button type="button" disabled class="btn btn-light border text-secondary btn-sm text-nowrap" style="font-size: 0.8rem;">
                                         <i class="bi bi-check2-all me-1"></i> Sudah Diterima di Topik Lain
                                     </button>
                                 @elseif (! ($kesempatanPengajuanTersedia ?? true))
-                                    <button type="button" disabled class="btn btn-light border text-secondary btn-sm w-100" style="font-size: 0.8125rem;">
+                                    <button type="button" disabled class="btn btn-light border text-secondary btn-sm text-nowrap" style="font-size: 0.8rem;">
                                         <i class="bi bi-lock me-1"></i> Kesempatan Batch 2 sudah digunakan
                                     </button>
                                 @elseif ($alreadyApplied)
-                                    <button type="button" disabled class="btn btn-primary-subtle text-primary border border-primary-subtle btn-sm w-100" style="font-size: 0.8125rem;">
+                                    <button type="button" disabled class="btn btn-outline-primary btn-sm text-nowrap" style="font-size: 0.8rem;">
                                         <i class="bi bi-check-circle me-1"></i> Proposal Sudah Diajukan
                                     </button>
                                 @else
@@ -307,39 +317,30 @@
                                             judul_topik: @js($topik->judul_topik),
                                             prodi: @js($topik->prodi)
                                         })"
-                                        class="btn btn-dark btn-sm w-100 d-inline-flex align-items-center justify-content-center gap-1.5"
-                                        style="font-size: 0.8125rem;">
+                                        class="btn btn-dark btn-sm text-nowrap d-inline-flex align-items-center gap-1.5"
+                                        style="font-size: 0.8rem;">
                                         <i class="bi bi-pencil-square"></i>
                                         <span>Ajukan Proposal Topik Ini</span>
                                     </button>
                                 @endif
                             </div>
-
                         </div>
-                    </div>
+                    @endforeach
                 </div>
-            @empty
-                <div class="col-12">
-                    <div class="card shadow-sm border-light-subtle p-5 text-center">
-                        <i class="bi bi-folder-x fs-1 text-secondary mb-2"></i>
-                        <h3 class="h6 fw-bold text-dark">Belum ada topik TA yang dipublikasikan</h3>
-                        <p class="text-secondary small mb-0">
-                            Koordinator TA sedang menyusun dan meninjau daftar topik. Silakan cek kembali secara berkala.
-                        </p>
-                    </div>
-                </div>
-            @endforelse
+            @endif
         </div>
 
         @if ($topikList->hasPages())
-            <div class="d-flex justify-content-center pt-3">
+            <div class="d-flex justify-content-center pt-2">
                 {{ $topikList->links() }}
             </div>
         @endif
+      </div>
     </div>
 
     <!-- TAB PROPOSAL SAYA -->
-    <div x-show="activeTab === 'proposalku'" class="d-flex flex-column gap-3">
+    <div x-show="activeTab === 'proposalku'" x-cloak>
+      <div class="d-flex flex-column gap-3">
         <div class="card shadow-sm border-light-subtle">
             <div class="card-header bg-white py-3">
                 <h2 class="h6 fw-bold text-dark mb-0">Riwayat Proposal Topik TA</h2>
@@ -465,6 +466,7 @@
                 </table>
             </div>
         </div>
+      </div>
     </div>
 
     <!-- MODAL PENGAJUAN PROPOSAL TOPIK -->
