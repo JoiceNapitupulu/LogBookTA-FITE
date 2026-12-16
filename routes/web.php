@@ -39,6 +39,7 @@ Route::middleware('auth')->group(function () {
 
     // Pustaka Arsip Tugas Akhir FITE (Boleh diakses semua role)
     Route::get('/arsip', [ArsipController::class, 'index'])->name('arsip.index');
+    Route::get('/arsip/create', [ArsipController::class, 'create'])->name('arsip.create');
     Route::post('/arsip', [ArsipController::class, 'store'])->name('arsip.store');
 
     // Pendaftaran Ruang TA
@@ -74,6 +75,9 @@ Route::middleware('auth')->group(function () {
         Route::patch('/ujian/{ujian}/verifikasi', [UjianController::class, 'verifikasiDokumen'])->name('ujian.verifikasi');
         Route::patch('/ujian/{ujian}/jadwal', [UjianController::class, 'tetapkanJadwal'])->name('ujian.jadwal');
         Route::patch('/ujian/{ujian}/fasilitas', [UjianController::class, 'alokasiFasilitas'])->name('ujian.fasilitas');
+        Route::patch('/ujian/{ujian}/hasil', [UjianController::class, 'simpanHasil'])->name('ujian.hasil');
+        Route::post('/ujian/{ujian}/revisi', [UjianController::class, 'submitRevisi'])->name('ujian.revisi.store');
+        Route::patch('/ujian/{ujian}/revisi/verify', [UjianController::class, 'reviewRevisi'])->name('ujian.revisi.verify');
 
         // === F6: Pre-TA Shell ===
         Route::get('/pre-ta/{tahap}', [PreTaController::class, 'show'])->name('pre-ta.show');

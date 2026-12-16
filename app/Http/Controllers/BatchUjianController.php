@@ -81,6 +81,10 @@ class BatchUjianController extends Controller
         $berkasLengkapCount = (clone $baseQuery)->where('status_dokumen', 'berkas_lengkap')->count();
         $siapJadwalCount = (clone $baseQuery)->siapJadwal()->count();
         $terjadwalCount = (clone $baseQuery)->whereNotNull('tanggal_ujian')->count();
+        $revisiPascaSidangMenungguCount = (clone $baseQuery)
+            ->where('jenis_ujian', UjianTa::JENIS_UJIAN_SIDANG_AKHIR)
+            ->where('status_revisi', 'menunggu_revisi')
+            ->count();
 
         return view('batch-ta.ujian.index', compact(
             'batchTa',
@@ -92,7 +96,8 @@ class BatchUjianController extends Controller
             'menungguVerifikasiCount',
             'berkasLengkapCount',
             'siapJadwalCount',
-            'terjadwalCount'
+            'terjadwalCount',
+            'revisiPascaSidangMenungguCount'
         ));
     }
 

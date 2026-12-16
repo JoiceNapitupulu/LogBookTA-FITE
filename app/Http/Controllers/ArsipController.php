@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreArsipRequest;
 use App\Models\ArsipTugasAkhir;
+use App\Models\TugasAkhir;
+use App\Models\UjianTa;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -12,6 +14,18 @@ use Illuminate\View\View;
 class ArsipController extends Controller
 {
     public function index(Request $request): View
+    {
+        return $this->catalog($request, false);
+    }
+
+    public function create(Request $request): View
+    {
+        abort_unless($this->canUpload($request->user()), 403);
+
+        return $this->catalog($request, true);
+    }
+
+    private function catalog(Request $request, bool $openUpload): View
     {
         $query = ArsipTugasAkhir::with('uploadedBy');
 
@@ -41,14 +55,27 @@ class ArsipController extends Controller
             ->orderByDesc('tahun_lulus')
             ->pluck('tahun_lulus');
 
-        return view('arsip.index', compact('arsipList', 'availableYears'));
+        $archiveableTugasAkhir = collect();
+        if ($this->canUpload($request->user())) {
+            $archiveableTugasAkhir = TugasAkhir::query()
+                ->where('status', 'lulus_final')
+                ->whereHas('ujianTa', fn ($q) => $q
+                    ->where('jenis_ujian', UjianTa::JENIS_UJIAN_SIDANG_AKHIR)
+                    ->where('status_ujian', 'lulus')
+                    ->whereIn('status_revisi', ['revisi_disetujui', 'tidak_ada']))
+                ->with(['mahasiswa.user', 'pembimbing1.user', 'pembimbing2.user'])
+                ->orderBy('judul')
+                ->get();
+        }
+
+        return view('arsip.index', compact('arsipList', 'availableYears', 'archiveableTugasAkhir', 'openUpload'));
     }
 
     public function store(StoreArsipRequest $request): RedirectResponse
     {
         $user = $request->user() ?? Auth::user();
-        if (! ($user && $user->isTA())) {
-            abort(403, 'Akses ditolak: Hanya Teaching Assistant yang berwenang mengunggah arsip tugas akhir alumni.');
+        if (! $this->canUpload($user)) {
+            abort(403, 'Akses ditolak: Hanya Teaching Assistant atau Koordinator TA yang berwenang mengunggah arsip tugas akhir.');
         }
 
         $validated = $request->validated();
@@ -64,5 +91,10 @@ class ArsipController extends Controller
 
         return redirect()->route('arsip.index')
             ->with('success', 'Naskah Tugas Akhir alumni berhasil diarsipkan ke Repositori Digital FITE.');
+    }
+
+    private function canUpload($user): bool
+    {
+        return $user && ($user->isTA() || $user->isKoordinator());
     }
 }

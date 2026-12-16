@@ -3,17 +3,21 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 class StoreArsipRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return auth()->check() && auth()->user()->isTA();
+        $user = $this->user();
+
+        return $user && ($user->isTA() || $user->isKoordinator());
     }
 
     public function rules(): array
     {
         return [
+            'tugas_akhir_id' => ['required', 'integer', 'exists:tugas_akhir,id'],
             'judul' => ['required', 'string', 'max:255'],
             'penulis' => ['required', 'string', 'max:255'],
             'nim' => ['required', 'string', 'max:20'],
@@ -25,5 +29,24 @@ class StoreArsipRequest extends FormRequest
             'abstrak' => ['required', 'string'],
             'file_dokumen' => ['required', 'file', 'mimes:pdf', 'max:51200'],
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            $eligible = \App\Models\TugasAkhir::query()
+                ->whereKey($this->input('tugas_akhir_id'))
+                ->where('status', 'lulus_final')
+                ->whereHas('ujianTa', function ($query): void {
+                    $query->where('jenis_ujian', \App\Models\UjianTa::JENIS_UJIAN_SIDANG_AKHIR)
+                        ->where('status_ujian', 'lulus')
+                        ->whereIn('status_revisi', ['revisi_disetujui', 'tidak_ada']);
+                })
+                ->exists();
+
+            if (! $eligible) {
+                $validator->errors()->add('tugas_akhir_id', 'Tugas Akhir hanya dapat diarsipkan setelah sidang akhir lulus final dan revisi disetujui atau dinyatakan tidak ada.');
+            }
+        });
     }
 }

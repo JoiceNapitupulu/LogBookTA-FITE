@@ -148,6 +148,13 @@ class TugasAkhir extends Model
         return $this->hasMany(UjianTa::class, 'tugas_akhir_id');
     }
 
+    public function ujianSidangAkhir(): HasOne
+    {
+        return $this->hasOne(UjianTa::class, 'tugas_akhir_id')
+            ->where('jenis_ujian', UjianTa::JENIS_UJIAN_SIDANG_AKHIR)
+            ->latestOfMany();
+    }
+
     public function arsip(): HasOne
     {
         return $this->hasOne(ArsipTugasAkhir::class, 'tugas_akhir_id');

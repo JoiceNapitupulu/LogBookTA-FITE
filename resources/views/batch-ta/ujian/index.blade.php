@@ -27,6 +27,12 @@
   ])
   @endcomponent
 
+  @if (($revisiPascaSidangMenungguCount ?? 0) > 0)
+    <div class="alert alert-warning small mb-0">
+      Ada {{ $revisiPascaSidangMenungguCount }} revisi pasca-sidang akhir yang sedang menunggu pemeriksaan Dosen Penguji.
+    </div>
+  @endif
+
   <!-- 4 Kartu Metrik Scoped -->
   <div class="row g-3">
     <div class="col-6 col-xl-3">
@@ -220,6 +226,11 @@
                       <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Form Siap Maju: Tidak Diizinkan</span>
                     @else
                       <span class="badge bg-light text-secondary border">Menunggu izin pembimbing</span>
+                    @endif
+                    @if ($item->jenis_ujian === \App\Models\UjianTa::JENIS_UJIAN_SIDANG_AKHIR)
+                      <span class="badge {{ in_array($item->status_revisi, ['revisi_disetujui', 'tidak_ada'], true) ? 'bg-success-subtle text-success' : ($item->status_revisi === 'menunggu_revisi' ? 'bg-warning-subtle text-warning-emphasis' : 'bg-light text-secondary') }}">
+                        Revisi: {{ str_replace('_', ' ', ucfirst($item->status_revisi)) }}
+                      </span>
                     @endif
                   </div>
 
