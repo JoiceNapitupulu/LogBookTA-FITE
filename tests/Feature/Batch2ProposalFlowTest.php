@@ -11,11 +11,18 @@ use App\Models\TopikTa;
 use App\Models\TugasAkhir;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class Batch2ProposalFlowTest extends TestCase
 {
     use RefreshDatabase;
+
+    private function fakeProposalPdf(): UploadedFile
+    {
+        return UploadedFile::fake()->create('proposal-topik.pdf', 120, 'application/pdf');
+    }
 
     public function test_mahasiswa_gagal_dapat_mengajukan_proposal_attempt_2_walau_attempt_1_pernah_diterima(): void
     {
@@ -37,8 +44,13 @@ class Batch2ProposalFlowTest extends TestCase
         ]);
         $lama->anggota()->sync([$profile->id => ['peran' => 'ketua']]);
 
+        Storage::fake('public');
+
         $this->actingAs($student)
-            ->post(route('proposal.store', $topik), ['judul_proposal' => 'Proposal Batch 2'])
+            ->post(route('proposal.store', $topik), [
+                'judul_proposal' => 'Proposal Batch 2',
+                'file_proposal' => $this->fakeProposalPdf(),
+            ])
             ->assertSessionHas('success');
 
         $this->assertDatabaseHas('proposal_ta', [
@@ -63,8 +75,13 @@ class Batch2ProposalFlowTest extends TestCase
         $topik = $this->createTopik($batch, $dosen);
         [$student, $profile] = $this->createStudent($batch);
 
+        Storage::fake('public');
+
         $this->actingAs($student)
-            ->post(route('proposal.store', $topik), ['judul_proposal' => 'Proposal Topik Batch 1'])
+            ->post(route('proposal.store', $topik), [
+                'judul_proposal' => 'Proposal Topik Batch 1',
+                'file_proposal' => $this->fakeProposalPdf(),
+            ])
             ->assertSessionHas('success');
 
         $proposal1 = ProposalTa::where('mahasiswa_id', $profile->id)->firstOrFail();
@@ -90,7 +107,10 @@ class Batch2ProposalFlowTest extends TestCase
             ->assertSessionHas('info');
 
         $this->actingAs($student)
-            ->post(route('proposal.store', $topik), ['judul_proposal' => 'Proposal Topik Batch 2'])
+            ->post(route('proposal.store', $topik), [
+                'judul_proposal' => 'Proposal Topik Batch 2',
+                'file_proposal' => $this->fakeProposalPdf(),
+            ])
             ->assertSessionHas('success');
 
         $proposal2 = ProposalTa::where('mahasiswa_id', $profile->id)
@@ -118,9 +138,13 @@ class Batch2ProposalFlowTest extends TestCase
         $topik = $this->createTopik($batch, $dosen);
         $topik->update(['kuota' => 2]);
 
+        Storage::fake('public');
         [$firstStudent, $firstProfile] = $this->createStudent($batch);
         $this->actingAs($firstStudent)
-            ->post(route('proposal.store', $topik), ['judul_proposal' => 'Kelompok Kuota Dosen 1'])
+            ->post(route('proposal.store', $topik), [
+                'judul_proposal' => 'Kelompok Kuota Dosen 1',
+                'file_proposal' => $this->fakeProposalPdf(),
+            ])
             ->assertSessionHas('success');
         $firstProposal = ProposalTa::where('mahasiswa_id', $firstProfile->id)->firstOrFail();
 
@@ -131,7 +155,10 @@ class Batch2ProposalFlowTest extends TestCase
 
         [$secondStudent, $secondProfile] = $this->createStudent($batch);
         $this->actingAs($secondStudent)
-            ->post(route('proposal.store', $topik), ['judul_proposal' => 'Kelompok Kuota Dosen 2'])
+            ->post(route('proposal.store', $topik), [
+                'judul_proposal' => 'Kelompok Kuota Dosen 2',
+                'file_proposal' => $this->fakeProposalPdf(),
+            ])
             ->assertSessionHas('success');
         $secondProposal = ProposalTa::where('mahasiswa_id', $secondProfile->id)->firstOrFail();
 
@@ -152,8 +179,13 @@ class Batch2ProposalFlowTest extends TestCase
 
         $this->createTa($profile, $batch, ['fase' => 'sempro', 'attempt' => 1]);
 
+        Storage::fake('public');
+
         $this->actingAs($student)
-            ->post(route('proposal.store', $topik), ['judul_proposal' => 'Tidak Boleh Masuk'])
+            ->post(route('proposal.store', $topik), [
+                'judul_proposal' => 'Tidak Boleh Masuk',
+                'file_proposal' => $this->fakeProposalPdf(),
+            ])
             ->assertSessionHas('error');
 
         $this->assertDatabaseMissing('proposal_ta', ['judul_proposal' => 'Tidak Boleh Masuk']);
@@ -168,12 +200,20 @@ class Batch2ProposalFlowTest extends TestCase
 
         $this->createTa($profile, $batch, ['fase' => 'gagal_batch_1', 'attempt' => 1]);
 
+        Storage::fake('public');
+
         $this->actingAs($student)
-            ->post(route('proposal.store', $topik), ['judul_proposal' => 'Pengajuan Pertama'])
+            ->post(route('proposal.store', $topik), [
+                'judul_proposal' => 'Pengajuan Pertama',
+                'file_proposal' => $this->fakeProposalPdf(),
+            ])
             ->assertSessionHas('success');
 
         $this->actingAs($student)
-            ->post(route('proposal.store', $topik), ['judul_proposal' => 'Pengajuan Kedua'])
+            ->post(route('proposal.store', $topik), [
+                'judul_proposal' => 'Pengajuan Kedua',
+                'file_proposal' => $this->fakeProposalPdf(),
+            ])
             ->assertSessionHas('error');
 
         $this->assertSame(1, ProposalTa::where('mahasiswa_id', $profile->id)->where('attempt', 2)->count());

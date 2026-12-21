@@ -12,6 +12,8 @@ use App\Models\TopikTa;
 use App\Models\TugasAkhir;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 use Illuminate\Support\Facades\Notification;
 use App\Notifications\AcademicStatusNotification;
@@ -19,6 +21,11 @@ use App\Notifications\AcademicStatusNotification;
 class TopikProposalTest extends TestCase
 {
     use DatabaseTransactions;
+
+    private function fakeProposalPdf(): UploadedFile
+    {
+        return UploadedFile::fake()->create('proposal-topik.pdf', 120, 'application/pdf');
+    }
 
     protected function setUp(): void
     {
@@ -178,6 +185,8 @@ class TopikProposalTest extends TestCase
             ->melibatkan($mhsProfile->id)
             ->delete();
 
+        Storage::fake('public');
+
         $response = $this->actingAs($mhsUser)
             ->withSession(['_token' => 'test-csrf-token'])
             ->post("/topik/{$topik->id}/proposal", [
@@ -185,6 +194,7 @@ class TopikProposalTest extends TestCase
                 'judul_proposal' => 'Pengembangan Model Prediksi Mahasiswa',
                 'ringkasan' => 'Ringkasan proposal detil untuk penelitian.',
                 'link_ecourse' => 'https://ecourse.del.ac.id/mod/assign/view.php?id=9999',
+                'file_proposal' => $this->fakeProposalPdf(),
             ]);
 
         $response->assertSessionHas('success');
@@ -222,11 +232,14 @@ class TopikProposalTest extends TestCase
         $topik = TopikTa::first();
         $this->assertNotNull($topik);
 
+        Storage::fake('public');
+
         $responsePost = $this->actingAs($mhsSudahTa)
             ->withSession(['_token' => 'test-csrf-token'])
             ->post("/topik/{$topik->id}/proposal", [
                 '_token' => 'test-csrf-token',
                 'judul_proposal' => 'Pengajuan Ilegal Mahasiswa Sudah Punya TA',
+                'file_proposal' => $this->fakeProposalPdf(),
             ]);
 
         $responsePost->assertSessionHas('error');
@@ -413,6 +426,8 @@ class TopikProposalTest extends TestCase
             'status' => ProposalTa::STATUS_DITOLAK,
         ]);
 
+        Storage::fake('public');
+
         // Ajukan lagi ke topik baru di batch yang sama.
         $response = $this->actingAs($mhsUser)
             ->withSession(['_token' => 'test-csrf-token'])
@@ -420,6 +435,7 @@ class TopikProposalTest extends TestCase
                 '_token' => 'test-csrf-token',
                 'judul_proposal' => 'Proposal Pengajuan Ulang Setelah Ditolak',
                 'ringkasan' => 'Perbaikan ringkasan proposal.',
+                'file_proposal' => $this->fakeProposalPdf(),
             ]);
 
         $response->assertSessionHas('success');
@@ -511,6 +527,8 @@ class TopikProposalTest extends TestCase
             'peran' => 'anggota',
         ]);
 
+        Storage::fake('public');
+
         // Login sebagai anggota 2 lalu coba POST proposal.
         $response = $this->actingAs($anggota2User)
             ->withSession(['_token' => 'test-csrf-token'])
@@ -518,6 +536,7 @@ class TopikProposalTest extends TestCase
                 '_token' => 'test-csrf-token',
                 'judul_proposal' => 'Proposal Ilegal Anggota 2 Sudah Punya TA',
                 'ringkasan' => 'Seharusnya ditolak karena sudah tergabung di TA lain.',
+                'file_proposal' => $this->fakeProposalPdf(),
             ]);
 
         $response->assertSessionHas('error');
@@ -898,11 +917,14 @@ class TopikProposalTest extends TestCase
         $mhs1->batchTa()->attach($batch->id);
         $mhs2->batchTa()->attach($batch->id);
 
+        Storage::fake('public');
+
         $this->actingAs($mhs1->user)
             ->withSession(['_token' => 't'])
             ->post("/topik/{$topik->id}/proposal", [
                 '_token' => 't',
                 'judul_proposal' => 'Proposal Kelompok 1 Unlimited',
+                'file_proposal' => $this->fakeProposalPdf(),
             ])
             ->assertSessionHas('success');
 
@@ -922,6 +944,7 @@ class TopikProposalTest extends TestCase
             ->post("/topik/{$topik->id}/proposal", [
                 '_token' => 't',
                 'judul_proposal' => 'Proposal Kelompok 2 Unlimited',
+                'file_proposal' => $this->fakeProposalPdf(),
             ])
             ->assertSessionHas('success');
 
@@ -951,6 +974,7 @@ class TopikProposalTest extends TestCase
             ->from('/topik')
             ->post("/topik/{$topik->id}/proposal", [
                 'judul_proposal' => 'Proposal Kelompok 3 Di Luar Kuota',
+                'file_proposal' => $this->fakeProposalPdf(),
             ])
             ->assertSessionHas('error', 'Kuota kelompok topik ini sudah penuh.');
 
@@ -1101,11 +1125,14 @@ class TopikProposalTest extends TestCase
             })
             ->assertSee('Cari teman satu kelompok berdasarkan nama atau NIM...');
 
+        Storage::fake('public');
+
         // Submit proposal dengan teman belum enroll ditolak
         $this->actingAs($ketuaUser)
             ->post(route('proposal.store', $topik), [
                 'judul_proposal' => 'Proposal Dengan Teman Belum Enroll',
                 'anggota_ids' => [$temanBelumEnroll->id],
+                'file_proposal' => $this->fakeProposalPdf(),
             ])
             ->assertSessionHas('error');
 
@@ -1114,6 +1141,7 @@ class TopikProposalTest extends TestCase
             ->post(route('proposal.store', $topik), [
                 'judul_proposal' => 'Proposal Dengan Teman Enrolled',
                 'anggota_ids' => [$temanEnrolled->id],
+                'file_proposal' => $this->fakeProposalPdf(),
             ])
             ->assertRedirect(route('topik.index'))
             ->assertSessionHas('success');
@@ -1232,5 +1260,88 @@ class TopikProposalTest extends TestCase
             ->assertSee('Deteksi Anomali Akses Informasi Akademik Berbasis Deep Learning')
             ->assertSee('disabled class="btn btn-light border text-secondary btn-sm text-nowrap"', false)
             ->assertSee('Ajukan Proposal Topik Ini');
+    }
+
+    public function test_pengajuan_proposal_topik_tanpa_dokumen_ditolak_validasi(): void
+    {
+        $batch = BatchTa::where('status', 'buka')->firstOrFail();
+        $topik = TopikTa::where('batch_ta_id', $batch->id)->where('status', 'dipublikasikan')->firstOrFail();
+        $mhsUser = User::factory()->create(['role' => 'mahasiswa']);
+        $mhsProfile = MahasiswaProfile::create([
+            'user_id' => $mhsUser->id,
+            'nim' => '12S'.random_int(10000, 99999),
+            'prodi' => 'S1 Sistem Informasi',
+            'angkatan' => 2023,
+            'is_ta' => true,
+        ]);
+        $mhsProfile->batchTa()->attach($batch->id);
+
+        $this->actingAs($mhsUser)
+            ->post(route('proposal.store', $topik), [
+                'judul_proposal' => 'Proposal Tanpa Dokumen Wajib',
+                'ringkasan' => 'Seharusnya gagal validasi file_proposal.',
+            ])
+            ->assertSessionHasErrors('file_proposal');
+
+        $this->assertDatabaseMissing('proposal_ta', [
+            'judul_proposal' => 'Proposal Tanpa Dokumen Wajib',
+        ]);
+    }
+
+    public function test_modal_review_proposal_topik_menampilkan_dokumen_proposal(): void
+    {
+        $dosen = DosenProfile::where('is_koordinator_ta', false)->with('user')->firstOrFail();
+        $batch = BatchTa::create([
+            'nama' => 'Ruang Dokumen Review '.uniqid(),
+            'tahun_ajaran' => '2026/2027',
+            'enroll_key' => 'DOCREV-'.uniqid(),
+            'status' => 'buka',
+            'created_by' => $dosen->user_id,
+        ]);
+        $topik = TopikTa::create([
+            'batch_ta_id' => $batch->id,
+            'dosen_id' => $dosen->id,
+            'judul_topik' => 'Topik Uji Dokumen Review',
+            'prodi' => 'S1 Sistem Informasi',
+            'kuota' => 2,
+            'status' => 'dipublikasikan',
+        ]);
+        $topik->dosens()->sync([$dosen->id => ['urutan' => 1]]);
+
+        $mhsUser = User::factory()->create(['role' => 'mahasiswa']);
+        $mhsProfile = MahasiswaProfile::create([
+            'user_id' => $mhsUser->id,
+            'nim' => '12S'.random_int(10000, 99999),
+            'prodi' => 'S1 Sistem Informasi',
+            'angkatan' => 2023,
+            'is_ta' => true,
+        ]);
+        $mhsProfile->batchTa()->attach($batch->id);
+
+        $filePath = 'proposals/uji-modal-review.pdf';
+        ProposalTa::create([
+            'batch_ta_id' => $batch->id,
+            'topik_ta_id' => $topik->id,
+            'mahasiswa_id' => $mhsProfile->id,
+            'attempt' => 1,
+            'judul_proposal' => 'Proposal Uji Modal Review Dokumen',
+            'ringkasan' => 'Ringkasan untuk verifikasi di modal review dosen.',
+            'file_proposal' => $filePath,
+            'link_ecourse' => 'https://drive.google.com/file/d/uji-modal-review',
+            'status' => ProposalTa::STATUS_DIAJUKAN,
+        ]);
+
+        foreach ([
+            route('koordinator.batch-ta.seleksi.index', $batch),
+            route('dosen.proposal.index'),
+        ] as $url) {
+            $this->actingAs($dosen->user)
+                ->get($url)
+                ->assertOk()
+                ->assertSee('Dokumen Proposal Topik')
+                ->assertSee('uji-modal-review.pdf')
+                ->assertSee('Ringkasan untuk verifikasi di modal review dosen.')
+                ->assertSee('https:\/\/drive.google.com\/file\/d\/uji-modal-review', false);
+        }
     }
 }

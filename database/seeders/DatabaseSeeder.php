@@ -17,6 +17,7 @@ use App\Models\UjianTa;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class DatabaseSeeder extends Seeder
 {
@@ -445,6 +446,10 @@ class DatabaseSeeder extends Seeder
                 'attempt' => 1,
                 'judul_proposal' => 'Pengembangan Sistem Deteksi Anomali Akses Informasi Akademik Berbasis Deep Learning di IT Del',
                 'ringkasan' => 'Proposal topik arsitektur CNN 1D & BiLSTM untuk deteksi anomali akses sistem informasi kampus.',
+                'file_proposal' => $this->ensureSampleProposalPdf(
+                    'proposals/proposal-topik-anomali-akademik.pdf',
+                    'Proposal Topik - Deteksi Anomali Akses Informasi Akademik'
+                ),
                 'status' => 'diterima',
                 'reviewed_by' => $dosen1Profile->id,
                 'catatan_review' => 'Disetujui untuk dibimbing pada periode TA 2025/2026.',
@@ -523,6 +528,10 @@ class DatabaseSeeder extends Seeder
                 'attempt' => 1,
                 'judul_proposal' => 'Perancangan Tata Kelola dan Evaluasi Kematangan Keamanan Siber Berdasarkan Kerangka Kerja NIST CSF',
                 'ringkasan' => 'Proposal topik evaluasi tingkat maturitas keamanan informasi akademik menggunakan NIST CSF.',
+                'file_proposal' => $this->ensureSampleProposalPdf(
+                    'proposals/proposal-topik-rekomendasi-krs.pdf',
+                    'Proposal Topik - Evaluasi Kematangan Keamanan Siber NIST CSF'
+                ),
                 'status' => 'diterima',
                 'reviewed_by' => $dosen2Profile->id,
                 'catatan_review' => 'Disetujui untuk dibimbing pada periode TA 2025/2026.',
@@ -613,6 +622,10 @@ class DatabaseSeeder extends Seeder
                 'attempt' => 1,
                 'judul_proposal' => 'Rancang Bangun Dashboard Business Intelligence untuk Pemantauan SLA Layanan TI Kampus IT Del',
                 'ringkasan' => 'Proposal topik perancangan data warehouse dan visualisasi performa layanan TI kampus.',
+                'file_proposal' => $this->ensureSampleProposalPdf(
+                    'proposals/proposal-topik-sentiment-feedback.pdf',
+                    'Proposal Topik - Dashboard Business Intelligence SLA Layanan TI'
+                ),
                 'status' => 'diterima',
                 'reviewed_by' => $dosen6Profile->id,
                 'catatan_review' => 'Disetujui untuk dibimbing pada periode TA 2025/2026.',
@@ -1261,6 +1274,10 @@ class DatabaseSeeder extends Seeder
                 'attempt' => 1,
                 'judul_proposal' => 'Penerapan Domain EDM dan APO COBIT 2019 pada Digitalisasi UMKM Produk Olahan Kopi',
                 'link_ecourse' => 'https://ecourse.del.ac.id/mod/assign/view.php?id=1204',
+                'file_proposal' => $this->ensureSampleProposalPdf(
+                    'proposals/proposal-topik-cobit-umkm-kopi.pdf',
+                    'Proposal Topik - COBIT 2019 Digitalisasi UMKM Produk Olahan Kopi'
+                ),
                 'ringkasan' => 'Proposal telah disiapkan dengan instrumen kuesioner awal.',
                 'status' => 'diajukan',
             ]
@@ -1277,6 +1294,10 @@ class DatabaseSeeder extends Seeder
                 'attempt' => 1,
                 'judul_proposal' => 'Evaluasi Kepatuhan Kontrol Akses Sistem Akademik Menggunakan Kerangka ISO/IEC 27001 Annex A',
                 'link_ecourse' => 'https://ecourse.del.ac.id/mod/assign/view.php?id=1205',
+                'file_proposal' => $this->ensureSampleProposalPdf(
+                    'proposals/proposal-topik-iso27001-si.pdf',
+                    'Proposal Topik - Evaluasi Kontrol Akses ISO/IEC 27001 Annex A'
+                ),
                 'ringkasan' => 'Menggunakan pemetaan risiko kontrol akses berbasis peran dan audit log aplikasi kampus.',
                 'status' => 'diajukan',
             ]
@@ -1327,5 +1348,40 @@ class DatabaseSeeder extends Seeder
             ['batch_ta_id' => $batch2627->id, 'mahasiswa_id' => $mhsEnrolledProfile->id],
             ['enrolled_at' => now()->subDays(2)]
         );
+    }
+
+    private function ensureSampleProposalPdf(string $path, string $title): string
+    {
+        if (! Storage::disk('public')->exists($path)) {
+            $safeTitle = str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], preg_replace('/[^\x20-\x7E]/', ' ', $title) ?? 'Proposal Topik');
+            $stream = "BT\n/F1 14 Tf\n50 760 Td\n({$safeTitle}) Tj\n0 -28 Td\n/F1 11 Tf\n(Dokumen contoh Proposal Topik FITE IT Del untuk pengujian lokal.) Tj\nET\n";
+            $objects = [
+                1 => "<< /Type /Catalog /Pages 2 0 R >>",
+                2 => "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+                3 => "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+                4 => '<< /Length '.strlen($stream)." >>\nstream\n{$stream}endstream",
+                5 => "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+            ];
+
+            $pdf = "%PDF-1.4\n";
+            $offsets = [0 => 0];
+            foreach ($objects as $num => $body) {
+                $offsets[$num] = strlen($pdf);
+                $pdf .= "{$num} 0 obj\n{$body}\nendobj\n";
+            }
+
+            $xrefOffset = strlen($pdf);
+            $pdf .= "xref\n0 ".(count($objects) + 1)."\n";
+            $pdf .= "0000000000 65535 f \n";
+            for ($i = 1; $i <= count($objects); $i++) {
+                $pdf .= sprintf("%010d 00000 n \n", $offsets[$i]);
+            }
+            $pdf .= "trailer\n<< /Size ".(count($objects) + 1)." /Root 1 0 R >>\n";
+            $pdf .= "startxref\n{$xrefOffset}\n%%EOF\n";
+
+            Storage::disk('public')->put($path, $pdf);
+        }
+
+        return $path;
     }
 }

@@ -107,6 +107,10 @@
                   'id' => $proposal->id,
                   'judul_proposal' => $proposal->judul_proposal,
                   'topik_judul' => $proposal->topik->judul_topik ?? '-',
+                  'ringkasan' => $proposal->ringkasan ?? '',
+                  'file_proposal_url' => $proposal->file_proposal ? asset('storage/' . $proposal->file_proposal) : null,
+                  'file_proposal_name' => $proposal->file_proposal ? basename($proposal->file_proposal) : null,
+                  'link_ecourse' => $proposal->link_ecourse ?: null,
                   'jumlah_anggota' => $memberCount,
                   'catatan' => $catatanTampil ?? '',
               ];
@@ -214,7 +218,7 @@
             @csrf
             @method('PATCH')
 
-            <div class="modal-body d-flex flex-column gap-3">
+            <div class="modal-body d-flex flex-column gap-3" style="max-height: 70vh; overflow-y: auto;">
               <!-- Pengaju -->
               <div>
                 <label class="form-label">Pengaju</label>
@@ -237,6 +241,43 @@
                 <div class="px-3 py-2 rounded-2 border small text-dark fw-semibold"
                      style="background-color: #f9fafb; border-color: #e5e7eb !important;"
                      x-text="selectedProposal.judul_proposal"></div>
+              </div>
+
+              <!-- Ringkasan -->
+              <div x-show="selectedProposal.ringkasan">
+                <label class="form-label">Ringkasan</label>
+                <div class="px-3 py-2 rounded-2 border small text-secondary"
+                     style="background-color: #f9fafb; border-color: #e5e7eb !important; white-space: pre-line;"
+                     x-text="selectedProposal.ringkasan"></div>
+              </div>
+
+              <!-- Dokumen Proposal Topik -->
+              <div>
+                <label class="form-label">Dokumen Proposal Topik</label>
+                <div class="px-3 py-2.5 rounded-2 border d-flex flex-wrap align-items-center gap-2"
+                     style="background-color: #f9fafb; border-color: #e5e7eb !important;">
+                  <template x-if="selectedProposal.file_proposal_url">
+                    <a :href="selectedProposal.file_proposal_url"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1.5">
+                      <i class="bi bi-file-earmark-pdf text-danger"></i>
+                      <span x-text="selectedProposal.file_proposal_name || 'Lihat / Unduh Dokumen'"></span>
+                    </a>
+                  </template>
+                  <template x-if="selectedProposal.link_ecourse">
+                    <a :href="selectedProposal.link_ecourse"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1.5">
+                      <i class="bi bi-box-arrow-up-right"></i>
+                      <span>Tautan Pendukung</span>
+                    </a>
+                  </template>
+                  <template x-if="!selectedProposal.file_proposal_url && !selectedProposal.link_ecourse">
+                    <span class="text-secondary small fst-italic">Dokumen proposal belum tersedia.</span>
+                  </template>
+                </div>
               </div>
 
               <!-- Keputusan Seleksi -->

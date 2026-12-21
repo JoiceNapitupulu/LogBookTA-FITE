@@ -661,18 +661,20 @@
                                 <!-- FILE PROPOSAL (CLEAN DROPZONE) -->
                                 <div x-data="{ fileName: '' }">
                                     <label class="form-label">
-                                        Dokumen Proposal <span class="text-secondary fw-normal">(Opsional)</span>
+                                        Dokumen Proposal Topik <span class="text-danger">*</span>
                                     </label>
 
-                                    <label class="clean-dropzone mb-0">
+                                    <label class="clean-dropzone position-relative mb-0">
                                         <input type="file"
                                                name="file_proposal"
                                                accept=".pdf,.docx"
-                                               class="d-none"
+                                               required
+                                               class="position-absolute opacity-0"
+                                               style="width: 1px; height: 1px; pointer-events: none;"
                                                @change="fileName = $event.target.files[0]?.name || ''">
                                         <i class="bi bi-cloud-arrow-up fs-5 text-secondary d-block mb-1"></i>
                                         <span class="d-block fw-medium text-dark small"
-                                              x-text="fileName || 'Pilih file dokumen proposal'"></span>
+                                              x-text="fileName || 'Pilih file dokumen proposal (wajib)'"></span>
                                         <span class="d-block text-secondary mt-0.5" style="font-size: 0.72rem;">
                                             PDF atau DOCX, ukuran maksimal 25 MB
                                         </span>
