@@ -39,7 +39,12 @@ class TopikTaController extends Controller
                 : collect();
 
             // Katalog topik berdasarkan batch mahasiswa.
-            $query = TopikTa::dipublikasikan()
+            $query = TopikTa::query()
+                ->when(
+                    $hasTugasAkhir,
+                    fn ($q) => $q->whereIn('status', ['dipublikasikan', 'ditutup']),
+                    fn ($q) => $q->dipublikasikan()
+                )
                 ->whereIn('batch_ta_id', $batchIds)
                 ->with(['dosen.user', 'dosens.user', 'batchTa'])
                 ->withCount('proposals');

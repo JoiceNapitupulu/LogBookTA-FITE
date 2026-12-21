@@ -91,7 +91,7 @@
                     :class="activeTab === 'topik' ? 'btn-dark' : 'btn-light text-secondary border-0'"
                     class="btn btn-sm d-inline-flex align-items-center gap-1.5 py-1 px-3">
                     <i class="bi bi-grid"></i>
-                    <span>Katalog Referensi</span>
+                    <span>Daftar Topik</span>
                 </button>
 
                 @if ($myProposals->isNotEmpty())
@@ -110,7 +110,7 @@
                     :class="activeTab === 'topik' ? 'btn-dark' : 'btn-light text-secondary border-0'"
                     class="btn btn-sm d-inline-flex align-items-center gap-1.5 py-1 px-3">
                     <i class="bi bi-grid"></i>
-                    <span>Katalog Topik</span>
+                    <span>Daftar Topik</span>
                 </button>
 
                 <button type="button"
@@ -308,9 +308,9 @@
 
                             <div class="flex-shrink-0">
                                 @if ($hasTugasAkhir ?? false)
-                                    <span class="badge bg-light text-secondary border py-2 px-2.5 fw-normal" style="font-size: 0.75rem;">
-                                        <i class="bi bi-shield-check text-success me-1"></i> Topik TA Anda Sudah Aktif
-                                    </span>
+                                    <button type="button" disabled class="btn btn-light border text-secondary btn-sm text-nowrap" style="font-size: 0.8rem; cursor: not-allowed;">
+                                        <i class="bi bi-lock me-1"></i> Ajukan Proposal Topik Ini
+                                    </button>
                                 @elseif ($hasAcceptedProposal)
                                     <button type="button" disabled class="btn btn-light border text-secondary btn-sm text-nowrap" style="font-size: 0.8rem;">
                                         <i class="bi bi-check2-all me-1"></i> Sudah Diterima di Topik Lain
@@ -474,7 +474,7 @@
                             <tr>
                                 <td colspan="6" class="py-4 text-center text-secondary">
                                     Anda belum pernah mengajukan Proposal Topik.
-                                    Silakan pilih topik yang diminati pada tab Katalog Topik.
+                                    Silakan pilih topik yang diminati pada tab Daftar Topik.
                                 </td>
                             </tr>
                         @endforelse

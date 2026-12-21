@@ -214,7 +214,8 @@ class TopikProposalTest extends TestCase
         $response->assertSee('Anda Sudah Memiliki Topik Tugas Akhir Resmi');
         $response->assertSee($mhsSudahTa->tugasAkhir()->judul);
 
-        $response->assertDontSee('Ajukan Proposal Topik Ini');
+        $response->assertSee('disabled class="btn btn-light border text-secondary btn-sm text-nowrap"', false);
+        $response->assertDontSee('@click="openSubmit(', false);
         $response->assertDontSee('Kirimkan Pengajuan Proposal');
         $response->assertDontSee('title="Topik & Proposal TA"', false);
 
@@ -1217,5 +1218,19 @@ class TopikProposalTest extends TestCase
         $this->actingAs($mhsUser)
             ->get(route('dosen.proposal.index'))
             ->assertForbidden();
+    }
+
+    public function test_mahasiswa_dengan_ta_aktif_melihat_daftar_topik_periode_nya_secara_read_only_dengan_tombol_nonaktif(): void
+    {
+        $mhsAktif = User::where('email', 'mhs.ta@students.del.ac.id')->firstOrFail();
+
+        $response = $this->actingAs($mhsAktif)->get(route('topik.index'));
+
+        $response->assertOk()
+            ->assertSee('Daftar Topik')
+            ->assertDontSee('Katalog Referensi')
+            ->assertSee('Deteksi Anomali Akses Informasi Akademik Berbasis Deep Learning')
+            ->assertSee('disabled class="btn btn-light border text-secondary btn-sm text-nowrap"', false)
+            ->assertSee('Ajukan Proposal Topik Ini');
     }
 }
