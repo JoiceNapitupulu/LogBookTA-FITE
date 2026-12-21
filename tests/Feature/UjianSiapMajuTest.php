@@ -158,7 +158,8 @@ class UjianSiapMajuTest extends TestCase
         $this->actingAs($student)->get(route('ujian.index'))
             ->assertOk()
             ->assertSee('Form Siap Maju')
-            ->assertSee('Batch 1');
+            ->assertDontSee('Batch 1')
+            ->assertDontSee('Tutup semua');
 
         $this->actingAs($coordinator)->get(route('koordinator.batch-ta.ujian.index', $batch))
             ->assertOk()

@@ -116,7 +116,6 @@
       $ujianItems = ($myUjianList ?? collect())->isNotEmpty()
           ? $myUjianList
           : collect([$myUjian])->filter()->values();
-      $allUjianIds = $ujianItems->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
       $defaultOpenIds = $ujianItems
           ->filter(fn ($u) => $u->status_ujian !== 'lulus' || $u->status_revisi === 'menunggu_revisi')
           ->pluck('id')
@@ -131,7 +130,6 @@
       <div class="d-flex flex-column gap-3"
            x-data="{
              openIds: @js($defaultOpenIds),
-             allIds: @js($allUjianIds),
              isOpen(id) { return this.openIds.includes(Number(id)); },
              toggle(id) {
                id = Number(id);
@@ -140,10 +138,6 @@
                } else {
                  this.openIds.push(id);
                }
-             },
-             anyExpanded() { return this.openIds.length > 0; },
-             toggleAll() {
-               this.openIds = this.anyExpanded() ? [] : [...this.allIds];
              }
            }">
         @foreach ($ujianItems as $ujianItem)
@@ -177,20 +171,8 @@
                   @else
                     <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Menunggu Verifikasi</span>
                   @endif
-                  <span class="badge bg-light text-dark border">Batch {{ $ujianItem->batch_pengajuan }}</span>
                 </div>
               </div>
-
-              @if ($loop->first)
-                <button
-                  type="button"
-                  class="btn btn-link btn-sm text-decoration-none p-0 flex-shrink-0"
-                  style="color: #0f4c81; font-weight: 500;"
-                  @click="toggleAll()"
-                  x-text="anyExpanded() ? 'Tutup semua' : 'Buka semua'">
-                  Tutup semua
-                </button>
-              @endif
             </div>
 
             <div id="ujian-card-{{ $ujianItem->id }}"
