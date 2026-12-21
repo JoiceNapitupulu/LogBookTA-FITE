@@ -14,7 +14,7 @@ class UpdateLogbookReviewRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'status_verifikasi' => ['required', 'in:pending,revisi,disetujui'],
+            'status_verifikasi' => ['required', 'in:revisi,disetujui'],
             'catatan_dosen' => ['nullable', 'string'],
             'file_revisi_dosen' => ['nullable', 'file', 'mimes:pdf,docx,zip', 'max:25600'],
         ];

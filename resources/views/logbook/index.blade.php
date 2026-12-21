@@ -10,7 +10,10 @@
   selectedLogbook: null,
   reviewDrawerOpen: false,
   openReview(log) {
-    this.selectedLogbook = log;
+    this.selectedLogbook = {
+      ...log,
+      status_verifikasi: log.status_verifikasi === 'revisi' ? 'revisi' : 'disetujui',
+    };
     this.reviewDrawerOpen = true;
   }
 }">
@@ -465,16 +468,12 @@
                 <label class="form-label fw-semibold text-secondary small mb-2">Keputusan Status Verifikasi</label>
                 <div class="d-flex gap-2">
                   <label class="btn btn-outline-success btn-sm flex-fill d-flex align-items-center justify-content-center gap-1.5 py-2 cursor-pointer">
-                    <input type="radio" name="status_verifikasi" value="disetujui" :checked="selectedLogbook.status_verifikasi === 'disetujui'" class="form-check-input mt-0">
+                    <input type="radio" name="status_verifikasi" value="disetujui" x-model="selectedLogbook.status_verifikasi" required class="form-check-input mt-0">
                     <span class="fw-semibold">Disetujui</span>
                   </label>
                   <label class="btn btn-outline-danger btn-sm flex-fill d-flex align-items-center justify-content-center gap-1.5 py-2 cursor-pointer">
-                    <input type="radio" name="status_verifikasi" value="revisi" :checked="selectedLogbook.status_verifikasi === 'revisi'" class="form-check-input mt-0">
+                    <input type="radio" name="status_verifikasi" value="revisi" x-model="selectedLogbook.status_verifikasi" required class="form-check-input mt-0">
                     <span class="fw-semibold">Perlu Revisi</span>
-                  </label>
-                  <label class="btn btn-outline-secondary btn-sm flex-fill d-flex align-items-center justify-content-center gap-1.5 py-2 cursor-pointer">
-                    <input type="radio" name="status_verifikasi" value="pending" :checked="selectedLogbook.status_verifikasi === 'pending'" class="form-check-input mt-0">
-                    <span class="fw-semibold">Menunggu</span>
                   </label>
                 </div>
               </div>

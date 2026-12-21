@@ -125,4 +125,76 @@ class LogbookMultiBabTest extends TestCase
         $this->assertSame('2026-12-01', $appointment->logbooks()->firstOrFail()->tanggal->toDateString());
         $this->assertSame(1, $appointment->logbooks()->count());
     }
+
+    public function test_logbook_review_only_allows_disetujui_or_revisi_and_hides_pending_option(): void
+    {
+        $mahasiswaUser = User::factory()->create(['role' => 'mahasiswa']);
+        $mahasiswa = MahasiswaProfile::create([
+            'user_id' => $mahasiswaUser->id,
+            'nim' => '12S23099',
+            'prodi' => 'S1 Sistem Informasi',
+            'angkatan' => 2023,
+            'is_ta' => true,
+        ]);
+
+        $koordinatorUser = User::factory()->create(['role' => 'dosen']);
+        $koordinator = DosenProfile::create([
+            'user_id' => $koordinatorUser->id,
+            'nidn' => 'NIDN'.$koordinatorUser->id,
+            'kode_dosen' => 'K'.$koordinatorUser->id,
+            'prodi' => 'S1 Sistem Informasi',
+            'is_koordinator_ta' => true,
+        ]);
+
+        $ta = TugasAkhir::create([
+            'mahasiswa_id' => $mahasiswa->id,
+            'dosen_pembimbing_1_id' => $koordinator->id,
+            'judul' => 'TA Verifikasi Logbook',
+            'prodi' => 'S1 Sistem Informasi',
+            'tahun_ajaran' => '2026/2027',
+        ]);
+        $ta->anggota()->attach($mahasiswa->id);
+
+        $logbook = $ta->logbooks()->create([
+            'tanggal' => '2026-12-10',
+            'bab_progress' => 'BAB 1',
+            'bab_progresses' => ['BAB 1'],
+            'deskripsi_kegiatan' => 'Penyusunan pendahuluan',
+            'status_verifikasi' => 'pending',
+        ]);
+
+        $this->actingAs($koordinatorUser)
+            ->get(route('logbook.index'))
+            ->assertOk()
+            ->assertSee('Keputusan Status Verifikasi')
+            ->assertSee('name="status_verifikasi" value="disetujui"', false)
+            ->assertSee('name="status_verifikasi" value="revisi"', false)
+            ->assertDontSee('name="status_verifikasi" value="pending"', false);
+
+        $this->actingAs($koordinatorUser)
+            ->patch(route('logbook.review', $logbook), [
+                'status_verifikasi' => 'pending',
+                'catatan_dosen' => 'Masih menunggu',
+            ])
+            ->assertSessionHasErrors('status_verifikasi');
+
+        $this->assertDatabaseHas('logbooks', [
+            'id' => $logbook->id,
+            'status_verifikasi' => 'pending',
+        ]);
+
+        $this->actingAs($koordinatorUser)
+            ->patch(route('logbook.review', $logbook), [
+                'status_verifikasi' => 'disetujui',
+                'catatan_dosen' => 'Sudah sesuai arahan.',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('logbooks', [
+            'id' => $logbook->id,
+            'status_verifikasi' => 'disetujui',
+            'verified_by_dosen_id' => $koordinator->id,
+        ]);
+    }
 }
