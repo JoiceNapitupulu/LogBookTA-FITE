@@ -231,30 +231,35 @@ class BatchMonitoringController extends Controller
             ],
         ];
 
-        $formalStages = collect($stageDefinitions)->map(function (array $stage) use ($tugasAkhir) {
+        $previousCompleted = true;
+        $formalStages = collect($stageDefinitions)->map(function (array $stage) use ($tugasAkhir, &$previousCompleted) {
             $ujian = $tugasAkhir->ujianTa->firstWhere('jenis_ujian', $stage['key']);
 
-            if ($tugasAkhir->status === 'selesai' && (! $ujian || $ujian->status_ujian !== 'tidak_lulus')) {
+            if ($ujian) {
+                if ($ujian->hasPassedFormalStage() && $previousCompleted) {
+                    $state = 'completed';
+                    $statusLabel = 'Selesai / Lulus';
+                    $badgeClass = 'bg-success-subtle text-success border border-success-subtle';
+                } elseif ($ujian->status_ujian === 'tidak_lulus') {
+                    $state = 'failed';
+                    $statusLabel = 'Tidak Lulus';
+                    $badgeClass = 'bg-danger-subtle text-danger border border-danger-subtle';
+                } else {
+                    $state = 'active';
+                    $statusLabel = 'Dalam Proses';
+                    $badgeClass = 'bg-primary-subtle text-primary border border-primary-subtle';
+                }
+            } elseif (in_array($tugasAkhir->status, ['selesai', 'lulus_final'], true) && $previousCompleted) {
                 $state = 'completed';
                 $statusLabel = 'Selesai / Lulus';
                 $badgeClass = 'bg-success-subtle text-success border border-success-subtle';
-            } elseif (! $ujian) {
+            } else {
                 $state = 'upcoming';
                 $statusLabel = 'Belum Dimulai';
                 $badgeClass = 'bg-light text-secondary border';
-            } elseif ($ujian->hasPassedFormalStage()) {
-                $state = 'completed';
-                $statusLabel = 'Selesai / Lulus';
-                $badgeClass = 'bg-success-subtle text-success border border-success-subtle';
-            } elseif ($ujian->status_ujian === 'tidak_lulus') {
-                $state = 'failed';
-                $statusLabel = 'Tidak Lulus';
-                $badgeClass = 'bg-danger-subtle text-danger border border-danger-subtle';
-            } else {
-                $state = 'active';
-                $statusLabel = 'Dalam Proses';
-                $badgeClass = 'bg-primary-subtle text-primary border border-primary-subtle';
             }
+
+            $previousCompleted = ($state === 'completed');
 
             if ($ujian && $ujian->tanggal_ujian) {
                 $detailText = $statusLabel . ' · ' . $ujian->tanggal_ujian->translatedFormat('d M Y')
@@ -282,7 +287,7 @@ class BatchMonitoringController extends Controller
         $logbookStats = [
             'total' => $tugasAkhir->logbooks->count(),
             'disetujui' => $tugasAkhir->logbooks->where('status_verifikasi', 'disetujui')->count(),
-            'menunggu' => $tugasAkhir->logbooks->where('status_verifikasi', 'menunggu')->count(),
+            'menunggu' => $tugasAkhir->logbooks->whereIn('status_verifikasi', ['pending', 'menunggu'])->count(),
             'revisi' => $tugasAkhir->logbooks->where('status_verifikasi', 'revisi')->count(),
         ];
 

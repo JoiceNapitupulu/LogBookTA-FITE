@@ -165,10 +165,14 @@ class BatchUjianVerificationTest extends TestCase
 
         $activeKoor = User::where('email', 'dosen1@del.ac.id')->firstOrFail(); // Chandro: pengelola TA 2026/2027, pembimbing Samuel dkk di TA 25/26
         $ta2526 = BatchTa::where('nama', 'TA 25/26')->firstOrFail();
-        $ujianSamuel = UjianTa::whereHas('tugasAkhir', fn ($q) => $q->where('dosen_pembimbing_1_id', $activeKoor->dosenProfile->id))->firstOrFail();
+        $ujianSamuel = UjianTa::where('jenis_ujian', UjianTa::JENIS_UJIAN_TA_1)
+            ->whereHas('tugasAkhir', fn ($q) => $q->where('dosen_pembimbing_1_id', $activeKoor->dosenProfile->id))
+            ->firstOrFail();
         $ujianSamuel->update([
             'status_dokumen' => 'menunggu_verifikasi',
             'status_persetujuan_pembimbing' => 'menunggu_verifikasi',
+            'persetujuan_pembimbing_1' => 'menunggu_verifikasi',
+            'persetujuan_pembimbing_2' => 'menunggu_verifikasi',
         ]);
 
         // 1. Pada TA 25/26 (pengelola: Samuel Indra Gunawan), Chandro melihat halaman ujian dalam mode Read-Only

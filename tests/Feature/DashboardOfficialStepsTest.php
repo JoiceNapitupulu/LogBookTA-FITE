@@ -158,4 +158,30 @@ class DashboardOfficialStepsTest extends TestCase
         $this->assertSame('selesai', $verifiedStage['status']);
         $this->assertSame('completed', $verifiedStage['stepper_state']);
     }
+
+    /**
+     * Test 6: Data seed Samuel Siahaan berurutan (Sempro selesai, TA 1 aktif, Semhas & Sidang Akhir abu-abu tanpa logbook)
+     */
+    public function test_seeded_samuel_stage_stepper_is_sequential_and_upcoming_after_active_stage(): void
+    {
+        $user = User::where('email', 'mhs.ta@students.del.ac.id')->first();
+        $this->assertNotNull($user);
+
+        $response = $this->actingAs($user)->get('/dashboard')->assertOk();
+        $stages = $response->viewData('formalStages');
+
+        $this->assertSame('selesai', $stages['sempro']['status']);
+        $this->assertSame('completed', $stages['sempro']['stepper_state']);
+
+        $this->assertSame('proses', $stages['ta-1']['status']);
+        $this->assertSame('active', $stages['ta-1']['stepper_state']);
+
+        $this->assertSame('belum', $stages['semhas']['status']);
+        $this->assertSame('upcoming', $stages['semhas']['stepper_state']);
+        $this->assertSame(0, $stages['semhas']['logbook_total']);
+
+        $this->assertSame('belum', $stages['sidang-akhir']['status']);
+        $this->assertSame('upcoming', $stages['sidang-akhir']['stepper_state']);
+        $this->assertSame(0, $stages['sidang-akhir']['logbook_total']);
+    }
 }

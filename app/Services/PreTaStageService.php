@@ -114,6 +114,7 @@ class PreTaStageService
         $logbooks = $tugasAkhir->logbooks;
 
         $result = [];
+        $previousCompleted = true;
 
         foreach (self::STAGES as $slug => $cfg) {
             $exams = $ujianList
@@ -124,12 +125,18 @@ class PreTaStageService
 
             $status = $this->resolveStageStatus($tugasAkhir, $latestUjian, $cfg);
 
+            if (! $previousCompleted && $status === 'selesai') {
+                $status = $latestUjian === null ? 'belum' : 'proses';
+            }
+
             $stepperState = match (true) {
                 $status === 'selesai' => 'completed',
                 $latestUjian?->status_ujian === 'tidak_lulus' => 'failed',
                 $status === 'proses' => 'active',
                 default => 'upcoming',
             };
+
+            $previousCompleted = ($status === 'selesai');
 
             $stageLogs = $logbooks->filter(function ($log) use ($cfg): bool {
                 $babs = is_array($log->bab_progresses) && $log->bab_progresses !== []

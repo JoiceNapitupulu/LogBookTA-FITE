@@ -463,14 +463,14 @@ class DatabaseSeeder extends Seeder
                 'batch_ta_id' => $batch2526->id,
                 'proposal_ta_id' => $proposal2526_1->id,
                 'attempt' => 1,
-                'fase' => 'selesai',
+                'fase' => 'ta_1',
                 'dosen_pembimbing_1_id' => $dosen1Profile->id,
                 'dosen_pembimbing_2_id' => $dosen2Profile->id,
                 'judul' => 'Pengembangan Sistem Deteksi Anomali Akses Informasi Akademik Berbasis Deep Learning di IT Del',
                 'abstrak' => 'Penelitian ini mengembangkan arsitektur Convolutional Neural Network (CNN) 1D dan Bidirectional LSTM untuk mendeteksi anomali akses siber secara real-time pada sistem informasi internal Institut Teknologi Del.',
                 'prodi' => 'S1 Sistem Informasi',
                 'tahun_ajaran' => '2025/2026',
-                'status' => 'selesai',
+                'status' => 'seminar_ta',
             ]
         );
 
@@ -630,14 +630,14 @@ class DatabaseSeeder extends Seeder
                 'batch_ta_id' => $batch2526->id,
                 'proposal_ta_id' => $proposal2526_3->id,
                 'attempt' => 1,
-                'fase' => 'selesai',
+                'fase' => 'sempro',
                 'dosen_pembimbing_1_id' => $dosen6Profile->id,
                 'dosen_pembimbing_2_id' => $dosen5Profile->id,
                 'judul' => 'Rancang Bangun Dashboard Business Intelligence untuk Pemantauan SLA Layanan TI Kampus IT Del',
                 'abstrak' => 'Implementasi ETL pipeline dan dashboard Business Intelligence untuk analisis pencapaian service level agreement layanan teknologi informasi.',
                 'prodi' => 'S1 Sistem Informasi',
                 'tahun_ajaran' => '2025/2026',
-                'status' => 'selesai',
+                'status' => 'sempro',
             ]
         );
 
@@ -776,10 +776,12 @@ class DatabaseSeeder extends Seeder
         // =========================================================
         // 8. Logbook, Janji Bimbingan, Ujian, & Arsip Alumni S1 SI
         // =========================================================
+        // Kelompok 2 (Ruth Simanjuntak): SELESAI 100% — Logbook lengkap Bab 1-7
         Logbook::updateOrCreate(
             ['tugas_akhir_id' => $tugasAkhir2->id, 'bab_progress' => 'BAB 1'],
             [
-                'tanggal' => now()->subDays(20),
+                'tanggal' => now()->subDays(95),
+                'bab_progresses' => ['BAB 1'],
                 'deskripsi_kegiatan' => 'Penyusunan latar belakang masalah, identifikasi risiko privasi data, dan perumusan pertanyaan penelitian Bab 1.',
                 'kendala' => 'Menyelaraskan regulasi PDP UU No. 27/2022 dengan kontrol spesifik NIST CSF.',
                 'rencana_berikutnya' => 'Melakukan pemetaan domain Protect dan Detect pada infrastruktur kampus.',
@@ -794,15 +796,114 @@ class DatabaseSeeder extends Seeder
         Logbook::updateOrCreate(
             ['tugas_akhir_id' => $tugasAkhir2->id, 'bab_progress' => 'BAB 2'],
             [
-                'tanggal' => now()->subDays(3),
+                'tanggal' => now()->subDays(80),
+                'bab_progresses' => ['BAB 2'],
                 'deskripsi_kegiatan' => 'Analisis komparatif standar ISO 27001 vs NIST CSF v2.0 untuk institusi pendidikan tinggi.',
                 'kendala' => 'Dokumentasi acuan maturity model NIST terbaru masih sangat minim berbahasa Indonesia.',
                 'rencana_berikutnya' => 'Menyelesaikan sintesis matriks perbandingan kontrol keamanan.',
                 'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab2_Ruth_v1.pdf',
-                'catatan_dosen' => null,
+                'catatan_dosen' => 'Matriks perbandingan literatur sudah kuat dan terstruktur.',
                 'file_revisi_dosen' => null,
-                'status_verifikasi' => 'pending',
-                'verified_by_dosen_id' => null,
+                'status_verifikasi' => 'disetujui',
+                'verified_by_dosen_id' => $dosen2Profile->id,
+            ]
+        );
+
+        Logbook::updateOrCreate(
+            ['tugas_akhir_id' => $tugasAkhir2->id, 'bab_progress' => 'BAB 3'],
+            [
+                'tanggal' => now()->subDays(60),
+                'bab_progresses' => ['BAB 3', 'BAB 4'],
+                'deskripsi_kegiatan' => 'Penyusunan analisis gap keamanan dan perancangan instrumen evaluasi maturitas NIST CSF.',
+                'kendala' => null,
+                'rencana_berikutnya' => 'Melaksanakan asesmen lapangan dan wawancara unit TI.',
+                'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab3_4_Ruth.pdf',
+                'catatan_dosen' => 'Rancangan instrumen dan metode evaluasi disetujui untuk Seminar TA 1.',
+                'file_revisi_dosen' => null,
+                'status_verifikasi' => 'disetujui',
+                'verified_by_dosen_id' => $dosen2Profile->id,
+            ]
+        );
+
+        Logbook::updateOrCreate(
+            ['tugas_akhir_id' => $tugasAkhir2->id, 'bab_progress' => 'BAB 5'],
+            [
+                'tanggal' => now()->subDays(35),
+                'bab_progresses' => ['BAB 5', 'BAB 6'],
+                'deskripsi_kegiatan' => 'Pelaksanaan asesmen maturitas, pengolahan skor domain NIST CSF, dan pembahasan temuan utama.',
+                'kendala' => null,
+                'rencana_berikutnya' => 'Menyusun rekomendasi perbaikan serta kesimpulan akhir.',
+                'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab5_6_Ruth.pdf',
+                'catatan_dosen' => 'Hasil dan pembahasan sudah menjawab seluruh pertanyaan penelitian.',
+                'file_revisi_dosen' => null,
+                'status_verifikasi' => 'disetujui',
+                'verified_by_dosen_id' => $dosen3Profile->id,
+            ]
+        );
+
+        Logbook::updateOrCreate(
+            ['tugas_akhir_id' => $tugasAkhir2->id, 'bab_progress' => 'BAB 7'],
+            [
+                'tanggal' => now()->subDays(18),
+                'bab_progresses' => ['BAB 7'],
+                'deskripsi_kegiatan' => 'Finalisasi kesimpulan, saran penelitian lanjutan, dan pengecekan format naskah akhir.',
+                'kendala' => null,
+                'rencana_berikutnya' => 'Mendaftar Sidang Akhir dan menyerahkan artefak final.',
+                'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab7_Ruth.pdf',
+                'catatan_dosen' => 'Naskah final siap diujikan pada Sidang Akhir.',
+                'file_revisi_dosen' => null,
+                'status_verifikasi' => 'disetujui',
+                'verified_by_dosen_id' => $dosen2Profile->id,
+            ]
+        );
+
+        // Kelompok 3 (Andreas Nababan & Maria Nainggolan): Sedang di tahap Seminar Proposal
+        Logbook::updateOrCreate(
+            ['tugas_akhir_id' => $tugasAkhir3->id, 'bab_progress' => 'BAB 1'],
+            [
+                'tanggal' => now()->subDays(16),
+                'bab_progresses' => ['BAB 1'],
+                'deskripsi_kegiatan' => 'Penyusunan latar belakang kebutuhan pemantauan SLA layanan TI dan perumusan masalah penelitian.',
+                'kendala' => null,
+                'rencana_berikutnya' => 'Menyusun kajian literatur BI dan pemodelan data warehouse.',
+                'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab1_Andreas.pdf',
+                'catatan_dosen' => 'Rumusan masalah sudah jelas, lanjutkan Bab 2 dan Bab 3.',
+                'file_revisi_dosen' => null,
+                'status_verifikasi' => 'disetujui',
+                'verified_by_dosen_id' => $dosen6Profile->id,
+            ]
+        );
+
+        Logbook::updateOrCreate(
+            ['tugas_akhir_id' => $tugasAkhir3->id, 'bab_progress' => 'BAB 2'],
+            [
+                'tanggal' => now()->subDays(6),
+                'bab_progresses' => ['BAB 2', 'BAB 3'],
+                'deskripsi_kegiatan' => 'Kajian literatur Business Intelligence dan analisis sumber data tiket layanan TI kampus.',
+                'kendala' => null,
+                'rencana_berikutnya' => 'Melengkapi proposal formal untuk Seminar Proposal.',
+                'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab2_3_Andreas.pdf',
+                'catatan_dosen' => 'Analisis sumber data disetujui sebagai dasar Seminar Proposal.',
+                'file_revisi_dosen' => null,
+                'status_verifikasi' => 'disetujui',
+                'verified_by_dosen_id' => $dosen5Profile->id,
+            ]
+        );
+
+        // Kelompok 1 (Samuel Siahaan dkk): Sedang di tahap Seminar TA 1 — Logbook Bab 1-4 (0 logbook Bab 5-7)
+        Logbook::updateOrCreate(
+            ['tugas_akhir_id' => $tugasAkhir->id, 'bab_progress' => 'BAB 1'],
+            [
+                'tanggal' => now()->subDays(42),
+                'bab_progresses' => ['BAB 1'],
+                'deskripsi_kegiatan' => 'Penyusunan latar belakang, rumusan masalah, tujuan, dan ruang lingkup deteksi anomali akses informasi akademik.',
+                'kendala' => null,
+                'rencana_berikutnya' => 'Melanjutkan studi literatur algoritma deep learning di Bab 2.',
+                'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab1_Samuel.pdf',
+                'catatan_dosen' => 'Latar belakang dan research gap sudah tajam. Disetujui lanjut ke Bab 2.',
+                'file_revisi_dosen' => null,
+                'status_verifikasi' => 'disetujui',
+                'verified_by_dosen_id' => $dosen1Profile->id,
             ]
         );
 
@@ -810,6 +911,7 @@ class DatabaseSeeder extends Seeder
             ['tugas_akhir_id' => $tugasAkhir->id, 'bab_progress' => 'BAB 2'],
             [
                 'tanggal' => now()->subDays(28),
+                'bab_progresses' => ['BAB 2'],
                 'deskripsi_kegiatan' => 'Kajian literatur komparasi algoritma CNN vs Transformer untuk klasifikasi lalu lintas akses sistem informasi.',
                 'kendala' => 'Keterbatasan akses jurnal IEEE terbaru untuk tahun terbit 2024-2026.',
                 'rencana_berikutnya' => 'Melanjutkan perancangan alur diagram sistem metodologi Bab 3.',
@@ -825,6 +927,7 @@ class DatabaseSeeder extends Seeder
             ['tugas_akhir_id' => $tugasAkhir->id, 'bab_progress' => 'BAB 3'],
             [
                 'tanggal' => now()->subDays(14),
+                'bab_progresses' => ['BAB 3'],
                 'deskripsi_kegiatan' => 'Penyusunan arsitektur data pipeline preprocessing log akses, pembersihan noise, dan pembagian dataset rasio 80:20.',
                 'kendala' => 'Ketidakseimbangan kelas anomali pada dataset log internal.',
                 'rencana_berikutnya' => 'Melakukan augmentasi teknik SMOTE dan uji coba training epoch awal.',
@@ -840,11 +943,12 @@ class DatabaseSeeder extends Seeder
             ['tugas_akhir_id' => $tugasAkhir->id, 'bab_progress' => 'BAB 4'],
             [
                 'tanggal' => now()->subDays(5),
-                'deskripsi_kegiatan' => 'Pengujian performa model deep learning pada testbed lab GD 512 dengan metrik akurasi, precision, recall, dan F1-Score.',
-                'kendala' => 'Terjadi overfitting ringan pada epoch ke-35.',
-                'rencana_berikutnya' => 'Menambahkan dropout layer 0.3 dan regularisasi L2.',
+                'bab_progresses' => ['BAB 4'],
+                'deskripsi_kegiatan' => 'Perancangan desain eksperimen dan arsitektur model CNN 1D + BiLSTM serta skenario evaluasi akurasi, precision, recall, dan F1-Score.',
+                'kendala' => 'Penyesuaian parameter arsitektur untuk data log yang tidak seimbang.',
+                'rencana_berikutnya' => 'Menyempurnakan diagram rancangan eksperimen sebelum Seminar TA 1.',
                 'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab4_Model_v3.pdf',
-                'catatan_dosen' => 'Perbaiki confusion matrix pada subbab 4.2 dan tambahkan grafik ROC-AUC.',
+                'catatan_dosen' => 'Perjelas skenario pengujian cross-validation pada subbab 4.2.',
                 'file_revisi_dosen' => 'uploads/revisi/Coretan_Dosen_Bab4_CHP.pdf',
                 'status_verifikasi' => 'revisi',
                 'verified_by_dosen_id' => $dosen1Profile->id,
@@ -892,12 +996,37 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Ujian TA 1 (Samuel Siahaan dkk: Chandro Pardede sebagai Koordinator TA & Pembimbing 1)
+        // Ujian Kelompok 1 — Sempro (Lulus) & Seminar TA 1 (Terjadwal)
+        UjianTa::updateOrCreate(
+            ['tugas_akhir_id' => $tugasAkhir->id, 'jenis_ujian' => 'seminar_proposal'],
+            [
+                'file_persyaratan' => 'uploads/persyaratan/Bundel_Sempro_12S22004.zip',
+                'status_dokumen' => 'berkas_lengkap',
+                'status_persetujuan_pembimbing' => 'diizinkan',
+                'persetujuan_pembimbing_1' => 'diizinkan',
+                'persetujuan_pembimbing_2' => 'diizinkan',
+                'verified_by_ta_id' => $userDosen1->id,
+                'catatan_verifikasi_ta' => 'Berkas Seminar Proposal dinyatakan lengkap & valid.',
+                'tanggal_ujian' => now()->subDays(35)->toDateString(),
+                'dosen_penguji_1_id' => $dosen5Profile->id,
+                'dosen_penguji_2_id' => $dosen2Profile->id,
+                'jam_mulai' => '09:00:00',
+                'jam_selesai' => '11:00:00',
+                'ruangan' => 'Ruang Sidang FITE GD 514',
+                'status_ujian' => 'lulus',
+                'status_revisi' => 'tidak_ada',
+                'batch_pengajuan' => 1,
+            ]
+        );
+
         UjianTa::updateOrCreate(
             ['tugas_akhir_id' => $tugasAkhir->id, 'jenis_ujian' => 'seminar_ta_1'],
             [
                 'file_persyaratan' => 'uploads/persyaratan/Bundel_Seminar_TA_12S22004.zip',
                 'status_dokumen' => 'berkas_lengkap',
+                'status_persetujuan_pembimbing' => 'diizinkan',
+                'persetujuan_pembimbing_1' => 'diizinkan',
+                'persetujuan_pembimbing_2' => 'diizinkan',
                 'verified_by_ta_id' => $userDosen1->id,
                 'catatan_verifikasi_ta' => 'Semua berkas fisik dan digital telah diperiksa lengkap & valid oleh Koordinator TA FITE.',
                 'tanggal_ujian' => now()->addDays(8)->toDateString(),
@@ -908,10 +1037,45 @@ class DatabaseSeeder extends Seeder
                 'ruangan' => 'Ruang Sidang FITE GD 514',
                 'link_zoom' => 'https://zoom.us/j/itdel-sidang-fite1',
                 'status_ujian' => 'terjadwal',
+                'status_revisi' => 'tidak_ada',
+                'tingkat_revisi' => null,
+                'batch_pengajuan' => 1,
             ]
         );
 
-        // Ujian TA 2 (Andreas Nababan & Maria Nainggolan: Chandro HANYA Koordinator TA, bukan pembimbing tim)
+        // Ujian Kelompok 2 (Ruth Simanjuntak) — Seluruh 4 tahap Lulus
+        $ruthExams = [
+            ['jenis' => 'seminar_proposal', 'days_ago' => 85, 'file' => 'Bundel_Sempro_12S22020.zip'],
+            ['jenis' => 'seminar_ta_1', 'days_ago' => 55, 'file' => 'Bundel_TA1_12S22020.zip'],
+            ['jenis' => 'seminar_hasil', 'days_ago' => 30, 'file' => 'Bundel_Semhas_12S22020.zip'],
+            ['jenis' => 'seminar_skripsi', 'days_ago' => 12, 'file' => 'Bundel_Sidang_12S22020.zip'],
+        ];
+        foreach ($ruthExams as $rExam) {
+            UjianTa::updateOrCreate(
+                ['tugas_akhir_id' => $tugasAkhir2->id, 'jenis_ujian' => $rExam['jenis']],
+                [
+                    'file_persyaratan' => 'uploads/persyaratan/' . $rExam['file'],
+                    'status_dokumen' => 'berkas_lengkap',
+                    'status_persetujuan_pembimbing' => 'diizinkan',
+                    'persetujuan_pembimbing_1' => 'diizinkan',
+                    'persetujuan_pembimbing_2' => 'diizinkan',
+                    'verified_by_ta_id' => $userDosen1->id,
+                    'catatan_verifikasi_ta' => 'Seluruh berkas telah lengkap dan terverifikasi.',
+                    'tanggal_ujian' => now()->subDays($rExam['days_ago'])->toDateString(),
+                    'dosen_penguji_1_id' => $dosen5Profile->id,
+                    'dosen_penguji_2_id' => $dosen6Profile->id,
+                    'jam_mulai' => '10:00:00',
+                    'jam_selesai' => '12:00:00',
+                    'ruangan' => 'Ruang Sidang FITE GD 515',
+                    'status_ujian' => 'lulus',
+                    'status_revisi' => 'tidak_ada',
+                    'tingkat_revisi' => null,
+                    'batch_pengajuan' => 1,
+                ]
+            );
+        }
+
+        // Ujian Kelompok 3 (Andreas Nababan & Maria Nainggolan: Chandro HANYA Koordinator TA, bukan pembimbing tim)
         UjianTa::updateOrCreate(
             ['tugas_akhir_id' => $tugasAkhir3->id, 'jenis_ujian' => 'seminar_proposal'],
             [
