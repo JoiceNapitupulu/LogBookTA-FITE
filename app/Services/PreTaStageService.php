@@ -47,9 +47,10 @@ class PreTaStageService
             'jenis_ujian' => UjianTa::JENIS_UJIAN_SEMINAR_PROPOSAL,
             'fase_key' => 'sempro',
             'doc_label' => 'Proposal Formal',
+            'bab_range_label' => 'Bab 1 - Bab 4',
             'icon' => 'bi-file-earmark-text',
-            'description' => 'Unggah Proposal Formal dan lengkapi pendaftaran Seminar Proposal.',
-            'related_babs' => ['BAB 1', 'BAB 2', 'BAB 3'],
+            'description' => 'Penyusunan Proposal Formal (Bab 1 Pendahuluan s.d. Bab 4 Rancangan Penelitian) dan pelaksanaan Seminar Proposal.',
+            'related_babs' => ['BAB 1', 'BAB 2', 'BAB 3', 'BAB 4'],
             'passed_statuses' => ['seminar_ta', 'seminar_ta_1', 'seminar_hasil', 'sidang_akhir', 'selesai'],
             'passed_fases' => ['ta_1', 'semhas', 'sidang_akhir', 'selesai'],
             'active_statuses' => ['sempro'],
@@ -57,13 +58,14 @@ class PreTaStageService
         'ta-1' => [
             'order' => 2,
             'title' => 'TA 1',
-            'full_title' => 'Seminar Tugas Akhir 1',
+            'full_title' => 'Seminar TA 1',
             'jenis_ujian' => UjianTa::JENIS_UJIAN_TA_1,
             'fase_key' => 'ta_1',
             'doc_label' => 'Laporan TA 1',
+            'bab_range_label' => 'Bab 1 - Bab 4',
             'icon' => 'bi-journal-code',
-            'description' => 'Evaluasi progres perancangan, metodologi, dan implementasi awal (Bab 1 - Bab 3).',
-            'related_babs' => ['BAB 1', 'BAB 2', 'BAB 3'],
+            'description' => 'Pendalaman analisis, metodologi, dan desain penelitian pada Laporan TA 1 (Bab 1 - Bab 4) untuk Seminar TA 1.',
+            'related_babs' => ['BAB 1', 'BAB 2', 'BAB 3', 'BAB 4'],
             'passed_statuses' => ['seminar_hasil', 'sidang_akhir', 'selesai'],
             'passed_fases' => ['semhas', 'sidang_akhir', 'selesai'],
             'active_statuses' => ['seminar_ta', 'seminar_ta_1'],
@@ -75,8 +77,9 @@ class PreTaStageService
             'jenis_ujian' => UjianTa::JENIS_UJIAN_SEMHAS,
             'fase_key' => 'semhas',
             'doc_label' => 'Naskah Seminar Hasil',
+            'bab_range_label' => 'Bab 5 - Bab 6',
             'icon' => 'bi-easel2',
-            'description' => 'Presentasi hasil implementasi dan evaluasi pengujian sistem (Bab 5 - Bab 6).',
+            'description' => 'Implementasi penelitian, pengujian, serta hasil dan pembahasan (Bab 5 - Bab 6) untuk Seminar Hasil.',
             'related_babs' => ['BAB 5', 'BAB 6'],
             'passed_statuses' => ['sidang_akhir', 'selesai'],
             'passed_fases' => ['sidang_akhir', 'selesai'],
@@ -85,12 +88,13 @@ class PreTaStageService
         'sidang-akhir' => [
             'order' => 4,
             'title' => 'Sidang Akhir',
-            'full_title' => 'Sidang Akhir Skripsi / TA',
+            'full_title' => 'Sidang Akhir',
             'jenis_ujian' => UjianTa::JENIS_UJIAN_SIDANG_AKHIR,
             'fase_key' => 'sidang_akhir',
             'doc_label' => 'Naskah Sidang Akhir',
+            'bab_range_label' => 'Bab 7',
             'icon' => 'bi-mortarboard',
-            'description' => 'Sidang akhir Tugas Akhir dan finalisasi dokumen naskah (Bab 7).',
+            'description' => 'Pendalaman hasil, kesimpulan dan saran (Bab 7), serta finalisasi naskah untuk Sidang Akhir.',
             'related_babs' => ['BAB 7'],
             'passed_statuses' => ['selesai'],
             'passed_fases' => ['selesai'],
@@ -105,8 +109,9 @@ class PreTaStageService
      */
     public function buildStages(TugasAkhir $tugasAkhir): array
     {
-        $tugasAkhir->loadMissing('ujianTa');
+        $tugasAkhir->loadMissing(['ujianTa', 'logbooks']);
         $ujianList = $tugasAkhir->ujianTa;
+        $logbooks = $tugasAkhir->logbooks;
 
         $result = [];
 
@@ -119,6 +124,30 @@ class PreTaStageService
 
             $status = $this->resolveStageStatus($tugasAkhir, $latestUjian, $cfg);
 
+            $stepperState = match (true) {
+                $status === 'selesai' => 'completed',
+                $latestUjian?->status_ujian === 'tidak_lulus' => 'failed',
+                $status === 'proses' => 'active',
+                default => 'upcoming',
+            };
+
+            $stageLogs = $logbooks->filter(function ($log) use ($cfg): bool {
+                $babs = is_array($log->bab_progresses) && $log->bab_progresses !== []
+                    ? $log->bab_progresses
+                    : array_filter([$log->bab_progress]);
+
+                $normalized = array_map(function ($item): string {
+                    $clean = strtoupper(trim((string) $item));
+                    if (preg_match('/^(?:BAB\s*)?([1-7])$/', $clean, $m)) {
+                        return 'BAB '.$m[1];
+                    }
+
+                    return $clean;
+                }, $babs);
+
+                return array_intersect($cfg['related_babs'], $normalized) !== [];
+            });
+
             $result[$slug] = [
                 'slug' => $slug,
                 'order' => $cfg['order'],
@@ -127,10 +156,12 @@ class PreTaStageService
                 'jenis_ujian' => $cfg['jenis_ujian'],
                 'fase_key' => $cfg['fase_key'],
                 'doc_label' => $cfg['doc_label'],
+                'bab_range_label' => $cfg['bab_range_label'],
                 'icon' => $cfg['icon'],
                 'description' => $cfg['description'],
                 'related_babs' => $cfg['related_babs'],
                 'status' => $status,
+                'stepper_state' => $stepperState,
                 'status_label' => match ($status) {
                     'selesai' => 'Selesai',
                     'proses' => 'Proses',
@@ -140,6 +171,8 @@ class PreTaStageService
                 'url' => route('pre-ta.show', $slug),
                 'latest_ujian' => $latestUjian,
                 'ujian_count' => $exams->count(),
+                'logbook_total' => $stageLogs->count(),
+                'logbook_approved' => $stageLogs->where('status_verifikasi', 'disetujui')->count(),
             ];
         }
 

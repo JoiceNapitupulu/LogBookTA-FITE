@@ -347,7 +347,27 @@
           </div>
 
           @if ($myTa)
-            <form action="{{ route('logbook.store') }}" method="POST" enctype="multipart/form-data" style="display: flex; flex-direction: column; min-height: 0;">
+            @php
+              $defaultBabs = match ($myTa->fase) {
+                  'semhas' => ['BAB 5'],
+                  'sidang_akhir' => ['BAB 7'],
+                  default => ['BAB 1'],
+              };
+              $babOptions = [
+                  'BAB 1' => 'Pendahuluan',
+                  'BAB 2' => 'Landasan Teori',
+                  'BAB 3' => 'Analisis',
+                  'BAB 4' => 'Rancangan / Desain',
+                  'BAB 5' => 'Implementasi',
+                  'BAB 6' => 'Hasil & Pembahasan',
+                  'BAB 7' => 'Kesimpulan & Saran',
+                  'Pengujian' => '',
+                  'Lainnya' => '',
+              ];
+            @endphp
+            <form action="{{ route('logbook.store') }}" method="POST" enctype="multipart/form-data"
+                  x-data="{ selectedBabs: @js(old('bab_progresses', $defaultBabs)) }"
+                  style="display: flex; flex-direction: column; min-height: 0;">
               @csrf
               <input type="hidden" name="tugas_akhir_id" value="{{ $myTa->id }}">
 
@@ -360,24 +380,36 @@
                 </div>
 
                 <div>
-                  <label class="form-label fw-semibold text-secondary small mb-1.5">Fokus Bab Progres <span class="fw-normal text-secondary">(Pilih satu atau beberapa)</span></label>
+                  <label class="form-label fw-semibold text-secondary small mb-1">Fokus Bab Progres <span class="fw-normal text-secondary">(Pilih satu atau beberapa)</span></label>
+                  <p class="text-secondary mb-2" style="font-size: 0.75rem;">
+                    Anda dapat mengisi beberapa sesi bimbingan pada tahap atau bab yang sama, serta mencentang lebih dari satu bab sekaligus.
+                  </p>
+                  <div class="d-flex flex-wrap gap-1.5 mb-2">
+                    <button type="button" @click="selectedBabs = ['BAB 1', 'BAB 2', 'BAB 3', 'BAB 4']" class="btn btn-outline-secondary btn-sm py-0.5 px-2" style="font-size: 0.72rem;">
+                      Sempro / TA 1 (Bab 1–4)
+                    </button>
+                    <button type="button" @click="selectedBabs = ['BAB 5', 'BAB 6']" class="btn btn-outline-secondary btn-sm py-0.5 px-2" style="font-size: 0.72rem;">
+                      Semhas (Bab 5–6)
+                    </button>
+                    <button type="button" @click="selectedBabs = ['BAB 7']" class="btn btn-outline-secondary btn-sm py-0.5 px-2" style="font-size: 0.72rem;">
+                      Sidang Akhir (Bab 7)
+                    </button>
+                    <button type="button" @click="selectedBabs = []" class="btn btn-link btn-sm text-secondary py-0.5 px-2 text-decoration-none" style="font-size: 0.72rem;">
+                      Reset
+                    </button>
+                  </div>
                   <fieldset class="border rounded p-2.5 bg-white m-0">
                     <legend class="visually-hidden">Pilih satu atau beberapa bab progres</legend>
                     <div class="d-flex flex-wrap gap-2">
-                      @foreach (range(1, 7) as $babNumber)
+                      @foreach ($babOptions as $babValue => $babDesc)
                         <label class="d-inline-flex align-items-center gap-1.5 border rounded px-2.5 py-1.5 bg-light small mb-0 cursor-pointer">
-                          <input type="checkbox" name="bab_progresses[]" value="BAB {{ $babNumber }}" class="form-check-input mt-0" {{ in_array('BAB '.$babNumber, old('bab_progresses', ['BAB 4'])) ? 'checked' : '' }}>
-                          <span class="fw-medium text-dark">BAB {{ $babNumber }}</span>
+                          <input type="checkbox" name="bab_progresses[]" value="{{ $babValue }}" x-model="selectedBabs" class="form-check-input mt-0">
+                          <span class="fw-medium text-dark">{{ $babValue }}</span>
+                          @if ($babDesc !== '')
+                            <span class="text-secondary" style="font-size: 0.72rem;">({{ $babDesc }})</span>
+                          @endif
                         </label>
                       @endforeach
-                      <label class="d-inline-flex align-items-center gap-1.5 border rounded px-2.5 py-1.5 bg-light small mb-0 cursor-pointer">
-                        <input type="checkbox" name="bab_progresses[]" value="Pengujian" class="form-check-input mt-0" {{ in_array('Pengujian', old('bab_progresses', [])) ? 'checked' : '' }}>
-                        <span class="fw-medium text-dark">Pengujian</span>
-                      </label>
-                      <label class="d-inline-flex align-items-center gap-1.5 border rounded px-2.5 py-1.5 bg-light small mb-0 cursor-pointer">
-                        <input type="checkbox" name="bab_progresses[]" value="Lainnya" class="form-check-input mt-0" {{ in_array('Lainnya', old('bab_progresses', [])) ? 'checked' : '' }}>
-                        <span class="fw-medium text-dark">Lainnya</span>
-                      </label>
                     </div>
                   </fieldset>
                 </div>

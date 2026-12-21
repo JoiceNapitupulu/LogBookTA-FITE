@@ -118,107 +118,57 @@
     </div>
   </div>
 
-  {{-- Tab Panel 2: Progres TA (10 Tahapan Resmi & Catatan Logbook Terakhir) --}}
+  {{-- Tab Panel 2: Progres TA (4 Tahap Formal Stepper & Catatan Logbook Terakhir) --}}
   <div x-show="activeTab === 'progres'" x-cloak>
-    <!-- Stepper Horizontal Pencapaian 10 Tahapan Resmi Tugas Akhir -->
-    <div class="card shadow-sm border-light-subtle mb-4">
-      <div class="card-body p-3 p-md-4">
-        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 mb-3">
-          <div>
-            <h3 class="h6 fw-bold text-dark mb-0">Tahapan Progres Tugas Akhir (10 Tahap Resmi)</h3>
-            <p class="text-secondary small mb-0">Pantau pencapaian 10 tahapan resmi FITE. Klik setiap tahap untuk mengakses logbook atau berkas seminar terkait.</p>
-          </div>
-          <div class="d-flex align-items-center gap-2">
-            <span class="badge bg-light text-dark border py-1.5 px-2.5" style="font-size: 0.75rem;">
-              Status TA: {{ strtoupper($tugasAkhir->status) }}
-            </span>
-          </div>
+    <!-- Horizontal Circle Stepper 4 Tahap Formal Tugas Akhir -->
+    @php
+      $stepperStages = array_values($formalStages);
+      $stepperCount = count($stepperStages);
+    @endphp
+    <div class="card shadow-sm border-light-subtle bg-white mb-4">
+      <div class="card-header bg-white py-3 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
+        <div>
+          <h3 class="h6 fw-bold text-dark mb-0">Progres Tahap Tugas Akhir</h3>
+          <p class="text-secondary small mb-0">Pantau capaian tahap formal dari Seminar Proposal hingga Sidang Akhir beserta sesi logbook bimbingan terkait.</p>
         </div>
+        <div class="d-flex align-items-center gap-2 shrink-0">
+          <span class="badge bg-light text-dark border py-1.5 px-2.5" style="font-size: 0.75rem;">
+            Status TA: {{ strtoupper(str_replace('_', ' ', $tugasAkhir->status)) }}
+          </span>
+        </div>
+      </div>
 
-        <!-- Grid 10 Tahap (Responsif: 2 kolom di mobile, 5 kolom di desktop) -->
-        <div class="row g-2 text-center row-cols-2 row-cols-sm-3 row-cols-md-5" style="font-size: 0.75rem;">
-          @foreach ($taSteps as $st)
-            <div class="col">
-              <a href="{{ $st['url'] }}"
-                 class="d-block h-100 text-decoration-none text-reset transition-all hover-lift"
-                 title="Buka {{ $st['name'] }}">
-                @if ($st['status'] === 'approved')
-                  <div class="p-2.5 rounded-3 border border-success-subtle bg-success-subtle/40 h-100 d-flex flex-column justify-content-between shadow-xs">
-                    <div class="d-flex align-items-center justify-content-between mb-1">
-                      <span class="text-success fw-bold text-uppercase" style="font-size: 0.65rem;">Tahap {{ $st['order'] }}</span>
-                      @if ($st['type'] === 'bab')
-                        <i class="bi bi-journal-text text-success" style="font-size: 0.75rem;"></i>
-                      @elseif ($st['type'] === 'seminar')
-                        <i class="bi bi-mortarboard text-success" style="font-size: 0.75rem;"></i>
-                      @else
-                        <i class="bi bi-file-earmark-text text-success" style="font-size: 0.75rem;"></i>
-                      @endif
-                    </div>
-                    <p class="fw-bold text-dark my-1 lh-sm text-truncate" style="font-size: 0.8125rem;">{{ $st['name'] }}</p>
-                    <div class="mt-2">
-                      <span class="badge bg-success text-white py-1 px-2 font-monospace" style="font-size: 0.6875rem;">
-                        <i class="bi bi-check-circle-fill me-0.5"></i> {{ $st['label'] }}
-                      </span>
-                    </div>
-                  </div>
-                @elseif ($st['status'] === 'revision')
-                  <div class="p-2.5 rounded-3 border border-warning-subtle bg-warning-subtle/50 h-100 d-flex flex-column justify-content-between shadow-xs">
-                    <div class="d-flex align-items-center justify-content-between mb-1">
-                      <span class="text-warning-emphasis fw-bold text-uppercase" style="font-size: 0.65rem;">Tahap {{ $st['order'] }}</span>
-                      @if ($st['type'] === 'bab')
-                        <i class="bi bi-journal-text text-warning-emphasis" style="font-size: 0.75rem;"></i>
-                      @elseif ($st['type'] === 'seminar')
-                        <i class="bi bi-mortarboard text-warning-emphasis" style="font-size: 0.75rem;"></i>
-                      @else
-                        <i class="bi bi-file-earmark-text text-warning-emphasis" style="font-size: 0.75rem;"></i>
-                      @endif
-                    </div>
-                    <p class="fw-bold text-dark my-1 lh-sm text-truncate" style="font-size: 0.8125rem;">{{ $st['name'] }}</p>
-                    <div class="mt-2">
-                      <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle py-1 px-2 font-monospace" style="font-size: 0.6875rem;">
-                        <i class="bi bi-exclamation-triangle-fill me-0.5"></i> {{ $st['label'] }}
-                      </span>
-                    </div>
-                  </div>
-                @elseif ($st['status'] === 'pending')
-                  <div class="p-2.5 rounded-3 border border-primary-subtle bg-primary-subtle/40 h-100 d-flex flex-column justify-content-between shadow-xs">
-                    <div class="d-flex align-items-center justify-content-between mb-1">
-                      <span class="text-primary fw-bold text-uppercase" style="font-size: 0.65rem;">Tahap {{ $st['order'] }}</span>
-                      @if ($st['type'] === 'bab')
-                        <i class="bi bi-journal-text text-primary" style="font-size: 0.75rem;"></i>
-                      @elseif ($st['type'] === 'seminar')
-                        <i class="bi bi-mortarboard text-primary" style="font-size: 0.75rem;"></i>
-                      @else
-                        <i class="bi bi-file-earmark-text text-primary" style="font-size: 0.75rem;"></i>
-                      @endif
-                    </div>
-                    <p class="fw-bold text-dark my-1 lh-sm text-truncate" style="font-size: 0.8125rem;">{{ $st['name'] }}</p>
-                    <div class="mt-2">
-                      <span class="badge bg-primary-subtle text-primary border border-primary-subtle py-1 px-2 font-monospace" style="font-size: 0.6875rem;">
-                        <i class="bi bi-clock-history me-0.5"></i> {{ $st['label'] }}
-                      </span>
-                    </div>
-                  </div>
-                @else
-                  <div class="p-2.5 rounded-3 border border-light-subtle bg-light text-secondary h-100 d-flex flex-column justify-content-between opacity-85">
-                    <div class="d-flex align-items-center justify-content-between mb-1">
-                      <span class="text-secondary fw-medium text-uppercase" style="font-size: 0.65rem;">Tahap {{ $st['order'] }}</span>
-                      @if ($st['type'] === 'bab')
-                        <i class="bi bi-journal-text text-secondary opacity-75" style="font-size: 0.75rem;"></i>
-                      @elseif ($st['type'] === 'seminar')
-                        <i class="bi bi-mortarboard text-secondary opacity-75" style="font-size: 0.75rem;"></i>
-                      @else
-                        <i class="bi bi-file-earmark-text text-secondary opacity-75" style="font-size: 0.75rem;"></i>
-                      @endif
-                    </div>
-                    <p class="fw-medium text-secondary my-1 lh-sm text-truncate" style="font-size: 0.8125rem;">{{ $st['name'] }}</p>
-                    <div class="mt-2">
-                      <span class="badge bg-white text-secondary border py-1 px-2 font-monospace" style="font-size: 0.6875rem;">
-                        <i class="bi bi-dash-circle me-0.5"></i> {{ $st['label'] }}
-                      </span>
-                    </div>
-                  </div>
-                @endif
+      <div class="card-body p-3 p-md-4">
+        <div class="ta-stepper" role="list" aria-label="Tahapan Progres Tugas Akhir">
+          @foreach ($stepperStages as $index => $stage)
+            @php
+              $state = $stage['stepper_state'] ?? 'upcoming';
+              $prevState = $index > 0 ? ($stepperStages[$index - 1]['stepper_state'] ?? 'upcoming') : null;
+              $nextState = $index < $stepperCount - 1 ? ($stepperStages[$index + 1]['stepper_state'] ?? 'upcoming') : null;
+              $lineLeftActive = $index > 0 && ($state !== 'upcoming' || $prevState === 'completed');
+              $lineRightActive = $index < $stepperCount - 1 && ($state === 'completed' || ($nextState !== null && $nextState !== 'upcoming'));
+              $isUpcoming = $state === 'upcoming';
+              $logTotal = (int) ($stage['logbook_total'] ?? 0);
+              $logApproved = (int) ($stage['logbook_approved'] ?? 0);
+            @endphp
+            <div class="ta-step {{ $lineLeftActive ? 'line-left-active' : '' }} {{ $lineRightActive ? 'line-right-active' : '' }}" role="listitem">
+              <div class="ta-step-node is-{{ $state }}" aria-hidden="true"></div>
+              <a href="{{ $stage['url'] }}" class="ta-step-link d-block" title="Buka detail {{ $stage['full_title'] }}">
+                <div class="ta-step-title {{ $isUpcoming ? 'is-upcoming' : '' }}">
+                  {{ $stage['full_title'] }}
+                </div>
+                <div class="ta-step-desc {{ $isUpcoming ? 'is-upcoming' : '' }}">
+                  {{ $stage['summary'] }}
+                </div>
+                <div class="small mt-1.5 {{ $isUpcoming ? 'text-muted' : 'text-secondary' }}" style="font-size: 0.72rem;">
+                  <span class="fw-semibold">{{ $stage['bab_range_label'] }}</span>
+                  <span>·</span>
+                  @if ($logTotal > 0)
+                    <span>{{ $logApproved }}/{{ $logTotal }} sesi logbook disetujui</span>
+                  @else
+                    <span>Belum ada logbook</span>
+                  @endif
+                </div>
               </a>
             </div>
           @endforeach
@@ -255,7 +205,15 @@
               <tr>
                 <td class="px-3 py-3 text-nowrap">
                   <span class="fw-bold text-dark d-block">{{ $log->tanggal->format('d M Y') }}</span>
-                  <span class="badge bg-light text-secondary border mt-0.5">{{ implode(', ', $log->bab_progresses ?: [$log->bab_progress]) }}</span>
+                  <div class="d-flex flex-wrap gap-1 mt-1">
+                    @foreach ($log->bab_progresses ?: [$log->bab_progress] as $babItem)
+                      @if (preg_match('/^BAB [1-7]$/', (string) $babItem))
+                        <a href="{{ route('logbook.index', ['bab' => $babItem]) }}" class="badge bg-light text-secondary border text-decoration-none">{{ $babItem }}</a>
+                      @else
+                        <span class="badge bg-light text-secondary border">{{ $babItem }}</span>
+                      @endif
+                    @endforeach
+                  </div>
                 </td>
                 <td class="px-3 py-3" style="max-width: 280px;">
                   <p class="fw-medium text-dark mb-0 line-clamp-2">{{ $log->deskripsi_kegiatan }}</p>
