@@ -852,7 +852,7 @@
                 @endif
 
                 @php
-                  $ujianMenuLabel = auth()->user()->isDosen() ? 'Persetujuan Seminar' : 'Seminar & Ujian TA';
+                  $ujianMenuLabel = auth()->user()->isDosen() ? 'Seminar & Sidang TA' : 'Seminar & Ujian TA';
                 @endphp
                 <a href="{{ route('ujian.index') }}"
                    class="nav-link-academic {{ request()->routeIs('ujian.*') ? 'active' : '' }}"

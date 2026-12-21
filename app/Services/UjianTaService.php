@@ -93,17 +93,23 @@ class UjianTaService
         return DB::transaction(fn () => UjianTa::create($data));
     }
 
-    /** Return a business validation message when the selected examiners or room conflict. */
-    public function plotExaminers(UjianTa $ujian, array $data): ?string
+    /** Return a business validation message when the assigned examiners or room conflict. */
+    public function plotSchedule(UjianTa $ujian, array $data): ?string
     {
+        $examiner1 = (int) $ujian->dosen_penguji_1_id;
+        $examiner2 = (int) $ujian->dosen_penguji_2_id;
+        if (! $examiner1 || ! $examiner2) {
+            return '2 Dosen Penguji belum ditetapkan oleh Koordinator TA.';
+        }
+
         $error = $this->scheduleConflict(
             $ujian,
             $data['tanggal_ujian'],
             $data['jam_mulai'],
             $data['jam_selesai'],
             $data['ruangan'],
-            (int) $data['dosen_penguji_1_id'],
-            (int) $data['dosen_penguji_2_id']
+            $examiner1,
+            $examiner2
         );
         if ($error !== null) {
             return $error;
@@ -113,8 +119,6 @@ class UjianTaService
             $locked = UjianTa::whereKey($ujian->id)->lockForUpdate()->firstOrFail();
             $locked->update([
                 'tanggal_ujian' => $data['tanggal_ujian'],
-                'dosen_penguji_1_id' => $data['dosen_penguji_1_id'],
-                'dosen_penguji_2_id' => $data['dosen_penguji_2_id'],
                 'status_ujian' => 'terjadwal',
                 'ruangan' => $data['ruangan'],
                 'jam_mulai' => $data['jam_mulai'],
@@ -124,6 +128,12 @@ class UjianTaService
         });
 
         return null;
+    }
+
+    /** @deprecated Use plotSchedule(); examiners are assigned by Koordinator TA, never overwritten by BAAK. */
+    public function plotExaminers(UjianTa $ujian, array $data): ?string
+    {
+        return $this->plotSchedule($ujian, $data);
     }
 
     public function updateFacilities(UjianTa $ujian, array $data): ?string

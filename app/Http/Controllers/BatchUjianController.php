@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\VerifyBatchUjianRequest;
 use App\Models\BatchTa;
+use App\Models\DosenProfile;
 use App\Models\TugasAkhir;
 use App\Models\UjianTa;
 use Illuminate\Http\RedirectResponse;
@@ -85,9 +86,15 @@ class BatchUjianController extends Controller
             ->where('status_revisi', 'menunggu_revisi')
             ->count();
 
+        $dosenList = DosenProfile::with('user')
+            ->get()
+            ->sortBy(fn ($d) => strtolower($d->user->name ?? ''))
+            ->values();
+
         return view('batch-ta.ujian.index', compact(
             'batchTa',
             'ujianList',
+            'dosenList',
             'selectedJenis',
             'selectedStatus',
             'selectedProdi',
@@ -125,15 +132,22 @@ class BatchUjianController extends Controller
         DB::transaction(function () use ($ujian, $validated) {
             $locked = UjianTa::whereKey($ujian->id)->lockForUpdate()->firstOrFail();
 
-            $locked->update([
+            $updates = [
                 'status_dokumen' => $validated['status_dokumen'],
                 'catatan_verifikasi_ta' => $validated['catatan_verifikasi_ta'] ?? null,
                 'verified_by_ta_id' => Auth::id(),
-            ]);
+            ];
+
+            if ($validated['status_dokumen'] === 'berkas_lengkap') {
+                $updates['dosen_penguji_1_id'] = $validated['dosen_penguji_1_id'];
+                $updates['dosen_penguji_2_id'] = $validated['dosen_penguji_2_id'];
+            }
+
+            $locked->update($updates);
         });
 
         $msg = $validated['status_dokumen'] === 'berkas_lengkap'
-            ? 'Berkas pendaftaran ujian dinyatakan LENGKAP & VALID oleh Koordinator TA.'
+            ? 'Berkas pendaftaran ujian dinyatakan LENGKAP & VALID serta 2 Dosen Penguji telah ditetapkan oleh Koordinator TA.'
             : 'Berkas ditandai KURANG LENGKAP. Catatan evaluasi telah diteruskan ke mahasiswa.';
 
         return redirect()

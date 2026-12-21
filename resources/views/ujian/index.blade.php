@@ -54,7 +54,7 @@
         @elseif (auth()->user()->isDosen())
           Kelola persetujuan Form Siap Maju mahasiswa bimbingan serta pantau proses penjadwalan seminar dan ujian Tugas Akhir.
         @elseif (auth()->user()->isBaak())
-          Atur jadwal ujian, dosen penguji, dan fasilitas pelaksanaan Tugas Akhir.
+          Atur jadwal, jam pelaksanaan, ruangan, dan tautan Zoom untuk ujian Tugas Akhir yang siap dijadwalkan.
         @else
           Pantau jadwal dan status pelaksanaan seminar serta ujian Tugas Akhir.
         @endif
@@ -95,7 +95,7 @@
       <div class="d-flex align-items-start gap-2 small">
         <i class="bi bi-info-circle-fill text-primary fs-6 flex-shrink-0 mt-0.5"></i>
         <span class="text-secondary">
-          Gunakan tab <strong class="text-dark">Persetujuan Pembimbing</strong> untuk menyetujui Form Siap Maju bimbingan Anda, atau tab <strong class="text-dark">Monitoring Jadwal &amp; Status</strong> untuk menetapkan berita acara hasil ujian. Untuk verifikasi kelengkapan berkas, buka menu <strong class="text-dark">Ruang &amp; Periode TA</strong>.
+          Gunakan tab <strong class="text-dark">Persetujuan Pembimbing</strong> untuk menyetujui Form Siap Maju bimbingan Anda, atau tab <strong class="text-dark">Monitoring Jadwal &amp; Status</strong> untuk menetapkan berita acara hasil ujian. Untuk verifikasi kelengkapan berkas dan penetapan 2 Dosen Penguji, buka menu <strong class="text-dark">Ruang &amp; Periode TA</strong>.
         </span>
       </div>
       <a href="{{ route('koordinator.batch-ta.index') }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5 flex-shrink-0">
@@ -214,7 +214,7 @@
                     @endphp
                     <div class="p-3 rounded border {{ $isLengkap ? 'border-success-subtle bg-success-subtle/40' : ($isKurang ? 'border-danger-subtle bg-danger-subtle/40' : 'border-warning-subtle bg-warning-subtle/40') }} h-100 text-start">
                       <span class="{{ $isLengkap ? 'text-success' : ($isKurang ? 'text-danger' : 'text-warning-emphasis') }} fw-bold text-uppercase d-block" style="font-size: 0.65rem;">Langkah 2</span>
-                      <p class="fw-bold text-dark mb-1">Verifikasi Berkas</p>
+                      <p class="fw-bold text-dark mb-1">Verifikasi Berkas &amp; Penguji</p>
                       <span class="{{ $isLengkap ? 'text-success' : ($isKurang ? 'text-danger' : 'text-warning-emphasis') }} small fw-medium">
                         @if ($isLengkap)
                           <i class="bi bi-check-circle-fill me-0.5"></i> Berkas Lengkap &amp; Valid
@@ -223,21 +223,6 @@
                         @else
                           <i class="bi bi-clock-history me-0.5"></i> Menunggu Verifikasi Koordinator TA
                         @endif
-                      </span>
-                    </div>
-                  </div>
-
-                  <!-- Step 3 -->
-                  <div class="col-12 col-sm-6 col-md-3">
-                    @php
-                      $siapPenjadwalan = $ujianItem->status_dokumen === 'berkas_lengkap'
-                        && $ujianItem->status_persetujuan_pembimbing === 'diizinkan';
-                    @endphp
-                    <div class="p-3 rounded border {{ $ujianItem->tanggal_ujian ? 'border-success-subtle bg-success-subtle/40' : ($siapPenjadwalan ? 'border-light-subtle bg-light' : 'border-warning-subtle bg-warning-subtle/40') }} h-100 text-start">
-                      <span class="{{ $ujianItem->tanggal_ujian ? 'text-success' : ($siapPenjadwalan ? 'text-secondary' : 'text-warning-emphasis') }} fw-bold text-uppercase d-block" style="font-size: 0.65rem;">Langkah 3</span>
-                      <p class="fw-bold text-dark mb-1">Tanggal &amp; Penguji</p>
-                      <span class="{{ $ujianItem->tanggal_ujian ? 'text-success' : ($siapPenjadwalan ? 'text-secondary' : 'text-warning-emphasis') }} small fw-medium">
-                        {{ $ujianItem->tanggal_ujian ? $ujianItem->tanggal_ujian->format('d M Y') . ' (BAAK)' : ($siapPenjadwalan ? 'Menunggu BAAK' : 'Menunggu verifikasi Koordinator TA') }}
                       </span>
                       @if ($ujianItem->penguji1 || $ujianItem->penguji2)
                         <div class="mt-2 pt-2 border-top text-secondary small" style="font-size: 0.7rem;">
@@ -248,17 +233,34 @@
                     </div>
                   </div>
 
-                  <!-- Step 4 -->
+                  <!-- Step 3 -->
                   <div class="col-12 col-sm-6 col-md-3">
-                    <div class="p-3 rounded border {{ $ujianItem->ruangan ? 'border-success-subtle bg-success-subtle/40' : 'border-light-subtle bg-light' }} h-100 text-start">
-                      <span class="{{ $ujianItem->ruangan ? 'text-success' : 'text-secondary' }} fw-bold text-uppercase d-block" style="font-size: 0.65rem;">Langkah 4</span>
-                      <p class="fw-bold text-dark mb-1">Ruang &amp; Fasilitas</p>
-                      <span class="{{ $ujianItem->ruangan ? 'text-success' : 'text-secondary' }} small fw-medium">
-                        {{ $ujianItem->ruangan ?? 'Menunggu BAAK' }}
+                    @php
+                      $siapPenjadwalan = $ujianItem->status_dokumen === 'berkas_lengkap'
+                        && $ujianItem->status_persetujuan_pembimbing === 'diizinkan'
+                        && $ujianItem->dosen_penguji_1_id
+                        && $ujianItem->dosen_penguji_2_id;
+                    @endphp
+                    <div class="p-3 rounded border {{ $ujianItem->tanggal_ujian ? 'border-success-subtle bg-success-subtle/40' : ($siapPenjadwalan ? 'border-light-subtle bg-light' : 'border-warning-subtle bg-warning-subtle/40') }} h-100 text-start">
+                      <span class="{{ $ujianItem->tanggal_ujian ? 'text-success' : ($siapPenjadwalan ? 'text-secondary' : 'text-warning-emphasis') }} fw-bold text-uppercase d-block" style="font-size: 0.65rem;">Langkah 3</span>
+                      <p class="fw-bold text-dark mb-1">Jadwal Ujian (BAAK)</p>
+                      <span class="{{ $ujianItem->tanggal_ujian ? 'text-success' : ($siapPenjadwalan ? 'text-secondary' : 'text-warning-emphasis') }} small fw-medium">
+                        {{ $ujianItem->tanggal_ujian ? $ujianItem->tanggal_ujian->format('d M Y') . ' (BAAK)' : ($siapPenjadwalan ? 'Menunggu BAAK' : 'Menunggu berkas & penguji Koordinator TA') }}
                       </span>
                       @if ($ujianItem->jam_mulai && $ujianItem->jam_selesai)
                         <p class="text-secondary small mt-1 mb-0" style="font-size: 0.7rem;">{{ substr($ujianItem->jam_mulai, 0, 5) }} - {{ substr($ujianItem->jam_selesai, 0, 5) }} WIB</p>
                       @endif
+                    </div>
+                  </div>
+
+                  <!-- Step 4 -->
+                  <div class="col-12 col-sm-6 col-md-3">
+                    <div class="p-3 rounded border {{ $ujianItem->ruangan ? 'border-success-subtle bg-success-subtle/40' : 'border-light-subtle bg-light' }} h-100 text-start">
+                      <span class="{{ $ujianItem->ruangan ? 'text-success' : 'text-secondary' }} fw-bold text-uppercase d-block" style="font-size: 0.65rem;">Langkah 4</span>
+                      <p class="fw-bold text-dark mb-1">Ruang &amp; Fasilitas (BAAK)</p>
+                      <span class="{{ $ujianItem->ruangan ? 'text-success' : 'text-secondary' }} small fw-medium">
+                        {{ $ujianItem->ruangan ?? 'Menunggu BAAK' }}
+                      </span>
                       @if ($ujianItem->link_zoom)
                         <div class="mt-1">
                           <a href="{{ $ujianItem->link_zoom }}" target="_blank" class="small text-primary text-decoration-none fw-semibold">
@@ -665,15 +667,15 @@
   @endif
 
   <!-- ================================================================= -->
-  <!-- TAB 3: BAAK (JADWAL, 2 PENGUJI & FASILITAS RUANGAN) -->
+  <!-- TAB 3: BAAK (JADWAL, RUANGAN & LINK ZOOM) -->
   <!-- ================================================================= -->
   @if (auth()->user()->isBaak())
   <div x-show="activeTab === 'baak'" x-cloak>
     <div class="d-flex flex-column gap-3">
     <div class="card shadow-sm border-light-subtle">
       <div class="card-header bg-white py-3">
-        <h2 class="h6 fw-bold text-dark mb-0">Penetapan Tanggal, Tim Penguji & Fasilitas Ruangan (BAAK IT Del)</h2>
-        <p class="text-secondary small mb-0">BAAK menetapkan tanggal pelaksanaan ujian, menunjuk 2 Dosen Penguji, alokasi ruang sidang, dan link Zoom.</p>
+        <h2 class="h6 fw-bold text-dark mb-0">Penetapan Jadwal &amp; Fasilitas Ruangan (BAAK IT Del)</h2>
+        <p class="text-secondary small mb-0">BAAK menetapkan tanggal pelaksanaan, jam, alokasi ruang sidang, dan tautan Zoom berdasarkan 2 Dosen Penguji yang telah ditetapkan Koordinator TA.</p>
       </div>
 
       <div class="table-responsive">
@@ -682,16 +684,16 @@
             <tr>
               <th class="py-2.5 px-3">Mahasiswa & Jenis Ujian</th>
               <th class="py-2.5 px-3">Tgl Ujian</th>
-              <th class="py-2.5 px-3">Tim Dosen Penguji</th>
+              <th class="py-2.5 px-3">Dewan Penguji (Koordinator TA)</th>
               <th class="py-2.5 px-3">Ruangan & Jam</th>
               <th class="py-2.5 px-3">Link Zoom</th>
               <th class="py-2.5 px-3 text-end">Aksi BAAK</th>
             </tr>
           </thead>
           <tbody>
-            @forelse ($allUjian->where('status_dokumen', 'berkas_lengkap')->where('status_persetujuan_pembimbing', 'diizinkan') as $item)
+            @forelse ($allUjian->where('status_dokumen', 'berkas_lengkap')->where('status_persetujuan_pembimbing', 'diizinkan')->whereNotNull('dosen_penguji_1_id')->whereNotNull('dosen_penguji_2_id') as $item)
               @php
-                $needsBaakSetup = ! $item->tanggal_ujian || ! $item->dosen_penguji_1_id || ! $item->dosen_penguji_2_id || ! $item->ruangan;
+                $needsBaakSetup = ! $item->tanggal_ujian || ! $item->ruangan;
               @endphp
               <tr class="{{ $needsBaakSetup ? 'table-warning' : '' }}">
                 <td class="px-3 py-3">
@@ -750,7 +752,7 @@
                 <td class="px-3 py-3 text-end text-nowrap">
                   @if (auth()->user()->isBaak())
                     <button @click="openSchedule({{ $item->toJson() }})" class="btn btn-dark btn-sm">
-                      {{ $needsBaakSetup ? 'Atur Jadwal & Penguji' : 'Ubah Fasilitas' }}
+                      {{ $needsBaakSetup ? 'Atur Jadwal & Ruangan' : 'Ubah Jadwal & Fasilitas' }}
                     </button>
                   @else
                     <span class="text-secondary small fst-italic">Khusus BAAK</span>
@@ -759,7 +761,7 @@
               </tr>
             @empty
               <tr>
-                <td colspan="6" class="py-4 text-center text-secondary">Belum ada berkas berstatus lengkap yang siap dialokasikan oleh BAAK.</td>
+                <td colspan="6" class="py-4 text-center text-secondary">Belum ada ujian yang siap dijadwalkan (berkas lengkap, izin pembimbing, &amp; 2 penguji dari Koordinator TA).</td>
               </tr>
             @endforelse
           </tbody>
@@ -989,15 +991,15 @@
   @endif
 
   @if (auth()->user()->isBaak())
-  <!-- MODAL: ATUR TANGGAL, 2 PENGUJI & FASILITAS (BAAK) -->
+  <!-- MODAL: ATUR TANGGAL, RUANGAN & FASILITAS (BAAK) -->
   <div x-show="scheduleModalOpen" x-cloak class="modal-backdrop-custom">
     <div class="modal-dialog modal-dialog-centered w-100 mx-3" style="max-width: 540px;" @click.away="scheduleModalOpen = false">
       <div class="modal-content bg-white shadow-lg border-0 rounded-3">
         
         <div class="modal-header border-bottom py-3 px-4">
           <div>
-            <h5 class="modal-title fs-6 fw-bold text-dark mb-0">Penetapan Jadwal, Penguji & Fasilitas (BAAK IT Del)</h5>
-            <p class="text-secondary small mb-0">BAAK menetapkan tanggal pelaksanaan, 2 dosen penguji berbeda, ruang sidang, dan Zoom</p>
+            <h5 class="modal-title fs-6 fw-bold text-dark mb-0">Penetapan Jadwal &amp; Fasilitas Ruangan (BAAK IT Del)</h5>
+            <p class="text-secondary small mb-0">BAAK menetapkan tanggal, jam, ruang sidang, dan tautan Zoom</p>
           </div>
           <button type="button" class="btn-close" @click="scheduleModalOpen = false"></button>
         </div>
@@ -1008,31 +1010,26 @@
             @method('PATCH')
 
             <div class="modal-body p-4 d-flex flex-column gap-3" style="font-size: 0.8125rem;">
+              <div class="p-3 rounded border bg-light d-flex flex-column gap-1.5">
+                <div class="d-flex align-items-center justify-content-between gap-2">
+                  <span class="fw-semibold text-dark small">Dewan Penguji</span>
+                  <span class="badge bg-light text-secondary border">Ditetapkan oleh Koordinator TA</span>
+                </div>
+                <div class="row g-2 small mt-0.5">
+                  <div class="col-12 col-sm-6">
+                    <span class="text-secondary d-block">Penguji 1</span>
+                    <strong class="text-dark" x-text="selectedUjian?.penguji1?.user?.name || '-'"></strong>
+                  </div>
+                  <div class="col-12 col-sm-6">
+                    <span class="text-secondary d-block">Penguji 2</span>
+                    <strong class="text-dark" x-text="selectedUjian?.penguji2?.user?.name || '-'"></strong>
+                  </div>
+                </div>
+              </div>
+
               <div>
                 <label class="form-label fw-semibold text-secondary small mb-1">Tanggal Pelaksanaan Ujian <span class="text-danger">*</span></label>
                 <input type="date" name="tanggal_ujian" :value="selectedUjian?.tanggal_ujian ? selectedUjian.tanggal_ujian.substring(0, 10) : ''" required class="form-control form-control-sm">
-              </div>
-
-              <div class="row g-2">
-                <div class="col-6">
-                  <label class="form-label fw-semibold text-secondary small mb-1">Dosen Penguji 1 <span class="text-danger">*</span></label>
-                  <select name="dosen_penguji_1_id" required class="form-select form-select-sm">
-                    <option value="" disabled :selected="!selectedUjian?.dosen_penguji_1_id">-- Pilih Dosen Penguji 1 --</option>
-                    @foreach (($dosenList ?? []) as $d)
-                      <option value="{{ $d->id }}" :selected="selectedUjian?.dosen_penguji_1_id == {{ $d->id }}">{{ $d->user->name }} ({{ $d->kode_dosen ?? $d->nidn }})</option>
-                    @endforeach
-                  </select>
-                </div>
-
-                <div class="col-6">
-                  <label class="form-label fw-semibold text-secondary small mb-1">Dosen Penguji 2 <span class="text-danger">* (Berbeda)</span></label>
-                  <select name="dosen_penguji_2_id" required class="form-select form-select-sm">
-                    <option value="" disabled :selected="!selectedUjian?.dosen_penguji_2_id">-- Pilih Dosen Penguji 2 --</option>
-                    @foreach (($dosenList ?? []) as $d)
-                      <option value="{{ $d->id }}" :selected="selectedUjian?.dosen_penguji_2_id == {{ $d->id }}">{{ $d->user->name }} ({{ $d->kode_dosen ?? $d->nidn }})</option>
-                    @endforeach
-                  </select>
-                </div>
               </div>
 
               <div>

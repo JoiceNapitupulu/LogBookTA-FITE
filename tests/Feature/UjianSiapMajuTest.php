@@ -93,13 +93,13 @@ class UjianSiapMajuTest extends TestCase
 
         $this->actingAs($coordinator)->patch(route('ujian.verifikasi', $ujian), [
             'status_dokumen' => 'berkas_lengkap',
+            'dosen_penguji_1_id' => $firstExaminer->id,
+            'dosen_penguji_2_id' => $secondExaminer->id,
             'status_persetujuan_pembimbing' => 'diizinkan',
         ])->assertSessionHas('success');
 
         $this->actingAs($baak)->patch(route('ujian.jadwal', $ujian), [
             'tanggal_ujian' => now()->addDays(10)->toDateString(),
-            'dosen_penguji_1_id' => $firstExaminer->id,
-            'dosen_penguji_2_id' => $secondExaminer->id,
             'ruangan' => 'Ruang Seminar 1',
             'jam_mulai' => '09:00',
             'jam_selesai' => '11:00',
@@ -110,15 +110,54 @@ class UjianSiapMajuTest extends TestCase
         $this->assertDatabaseHas('ujian_ta', [
             'id' => $ujian->id,
             'status_persetujuan_pembimbing' => 'diizinkan',
+            'dosen_penguji_1_id' => $firstExaminer->id,
+            'dosen_penguji_2_id' => $secondExaminer->id,
             'status_ujian' => 'terjadwal',
         ]);
+    }
+
+    public function test_baak_detects_examiner_schedule_conflict_using_coordinator_assigned_examiners(): void
+    {
+        [, $ta1] = $this->createStudentWithTa();
+        [, $ta2] = $this->createStudentWithTa();
+        $examiner1 = $this->createLecturer();
+        $examiner2 = $this->createLecturer();
+        $baak = User::factory()->create(['role' => 'baak']);
+        $date = now()->addDays(10)->toDateString();
+
+        $this->createExam($ta1, [
+            'status_dokumen' => 'berkas_lengkap',
+            'status_persetujuan_pembimbing' => 'diizinkan',
+            'dosen_penguji_1_id' => $examiner1->id,
+            'dosen_penguji_2_id' => $examiner2->id,
+            'tanggal_ujian' => $date,
+            'ruangan' => 'Ruang Sidang FITE GD 514',
+            'jam_mulai' => '09:00',
+            'jam_selesai' => '11:00',
+            'status_ujian' => 'terjadwal',
+        ]);
+
+        $ujian2 = $this->createExam($ta2, [
+            'status_dokumen' => 'berkas_lengkap',
+            'status_persetujuan_pembimbing' => 'diizinkan',
+            'dosen_penguji_1_id' => $examiner1->id,
+            'dosen_penguji_2_id' => $examiner2->id,
+        ]);
+
+        $this->actingAs($baak)->patch(route('ujian.jadwal', $ujian2), [
+            'tanggal_ujian' => $date,
+            'ruangan' => 'Lab Komputer GD 512',
+            'jam_mulai' => '10:00',
+            'jam_selesai' => '12:00',
+        ])->assertSessionHas('error');
+
+        $this->assertNull($ujian2->fresh()->tanggal_ujian);
+        $this->assertSame('diajukan', $ujian2->fresh()->status_ujian);
     }
 
     public function test_baak_cannot_schedule_when_coordinator_has_not_verified_documents(): void
     {
         [, $ta] = $this->createStudentWithTa();
-        $supervisor = $this->createLecturer();
-        $secondExaminer = $this->createLecturer();
         $baak = User::factory()->create(['role' => 'baak']);
         $ujian = $this->createExam($ta, [
             'status_persetujuan_pembimbing' => 'diizinkan',
@@ -126,8 +165,6 @@ class UjianSiapMajuTest extends TestCase
 
         $this->actingAs($baak)->patch(route('ujian.jadwal', $ujian), [
             'tanggal_ujian' => now()->addDays(10)->toDateString(),
-            'dosen_penguji_1_id' => $supervisor->id,
-            'dosen_penguji_2_id' => $secondExaminer->id,
             'ruangan' => 'Ruang Seminar 1',
             'jam_mulai' => '09:00',
             'jam_selesai' => '11:00',

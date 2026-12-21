@@ -184,12 +184,14 @@ class UjianTa extends Model
     }
 
     /**
-     * Scope untuk antrean penetapan jadwal Koordinator TA
+     * Scope untuk antrean penetapan jadwal BAAK (berkas lengkap, izin pembimbing, & 2 penguji sudah ditetapkan Koordinator TA)
      */
     public function scopeSiapJadwal($query)
     {
         return $query->where('status_dokumen', 'berkas_lengkap')
             ->where('status_persetujuan_pembimbing', 'diizinkan')
+            ->whereNotNull('dosen_penguji_1_id')
+            ->whereNotNull('dosen_penguji_2_id')
             ->whereNull('tanggal_ujian');
     }
 }

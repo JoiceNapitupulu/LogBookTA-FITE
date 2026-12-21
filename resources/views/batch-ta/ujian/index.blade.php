@@ -13,7 +13,7 @@
         verifyModalOpen: false,
         selectedUjian: null,
         openVerify(item) {
-            this.selectedUjian = item;
+            this.selectedUjian = { ...item };
             this.verifyModalOpen = true;
         }
      }">
@@ -23,7 +23,7 @@
       'batchTa' => $batchTa,
       'activePage' => 'ujian',
       'heading' => $canManage ? 'Verifikasi Berkas & Monitoring Ujian TA' : 'Daftar Ujian TA',
-      'subtitle' => 'Verifikasi kelengkapan berkas pendaftaran Seminar Proposal, Seminar TA 1, Seminar Hasil, dan Sidang Akhir khusus kelompok ruang <strong>' . e($batchTa->nama) . '</strong>. Persetujuan <em>Form Siap Maju</em> diproses terpisah oleh Dosen Pembimbing di menu Seminar &amp; Ujian TA.',
+      'subtitle' => 'Verifikasi kelengkapan berkas dan penetapan 2 Dosen Penguji untuk Seminar Proposal, Seminar TA 1, Seminar Hasil, dan Sidang Akhir khusus kelompok ruang <strong>' . e($batchTa->nama) . '</strong>. Persetujuan <em>Form Siap Maju</em> diproses oleh Dosen Pembimbing di menu Seminar &amp; Sidang TA.',
   ])
   @endcomponent
 
@@ -61,7 +61,7 @@
           Siap Dijadwalkan BAAK
         </span>
         <p class="h4 fw-bold text-success mb-0">{{ $siapJadwalCount }}</p>
-        <span class="text-secondary small" style="font-size: 0.75rem;">Berkas lengkap &amp; izin pembimbing</span>
+        <span class="text-secondary small" style="font-size: 0.75rem;">Berkas lengkap, izin pembimbing &amp; 2 penguji</span>
       </div>
     </div>
 
@@ -71,7 +71,7 @@
           Sudah Terjadwal
         </span>
         <p class="h4 fw-bold text-dark mb-0">{{ $terjadwalCount }}</p>
-        <span class="text-secondary small" style="font-size: 0.75rem;">Tanggal &amp; penguji ditetapkan BAAK</span>
+        <span class="text-secondary small" style="font-size: 0.75rem;">Tanggal, ruangan &amp; Zoom oleh BAAK</span>
       </div>
     </div>
   </div>
@@ -83,7 +83,7 @@
         <div>
           <h2 class="h6 fw-bold text-dark mb-0">Antrean Pendaftaran &amp; Verifikasi Berkas Ujian ({{ $batchTa->nama }})</h2>
           <p class="text-secondary small mb-0">
-            Peran Anda: <strong>Koordinator TA</strong> — memeriksa kelengkapan bundel berkas persyaratan sebelum penjadwalan oleh BAAK.
+            Peran Anda: <strong>Koordinator TA</strong> — memeriksa kelengkapan bundel berkas persyaratan serta menetapkan 2 Dosen Penguji sebelum penjadwalan oleh BAAK.
           </p>
         </div>
 
@@ -153,7 +153,7 @@
               <th class="py-2.5 px-3">Jenis Ujian</th>
               <th class="py-2.5 px-3">Bundel Berkas</th>
               <th class="py-2.5 px-3">Status Berkas &amp; Form Siap Maju</th>
-              <th class="py-2.5 px-3">Jadwal &amp; Ruangan (BAAK)</th>
+              <th class="py-2.5 px-3">Penguji &amp; Jadwal (BAAK)</th>
               @if ($canManage)
                 <th class="py-2.5 px-3 text-end">Aksi Koordinator</th>
               @endif
@@ -173,6 +173,11 @@
                     'judul_ta' => $ta->judul ?? '-',
                     'pembimbing_names' => collect([$ta?->pembimbing1?->user?->name, $ta?->pembimbing2?->user?->name])->filter()->implode(' & ') ?: '-',
                     'status_dokumen' => $item->status_dokumen,
+                    'status_dokumen_input' => $item->status_dokumen === 'berkas_kurang' ? 'berkas_kurang' : 'berkas_lengkap',
+                    'pembimbing_1_id' => $ta?->dosen_pembimbing_1_id,
+                    'pembimbing_2_id' => $ta?->dosen_pembimbing_2_id,
+                    'dosen_penguji_1_id' => $item->dosen_penguji_1_id ? (string) $item->dosen_penguji_1_id : '',
+                    'dosen_penguji_2_id' => $item->dosen_penguji_2_id ? (string) $item->dosen_penguji_2_id : '',
                     'catatan_verifikasi_ta' => $item->catatan_verifikasi_ta ?? '',
                     'status_persetujuan_pembimbing' => $item->status_persetujuan_pembimbing,
                     'catatan_persetujuan_pembimbing' => $item->catatan_persetujuan_pembimbing ?? '',
@@ -262,12 +267,20 @@
                   @endif
                 </td>
 
-                <td class="px-3 py-2.5 text-nowrap">
+                <td class="px-3 py-2.5">
+                  @if ($item->penguji1 || $item->penguji2)
+                    <div class="small mb-1">
+                      <div><strong class="text-secondary">P1:</strong> <span class="text-dark">{{ $item->penguji1->user->name ?? '-' }}</span></div>
+                      <div><strong class="text-secondary">P2:</strong> <span class="text-dark">{{ $item->penguji2->user->name ?? '-' }}</span></div>
+                    </div>
+                  @else
+                    <div class="text-secondary small mb-1 fst-italic">Penguji belum ditetapkan</div>
+                  @endif
                   @if ($item->tanggal_ujian)
                     <span class="fw-semibold text-dark d-block">{{ $item->tanggal_ujian->format('d M Y') }}</span>
                     <span class="text-secondary small">{{ $item->ruangan ?? 'Ruangan belum ditentukan' }}</span>
                   @else
-                    <span class="text-secondary small">Belum dijadwalkan</span>
+                    <span class="text-secondary small">Belum dijadwalkan BAAK</span>
                   @endif
                 </td>
 
@@ -306,8 +319,8 @@
         <div class="bg-white rounded-3 shadow-lg w-100 d-flex flex-column overflow-hidden" style="max-width: 560px; max-height: 90vh;">
           <div class="d-flex align-items-start justify-content-between p-3 p-md-4 border-bottom flex-shrink-0">
             <div class="pe-3">
-              <h2 class="h6 fw-bold text-dark mb-1">Verifikasi Berkas Ujian (Koordinator TA)</h2>
-              <p class="text-secondary small mb-0">Peran Anda: Koordinator TA — memeriksa kelengkapan berkas pendaftaran ujian pada ruang <strong>{{ $batchTa->nama }}</strong>.</p>
+              <h2 class="h6 fw-bold text-dark mb-1">Verifikasi Berkas &amp; Penetapan Penguji (Koordinator TA)</h2>
+              <p class="text-secondary small mb-0">Peran Anda: Koordinator TA — memeriksa kelengkapan berkas dan menetapkan 2 Dosen Penguji pada ruang <strong>{{ $batchTa->nama }}</strong>.</p>
             </div>
             <button type="button" class="btn-close flex-shrink-0" aria-label="Tutup" @click="verifyModalOpen = false"></button>
           </div>
@@ -360,13 +373,53 @@
                   <label class="form-label fw-semibold text-dark small mb-2">Keputusan Kelengkapan Berkas <span class="text-danger">*</span></label>
                   <div class="d-flex gap-2">
                     <label class="btn btn-outline-success btn-sm flex-fill d-flex align-items-center justify-content-center gap-2 py-2 cursor-pointer mb-0">
-                      <input type="radio" name="status_dokumen" value="berkas_lengkap" :checked="selectedUjian.status_dokumen !== 'berkas_kurang'" class="form-check-input mt-0">
+                      <input type="radio" name="status_dokumen" value="berkas_lengkap" x-model="selectedUjian.status_dokumen_input" class="form-check-input mt-0">
                       <span class="fw-semibold">Lengkap &amp; Valid</span>
                     </label>
                     <label class="btn btn-outline-danger btn-sm flex-fill d-flex align-items-center justify-content-center gap-2 py-2 cursor-pointer mb-0">
-                      <input type="radio" name="status_dokumen" value="berkas_kurang" :checked="selectedUjian.status_dokumen === 'berkas_kurang'" class="form-check-input mt-0">
+                      <input type="radio" name="status_dokumen" value="berkas_kurang" x-model="selectedUjian.status_dokumen_input" class="form-check-input mt-0">
                       <span class="fw-semibold">Kurang Lengkap</span>
                     </label>
+                  </div>
+                </div>
+
+                <!-- Input Editable Koordinator: 2 Dosen Penguji -->
+                <div x-show="selectedUjian.status_dokumen_input === 'berkas_lengkap'" class="p-3 rounded border bg-light d-flex flex-column gap-2">
+                  <div>
+                    <span class="fw-semibold text-dark small d-block">Penetapan 2 Dosen Penguji <span class="text-danger">*</span></span>
+                    <span class="text-secondary small">Pilih 2 dosen berbeda yang bukan merupakan Dosen Pembimbing tim ini.</span>
+                  </div>
+                  <div class="row g-2">
+                    <div class="col-12 col-sm-6">
+                      <label class="form-label fw-semibold text-secondary small mb-1">Dosen Penguji 1 <span class="text-danger">*</span></label>
+                      <select name="dosen_penguji_1_id"
+                              x-model="selectedUjian.dosen_penguji_1_id"
+                              :required="selectedUjian.status_dokumen_input === 'berkas_lengkap'"
+                              class="form-select form-select-sm">
+                        <option value="">-- Pilih Penguji 1 --</option>
+                        @foreach ($dosenList as $d)
+                          <option value="{{ $d->id }}"
+                                  :disabled="Number(selectedUjian.pembimbing_1_id) === {{ $d->id }} || Number(selectedUjian.pembimbing_2_id) === {{ $d->id }} || String(selectedUjian.dosen_penguji_2_id) === '{{ $d->id }}'">
+                            {{ $d->user->name }} ({{ $d->kode_dosen ?? $d->nidn }})
+                          </option>
+                        @endforeach
+                      </select>
+                    </div>
+                    <div class="col-12 col-sm-6">
+                      <label class="form-label fw-semibold text-secondary small mb-1">Dosen Penguji 2 <span class="text-danger">*</span></label>
+                      <select name="dosen_penguji_2_id"
+                              x-model="selectedUjian.dosen_penguji_2_id"
+                              :required="selectedUjian.status_dokumen_input === 'berkas_lengkap'"
+                              class="form-select form-select-sm">
+                        <option value="">-- Pilih Penguji 2 --</option>
+                        @foreach ($dosenList as $d)
+                          <option value="{{ $d->id }}"
+                                  :disabled="Number(selectedUjian.pembimbing_1_id) === {{ $d->id }} || Number(selectedUjian.pembimbing_2_id) === {{ $d->id }} || String(selectedUjian.dosen_penguji_1_id) === '{{ $d->id }}'">
+                            {{ $d->user->name }} ({{ $d->kode_dosen ?? $d->nidn }})
+                          </option>
+                        @endforeach
+                      </select>
+                    </div>
                   </div>
                 </div>
 

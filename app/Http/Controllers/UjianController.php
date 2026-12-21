@@ -105,15 +105,15 @@ class UjianController extends Controller
             }
         } elseif ($user->isBaak()) {
             $query->where('status_dokumen', 'berkas_lengkap')
-                ->where('status_persetujuan_pembimbing', 'diizinkan');
-            $query->orderByRaw("CASE WHEN status_dokumen = 'berkas_lengkap' AND (tanggal_ujian IS NULL OR dosen_penguji_1_id IS NULL OR dosen_penguji_2_id IS NULL OR ruangan IS NULL) THEN 0 ELSE 1 END");
+                ->where('status_persetujuan_pembimbing', 'diizinkan')
+                ->whereNotNull('dosen_penguji_1_id')
+                ->whereNotNull('dosen_penguji_2_id');
+            $query->orderByRaw("CASE WHEN tanggal_ujian IS NULL OR ruangan IS NULL THEN 0 ELSE 1 END");
         }
 
         $allUjian = $query->latest()->paginate(20)->withQueryString();
 
-        $dosenList = $user->isBaak()
-            ? DosenProfile::with('user')->get()
-            : collect();
+        $dosenList = collect();
 
         $currentDosenProfileId = $user->dosenProfile?->id;
 
@@ -243,9 +243,14 @@ class UjianController extends Controller
         }
 
         $rules = [];
+        $hasExaminerInput = $request->filled('dosen_penguji_1_id') || $request->filled('dosen_penguji_2_id');
         if ($processKoordinator) {
             $rules['status_dokumen'] = ['required', 'in:berkas_lengkap,berkas_kurang'];
             $rules['catatan_verifikasi_ta'] = ['nullable', 'string', 'max:2000'];
+            if ($hasExaminerInput) {
+                $rules['dosen_penguji_1_id'] = ['required', 'exists:dosen_profiles,id'];
+                $rules['dosen_penguji_2_id'] = ['required', 'exists:dosen_profiles,id', 'different:dosen_penguji_1_id'];
+            }
         }
 
         if ($processPembimbing) {
@@ -255,7 +260,20 @@ class UjianController extends Controller
 
         $request->validate($rules);
 
-        DB::transaction(function () use ($request, $ujian, $processKoordinator, $processPembimbing) {
+        if ($processKoordinator && $hasExaminerInput && $request->status_dokumen === 'berkas_lengkap') {
+            $supervisors = array_filter([
+                (int) $ujian->tugasAkhir?->dosen_pembimbing_1_id,
+                (int) $ujian->tugasAkhir?->dosen_pembimbing_2_id,
+            ]);
+            if (in_array((int) $request->dosen_penguji_1_id, $supervisors, true)
+                || in_array((int) $request->dosen_penguji_2_id, $supervisors, true)) {
+                return redirect()->back()->withErrors([
+                    'dosen_penguji_1_id' => 'Dosen Pembimbing tim ini tidak boleh ditunjuk sebagai Dosen Penguji.',
+                ]);
+            }
+        }
+
+        DB::transaction(function () use ($request, $ujian, $processKoordinator, $processPembimbing, $hasExaminerInput) {
             $locked = UjianTa::whereKey($ujian->id)->lockForUpdate()->firstOrFail();
             $updates = [];
 
@@ -263,6 +281,10 @@ class UjianController extends Controller
                 $updates['status_dokumen'] = $request->status_dokumen;
                 $updates['catatan_verifikasi_ta'] = $request->catatan_verifikasi_ta;
                 $updates['verified_by_ta_id'] = Auth::id();
+                if ($hasExaminerInput && $request->status_dokumen === 'berkas_lengkap') {
+                    $updates['dosen_penguji_1_id'] = $request->dosen_penguji_1_id;
+                    $updates['dosen_penguji_2_id'] = $request->dosen_penguji_2_id;
+                }
             }
 
             if ($processPembimbing) {
@@ -315,7 +337,7 @@ class UjianController extends Controller
     {
         $user = Auth::user();
         if (! $user || ! $user->isBaak()) {
-            abort(403, 'Akses ditolak: Hanya BAAK yang berwenang menetapkan tanggal ujian dan menunjuk dosen penguji.');
+            abort(403, 'Akses ditolak: Hanya BAAK yang berwenang menetapkan tanggal, ruangan, dan fasilitas ujian.');
         }
 
         if ($ujian->status_dokumen !== 'berkas_lengkap') {
@@ -323,24 +345,21 @@ class UjianController extends Controller
         }
 
         if ($ujian->status_persetujuan_pembimbing !== 'diizinkan') {
-            return redirect()->back()->with('error', 'Penetapan jadwal gagal: Form siap maju belum diizinkan oleh Koordinator TA berdasarkan persetujuan pembimbing.');
+            return redirect()->back()->with('error', 'Penetapan jadwal gagal: Form siap maju belum diizinkan oleh Dosen Pembimbing.');
+        }
+
+        if (! $ujian->dosen_penguji_1_id || ! $ujian->dosen_penguji_2_id) {
+            return redirect()->back()->with('error', 'Penetapan jadwal gagal: 2 Dosen Penguji belum ditetapkan oleh Koordinator TA.');
         }
 
         $validated = $request->validate([
             'tanggal_ujian' => ['required', 'date'],
-            'dosen_penguji_1_id' => ['required', 'exists:dosen_profiles,id'],
-            'dosen_penguji_2_id' => ['required', 'exists:dosen_profiles,id', 'different:dosen_penguji_1_id'],
             'ruangan' => ['required', 'string', 'max:100'],
             'jam_mulai' => ['required', 'date_format:H:i'],
             'jam_selesai' => ['required', 'date_format:H:i', 'after:jam_mulai'],
             'link_zoom' => ['nullable', 'url', 'max:255'],
         ], [
             'tanggal_ujian.required' => 'Tanggal pelaksanaan ujian wajib ditentukan.',
-            'dosen_penguji_1_id.required' => 'Dosen Penguji 1 wajib dipilih.',
-            'dosen_penguji_1_id.exists' => 'Dosen Penguji 1 tidak valid.',
-            'dosen_penguji_2_id.required' => 'Dosen Penguji 2 wajib dipilih.',
-            'dosen_penguji_2_id.exists' => 'Dosen Penguji 2 tidak valid.',
-            'dosen_penguji_2_id.different' => 'Dosen Penguji 1 dan Dosen Penguji 2 harus merupakan dosen yang berbeda.',
             'ruangan.required' => 'Ruangan ujian/sidang wajib dipilih.',
             'jam_mulai.required' => 'Jam mulai ujian/sidang wajib diisi.',
             'jam_mulai.date_format' => 'Format jam mulai tidak valid.',
@@ -349,7 +368,7 @@ class UjianController extends Controller
             'jam_selesai.after' => 'Jam selesai harus setelah jam mulai.',
         ]);
 
-        $pesanBentrok = $ujianService->plotExaminers($ujian, $validated);
+        $pesanBentrok = $ujianService->plotSchedule($ujian, $validated);
         if ($pesanBentrok !== null) {
             return redirect()->back()->with('error', 'Penetapan jadwal gagal: '.$pesanBentrok);
         }
@@ -365,7 +384,7 @@ class UjianController extends Controller
         )));
 
         return redirect()->back()
-            ->with('success', 'Tanggal pelaksanaan ujian, 2 Dosen Penguji, dan fasilitas berhasil diterbitkan oleh BAAK ITDel.');
+            ->with('success', 'Jadwal pelaksanaan ujian, ruangan, dan fasilitas berhasil diterbitkan oleh BAAK IT Del.');
     }
 
     public function alokasiFasilitas(Request $request, UjianTa $ujian, UjianTaService $ujianService): RedirectResponse

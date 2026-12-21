@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\BatchTa;
+use App\Models\TugasAkhir;
 use App\Models\UjianTa;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -28,6 +29,8 @@ class VerifyBatchUjianRequest extends FormRequest
         return [
             'status_dokumen' => ['required', 'in:berkas_lengkap,berkas_kurang'],
             'catatan_verifikasi_ta' => ['nullable', 'string', 'max:2000'],
+            'dosen_penguji_1_id' => ['nullable', 'exists:dosen_profiles,id'],
+            'dosen_penguji_2_id' => ['nullable', 'exists:dosen_profiles,id', 'different:dosen_penguji_1_id'],
         ];
     }
 
@@ -48,19 +51,36 @@ class VerifyBatchUjianRequest extends FormRequest
             }
 
             // Let the controller return 404 for cross-batch IDs without exposing their approval state.
-            if (! $batchTa || ! $ujian || (int) $ujian->tugasAkhir?->batch_ta_id !== (int) $batchTa->id) {
+            $belongsToBatch = $batchTa && $ujian && TugasAkhir::aktif()
+                ->forBatch($batchTa)
+                ->whereKey($ujian->tugas_akhir_id)
+                ->exists();
+            if (! $belongsToBatch) {
                 return;
+            }
+
+            if (! $this->filled('dosen_penguji_1_id')) {
+                $validator->errors()->add('dosen_penguji_1_id', 'Dosen Penguji 1 wajib dipilih saat berkas dinyatakan lengkap.');
+            }
+            if (! $this->filled('dosen_penguji_2_id')) {
+                $validator->errors()->add('dosen_penguji_2_id', 'Dosen Penguji 2 wajib dipilih saat berkas dinyatakan lengkap.');
             }
 
             if (! $ujian->allSupervisorsApproved()) {
                 $validator->errors()->add('status_dokumen', 'Seluruh dosen pembimbing harus menyetujui Form Siap Maju sebelum berkas dinyatakan lengkap.');
             }
 
-            if ($ujian->jenis_ujian === UjianTa::JENIS_UJIAN_SIDANG_AKHIR
-                && (blank($ujian->file_bukti_plagiarisme) || blank($ujian->file_persetujuan_naskah))) {
-                $validator->errors()->add('status_dokumen', 'Bukti cek plagiarisme dan persetujuan naskah wajib tersedia sebelum verifikasi sidang akhir.');
+            $ujian->loadMissing('tugasAkhir');
+            $supervisors = array_filter([
+                (int) $ujian->tugasAkhir?->dosen_pembimbing_1_id,
+                (int) $ujian->tugasAkhir?->dosen_pembimbing_2_id,
+            ]);
+            if ($this->filled('dosen_penguji_1_id') && in_array((int) $this->input('dosen_penguji_1_id'), $supervisors, true)) {
+                $validator->errors()->add('dosen_penguji_1_id', 'Dosen Penguji 1 tidak boleh merupakan Dosen Pembimbing tim ini.');
             }
-
+            if ($this->filled('dosen_penguji_2_id') && in_array((int) $this->input('dosen_penguji_2_id'), $supervisors, true)) {
+                $validator->errors()->add('dosen_penguji_2_id', 'Dosen Penguji 2 tidak boleh merupakan Dosen Pembimbing tim ini.');
+            }
         });
     }
 
@@ -70,6 +90,11 @@ class VerifyBatchUjianRequest extends FormRequest
             'status_dokumen.required' => 'Keputusan kelengkapan berkas wajib dipilih.',
             'status_dokumen.in' => 'Status kelengkapan berkas yang dipilih tidak valid.',
             'catatan_verifikasi_ta.max' => 'Catatan verifikasi maksimal 2000 karakter.',
+            'dosen_penguji_1_id.required_if' => 'Dosen Penguji 1 wajib dipilih saat berkas dinyatakan lengkap.',
+            'dosen_penguji_1_id.exists' => 'Dosen Penguji 1 yang dipilih tidak valid.',
+            'dosen_penguji_2_id.required_if' => 'Dosen Penguji 2 wajib dipilih saat berkas dinyatakan lengkap.',
+            'dosen_penguji_2_id.exists' => 'Dosen Penguji 2 yang dipilih tidak valid.',
+            'dosen_penguji_2_id.different' => 'Dosen Penguji 1 dan Dosen Penguji 2 harus merupakan dosen yang berbeda.',
         ];
     }
 }
