@@ -1139,5 +1139,29 @@ class DatabaseSeeder extends Seeder
                 'is_ta' => true,
             ]
         );
+
+        // Mahasiswa TA Sudah Enroll ke Ruang TA 2026/2027, tetapi Belum Mengajukan Proposal Topik
+        $mhsEnrolledUser = User::updateOrCreate(
+            ['email' => 'mhs.enrolled@students.del.ac.id'],
+            [
+                'name' => 'Clara Hutagalung',
+                'password' => $defaultPassword,
+                'role' => 'mahasiswa',
+                'email_verified_at' => now(),
+            ]
+        );
+        $mhsEnrolledProfile = MahasiswaProfile::updateOrCreate(
+            ['user_id' => $mhsEnrolledUser->id],
+            [
+                'nim' => '12S23036',
+                'prodi' => 'S1 Sistem Informasi',
+                'angkatan' => 2023,
+                'is_ta' => true,
+            ]
+        );
+        BatchEnrollment::updateOrCreate(
+            ['batch_ta_id' => $batch2627->id, 'mahasiswa_id' => $mhsEnrolledProfile->id],
+            ['enrolled_at' => now()->subDays(2)]
+        );
     }
 }

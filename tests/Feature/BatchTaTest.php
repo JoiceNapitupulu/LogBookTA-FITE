@@ -422,7 +422,7 @@ class BatchTaTest extends TestCase
         $ta2627 = BatchTa::where('enroll_key', 'TA2627-FITE')->firstOrFail();
 
         $this->assertSame(10, DosenProfile::where('prodi', 'S1 Sistem Informasi')->count());
-        $this->assertSame(13, MahasiswaProfile::where('prodi', 'S1 Sistem Informasi')->count());
+        $this->assertSame(14, MahasiswaProfile::where('prodi', 'S1 Sistem Informasi')->count());
 
         $this->assertSame(3, TugasAkhir::aktif()->forBatch($ta2526)->count());
         $this->assertSame(3, $ta2526->topikTa()->count());
@@ -430,7 +430,7 @@ class BatchTaTest extends TestCase
 
         $this->assertSame(0, TugasAkhir::aktif()->forBatch($ta2627)->count());
         $this->assertSame(5, $ta2627->topikTa()->count());
-        $this->assertSame(6, $ta2627->enrollments()->count());
+        $this->assertSame(7, $ta2627->enrollments()->count());
 
         $ta2526->topikTa()->withCount('dosens')->get()->each(function (TopikTa $topik): void {
             $this->assertGreaterThanOrEqual(1, $topik->dosens_count);
