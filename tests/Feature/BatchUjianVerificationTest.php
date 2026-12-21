@@ -183,7 +183,7 @@ class BatchUjianVerificationTest extends TestCase
             ->get(route('koordinator.batch-ta.ujian.index', $ta2526))
             ->assertOk()
             ->assertSee('Hanya Lihat')
-            ->assertSee('Daftar Ujian TA')
+            ->assertSee('Seminar &amp; Sidang TA', false)
             ->assertDontSee('Simpan Penetapan Penguji')
             ->assertDontSee('Aksi Koordinator');
 

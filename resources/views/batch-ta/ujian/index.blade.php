@@ -1,7 +1,7 @@
 @extends('layouts.notion')
 
-@section('title', 'Daftar Ujian TA - ' . $batchTa->nama)
-@section('breadcrumb', 'Daftar TA / ' . $batchTa->nama . ' / Daftar Ujian TA')
+@section('title', 'Seminar & Sidang TA - ' . $batchTa->nama)
+@section('breadcrumb', 'Daftar TA / ' . $batchTa->nama . ' / Seminar & Sidang TA')
 
 @section('content')
 @php
@@ -22,7 +22,7 @@
   @component('batch-ta.partials.workspace-header', [
       'batchTa' => $batchTa,
       'activePage' => 'ujian',
-      'heading' => $canManage ? 'Pantau Form Siap Maju & Penetapan Penguji' : 'Daftar Ujian TA',
+      'heading' => 'Seminar & Sidang TA',
       'subtitle' => 'Pantau pengajuan Form Siap Maju yang telah disetujui Dosen Pembimbing pada ruang <strong>' . e($batchTa->nama) . '</strong> serta tetapkan 2 Dosen Penguji tetap (berlaku dari Seminar Proposal hingga Sidang Akhir).',
   ])
   @endcomponent

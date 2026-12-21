@@ -130,7 +130,7 @@
 
       <a href="{{ route('koordinator.batch-ta.ujian.index', $batchTa) }}"
          class="ecourse-nav-link {{ $activePage === 'ujian' ? 'is-active' : '' }}">
-        <span>{{ $canManage ? 'Verifikasi Ujian TA' : 'Daftar Ujian TA' }}</span>
+        <span>Seminar &amp; Sidang TA</span>
       </a>
     </nav>
 
