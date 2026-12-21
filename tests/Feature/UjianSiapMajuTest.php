@@ -201,7 +201,7 @@ class UjianSiapMajuTest extends TestCase
             ->assertOk()
             ->assertSee('Menunggu ACC Pembimbing')
             ->assertSee('Menunggu izin pembimbing')
-            ->assertSeeText('Peran Anda: Koordinator TA');
+            ->assertSee('Daftar Form Siap Maju');
     }
 
     public function test_coordinator_who_is_not_supervisor_cannot_modify_supervisor_approval(): void
@@ -224,7 +224,7 @@ class UjianSiapMajuTest extends TestCase
 
         $this->actingAs($coordinator)->get(route('koordinator.batch-ta.ujian.index', $batch))
             ->assertOk()
-            ->assertSeeText('Peran Anda: Koordinator TA')
+            ->assertSee('Daftar Form Siap Maju')
             ->assertSee('Menunggu ACC Pembimbing');
 
         // Meskipun Koordinator TA mengirimkan field status_persetujuan_pembimbing,

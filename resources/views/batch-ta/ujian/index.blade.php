@@ -79,16 +79,13 @@
   <!-- Tabel Daftar Form Siap Maju & Penetapan Penguji -->
   <div class="card shadow-sm border-light-subtle bg-white">
     <div class="card-header bg-white py-3">
-      <div class="d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-3">
+      <div class="d-flex flex-column gap-3">
         <div>
           <h2 class="h6 fw-bold text-dark mb-0">Daftar Form Siap Maju &amp; Dewan Penguji ({{ $batchTa->nama }})</h2>
-          <p class="text-secondary small mb-0">
-            Peran Anda: <strong>Koordinator TA</strong> — memantau pengajuan yang disetujui Dosen Pembimbing dan menetapkan 2 Dosen Penguji tetap hingga Sidang Akhir.
-          </p>
         </div>
 
         <form method="GET" action="{{ route('koordinator.batch-ta.ujian.index', $batchTa) }}" class="d-flex flex-wrap align-items-center gap-2">
-          <select name="jenis_ujian" class="form-select form-select-sm" style="width: auto;">
+          <select name="jenis_ujian" class="form-select form-select-sm pe-4" style="width: auto; min-width: 170px;">
             <option value="">Semua Tahap Ujian</option>
             <option value="seminar_proposal" @selected($selectedJenis === 'seminar_proposal')>Seminar Proposal</option>
             <option value="seminar_ta_1" @selected($selectedJenis === 'seminar_ta_1')>Seminar TA 1</option>
@@ -96,21 +93,21 @@
             <option value="seminar_skripsi" @selected($selectedJenis === 'seminar_skripsi')>Sidang Akhir / Skripsi</option>
           </select>
 
-          <select name="status_pembimbing" class="form-select form-select-sm" style="width: auto;">
+          <select name="status_pembimbing" class="form-select form-select-sm pe-4" style="width: auto; min-width: 210px;">
             <option value="">Semua Status Pembimbing</option>
             <option value="diizinkan" @selected($selectedStatus === 'diizinkan')>Diizinkan Pembimbing</option>
             <option value="menunggu_verifikasi" @selected($selectedStatus === 'menunggu_verifikasi')>Menunggu Pembimbing</option>
             <option value="tidak_diizinkan" @selected($selectedStatus === 'tidak_diizinkan')>Tidak Diizinkan</option>
           </select>
 
-          <select name="prodi" class="form-select form-select-sm" style="width: auto;">
+          <select name="prodi" class="form-select form-select-sm pe-4" style="width: auto; min-width: 150px;">
             <option value="">Semua Prodi</option>
             @foreach (['S1 Informatika', 'S1 Sistem Informasi', 'S1 Teknik Elektro'] as $prodiOpt)
               <option value="{{ $prodiOpt }}" @selected($selectedProdi === $prodiOpt)>{{ $prodiOpt }}</option>
             @endforeach
           </select>
 
-          <div class="input-group input-group-sm" style="width: 210px;">
+          <div class="input-group input-group-sm" style="width: 240px; max-width: 100%;">
             <span class="input-group-text bg-white text-secondary">
               <i class="bi bi-search"></i>
             </span>
