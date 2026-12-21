@@ -51,6 +51,23 @@ class PreTaController extends Controller
 
         $formalStages = $stageService->buildStages($tugasAkhir);
 
-        return view('pre-ta.show', compact('user', 'tugasAkhir', 'stage', 'formalStages'));
+        $previousStageCompleted = true;
+        $previousStageTitle = null;
+        if ($stage['order'] > 1) {
+            $previousStage = collect($formalStages)->firstWhere('order', $stage['order'] - 1);
+            if ($previousStage) {
+                $previousStageCompleted = $previousStage['status'] === 'selesai';
+                $previousStageTitle = $previousStage['full_title'];
+            }
+        }
+
+        return view('pre-ta.show', compact(
+            'user',
+            'tugasAkhir',
+            'stage',
+            'formalStages',
+            'previousStageCompleted',
+            'previousStageTitle'
+        ));
     }
 }

@@ -250,4 +250,76 @@ class PreTaShellTest extends TestCase
             ->get(route('pre-ta.show', 'sempro'))
             ->assertForbidden();
     }
+
+    public function test_halaman_tahap_pre_ta_satu_pintu_tanpa_kotak_pemisahan_proposal_dan_mendukung_daftar_serta_revisi_langsung(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+
+        $student = $this->createStudent('11S26018', true);
+        $dosen = $this->createLecturer('0101010109');
+        $ta = $this->createActiveTa($student, $dosen);
+        for ($i = 1; $i <= 8; $i++) {
+            $ta->logbooks()->create([
+                'tanggal' => now()->subDays(10 - $i)->toDateString(),
+                'bab_progress' => 'BAB '.min($i, 4),
+                'bab_progresses' => ['BAB '.min($i, 4)],
+                'deskripsi_kegiatan' => 'Logbook '.$i,
+                'status_verifikasi' => 'disetujui',
+            ]);
+        }
+
+        // 1. Belum daftar Sempro: tidak ada kotak Pemisahan Jenis Proposal, form daftar langsung tampil
+        $this->actingAs($student)
+            ->get(route('pre-ta.show', 'sempro'))
+            ->assertOk()
+            ->assertDontSee('Pemisahan Jenis Proposal')
+            ->assertSee(route('ujian.store'), false)
+            ->assertSee('name="link_artefak"', false)
+            ->assertSee('name="file_bukti_plagiarisme"', false)
+            ->assertDontSee('name="file_persetujuan_naskah"', false);
+
+        // 2. Submit pendaftaran dengan Naskah PDF + Link Folder Artefak + Bukti Similarity
+        $this->actingAs($student)->post(route('ujian.store'), [
+            'tugas_akhir_id' => $ta->id,
+            'jenis_ujian' => 'seminar_proposal',
+            'file_persyaratan' => \Illuminate\Http\UploadedFile::fake()->create('proposal-formal.pdf', 120, 'application/pdf'),
+            'link_artefak' => 'https://drive.google.com/drive/folders/sempro-artefak-test',
+            'file_bukti_plagiarisme' => \Illuminate\Http\UploadedFile::fake()->create('similarity.pdf', 80, 'application/pdf'),
+            'konfirmasi_persetujuan_pembimbing' => '1',
+        ])->assertSessionHas('success');
+
+        $ujian = UjianTa::where('tugas_akhir_id', $ta->id)->where('jenis_ujian', 'seminar_proposal')->firstOrFail();
+        $this->assertSame('https://drive.google.com/drive/folders/sempro-artefak-test', $ujian->link_artefak);
+        $this->assertNotNull($ujian->file_bukti_plagiarisme);
+
+        // 3. Saat menunggu revisi: form unggah revisi tampil langsung di /pre-ta/sempro
+        $ujian->update([
+            'status_dokumen' => 'berkas_lengkap',
+            'status_persetujuan_pembimbing' => 'diizinkan',
+            'status_ujian' => 'revisi',
+            'status_revisi' => 'menunggu_revisi',
+            'tingkat_revisi' => 'minor',
+            'catatan_revisi_penguji' => 'Perbaiki rumusan masalah.',
+        ]);
+
+        $this->actingAs($student)
+            ->get(route('pre-ta.show', 'sempro'))
+            ->assertOk()
+            ->assertSee(route('ujian.revisi.store', $ujian), false)
+            ->assertSee('Perbaikan Minor')
+            ->assertDontSee('Kirim Pendaftaran Sempro');
+
+        // 4. Saat tahap sudah selesai: form pendaftaran & revisi tidak tampil
+        $ujian->update([
+            'status_ujian' => 'lulus',
+            'status_revisi' => 'revisi_disetujui',
+        ]);
+
+        $this->actingAs($student)
+            ->get(route('pre-ta.show', 'sempro'))
+            ->assertOk()
+            ->assertSee('Tahap Seminar Proposal telah selesai.')
+            ->assertDontSee('Kirim Pendaftaran Sempro')
+            ->assertDontSee('Kirim Perbaikan ke Penguji');
+    }
 }

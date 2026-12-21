@@ -179,7 +179,7 @@ class UjianController extends Controller
         $ujianService->createRegistration($validated);
 
         return redirect()->back()
-            ->with('success', 'Pendaftaran ujian berhasil dikirim! Berkas Anda sedang dalam antrean verifikasi Koordinator TA FITE.');
+            ->with('success', 'Pendaftaran ujian berhasil dikirim! Menunggu persetujuan Form Siap Maju Dosen Pembimbing dan verifikasi berkas Koordinator TA.');
     }
 
     public function verifikasiDokumen(Request $request, UjianTa $ujian): RedirectResponse

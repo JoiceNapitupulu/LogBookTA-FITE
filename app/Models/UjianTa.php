@@ -26,6 +26,7 @@ class UjianTa extends Model
         'tugas_akhir_id',
         'jenis_ujian',
         'file_persyaratan',
+        'link_artefak',
         'file_bukti_plagiarisme',
         'file_persetujuan_naskah',
         'status_dokumen',

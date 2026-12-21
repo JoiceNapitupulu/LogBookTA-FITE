@@ -17,9 +17,10 @@ class StoreUjianTaRequest extends FormRequest
             'tugas_akhir_id' => ['nullable', 'exists:tugas_akhir,id'],
             'jenis_ujian' => ['required', 'in:seminar_proposal,seminar_ta_1,seminar_hasil,seminar_skripsi'],
             'file_persyaratan' => ['required', 'file', 'mimes:pdf,zip,rar', 'max:35840'],
+            'link_artefak' => ['nullable', 'url', 'max:2048'],
             'konfirmasi_persetujuan_pembimbing' => ['accepted'],
-            'file_bukti_plagiarisme' => ['required_if:jenis_ujian,seminar_skripsi', 'nullable', 'file', 'mimes:pdf', 'max:20480'],
-            'file_persetujuan_naskah' => ['required_if:jenis_ujian,seminar_skripsi', 'nullable', 'file', 'mimes:pdf', 'max:20480'],
+            'file_bukti_plagiarisme' => ['nullable', 'file', 'mimes:pdf', 'max:20480'],
+            'file_persetujuan_naskah' => ['nullable', 'file', 'mimes:pdf', 'max:20480'],
         ];
     }
 }

@@ -229,6 +229,26 @@
             </div>
           </div>
 
+          <!-- Berkas Terkirim -->
+          <div class="mt-3 pt-2 border-top d-flex flex-wrap align-items-center gap-2 small">
+            <span class="text-secondary fw-semibold">Berkas Terkirim:</span>
+            @if ($myUjian->file_persyaratan)
+              <a href="{{ asset('storage/' . $myUjian->file_persyaratan) }}" target="_blank" class="btn btn-outline-dark btn-sm py-0.5 px-2">
+                <i class="bi bi-file-earmark-pdf text-danger me-1"></i>Naskah Utama
+              </a>
+            @endif
+            @if ($myUjian->link_artefak)
+              <a href="{{ $myUjian->link_artefak }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm py-0.5 px-2">
+                <i class="bi bi-folder2-open me-1"></i>Folder Artefak
+              </a>
+            @endif
+            @if ($myUjian->file_bukti_plagiarisme)
+              <a href="{{ asset('storage/' . $myUjian->file_bukti_plagiarisme) }}" target="_blank" class="btn btn-outline-secondary btn-sm py-0.5 px-2">
+                <i class="bi bi-shield-check me-1"></i>Bukti Similarity / AI
+              </a>
+            @endif
+          </div>
+
           <!-- Callout Catatan Verifikasi / Hasil Sidang -->
           @if ($myUjian->catatan_verifikasi_ta)
             <div class="mt-3">
@@ -427,31 +447,31 @@
             <div>
               <label class="form-label fw-semibold text-secondary small mb-1">
                 @if ($formStage)
-                  Unggah {{ $formStage['doc_label'] }} beserta berkas persyaratan (PDF/ZIP/RAR, maks 35MB)
+                  Naskah Utama ({{ $formStage['doc_label'] }} — PDF) <span class="text-danger">*</span>
                 @else
-                  Unggah Bundel Persyaratan (Naskah, Form Siap Maju yang disetujui pembimbing, Bukti Logbook - PDF/ZIP, maks 35MB)
+                  Naskah Utama (PDF, maks 35MB) <span class="text-danger">*</span>
                 @endif
               </label>
               <input type="file" name="file_persyaratan" required accept=".pdf,.zip,.rar" class="form-control form-control-sm">
+              <div class="form-text">Format PDF (file ZIP/RAR tetap didukung bila diperlukan).</div>
             </div>
 
-            @if (($formStage['jenis_ujian'] ?? null) === \App\Models\UjianTa::JENIS_UJIAN_SIDANG_AKHIR)
-              <div class="row g-3">
-                <div class="col-md-6">
-                  <label class="form-label fw-semibold text-secondary small">Bukti cek plagiarisme (PDF)</label>
-                  <input type="file" name="file_bukti_plagiarisme" required accept=".pdf" class="form-control form-control-sm">
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label fw-semibold text-secondary small">Persetujuan naskah (PDF)</label>
-                  <input type="file" name="file_persetujuan_naskah" required accept=".pdf" class="form-control form-control-sm">
-                </div>
-              </div>
-            @endif
+            <div>
+              <label class="form-label fw-semibold text-secondary small mb-1">Link Folder Artefak (Google Drive / OneDrive)</label>
+              <input type="url" name="link_artefak" value="{{ old('link_artefak') }}" placeholder="https://drive.google.com/drive/folders/..." class="form-control form-control-sm">
+              <div class="form-text">Berisi berkas pendukung (.docx, .bib, referensi, slide, video presentasi/demo, paper/poster) sesuai Lampiran A.</div>
+            </div>
+
+            <div>
+              <label class="form-label fw-semibold text-secondary small mb-1">Bukti Cek Similarity / AI Detector (PDF, Opsional)</label>
+              <input type="file" name="file_bukti_plagiarisme" accept=".pdf" class="form-control form-control-sm">
+              <div class="form-text">Diverifikasi manual oleh Koordinator TA.</div>
+            </div>
 
             <div class="form-check">
               <input class="form-check-input" type="checkbox" name="konfirmasi_persetujuan_pembimbing" value="1" id="konfirmasi_persetujuan_pembimbing" required>
               <label class="form-check-label small text-secondary" for="konfirmasi_persetujuan_pembimbing">
-                Saya menyertakan Form Siap Maju dengan persetujuan pembimbing dalam bundel persyaratan.
+                Saya menyatakan naskah dan artefak sudah siap diajukan untuk persetujuan Form Siap Maju Dosen Pembimbing.
               </label>
             </div>
 
