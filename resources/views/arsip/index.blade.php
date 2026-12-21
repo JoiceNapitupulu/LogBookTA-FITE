@@ -16,7 +16,7 @@
     @if (auth()->user()->isTA())
       <a href="{{ route('arsip.create') }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5 shrink-0">
         <i class="bi bi-cloud-arrow-up"></i>
-        <span>Unggah Arsip Tugas Akhir</span>
+        <span>Unggah Arsip</span>
       </a>
     @else
       <div class="badge bg-light text-secondary border px-2.5 py-1.5 fw-normal align-self-start align-self-md-center">
@@ -141,7 +141,7 @@
                   {{ request()->hasAny(['q', 'prodi', 'tahun']) ? 'Tidak ada arsip yang sesuai dengan kriteria pencarian.' : 'Belum ada arsip tugas akhir.' }}
                 </p>
                 @if (request()->hasAny(['q', 'prodi', 'tahun']))
-                  <a href="{{ route('arsip.index') }}" class="btn btn-outline-dark btn-sm mt-2">Reset Filter</a>
+                  <a href="{{ route('arsip.index') }}" class="btn btn-outline-dark btn-sm mt-2">Reset</a>
                 @elseif (auth()->user()->isTA())
                   <p class="text-secondary small mb-0">Klik "Unggah Arsip Tugas Akhir" untuk menambahkan naskah pertama.</p>
                 @endif
@@ -252,7 +252,7 @@
 
           <div class="modal-footer border-top py-2 px-4 d-flex justify-content-end gap-2">
             <button type="button" @click="uploadModal = false" class="btn btn-outline-secondary btn-sm">Batal</button>
-            <button type="submit" class="btn btn-dark btn-sm">Simpan ke Pustaka</button>
+            <button type="submit" class="btn btn-dark btn-sm">Simpan</button>
           </div>
         </form>
 

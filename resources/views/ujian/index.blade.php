@@ -98,9 +98,9 @@
           Gunakan tab <strong class="text-dark">Persetujuan Pembimbing</strong> untuk menyetujui Form Siap Maju bimbingan Anda, atau tab <strong class="text-dark">Monitoring Jadwal &amp; Status</strong> untuk menetapkan berita acara hasil ujian. Untuk memantau Form Siap Maju yang telah disetujui pembimbing dan menetapkan 2 Dosen Penguji tetap, buka menu <strong class="text-dark">Ruang &amp; Periode TA</strong>.
         </span>
       </div>
-      <a href="{{ route('koordinator.batch-ta.index') }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5 flex-shrink-0">
+      <a href="{{ route('koordinator.batch-ta.index') }}" class="btn btn-dark btn-sm flex-shrink-0">
         <i class="bi bi-collection"></i>
-        <span>Buka Ruang &amp; Periode TA</span>
+        <span>Ruang TA</span>
       </a>
     </div>
   @endif
@@ -406,7 +406,7 @@
               <label class="form-label small fw-semibold mb-0">Unggah berkas revisi PDF/DOCX/ZIP atau tautkan dokumen</label>
               <input type="file" name="file_revisi_mahasiswa" accept=".pdf,.docx,.zip" class="form-control form-control-sm">
               <input type="url" name="link_revisi_mahasiswa" placeholder="https://tautan-dokumen-revisi" class="form-control form-control-sm">
-              <button type="submit" class="btn btn-dark btn-sm align-self-start">Kirim Revisi ke Penguji</button>
+              <button type="submit" class="btn btn-dark btn-sm align-self-start">Kirim Revisi</button>
             </form>
           @endif
         </div>
@@ -530,25 +530,13 @@
             </div>
 
             <div class="d-flex justify-content-end pt-2">
-              <button type="submit" @disabled($myUjian && $myUjian->status_persetujuan_pembimbing === 'tidak_diizinkan' && $myUjian->pengajuan_ulang_setelah?->isFuture()) class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
+              <button type="submit" @disabled($myUjian && $myUjian->status_persetujuan_pembimbing === 'tidak_diizinkan' && $myUjian->pengajuan_ulang_setelah?->isFuture()) class="btn btn-dark btn-sm">
                 <i class="bi bi-send"></i>
                 <span>
-                  @if ($myUjian && $myUjian->status_persetujuan_pembimbing === 'tidak_diizinkan')
-                    @if ($formStage)
-                      Kirim Ulang {{ $formStage['doc_label'] }}
-                    @else
-                      Kirim Ulang Form Siap Maju
-                    @endif
-                  @elseif ($myUjian && $myUjian->status_dokumen === 'berkas_kurang')
-                    @if ($formStage)
-                      Kirim Ulang {{ $formStage['doc_label'] }}
-                    @else
-                      Kirim Ulang Pendaftaran Ujian
-                    @endif
-                  @elseif ($formStage)
-                    Kirim Form Siap Maju ({{ $formStage['doc_label'] }}) ke Pembimbing
+                  @if (($myUjian && $myUjian->status_persetujuan_pembimbing === 'tidak_diizinkan') || ($myUjian && $myUjian->status_dokumen === 'berkas_kurang'))
+                    Kirim Ulang
                   @else
-                    Kirim Form Siap Maju ke Pembimbing
+                    Kirim
                   @endif
                 </span>
               </button>
@@ -673,7 +661,7 @@
                   </td>
                   <td class="px-3 py-3 text-end text-nowrap">
                     <button @click="openVerify({{ $item->toJson() }})" class="btn btn-dark btn-sm">
-                      Proses Persetujuan
+                      Proses
                     </button>
                   </td>
                 </tr>
@@ -776,7 +764,7 @@
                 <td class="px-3 py-3 text-end text-nowrap">
                   @if (auth()->user()->isBaak())
                     <button @click="openSchedule({{ $item->toJson() }})" class="btn btn-dark btn-sm">
-                      {{ $needsBaakSetup ? 'Atur Jadwal & Ruangan' : 'Ubah Jadwal & Fasilitas' }}
+                      {{ $needsBaakSetup ? 'Atur Jadwal' : 'Ubah Jadwal' }}
                     </button>
                   @else
                     <span class="text-secondary small fst-italic">Khusus BAAK</span>
@@ -889,7 +877,7 @@
                     @endif
 
                     @if ($canInputHasil)
-                      <button type="button" @click="openResult({{ $item->toJson() }})" class="btn btn-outline-dark btn-sm py-0.5 px-2" style="font-size: 0.75rem;">
+                      <button type="button" @click="openResult({{ $item->toJson() }})" class="btn btn-outline-dark btn-sm">
                         Input Hasil
                       </button>
                     @endif
@@ -898,20 +886,20 @@
                       && ($item->file_revisi_mahasiswa || $item->link_revisi_mahasiswa)
                       && in_array((int) ($currentDosenProfileId ?? 0), [(int) $item->dosen_penguji_1_id, (int) $item->dosen_penguji_2_id], true))
                       @if ($item->file_revisi_mahasiswa)
-                        <a href="{{ asset('storage/' . $item->file_revisi_mahasiswa) }}" target="_blank" class="btn btn-outline-secondary btn-sm py-0.5 px-2" style="font-size: 0.75rem;">
-                          <i class="bi bi-file-earmark-arrow-down me-1"></i>Berkas Revisi
+                        <a href="{{ asset('storage/' . $item->file_revisi_mahasiswa) }}" target="_blank" class="btn btn-outline-secondary btn-sm">
+                          <i class="bi bi-file-earmark-arrow-down"></i>Revisi
                         </a>
                       @endif
                       @if ($item->link_revisi_mahasiswa)
-                        <a href="{{ $item->link_revisi_mahasiswa }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm py-0.5 px-2" style="font-size: 0.75rem;">
-                          <i class="bi bi-box-arrow-up-right me-1"></i>Tautan Revisi
+                        <a href="{{ $item->link_revisi_mahasiswa }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm">
+                          <i class="bi bi-box-arrow-up-right"></i>Tautan
                         </a>
                       @endif
                       <form action="{{ route('ujian.revisi.verify', $item) }}" method="POST" class="d-inline">
                         @csrf
                         @method('PATCH')
                         <input type="hidden" name="keputusan" value="revisi_disetujui">
-                        <button type="submit" class="btn btn-outline-success btn-sm py-0.5 px-2">Setujui Revisi</button>
+                        <button type="submit" class="btn btn-outline-success btn-sm">Setujui</button>
                       </form>
                     @endif
                   </div>
@@ -1007,7 +995,7 @@
 
             <div class="modal-footer border-top py-2 px-4 d-flex justify-content-end gap-2">
               <button type="button" @click="verifyModalOpen = false" class="btn btn-outline-secondary btn-sm">Batal</button>
-              <button type="submit" class="btn btn-dark btn-sm">Simpan Persetujuan</button>
+              <button type="submit" class="btn btn-dark btn-sm">Simpan</button>
             </div>
           </form>
         </template>
@@ -1087,7 +1075,7 @@
 
             <div class="modal-footer border-top py-2 px-4 d-flex justify-content-end gap-2">
               <button type="button" @click="scheduleModalOpen = false" class="btn btn-outline-secondary btn-sm">Batal</button>
-              <button type="submit" class="btn btn-dark btn-sm">Simpan Jadwal & Fasilitas</button>
+              <button type="submit" class="btn btn-dark btn-sm">Simpan</button>
             </div>
           </form>
         </template>
@@ -1146,7 +1134,7 @@
 
             <div class="modal-footer border-top py-2 px-4 d-flex justify-content-end gap-2">
               <button type="button" @click="resultModalOpen = false" class="btn btn-outline-secondary btn-sm">Batal</button>
-              <button type="submit" class="btn btn-dark btn-sm">Simpan Hasil Sidang</button>
+              <button type="submit" class="btn btn-dark btn-sm">Simpan</button>
             </div>
           </form>
         </template>

@@ -55,11 +55,11 @@ class ExamRevisionWorkflowTest extends TestCase
             'file_revisi_mahasiswa' => UploadedFile::fake()->create('revisi-sempro.pdf', 120, 'application/pdf'),
         ])->assertSessionHas('success');
 
-        // Penguji melihat tautan berkas revisi & tombol Setujui Revisi
+        // Penguji melihat tautan berkas revisi & tombol Setujui
         $this->actingAs($examiner->user)->get(route('ujian.index'))
             ->assertOk()
-            ->assertSee('Berkas Revisi')
-            ->assertSee('Setujui Revisi');
+            ->assertSee('Revisi')
+            ->assertSee('Setujui');
 
         $this->actingAs($examiner->user)->patch(route('ujian.revisi.verify', $exam), [
             'keputusan' => 'revisi_disetujui',

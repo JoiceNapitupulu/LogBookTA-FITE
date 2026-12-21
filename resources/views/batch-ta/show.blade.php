@@ -83,7 +83,7 @@
               class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5 js-copy-key"
               data-copy-key="{{ $batchTa->enroll_key }}">
               <i class="bi bi-clipboard"></i>
-              <span class="js-copy-label">Salin Key</span>
+              <span class="js-copy-label">Salin</span>
             </button>
 
             @if ($canManage)
@@ -94,7 +94,7 @@
                 @csrf
                 <button type="submit" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1.5">
                   <i class="bi bi-arrow-repeat"></i>
-                  <span>Regenerate Key</span>
+                  <span>Buat Ulang Key</span>
                 </button>
               </form>
 
@@ -107,7 +107,7 @@
                 <input type="hidden" name="action" value="close">
                 <button type="submit" class="btn btn-outline-danger btn-sm d-inline-flex align-items-center gap-1.5">
                   <i class="bi bi-lock"></i>
-                  <span>Tutup Pendaftaran</span>
+                  <span>Tutup</span>
                 </button>
               </form>
             @endif
@@ -120,7 +120,7 @@
               <input type="hidden" name="action" value="open">
               <button type="submit" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
                 <i class="bi bi-unlock"></i>
-                <span>Buka Pendaftaran (Buat Enrollment Key)</span>
+                <span>Buka Pendaftaran</span>
               </button>
             </form>
           </div>

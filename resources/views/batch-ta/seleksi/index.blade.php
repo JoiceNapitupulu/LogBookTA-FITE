@@ -271,7 +271,7 @@
                        rel="noopener noreferrer"
                        class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1.5">
                       <i class="bi bi-box-arrow-up-right"></i>
-                      <span>Tautan Pendukung</span>
+                      <span>Tautan</span>
                     </a>
                   </template>
                   <template x-if="!selectedProposal.file_proposal_url && !selectedProposal.link_ecourse">
@@ -319,8 +319,8 @@
             </div>
 
             <div class="modal-footer d-flex justify-content-end gap-2">
-              <button type="button" @click="evalModalOpen = false" class="btn btn-outline-secondary btn-sm px-3 py-2">Batal</button>
-              <button type="submit" class="btn btn-dark btn-sm px-3 py-2">Simpan Keputusan</button>
+              <button type="button" @click="evalModalOpen = false" class="btn btn-outline-secondary btn-sm">Batal</button>
+              <button type="submit" class="btn btn-dark btn-sm">Simpan</button>
             </div>
           </form>
         </template>

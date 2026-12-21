@@ -175,7 +175,7 @@
               <span>New TA</span>
             </a>
             <a href="{{ route('koordinator.batch-ta.index') }}" class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1">
-              <span>Pantau di Ruang &amp; Periode TA</span>
+              <span>Ruang TA</span>
               <i class="bi bi-arrow-right"></i>
             </a>
           </div>
@@ -194,7 +194,7 @@
                   <span class="text-secondary small">{{ $menungguReviewProposalCount }} proposal sedang menunggu review dosen pembimbing</span>
                   <div class="mt-auto pt-3">
                     <a href="{{ route('koordinator.batch-ta.index') }}" class="btn btn-dark btn-sm d-inline-flex align-items-center justify-content-center gap-1.5 w-100">
-                      <span>Buka Ruang &amp; Periode TA</span>
+                      <span>Ruang TA</span>
                       <i class="bi bi-arrow-right"></i>
                     </a>
                   </div>
@@ -212,7 +212,7 @@
                   </div>
                   <div class="mt-auto pt-3">
                     <a href="{{ route('koordinator.batch-ta.index') }}" class="btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center gap-1.5 w-100">
-                      <span>Verifikasi Ujian di Ruang TA</span>
+                      <span>Seminar &amp; Sidang</span>
                       <i class="bi bi-arrow-right"></i>
                     </a>
                   </div>
@@ -290,7 +290,7 @@
                 </td>
                 <td class="px-3 py-3 text-end">
                   <a href="{{ route('logbook.index') }}" class="btn btn-outline-primary btn-sm">
-                    Evaluasi Dokumen
+                    Evaluasi
                   </a>
                 </td>
               </tr>
@@ -337,7 +337,7 @@
           <p class="h3 fw-bold text-dark mb-1">{{ $unscheduledBaakCount }}</p>
           <p class="text-secondary small mb-3">Jadwal tanggal terbit menanti alokasi ruang GD & link Zoom</p>
           <a href="{{ route('ujian.index') }}" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1 w-fit">
-            <span>Kelola Fasilitas</span>
+            <span>Atur Jadwal</span>
             <i class="bi bi-arrow-right"></i>
           </a>
         </div>

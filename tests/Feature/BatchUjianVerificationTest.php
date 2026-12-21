@@ -184,7 +184,7 @@ class BatchUjianVerificationTest extends TestCase
             ->assertOk()
             ->assertSee('Hanya Lihat')
             ->assertSee('Seminar &amp; Sidang TA', false)
-            ->assertDontSee('Simpan Penetapan Penguji')
+            ->assertDontSee('Tetapkan 2 Dosen Penguji')
             ->assertDontSee('Aksi Koordinator');
 
         // 2. Mutasi penetapan penguji pada TA 25/26 ditolak 403
@@ -203,7 +203,7 @@ class BatchUjianVerificationTest extends TestCase
             ->assertOk()
             ->assertSee('Persetujuan Pembimbing')
             ->assertSee('Samuel Siahaan')
-            ->assertSee('Buka Ruang &amp; Periode TA', false)
+            ->assertSee(route('koordinator.batch-ta.index'), false)
             ->assertSee('Andreas Nababan');
 
         $this->actingAs($activeKoor)

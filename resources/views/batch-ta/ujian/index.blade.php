@@ -278,9 +278,9 @@
                     @if ($allApproved)
                       <button type="button"
                               @click='openVerify(@json($verifyPayload))'
-                              class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1">
+                              class="btn btn-dark btn-sm">
                         <i class="bi bi-people"></i>
-                        <span>{{ $hasExaminers ? 'Ubah Penguji' : 'Tetapkan Penguji' }}</span>
+                        <span>{{ $hasExaminers ? 'Ubah Penguji' : 'Pilih Penguji' }}</span>
                       </button>
                     @else
                       <span class="badge bg-light text-secondary border fw-normal">Menunggu ACC Pembimbing</span>
@@ -410,9 +410,9 @@
 
               <div class="d-flex align-items-center justify-content-end gap-2 p-3 border-top bg-light flex-shrink-0">
                 <button type="button" class="btn btn-sm btn-outline-secondary" @click="verifyModalOpen = false">Batal</button>
-                <button type="submit" class="btn btn-sm btn-dark d-inline-flex align-items-center gap-1.5">
+                <button type="submit" class="btn btn-sm btn-dark">
                   <i class="bi bi-check2-circle"></i>
-                  <span>Simpan Penetapan Penguji</span>
+                  <span>Simpan</span>
                 </button>
               </div>
             </form>

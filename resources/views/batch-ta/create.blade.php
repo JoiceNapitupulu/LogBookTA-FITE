@@ -17,7 +17,7 @@
 
     <a href="{{ route('koordinator.batch-ta.index') }}" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1.5 shrink-0">
       <i class="bi bi-arrow-left"></i>
-      <span>Kembali ke Daftar TA</span>
+      <span>Kembali</span>
     </a>
   </div>
 
@@ -38,7 +38,7 @@
         <a href="{{ route('koordinator.batch-ta.index') }}" class="btn btn-outline-secondary btn-sm">Batal</a>
         <button type="submit" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
           <i class="bi bi-check-lg"></i>
-          <span>Simpan Ruang TA</span>
+          <span>Simpan</span>
         </button>
       </div>
     </form>

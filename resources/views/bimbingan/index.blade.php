@@ -27,9 +27,9 @@
     </div>
 
     <div>
-      <button @click="openModal = true" class="btn btn-primary d-inline-flex align-items-center gap-2">
+      <button @click="openModal = true" class="btn btn-dark btn-sm">
         <i class="bi bi-plus-lg"></i>
-        <span>Ajukan Janji Bimbingan</span>
+        <span>Ajukan Janji</span>
       </button>
     </div>
   </div>
@@ -99,7 +99,7 @@
                           @method('PATCH')
                           <input type="hidden" name="status" value="disetujui">
                           <input type="datetime-local" name="tanggal_waktu" value="{{ $item->tanggal_waktu->format('Y-m-d\TH:i') }}" class="form-control form-control-sm mb-2" aria-label="Tanggal dan waktu yang disetujui">
-                          <button type="submit" class="btn btn-success btn-sm">Setujui / Ubah Jadwal</button>
+                          <button type="submit" class="btn btn-success btn-sm">Setujui</button>
                         </form>
                       </div>
                     @else
@@ -201,15 +201,15 @@
               </td>
               <td class="px-3 py-3 text-end text-nowrap">
                 @if ($janji->status === 'disetujui' && auth()->user()->isDosen() && auth()->user()->dosenProfile?->id === $janji->dosen_id)
-                  <button @click="openComplete({{ $janji->toJson() }})" class="btn btn-outline-success btn-sm d-inline-flex align-items-center gap-1">
+                  <button @click="openComplete({{ $janji->toJson() }})" class="btn btn-outline-success btn-sm">
                     <i class="bi bi-pencil-square"></i>
-                    <span>Selesaikan & Catat</span>
+                    <span>Selesaikan</span>
                   </button>
                 @elseif ($janji->status === 'selesai' && auth()->user()->isMahasiswaTa())
                   <form action="{{ route('logbook.from-appointment', $janji) }}" method="POST" class="d-inline">
                     @csrf
                     <button type="submit" class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1">
-                      <i class="bi bi-journal-plus"></i><span>Buat Draf Logbook</span>
+                      <i class="bi bi-journal-plus"></i><span>Buat Logbook</span>
                     </button>
                   </form>
                 @elseif ($janji->status === 'selesai')
@@ -317,14 +317,12 @@
           <div class="modal-footer border-top bg-light px-4 py-3 d-flex align-items-center justify-content-end gap-2">
             <button type="button"
                     @click="openModal = false"
-                    class="btn btn-outline-secondary btn-sm px-3"
-                    style="font-size: 0.875rem; height: 34px;">
+                    class="btn btn-outline-secondary btn-sm">
               Batal
             </button>
             <button type="submit"
-                    class="btn btn-primary btn-sm px-3"
-                    style="font-size: 0.875rem; height: 34px;">
-              Kirim Pengajuan
+                    class="btn btn-dark btn-sm">
+              Kirim
             </button>
           </div>
         </form>
@@ -372,7 +370,7 @@
               <button type="button" @click="completeModalOpen = false" class="btn btn-outline-secondary btn-sm">Batal</button>
               <button type="submit" class="btn btn-success btn-sm d-inline-flex align-items-center gap-1.5">
                 <i class="bi bi-check2-circle"></i>
-                <span>Simpan Catatan & Selesaikan</span>
+                <span>Selesaikan</span>
               </button>
             </div>
           </form>

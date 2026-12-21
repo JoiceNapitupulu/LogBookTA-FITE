@@ -19,7 +19,7 @@
         <div class="col-md-6"><label class="form-label">Judul baru (opsional)</label><input name="judul_baru" class="form-control" maxlength="255" value="{{ old('judul_baru') }}"></div>
         <div class="col-md-6"><label class="form-label">Pembimbing baru (opsional)</label><select name="dosen_pembimbing_baru_id" class="form-select"><option value="">Tidak mengubah pembimbing</option>@foreach (\App\Models\DosenProfile::with('user')->orderBy('id')->get() as $dosen)<option value="{{ $dosen->id }}">{{ $dosen->user?->name }}</option>@endforeach</select></div>
         <div class="col-12"><label class="form-label">Alasan</label><textarea name="alasan" required maxlength="1500" class="form-control" rows="3">{{ old('alasan') }}</textarea></div>
-        <div class="col-12"><button class="btn btn-dark btn-sm">Kirim permohonan</button></div>
+        <div class="col-12"><button class="btn btn-dark btn-sm">Kirim</button></div>
       </form>
     </div></div>
   @endif

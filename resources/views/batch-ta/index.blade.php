@@ -93,7 +93,7 @@
 
     @if (auth()->user()->isKoordinator())
       <div class="d-flex align-items-center gap-2 flex-shrink-0">
-        <a href="{{ route('koordinator.batch-ta.create') }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5 px-3 py-2">
+        <a href="{{ route('koordinator.batch-ta.create') }}" class="btn btn-dark btn-sm">
           <i class="bi bi-plus-lg"></i>
           <span>New TA</span>
         </a>
@@ -154,7 +154,7 @@
         </p>
         <div class="d-inline-flex align-items-center gap-2">
           @if ($selectedStatus || $search !== '')
-            <a href="{{ route('koordinator.batch-ta.index') }}" class="btn btn-outline-secondary btn-sm">Reset Filter</a>
+            <a href="{{ route('koordinator.batch-ta.index') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
           @endif
           @if (auth()->user()->isKoordinator())
             <a href="{{ route('koordinator.batch-ta.create') }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">

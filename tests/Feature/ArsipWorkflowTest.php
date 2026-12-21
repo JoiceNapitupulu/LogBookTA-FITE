@@ -50,7 +50,7 @@ class ArsipWorkflowTest extends TestCase
         $this->actingAs($assistant)
             ->get(route('arsip.index'))
             ->assertOk()
-            ->assertSee('Unggah Arsip Tugas Akhir');
+            ->assertSee('Unggah Arsip');
 
         $this->actingAs($assistant)
             ->get(route('arsip.create'))
@@ -97,7 +97,7 @@ class ArsipWorkflowTest extends TestCase
             $this->actingAs($user)
                 ->get(route('arsip.index'))
                 ->assertOk()
-                ->assertDontSee('Unggah Arsip Tugas Akhir');
+                ->assertDontSee('Unggah Arsip');
 
             $this->actingAs($user)
                 ->get(route('arsip.create'))

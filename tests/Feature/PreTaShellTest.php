@@ -306,7 +306,7 @@ class PreTaShellTest extends TestCase
             ->assertOk()
             ->assertSee(route('ujian.revisi.store', $ujian), false)
             ->assertSee('Perbaikan Minor')
-            ->assertDontSee('Kirim Pendaftaran Sempro');
+            ->assertDontSee('Form Pendaftaran Seminar Proposal');
 
         // 4. Saat tahap sudah selesai: form pendaftaran & revisi tidak tampil
         $ujian->update([

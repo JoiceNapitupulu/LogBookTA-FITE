@@ -314,13 +314,17 @@
     .notion-btn-primary {
       background-color: #212529;
       color: #ffffff;
-      font-size: 13px;
-      font-weight: 600;
-      border-radius: 6px;
-      padding: 6px 14px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      border-radius: 7px;
+      min-height: 34px;
+      padding: 0.375rem 0.85rem;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      gap: 0.375rem;
+      line-height: 1.25;
+      white-space: nowrap;
       transition: background-color 0.15s ease-in-out;
       border: 1px solid transparent;
       text-decoration: none;
@@ -333,13 +337,17 @@
     .notion-btn-secondary {
       background-color: #ffffff;
       color: #212529;
-      font-size: 13px;
-      font-weight: 600;
-      border-radius: 6px;
-      padding: 6px 14px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      border-radius: 7px;
+      min-height: 34px;
+      padding: 0.375rem 0.85rem;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      gap: 0.375rem;
+      line-height: 1.25;
+      white-space: nowrap;
       transition: all 0.15s ease-in-out;
       border: 1px solid #dee2e6;
       text-decoration: none;
@@ -348,6 +356,34 @@
       background-color: #f8f9fa;
       color: #000000;
       border-color: #ced4da;
+    }
+
+    /* Uniform Button Sizing System */
+    .btn:not(.btn-close):not(.btn-link) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.375rem;
+      min-height: 34px;
+      padding: 0.375rem 0.85rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      line-height: 1.25;
+      border-radius: 7px;
+      white-space: nowrap;
+    }
+
+    .btn-sm:not(.btn-close):not(.btn-link) {
+      min-height: 34px !important;
+      padding: 0.375rem 0.85rem !important;
+      font-size: 0.8125rem !important;
+      line-height: 1.25;
+    }
+
+    label.btn {
+      min-height: 38px !important;
+      padding: 0.5rem 0.85rem !important;
+      white-space: normal;
     }
 
     /* Clean minimalist form & modal design system (global) */
@@ -364,6 +400,7 @@
 
     .form-control-sm,
     .form-select-sm {
+      min-height: 34px;
       font-size: 0.82rem;
       padding: 0.44rem 0.7rem;
       border-radius: 8px;

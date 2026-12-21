@@ -462,8 +462,8 @@ class BatchMonitoringTest extends TestCase
             ->assertSee('Diskusi rumusan masalah dengan pembimbing 1')
             ->assertSee('Selesai / Lulus')
             ->assertSee('Bimbingan Anda')
-            ->assertSee('Evaluasi di Logbook Bimbingan')
-            ->assertSee('Kelola Form Siap Maju')
+            ->assertSee('Logbook')
+            ->assertSee('Form Siap Maju')
             ->assertDontSee('Mode Hanya Lihat (View-Only)');
 
         // 3. Jika kelompok BUKAN bimbingan Koordinator -> hanya tampil tahapan progres, tanpa logbook & tombol evaluasi
@@ -475,8 +475,8 @@ class BatchMonitoringTest extends TestCase
             ->assertSee('Mode Hanya Lihat (View-Only)')
             ->assertDontSee('Riwayat Logbook Bimbingan')
             ->assertDontSee('Review literatur dan studi pustaka')
-            ->assertDontSee('Evaluasi di Logbook Bimbingan')
-            ->assertDontSee('Kelola Form Siap Maju');
+            ->assertDontSee('bi-journal-check')
+            ->assertDontSee('Form Siap Maju');
 
         // 4. Lintas batch ditolak 404
         $this->actingAs($koorUser)

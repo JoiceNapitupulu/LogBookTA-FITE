@@ -32,7 +32,7 @@
     @if (auth()->user()->isMahasiswa())
       <button @click="openCreateModal = true" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5 shrink-0">
         <i class="bi bi-pencil-square"></i>
-        <span>Isi Logbook Baru</span>
+        <span>Isi Logbook</span>
       </button>
     @endif
   </div>
@@ -165,7 +165,7 @@
 
               <td class="px-3 py-3 text-nowrap">
                 @if ($log->file_dokumen_mhs)
-                  <a href="{{ asset('storage/' . $log->file_dokumen_mhs) }}" target="_blank" class="btn btn-outline-dark btn-sm py-1 px-2 d-inline-flex align-items-center gap-1" style="font-size: 0.75rem;">
+                  <a href="{{ asset('storage/' . $log->file_dokumen_mhs) }}" target="_blank" class="btn btn-outline-dark btn-sm">
                     <i class="bi bi-file-earmark-text text-primary"></i> Draf Mhs
                   </a>
                 @else
@@ -173,7 +173,7 @@
                 @endif
 
                 @if ($log->file_revisi_dosen)
-                  <a href="{{ asset('storage/' . $log->file_revisi_dosen) }}" target="_blank" class="btn btn-outline-danger btn-sm py-1 px-2 d-inline-flex align-items-center gap-1 ms-1" style="font-size: 0.75rem;">
+                  <a href="{{ asset('storage/' . $log->file_revisi_dosen) }}" target="_blank" class="btn btn-outline-danger btn-sm ms-1">
                     <i class="bi bi-pencil-fill text-danger"></i> Coretan
                   </a>
                 @endif
@@ -440,7 +440,7 @@
 
               <div class="modal-footer border-top py-2 px-4 d-flex justify-content-end gap-2">
                 <button type="button" @click="openCreateModal = false" class="btn btn-outline-secondary btn-sm">Batal</button>
-                <button type="submit" class="btn btn-dark btn-sm">Simpan Logbook</button>
+                <button type="submit" class="btn btn-dark btn-sm">Simpan</button>
               </div>
             </form>
           @else
@@ -517,7 +517,7 @@
 
             <div class="modal-footer border-top py-2 px-4 d-flex justify-content-end gap-2">
               <button type="button" @click="reviewDrawerOpen = false" class="btn btn-outline-secondary btn-sm">Batal</button>
-              <button type="submit" class="btn btn-dark btn-sm">Simpan Evaluasi Dosen</button>
+              <button type="submit" class="btn btn-dark btn-sm">Simpan</button>
             </div>
           </form>
         </template>

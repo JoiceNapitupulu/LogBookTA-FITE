@@ -195,11 +195,11 @@
                         </div>
 
                         <div class="d-flex align-items-center gap-2 shrink-0">
-                            <a href="{{ route('dashboard') }}" class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1.5">
-                                <i class="bi bi-grid-1x2"></i> Dashboard TA
+                            <a href="{{ route('dashboard') }}" class="btn btn-outline-dark btn-sm">
+                                <i class="bi bi-grid-1x2"></i> Dashboard
                             </a>
-                            <a href="{{ route('logbook.index') }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
-                                <i class="bi bi-journal-text"></i> Logbook Bimbingan
+                            <a href="{{ route('logbook.index') }}" class="btn btn-dark btn-sm">
+                                <i class="bi bi-journal-text"></i> Logbook
                             </a>
                         </div>
                     </div>
@@ -308,20 +308,20 @@
 
                             <div class="flex-shrink-0">
                                 @if ($hasTugasAkhir ?? false)
-                                    <button type="button" disabled class="btn btn-light border text-secondary btn-sm text-nowrap" style="font-size: 0.8rem; cursor: not-allowed;">
-                                        <i class="bi bi-lock me-1"></i> Ajukan Proposal Topik Ini
+                                    <button type="button" disabled class="btn btn-light border text-secondary btn-sm text-nowrap" style="cursor: not-allowed;">
+                                        <i class="bi bi-lock"></i> Ajukan
                                     </button>
                                 @elseif ($hasAcceptedProposal)
-                                    <button type="button" disabled class="btn btn-light border text-secondary btn-sm text-nowrap" style="font-size: 0.8rem;">
-                                        <i class="bi bi-check2-all me-1"></i> Sudah Diterima di Topik Lain
+                                    <button type="button" disabled class="btn btn-light border text-secondary btn-sm text-nowrap">
+                                        <i class="bi bi-check2-all"></i> Sudah Diterima
                                     </button>
                                 @elseif (! ($kesempatanPengajuanTersedia ?? true))
-                                    <button type="button" disabled class="btn btn-light border text-secondary btn-sm text-nowrap" style="font-size: 0.8rem;">
-                                        <i class="bi bi-lock me-1"></i> Kesempatan Batch 2 sudah digunakan
+                                    <button type="button" disabled class="btn btn-light border text-secondary btn-sm text-nowrap">
+                                        <i class="bi bi-lock"></i> Batch 2 Selesai
                                     </button>
                                 @elseif ($alreadyApplied)
-                                    <button type="button" disabled class="btn btn-outline-primary btn-sm text-nowrap" style="font-size: 0.8rem;">
-                                        <i class="bi bi-check-circle me-1"></i> Proposal Sudah Diajukan
+                                    <button type="button" disabled class="btn btn-outline-primary btn-sm text-nowrap">
+                                        <i class="bi bi-check-circle"></i> Sudah Diajukan
                                     </button>
                                 @else
                                     <button type="button"
@@ -333,10 +333,9 @@
                                             prodi: @js($topik->prodi),
                                             dosens: @js($topikDosens->all())
                                         })"
-                                        class="btn btn-dark btn-sm text-nowrap d-inline-flex align-items-center gap-1.5"
-                                        style="font-size: 0.8rem;">
+                                        class="btn btn-dark btn-sm text-nowrap">
                                         <i class="bi bi-pencil-square"></i>
-                                        <span>Ajukan Proposal Topik Ini</span>
+                                        <span>Ajukan</span>
                                     </button>
                                 @endif
                             </div>
@@ -707,13 +706,13 @@
                             <div class="modal-footer d-flex justify-content-end gap-2">
                                 <button type="button"
                                     @click="submitModalOpen = false"
-                                    class="btn btn-outline-secondary btn-sm px-3 py-2">
+                                    class="btn btn-outline-secondary btn-sm">
                                     Batal
                                 </button>
 
                                 <button type="submit"
-                                    class="btn btn-dark btn-sm px-3 py-2">
-                                    Kirim Proposal Topik
+                                    class="btn btn-dark btn-sm">
+                                    Kirim
                                 </button>
                             </div>
                         </form>

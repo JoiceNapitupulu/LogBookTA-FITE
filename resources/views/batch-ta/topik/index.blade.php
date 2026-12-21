@@ -88,7 +88,7 @@
                 @click="createModal = true"
                 class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
           <i class="bi bi-plus-lg"></i>
-          <span>Tambah Topik &amp; Dospem</span>
+          <span>Tambah Topik</span>
         </button>
       @endslot
     @endif
@@ -228,7 +228,7 @@
           @if ($canManage)
             <button type="button" @click="createModal = true" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
               <i class="bi bi-plus-lg"></i>
-              <span>Tambah Topik &amp; Dospem</span>
+              <span>Tambah Topik</span>
             </button>
           @endif
         </div>
@@ -508,7 +508,7 @@
             <button type="button" class="btn btn-sm btn-outline-secondary" @click="createModal = false">Batal</button>
             <button type="submit" class="btn btn-sm btn-dark d-inline-flex align-items-center gap-1.5">
               <i class="bi bi-check2"></i>
-              <span>Simpan Topik</span>
+              <span>Simpan</span>
             </button>
           </div>
         </form>
@@ -611,7 +611,7 @@
             <button type="button" class="btn btn-sm btn-outline-secondary" @click="editModal = false">Batal</button>
             <button type="submit" class="btn btn-sm btn-dark d-inline-flex align-items-center gap-1.5">
               <i class="bi bi-check2"></i>
-              <span>Simpan Perubahan</span>
+              <span>Simpan</span>
             </button>
           </div>
         </form>

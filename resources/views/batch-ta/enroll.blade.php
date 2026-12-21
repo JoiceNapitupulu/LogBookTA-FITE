@@ -47,19 +47,19 @@
           @if ($hasTugasAkhir ?? false)
             <a href="{{ route('pre-ta.index') }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
               <i class="bi bi-kanban"></i>
-              <span>Kelola &amp; Progres TA</span>
+              <span>Progres TA</span>
             </a>
             <a href="{{ route('topik.index') }}" class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1.5">
               <i class="bi bi-bookmark-check"></i>
-              <span>Informasi Topik TA</span>
+              <span>Topik TA</span>
             </a>
           @else
             <a href="{{ route('topik.index') }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
               <i class="bi bi-lightbulb"></i>
-              <span>Pilih Topik &amp; Ajukan Proposal</span>
+              <span>Pilih Topik</span>
             </a>
           @endif
-          <a href="{{ route('dashboard') }}" class="btn btn-outline-secondary btn-sm">Kembali ke Dashboard</a>
+          <a href="{{ route('dashboard') }}" class="btn btn-outline-secondary btn-sm">Dashboard</a>
         </div>
       @else
         <p class="small text-secondary mb-3">Masukkan enrollment key yang diberikan Koordinator TA untuk bergabung ke ruang {{ $batchTa->nama }}.</p>
@@ -83,7 +83,7 @@
           </div>
           <div class="d-flex align-items-center gap-2">
             <a href="{{ route('dashboard') }}" class="btn btn-outline-secondary btn-sm">Kembali</a>
-            <button type="submit" class="btn btn-dark btn-sm">Enroll ke Ruang TA</button>
+            <button type="submit" class="btn btn-dark btn-sm">Enroll</button>
           </div>
         </form>
       @endif

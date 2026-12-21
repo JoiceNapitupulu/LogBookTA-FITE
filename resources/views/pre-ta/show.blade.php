@@ -35,9 +35,9 @@
   {{-- Navigasi Kembali ke Dashboard & Pil 4 Tahap Formal --}}
   <div class="card shadow-sm border-light-subtle">
     <div class="card-body py-2.5 px-3 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
-      <a href="{{ route('dashboard') }}" class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1.5 align-self-start">
+      <a href="{{ route('dashboard') }}" class="btn btn-outline-dark btn-sm align-self-start">
         <i class="bi bi-arrow-left"></i>
-        <span>Kembali ke Dashboard</span>
+        <span>Kembali</span>
       </a>
 
       <div class="d-flex flex-wrap align-items-center gap-1.5">
@@ -278,9 +278,9 @@
                     @error('link_revisi_mahasiswa')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                   </div>
                   <div>
-                    <button type="submit" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
+                    <button type="submit" class="btn btn-dark btn-sm">
                       <i class="bi bi-send"></i>
-                      <span>Kirim Perbaikan ke Penguji</span>
+                      <span>Kirim Revisi</span>
                     </button>
                   </div>
                 </form>
@@ -355,9 +355,9 @@
                   </div>
 
                   <div class="pt-1">
-                    <button type="submit" @disabled($isInCooldown) class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
+                    <button type="submit" @disabled($isInCooldown) class="btn btn-dark btn-sm">
                       <i class="bi bi-send"></i>
-                      <span>Kirim Pendaftaran {{ $stage['title'] }}</span>
+                      <span>Kirim</span>
                     </button>
                     @if ($isInCooldown)
                       <span class="text-danger small ms-2">
@@ -408,20 +408,20 @@
           </div>
 
           <div class="pt-3 border-top d-flex flex-column gap-2">
-            <a href="{{ route('logbook.index') }}" class="btn btn-light border btn-sm d-inline-flex align-items-center justify-content-between">
-              <span>Buka Semua Logbook</span>
+            <a href="{{ route('logbook.index') }}" class="btn btn-light border btn-sm justify-content-between">
+              <span>Logbook</span>
               <i class="bi bi-arrow-right"></i>
             </a>
-            <a href="{{ route('bimbingan.index') }}" class="btn btn-light border btn-sm d-inline-flex align-items-center justify-content-between">
-              <span>Ajukan Janji Bimbingan</span>
+            <a href="{{ route('bimbingan.index') }}" class="btn btn-light border btn-sm justify-content-between">
+              <span>Janji Bimbingan</span>
               <i class="bi bi-arrow-right"></i>
             </a>
-            <a href="{{ route('ujian.index') }}" class="btn btn-light border btn-sm d-inline-flex align-items-center justify-content-between">
-              <span>Riwayat Semua Ujian</span>
+            <a href="{{ route('ujian.index') }}" class="btn btn-light border btn-sm justify-content-between">
+              <span>Riwayat Ujian</span>
               <i class="bi bi-arrow-right"></i>
             </a>
-            <a href="{{ route('tugas-akhir.perubahan.index') }}" class="btn btn-light border btn-sm d-inline-flex align-items-center justify-content-between">
-              <span>Ajukan Perubahan TA</span>
+            <a href="{{ route('tugas-akhir.perubahan.index') }}" class="btn btn-light border btn-sm justify-content-between">
+              <span>Perubahan TA</span>
               <i class="bi bi-arrow-right"></i>
             </a>
           </div>

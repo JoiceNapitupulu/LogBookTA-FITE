@@ -19,7 +19,7 @@
     <a href="{{ route('koordinator.batch-ta.monitoring.index', $batchTa) }}"
        class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1.5 align-self-start">
       <i class="bi bi-arrow-left"></i>
-      <span>Kembali ke Monitoring Kelompok TA</span>
+      <span>Kembali</span>
     </a>
 
     <div class="d-flex flex-wrap align-items-center gap-2">
@@ -30,11 +30,11 @@
         </span>
         <a href="{{ route('logbook.index') }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
           <i class="bi bi-journal-check"></i>
-          <span>Evaluasi di Logbook Bimbingan</span>
+          <span>Logbook</span>
         </a>
         <a href="{{ route('ujian.index') }}" class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1.5">
           <i class="bi bi-mortarboard"></i>
-          <span>Kelola Form Siap Maju</span>
+          <span>Form Siap Maju</span>
         </a>
       @else
         <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2.5 py-1.5 d-inline-flex align-items-center gap-1">

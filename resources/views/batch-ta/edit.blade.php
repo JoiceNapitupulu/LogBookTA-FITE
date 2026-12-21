@@ -32,7 +32,7 @@
         <a href="{{ route('koordinator.batch-ta.show', $batchTa) }}" class="btn btn-outline-secondary btn-sm">Batal</a>
         <button type="submit" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
           <i class="bi bi-check-lg"></i>
-          <span>Simpan Perubahan</span>
+          <span>Simpan</span>
         </button>
       </div>
     </form>
@@ -59,7 +59,7 @@
           @method('DELETE')
           <button type="submit" class="btn btn-outline-danger btn-sm d-inline-flex align-items-center gap-1.5">
             <i class="bi bi-trash"></i>
-            <span>Hapus Ruang TA</span>
+            <span>Hapus</span>
           </button>
         </form>
       @endif

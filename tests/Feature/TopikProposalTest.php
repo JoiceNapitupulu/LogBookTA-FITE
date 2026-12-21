@@ -1259,7 +1259,7 @@ class TopikProposalTest extends TestCase
             ->assertDontSee('Katalog Referensi')
             ->assertSee('Deteksi Anomali Akses Informasi Akademik Berbasis Deep Learning')
             ->assertSee('disabled class="btn btn-light border text-secondary btn-sm text-nowrap"', false)
-            ->assertSee('Ajukan Proposal Topik Ini');
+            ->assertSee('Ajukan');
     }
 
     public function test_pengajuan_proposal_topik_tanpa_dokumen_ditolak_validasi(): void

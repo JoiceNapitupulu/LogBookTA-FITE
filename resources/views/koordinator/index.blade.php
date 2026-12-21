@@ -28,7 +28,7 @@
       </a>
       <a href="{{ route('ujian.index') }}" class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1.5">
         <i class="bi bi-mortarboard"></i>
-        <span>Kelola Jadwal Ujian ({{ $siapJadwalCount }})</span>
+        <span>Jadwal Ujian ({{ $siapJadwalCount }})</span>
       </a>
     </div>
   </div>
@@ -41,7 +41,7 @@
       </span>
     </div>
     <a href="{{ route('koordinator.batch-ta.index') }}" class="btn btn-sm btn-outline-dark shrink-0">
-      Buka Ruang &amp; Periode TA
+      Ruang TA
     </a>
   </div>
 
