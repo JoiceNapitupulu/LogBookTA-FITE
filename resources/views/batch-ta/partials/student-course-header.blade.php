@@ -1,17 +1,19 @@
 @php
   $studentUser = auth()->user();
+  $hasActiveTa = $studentUser && $studentUser->isMahasiswa() && $studentUser->tugasAkhir() !== null;
   $courseBatch = $batchTa ?? null;
 
   if (! $courseBatch && $studentUser && $studentUser->isMahasiswa()) {
-      $courseBatch = $studentUser->mahasiswaProfile
-          ?->batchTa()
-          ->with('creator')
-          ->latest('batch_enrollments.id')
-          ->first();
+      $courseBatch = $studentUser->tugasAkhir()?->batchTa
+          ?? $studentUser->mahasiswaProfile
+              ?->batchTa()
+              ->with('creator')
+              ->latest('batch_enrollments.id')
+              ->first();
   }
 
   $activeStudentTab = $activeStudentTab ?? (
-      request()->routeIs('batch.enroll.form') ? 'ringkasan' : (
+      request()->routeIs('dashboard', 'workspace', 'pre-ta.*', 'batch.enroll.form') ? 'ringkasan' : (
           request()->routeIs('topik.*') ? 'topik' : (
               request()->routeIs('logbook.*') ? 'logbook' : (
                   request()->routeIs('bimbingan.*') ? 'bimbingan' : (
@@ -65,11 +67,13 @@
 
   <div class="d-flex flex-column gap-2 mb-2">
     <div class="d-flex flex-wrap align-items-center gap-2 small text-secondary">
-      <a href="{{ route('dashboard') }}" class="text-decoration-none text-secondary d-inline-flex align-items-center gap-1">
-        <i class="bi bi-arrow-left"></i>
-        <span>Dashboard</span>
-      </a>
-      <span>&middot;</span>
+      @if (! request()->routeIs('dashboard', 'workspace'))
+        <a href="{{ route('dashboard') }}" class="text-decoration-none text-secondary d-inline-flex align-items-center gap-1">
+          <i class="bi bi-arrow-left"></i>
+          <span>Dashboard</span>
+        </a>
+        <span>&middot;</span>
+      @endif
       <span>TA {{ $courseBatch->tahun_ajaran }}</span>
       @if ($courseBatch->isBuka())
         <span class="badge bg-success-subtle text-success border border-success-subtle fw-medium" style="font-size: 11px;">Dibuka</span>
@@ -83,7 +87,7 @@
     <!-- Navigasi Tab Horizontal di dalam Ruang TA Mahasiswa -->
     <div class="d-flex flex-column flex-xl-row align-items-xl-end justify-content-between gap-2 ecourse-nav-tabs mt-1">
       <nav class="d-flex flex-wrap align-items-center" aria-label="Menu Ruang TA Mahasiswa">
-        <a href="{{ route('batch.enroll.form', $courseBatch) }}"
+        <a href="{{ $hasActiveTa ? route('dashboard') : route('batch.enroll.form', $courseBatch) }}"
            class="ecourse-nav-link {{ $activeStudentTab === 'ringkasan' ? 'is-active' : '' }}">
           <span>Ringkasan Ruang</span>
         </a>

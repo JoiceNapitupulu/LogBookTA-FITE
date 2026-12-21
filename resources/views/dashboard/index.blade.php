@@ -6,15 +6,19 @@
 @section('content')
 <div class="d-flex flex-column gap-4">
 
-  <!-- Header Halaman Akademik -->
-  <div class="pb-3 mb-1 border-bottom">
-    <h1 class="h3 fw-bold text-dark mb-1">
-      Workspace Tugas Akhir FITE
-    </h1>
-    <p class="text-secondary small mb-0">
-      Logbook, bimbingan, dan ujian tugas akhir FITE · Institut Teknologi Del
-    </p>
-  </div>
+  <!-- Header Halaman Akademik / Ruang TA Mahasiswa -->
+  @if ($user->isMahasiswa() && $tugasAkhir && $tugasAkhir->batchTa)
+    @include('batch-ta.partials.student-course-header', ['batchTa' => $tugasAkhir->batchTa, 'activeStudentTab' => 'ringkasan'])
+  @else
+    <div class="pb-3 mb-1 border-bottom">
+      <h1 class="h3 fw-bold text-dark mb-1">
+        Workspace Tugas Akhir FITE
+      </h1>
+      <p class="text-secondary small mb-0">
+        Logbook, bimbingan, dan ujian tugas akhir FITE · Institut Teknologi Del
+      </p>
+    </div>
+  @endif
 
   <!-- ================================================================= -->
   <!-- KONDISI 2: MAHASISWA TA AKTIF -->

@@ -30,6 +30,8 @@
 
 <div class="d-flex flex-column gap-4">
 
+  @include('batch-ta.partials.student-course-header', ['batchTa' => $tugasAkhir->batchTa, 'activeStudentTab' => 'ringkasan'])
+
   {{-- Navigasi Kembali ke Dashboard & Pil 4 Tahap Formal --}}
   <div class="card shadow-sm border-light-subtle">
     <div class="card-body py-2.5 px-3 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">

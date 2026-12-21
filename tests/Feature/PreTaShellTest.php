@@ -87,6 +87,12 @@ class PreTaShellTest extends TestCase
         $response = $this->actingAs($student)->get(route('dashboard'));
 
         $response->assertOk()
+            ->assertSee('TA 2026/2027 Pre-TA')
+            ->assertSee('Ringkasan Ruang')
+            ->assertSee('Topik &amp; Proposal Topik', false)
+            ->assertSee('Logbook Bimbingan')
+            ->assertSee('Janji Bimbingan')
+            ->assertSee('Seminar &amp; Ujian TA', false)
             ->assertSee('Progres Tahap Tugas Akhir')
             ->assertSee('ta-stepper', false)
             ->assertSee('Seminar Proposal')
