@@ -56,8 +56,8 @@ class DashboardOfficialStepsTest extends TestCase
         $response = $this->actingAs($user)->get('/dashboard')->assertOk();
         $formalStages = $response->viewData('formalStages');
 
-        $this->assertSame(['BAB 1', 'BAB 2', 'BAB 3', 'BAB 4'], $formalStages['sempro']['related_babs']);
-        $this->assertSame('Bab 1 - Bab 4', $formalStages['sempro']['bab_range_label']);
+        $this->assertSame(['BAB 1', 'BAB 2', 'BAB 3'], $formalStages['sempro']['related_babs']);
+        $this->assertSame('Bab 1 - Bab 3', $formalStages['sempro']['bab_range_label']);
         $this->assertSame(['BAB 1', 'BAB 2', 'BAB 3', 'BAB 4'], $formalStages['ta-1']['related_babs']);
         $this->assertSame('Bab 1 - Bab 4', $formalStages['ta-1']['bab_range_label']);
         $this->assertSame(['BAB 5', 'BAB 6'], $formalStages['semhas']['related_babs']);
@@ -96,6 +96,8 @@ class DashboardOfficialStepsTest extends TestCase
         $beforeStages = $beforeResponse->viewData('formalStages');
         $beforeSemproTotal = $beforeStages['sempro']['logbook_total'];
         $beforeSemproApproved = $beforeStages['sempro']['logbook_approved'];
+        $beforeTa1Total = $beforeStages['ta-1']['logbook_total'];
+        $beforeTa1Approved = $beforeStages['ta-1']['logbook_approved'];
 
         // Sesi 1: disetujui (BAB 1 & BAB 2)
         Logbook::create([
@@ -122,8 +124,8 @@ class DashboardOfficialStepsTest extends TestCase
 
         $this->assertSame($beforeSemproTotal + 2, $formalStages['sempro']['logbook_total']);
         $this->assertSame($beforeSemproApproved + 1, $formalStages['sempro']['logbook_approved']);
-        $this->assertSame($beforeSemproTotal + 2, $formalStages['ta-1']['logbook_total']);
-        $this->assertSame($beforeSemproApproved + 1, $formalStages['ta-1']['logbook_approved']);
+        $this->assertSame($beforeTa1Total + 2, $formalStages['ta-1']['logbook_total']);
+        $this->assertSame($beforeTa1Approved + 1, $formalStages['ta-1']['logbook_approved']);
     }
 
     /**

@@ -385,8 +385,11 @@
                     Anda dapat mengisi beberapa sesi bimbingan pada tahap atau bab yang sama, serta mencentang lebih dari satu bab sekaligus.
                   </p>
                   <div class="d-flex flex-wrap gap-1.5 mb-2">
+                    <button type="button" @click="selectedBabs = ['BAB 1', 'BAB 2', 'BAB 3']" class="btn btn-outline-secondary btn-sm py-0.5 px-2" style="font-size: 0.72rem;">
+                      Sempro (Bab 1–3)
+                    </button>
                     <button type="button" @click="selectedBabs = ['BAB 1', 'BAB 2', 'BAB 3', 'BAB 4']" class="btn btn-outline-secondary btn-sm py-0.5 px-2" style="font-size: 0.72rem;">
-                      Sempro / TA 1 (Bab 1–4)
+                      TA 1 (Bab 1–4)
                     </button>
                     <button type="button" @click="selectedBabs = ['BAB 5', 'BAB 6']" class="btn btn-outline-secondary btn-sm py-0.5 px-2" style="font-size: 0.72rem;">
                       Semhas (Bab 5–6)
