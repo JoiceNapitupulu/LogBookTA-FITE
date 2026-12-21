@@ -175,14 +175,6 @@ class BatchMonitoringController extends Controller
         abort_unless($belongsToBatch, 404);
 
         $batchTa->loadMissing('creator');
-        $tugasAkhir->load([
-            'mahasiswa.user',
-            'anggota.user',
-            'pembimbing1.user',
-            'pembimbing2.user',
-            'logbooks' => fn ($q) => $q->with('verifiedBy.user')->orderByDesc('tanggal')->orderByDesc('id'),
-            'ujianTa' => fn ($q) => $q->with(['penguji1.user', 'penguji2.user'])->orderByDesc('id'),
-        ]);
 
         $dosenProfileId = auth()->user()->dosenProfile?->id;
         $isPembimbingKelompok = $dosenProfileId !== null && in_array(
@@ -193,6 +185,24 @@ class BatchMonitoringController extends Controller
             ]),
             true
         );
+
+        $relations = [
+            'mahasiswa.user',
+            'anggota.user',
+            'pembimbing1.user',
+            'pembimbing2.user',
+            'ujianTa' => fn ($q) => $q->with(['penguji1.user', 'penguji2.user'])->orderByDesc('id'),
+        ];
+
+        if ($isPembimbingKelompok) {
+            $relations['logbooks'] = fn ($q) => $q->with('verifiedBy.user')->orderByDesc('tanggal')->orderByDesc('id');
+        }
+
+        $tugasAkhir->load($relations);
+
+        if (! $isPembimbingKelompok) {
+            $tugasAkhir->setRelation('logbooks', collect());
+        }
 
         $members = $tugasAkhir->anggota && $tugasAkhir->anggota->isNotEmpty()
             ? $tugasAkhir->anggota
@@ -224,18 +234,37 @@ class BatchMonitoringController extends Controller
         $formalStages = collect($stageDefinitions)->map(function (array $stage) use ($tugasAkhir) {
             $ujian = $tugasAkhir->ujianTa->firstWhere('jenis_ujian', $stage['key']);
 
-            if (! $ujian) {
+            if ($tugasAkhir->status === 'selesai' && (! $ujian || $ujian->status_ujian !== 'tidak_lulus')) {
+                $state = 'completed';
+                $statusLabel = 'Selesai / Lulus';
+                $badgeClass = 'bg-success-subtle text-success border border-success-subtle';
+            } elseif (! $ujian) {
+                $state = 'upcoming';
                 $statusLabel = 'Belum Dimulai';
                 $badgeClass = 'bg-light text-secondary border';
             } elseif ($ujian->hasPassedFormalStage()) {
+                $state = 'completed';
                 $statusLabel = 'Selesai / Lulus';
                 $badgeClass = 'bg-success-subtle text-success border border-success-subtle';
             } elseif ($ujian->status_ujian === 'tidak_lulus') {
+                $state = 'failed';
                 $statusLabel = 'Tidak Lulus';
                 $badgeClass = 'bg-danger-subtle text-danger border border-danger-subtle';
             } else {
+                $state = 'active';
                 $statusLabel = 'Dalam Proses';
                 $badgeClass = 'bg-primary-subtle text-primary border border-primary-subtle';
+            }
+
+            if ($ujian && $ujian->tanggal_ujian) {
+                $detailText = $statusLabel . ' · ' . $ujian->tanggal_ujian->translatedFormat('d M Y')
+                    . ($ujian->ruangan ? ' · ' . $ujian->ruangan : '');
+            } elseif ($ujian) {
+                $detailText = $statusLabel . ' · ' . ucwords(str_replace('_', ' ', $ujian->status_dokumen ?? 'proses'));
+            } elseif ($state === 'completed') {
+                $detailText = 'Selesai / Lulus';
+            } else {
+                $detailText = $stage['subtitle'] . ' · Belum dimulai';
             }
 
             return (object) [
@@ -243,8 +272,10 @@ class BatchMonitoringController extends Controller
                 'label' => $stage['label'],
                 'subtitle' => $stage['subtitle'],
                 'ujian' => $ujian,
+                'state' => $state,
                 'status_label' => $statusLabel,
                 'badge_class' => $badgeClass,
+                'detail_text' => $detailText,
             ];
         });
 

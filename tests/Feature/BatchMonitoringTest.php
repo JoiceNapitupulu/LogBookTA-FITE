@@ -466,13 +466,15 @@ class BatchMonitoringTest extends TestCase
             ->assertSee('Kelola Form Siap Maju')
             ->assertDontSee('Mode Hanya Lihat (View-Only)');
 
-        // 3. Jika kelompok BUKAN bimbingan Koordinator -> strictly view-only tanpa tombol evaluasi pembimbing
+        // 3. Jika kelompok BUKAN bimbingan Koordinator -> hanya tampil tahapan progres, tanpa logbook & tombol evaluasi
         $this->actingAs($koorUser)
             ->get(route('koordinator.batch-ta.monitoring.show', ['batchTa' => $batchA->id, 'tugasAkhir' => $taBukanMilikKoor->id]))
             ->assertOk()
             ->assertSee('TA Bimbingan Dosen Lain')
-            ->assertSee('Review literatur dan studi pustaka')
+            ->assertSee('Progres Tahap Tugas Akhir')
             ->assertSee('Mode Hanya Lihat (View-Only)')
+            ->assertDontSee('Riwayat Logbook Bimbingan')
+            ->assertDontSee('Review literatur dan studi pustaka')
             ->assertDontSee('Evaluasi di Logbook Bimbingan')
             ->assertDontSee('Kelola Form Siap Maju');
 
@@ -481,11 +483,13 @@ class BatchMonitoringTest extends TestCase
             ->get(route('koordinator.batch-ta.monitoring.show', ['batchTa' => $batchB->id, 'tugasAkhir' => $taMilikKoor->id]))
             ->assertNotFound();
 
-        // 5. Dosen pembimbing biasa dapat melihat detail kelompok TA (Bimbingan Anda untuk timnya)
+        // 5. Dosen pembimbing biasa dapat melihat detail kelompok TA (Bimbingan Anda + riwayat logbook timnya)
         $this->actingAs($dosenLainUser)
             ->get(route('koordinator.batch-ta.monitoring.show', ['batchTa' => $batchA->id, 'tugasAkhir' => $taBukanMilikKoor->id]))
             ->assertOk()
-            ->assertSee('Bimbingan Anda');
+            ->assertSee('Bimbingan Anda')
+            ->assertSee('Riwayat Logbook Bimbingan')
+            ->assertSee('Review literatur dan studi pustaka');
 
         // 6. Mahasiswa ditolak 403
         $mhsNonStaff = User::factory()->create(['role' => 'mahasiswa']);

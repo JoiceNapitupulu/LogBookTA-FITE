@@ -3,6 +3,186 @@
 @section('title', 'Detail Kelompok TA - ' . $batchTa->nama)
 @section('breadcrumb', 'Daftar TA / ' . $batchTa->nama . ' / Detail Kelompok TA')
 
+@push('styles')
+<style>
+  .ta-stepper {
+    display: flex;
+    align-items: flex-start;
+    width: 100%;
+    padding: 12px 0 4px;
+  }
+
+  .ta-step {
+    flex: 1 1 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 0 12px;
+  }
+
+  .ta-step::before,
+  .ta-step::after {
+    content: '';
+    position: absolute;
+    top: 13px;
+    height: 2px;
+    background-color: #e5e7eb;
+    z-index: 1;
+  }
+
+  .ta-step::before {
+    left: 0;
+    right: 50%;
+  }
+
+  .ta-step::after {
+    left: 50%;
+    right: 0;
+  }
+
+  .ta-step:first-child::before,
+  .ta-step:last-child::after {
+    display: none;
+  }
+
+  .ta-step.line-left-active::before,
+  .ta-step.line-right-active::after {
+    background-color: #4f46e5;
+  }
+
+  .ta-step-node {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+    background-color: #ffffff;
+  }
+
+  .ta-step-node::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: block;
+  }
+
+  .ta-step-node.is-completed {
+    background-color: #4f46e5;
+    border: 2px solid #4f46e5;
+  }
+
+  .ta-step-node.is-completed::after {
+    background-color: #ffffff;
+  }
+
+  .ta-step-node.is-active {
+    background-color: #ffffff;
+    border: 2px solid #4f46e5;
+    box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.16);
+  }
+
+  .ta-step-node.is-active::after {
+    background-color: #4f46e5;
+  }
+
+  .ta-step-node.is-failed {
+    background-color: #ffffff;
+    border: 2px solid #dc2626;
+    box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.14);
+  }
+
+  .ta-step-node.is-failed::after {
+    background-color: #dc2626;
+  }
+
+  .ta-step-node.is-upcoming {
+    background-color: #ffffff;
+    border: 1.5px solid #e2e8f0;
+  }
+
+  .ta-step-node.is-upcoming::after {
+    background-color: #cbd5e1;
+  }
+
+  .ta-step-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+
+  .ta-step-title.is-upcoming {
+    color: #9ca3af;
+  }
+
+  .ta-step-desc {
+    font-size: 0.78rem;
+    color: #6b7280;
+    line-height: 1.45;
+    max-width: 210px;
+  }
+
+  .ta-step-desc.is-upcoming {
+    color: #9ca3af;
+  }
+
+  @media (max-width: 767.98px) {
+    .ta-stepper {
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .ta-step {
+      flex-direction: row;
+      align-items: flex-start;
+      text-align: left;
+      width: 100%;
+      padding: 0 0 22px 0;
+      gap: 14px;
+    }
+
+    .ta-step:last-child {
+      padding-bottom: 0;
+    }
+
+    .ta-step::before,
+    .ta-step::after {
+      left: 13px;
+      right: auto;
+      width: 2px;
+      height: auto;
+    }
+
+    .ta-step::before {
+      top: 0;
+      bottom: calc(100% - 14px);
+    }
+
+    .ta-step::after {
+      top: 14px;
+      bottom: 0;
+    }
+
+    .ta-step-node {
+      margin-bottom: 0;
+      flex-shrink: 0;
+    }
+
+    .ta-step-desc {
+      max-width: none;
+    }
+  }
+</style>
+@endpush
+
 @section('content')
 <div class="d-flex flex-column gap-4">
 
@@ -50,7 +230,7 @@
       <i class="bi bi-eye text-secondary fs-6 flex-shrink-0 mt-0.5"></i>
       <div class="small text-secondary">
         <strong class="text-dark">Mode Hanya Lihat (View-Only):</strong>
-        Anda bukan dosen pembimbing kelompok Tugas Akhir ini, sehingga halaman ini hanya menampilkan progres tahap TA dan riwayat logbook bimbingan tanpa tombol aksi evaluasi pembimbing.
+        Anda bukan dosen pembimbing kelompok Tugas Akhir ini, sehingga hanya dapat melihat tahapan progres TA kelompok ini.
       </div>
     </div>
   @endif
@@ -64,9 +244,15 @@
         <span class="badge {{ (int) ($tugasAkhir->attempt ?? 1) === 2 ? 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' : 'bg-light text-dark border' }}">
           Batch {{ (int) ($tugasAkhir->attempt ?? 1) }}
         </span>
-        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle text-uppercase">
-          {{ str_replace('_', ' ', $tugasAkhir->status) }}
-        </span>
+        @if ($tugasAkhir->status === 'selesai')
+          <span class="badge bg-success-subtle text-success border border-success-subtle">
+            Selesai
+          </span>
+        @else
+          <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle text-uppercase">
+            {{ str_replace('_', ' ', $tugasAkhir->status) }}
+          </span>
+        @endif
       </div>
 
       <h2 class="h5 fw-bold text-dark mb-3">{{ $tugasAkhir->judul }}</h2>
@@ -109,40 +295,28 @@
       <h3 class="h6 fw-bold text-dark mb-0">Progres Tahap Tugas Akhir</h3>
       <p class="text-secondary small mb-0">Status pelaksanaan tahap formal dari Seminar Proposal hingga Sidang Akhir.</p>
     </div>
-    <div class="card-body p-3">
-      <div class="row g-3">
-        @foreach ($formalStages as $stage)
-          <div class="col-12 col-sm-6 col-xl-3">
-            <div class="border rounded-3 p-3 h-100 d-flex flex-column gap-2 bg-white">
-              <div class="d-flex align-items-center justify-content-between gap-2">
-                <span class="fw-bold text-dark">{{ $stage->label }}</span>
-                <span class="badge {{ $stage->badge_class }}" style="font-size: 11px;">{{ $stage->status_label }}</span>
+    <div class="card-body p-3 p-md-4">
+      <div class="ta-stepper" role="list" aria-label="Tahapan Progres Tugas Akhir">
+        @foreach ($formalStages as $index => $stage)
+          @php
+            $prevState = $index > 0 ? $formalStages[$index - 1]->state : null;
+            $nextState = $index < $formalStages->count() - 1 ? $formalStages[$index + 1]->state : null;
+            $lineLeftActive = $index > 0 && ($stage->state !== 'upcoming' || $prevState === 'completed');
+            $lineRightActive = $index < $formalStages->count() - 1 && ($stage->state === 'completed' || ($nextState !== null && $nextState !== 'upcoming'));
+            $isUpcoming = $stage->state === 'upcoming';
+          @endphp
+          <div class="ta-step {{ $lineLeftActive ? 'line-left-active' : '' }} {{ $lineRightActive ? 'line-right-active' : '' }}" role="listitem">
+            <div class="ta-step-node is-{{ $stage->state }}" aria-hidden="true"></div>
+            <div class="ta-step-content">
+              <div class="ta-step-title {{ $isUpcoming ? 'is-upcoming' : '' }}">
+                {{ $stage->label }}
               </div>
-              <span class="text-secondary small">{{ $stage->subtitle }}</span>
-
-              @if ($stage->ujian)
-                <div class="mt-auto pt-2 border-top small text-secondary d-flex flex-column gap-1">
-                  <div>
-                    <span class="text-dark fw-medium">Berkas:</span>
-                    {{ ucwords(str_replace('_', ' ', $stage->ujian->status_dokumen ?? '-')) }}
-                  </div>
-                  <div>
-                    <span class="text-dark fw-medium">Persetujuan Dospem:</span>
-                    {{ ucwords(str_replace('_', ' ', $stage->ujian->status_persetujuan_pembimbing ?? 'menunggu')) }}
-                  </div>
-                  @if ($stage->ujian->tanggal_ujian)
-                    <div>
-                      <span class="text-dark fw-medium">Jadwal:</span>
-                      {{ $stage->ujian->tanggal_ujian->translatedFormat('d M Y') }}
-                      @if ($stage->ujian->ruangan)
-                        &middot; {{ $stage->ujian->ruangan }}
-                      @endif
-                    </div>
-                  @endif
-                </div>
-              @else
-                <div class="mt-auto pt-2 border-top small text-secondary fst-italic">
-                  Belum ada pengajuan pada tahap ini.
+              <div class="ta-step-desc {{ $isUpcoming ? 'is-upcoming' : '' }}">
+                {{ $stage->detail_text }}
+              </div>
+              @if ($isPembimbingKelompok && $stage->ujian)
+                <div class="small text-secondary mt-1" style="font-size: 0.72rem;">
+                  Persetujuan Dospem: {{ ucwords(str_replace('_', ' ', $stage->ujian->status_persetujuan_pembimbing ?? 'menunggu')) }}
                 </div>
               @endif
             </div>
@@ -152,7 +326,8 @@
     </div>
   </div>
 
-  <!-- Riwayat Logbook Bimbingan -->
+  @if ($isPembimbingKelompok)
+  <!-- Riwayat Logbook Bimbingan (Khusus Dosen Pembimbing Kelompok) -->
   <div class="card shadow-sm border-light-subtle bg-white">
     <div class="card-header bg-white py-3 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
       <div>
@@ -241,6 +416,7 @@
       </div>
     @endif
   </div>
+  @endif
 
 </div>
 @endsection
