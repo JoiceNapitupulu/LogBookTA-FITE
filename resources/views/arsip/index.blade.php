@@ -13,7 +13,7 @@
       <p class="text-secondary small mb-0">Basis repositori digital naskah ilmiah skripsi alumni FITE IT Del yang dapat diakses oleh seluruh mahasiswa dan dosen.</p>
     </div>
 
-    @if (auth()->user()->isTA() || auth()->user()->isKoordinator())
+    @if (auth()->user()->isTA())
       <a href="{{ route('arsip.create') }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5 shrink-0">
         <i class="bi bi-cloud-arrow-up"></i>
         <span>Unggah Arsip Tugas Akhir</span>
@@ -142,7 +142,7 @@
                 </p>
                 @if (request()->hasAny(['q', 'prodi', 'tahun']))
                   <a href="{{ route('arsip.index') }}" class="btn btn-outline-dark btn-sm mt-2">Reset Filter</a>
-                @elseif (auth()->user()->isTA() || auth()->user()->isKoordinator())
+                @elseif (auth()->user()->isTA())
                   <p class="text-secondary small mb-0">Klik "Unggah Arsip Tugas Akhir" untuk menambahkan naskah pertama.</p>
                 @endif
               </td>
@@ -159,7 +159,7 @@
     @endif
   </div>
 
-  @if (auth()->user()->isTA() || auth()->user()->isKoordinator())
+  @if (auth()->user()->isTA())
   <!-- MODAL: UNGGAH ARSIP TUGAS AKHIR (Teaching Assistant) -->
   <div x-show="uploadModal" x-cloak class="modal-backdrop-custom">
     <div class="modal-dialog modal-dialog-centered w-100 mx-3" style="max-width: 540px;" @click.away="uploadModal = false">

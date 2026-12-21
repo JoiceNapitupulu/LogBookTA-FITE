@@ -48,6 +48,15 @@ class ArsipWorkflowTest extends TestCase
         $assistant = User::factory()->create(['role' => 'teaching_assistant']);
 
         $this->actingAs($assistant)
+            ->get(route('arsip.index'))
+            ->assertOk()
+            ->assertSee('Unggah Arsip Tugas Akhir');
+
+        $this->actingAs($assistant)
+            ->get(route('arsip.create'))
+            ->assertOk();
+
+        $this->actingAs($assistant)
             ->post(route('arsip.store'), $this->archivePayload($ta))
             ->assertRedirect(route('arsip.index'))
             ->assertSessionHas('success');
@@ -58,10 +67,11 @@ class ArsipWorkflowTest extends TestCase
         ]);
     }
 
-    public function test_coordinator_can_archive_a_final_task(): void
+    public function test_non_ta_roles_including_coordinator_are_view_only_on_archive(): void
     {
         Storage::fake('public');
         $ta = $this->createTaskWithFinalExam('tidak_ada');
+
         $coordinator = User::factory()->create(['role' => 'dosen']);
         DosenProfile::create([
             'user_id' => $coordinator->id,
@@ -71,15 +81,34 @@ class ArsipWorkflowTest extends TestCase
             'is_koordinator_ta' => true,
         ]);
 
-        $this->actingAs($coordinator)
-            ->post(route('arsip.store'), $this->archivePayload($ta))
-            ->assertRedirect(route('arsip.index'))
-            ->assertSessionHas('success');
-
-        $this->assertDatabaseHas('arsip_tugas_akhir', [
-            'tugas_akhir_id' => $ta->id,
-            'uploaded_by_user_id' => $coordinator->id,
+        $dosen = User::factory()->create(['role' => 'dosen']);
+        DosenProfile::create([
+            'user_id' => $dosen->id,
+            'nidn' => 'D'.$dosen->id,
+            'kode_dosen' => 'D'.$dosen->id,
+            'prodi' => 'S1 Informatika',
+            'is_koordinator_ta' => false,
         ]);
+
+        $baak = User::factory()->create(['role' => 'baak']);
+        $student = User::factory()->create(['role' => 'mahasiswa']);
+
+        foreach ([$coordinator, $dosen, $baak, $student] as $user) {
+            $this->actingAs($user)
+                ->get(route('arsip.index'))
+                ->assertOk()
+                ->assertDontSee('Unggah Arsip Tugas Akhir');
+
+            $this->actingAs($user)
+                ->get(route('arsip.create'))
+                ->assertForbidden();
+
+            $this->actingAs($user)
+                ->post(route('arsip.store'), $this->archivePayload($ta))
+                ->assertForbidden();
+        }
+
+        $this->assertDatabaseCount('arsip_tugas_akhir', 0);
     }
 
     public function test_final_exam_revision_upload_and_examiner_approval_grant_final_status(): void

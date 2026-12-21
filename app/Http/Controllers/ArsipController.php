@@ -75,7 +75,7 @@ class ArsipController extends Controller
     {
         $user = $request->user() ?? Auth::user();
         if (! $this->canUpload($user)) {
-            abort(403, 'Akses ditolak: Hanya Teaching Assistant atau Koordinator TA yang berwenang mengunggah arsip tugas akhir.');
+            abort(403, 'Akses ditolak: Hanya Teaching Assistant yang berwenang mengunggah arsip tugas akhir.');
         }
 
         $validated = $request->validated();
@@ -95,6 +95,6 @@ class ArsipController extends Controller
 
     private function canUpload($user): bool
     {
-        return $user && ($user->isTA() || $user->isKoordinator());
+        return (bool) ($user && $user->isTA());
     }
 }

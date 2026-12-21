@@ -11,7 +11,7 @@ class StoreArsipRequest extends FormRequest
     {
         $user = $this->user();
 
-        return $user && ($user->isTA() || $user->isKoordinator());
+        return (bool) ($user && $user->isTA());
     }
 
     public function rules(): array
