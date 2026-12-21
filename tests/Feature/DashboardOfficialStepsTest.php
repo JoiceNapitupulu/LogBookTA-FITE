@@ -129,9 +129,9 @@ class DashboardOfficialStepsTest extends TestCase
     }
 
     /**
-     * Test 5: Status selesai pada stepper mensyaratkan verifikasi berkas Koordinator + izin pembimbing + lulus
+     * Test 5: Status selesai pada stepper mensyaratkan izin seluruh pembimbing + lulus
      */
-    public function test_exam_step_requires_coordinator_document_verification_and_supervisor_approval(): void
+    public function test_exam_step_requires_supervisor_approval_and_pass_status(): void
     {
         $user = User::where('email', 'mhs.ta@students.del.ac.id')->first();
         $ta = $user->tugasAkhir();
@@ -141,9 +141,9 @@ class DashboardOfficialStepsTest extends TestCase
             'jenis_ujian' => 'seminar_ta_1',
             'file_persyaratan' => 'ujian/ta1.pdf',
             'status_dokumen' => 'menunggu_verifikasi',
-            'status_persetujuan_pembimbing' => 'diizinkan',
+            'status_persetujuan_pembimbing' => 'menunggu_verifikasi',
             'persetujuan_pembimbing_1' => 'diizinkan',
-            'persetujuan_pembimbing_2' => 'diizinkan',
+            'persetujuan_pembimbing_2' => 'menunggu_verifikasi',
             'batch_pengajuan' => 1,
             'status_ujian' => 'lulus',
         ]);
@@ -153,7 +153,10 @@ class DashboardOfficialStepsTest extends TestCase
         $this->assertSame('proses', $waitingStage['status']);
         $this->assertSame('active', $waitingStage['stepper_state']);
 
-        $ujian->update(['status_dokumen' => 'berkas_lengkap']);
+        $ujian->update([
+            'status_persetujuan_pembimbing' => 'diizinkan',
+            'persetujuan_pembimbing_2' => 'diizinkan',
+        ]);
 
         $verifiedResponse = $this->actingAs($user)->get('/dashboard')->assertOk();
         $verifiedStage = $verifiedResponse->viewData('formalStages')['ta-1'];

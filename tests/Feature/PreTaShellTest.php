@@ -145,20 +145,11 @@ class PreTaShellTest extends TestCase
         $this->assertSame('belum', $formalStages['sidang-akhir']['status']);
     }
 
-    public function test_keempat_tahap_hanya_selesai_setelah_verifikasi_dokumen_koordinator(): void
+    public function test_keempat_tahap_hanya_selesai_setelah_persetujuan_dosen_pembimbing(): void
     {
         $student = $this->createStudent('11S26017', true);
         $supervisor = $this->createLecturer('0101010107');
         $ta = $this->createActiveTa($student, $supervisor);
-
-        $coordinator = User::factory()->create(['role' => 'dosen']);
-        DosenProfile::create([
-            'user_id' => $coordinator->id,
-            'nidn' => '0101010108',
-            'kode_dosen' => 'DSN-0108',
-            'prodi' => 'S1 Informatika',
-            'is_koordinator_ta' => true,
-        ]);
 
         $stageTypes = [
             'sempro' => 'seminar_proposal',
@@ -174,7 +165,7 @@ class PreTaShellTest extends TestCase
                 'jenis_ujian' => $jenisUjian,
                 'file_persyaratan' => "ujian/{$slug}.pdf",
                 'status_dokumen' => 'menunggu_verifikasi',
-                'status_persetujuan_pembimbing' => 'diizinkan',
+                'status_persetujuan_pembimbing' => 'menunggu_verifikasi',
                 'batch_pengajuan' => 1,
                 'status_ujian' => 'lulus',
             ]);
@@ -186,9 +177,10 @@ class PreTaShellTest extends TestCase
         }
 
         foreach ($exams as $slug => $ujian) {
-            $this->actingAs($coordinator)->patch(route('ujian.verifikasi', $ujian), [
-                'status_dokumen' => 'berkas_lengkap',
-                'catatan_verifikasi_ta' => "Dokumen tahap {$slug} lengkap.",
+            $this->actingAs($supervisor->user)->patch(route('ujian.verifikasi', $ujian), [
+                'action_role' => 'pembimbing',
+                'status_persetujuan_pembimbing' => 'diizinkan',
+                'catatan_persetujuan_pembimbing' => "Form Siap Maju tahap {$slug} disetujui.",
             ])->assertSessionHas('success');
 
             $this->assertDatabaseHas('ujian_ta', [

@@ -16,14 +16,14 @@ use Illuminate\View\View;
 class BatchUjianController extends Controller
 {
     /**
-     * Halaman Verifikasi Berkas & Monitoring Ujian TA scoped per Ruang TA.
+     * Halaman Pantau Form Siap Maju & Penetapan 2 Penguji Tetap scoped per Ruang TA.
      */
     public function index(Request $request, BatchTa $batchTa): View
     {
         $batchTa->loadMissing('creator');
 
         $selectedJenis = trim((string) $request->query('jenis_ujian', ''));
-        $selectedStatus = trim((string) $request->query('status_dokumen', ''));
+        $selectedStatus = trim((string) $request->query('status_pembimbing', ''));
         $selectedProdi = trim((string) $request->query('prodi', ''));
         $search = trim((string) $request->query('search', ''));
 
@@ -48,8 +48,8 @@ class BatchUjianController extends Controller
             $query->where('jenis_ujian', $selectedJenis);
         }
 
-        if (in_array($selectedStatus, ['menunggu_verifikasi', 'berkas_lengkap', 'berkas_kurang'], true)) {
-            $query->where('status_dokumen', $selectedStatus);
+        if (in_array($selectedStatus, ['diizinkan', 'menunggu_verifikasi', 'tidak_diizinkan'], true)) {
+            $query->where('status_persetujuan_pembimbing', $selectedStatus);
         }
 
         if ($selectedProdi !== '' && $selectedProdi !== 'all') {
@@ -73,13 +73,18 @@ class BatchUjianController extends Controller
         }
 
         $ujianList = $query
-            ->orderByRaw("CASE WHEN status_dokumen = 'menunggu_verifikasi' THEN 0 ELSE 1 END")
+            ->orderByRaw("CASE WHEN status_persetujuan_pembimbing = 'diizinkan' AND (dosen_penguji_1_id IS NULL OR dosen_penguji_2_id IS NULL) THEN 0 WHEN status_persetujuan_pembimbing = 'diizinkan' THEN 1 ELSE 2 END")
             ->latest()
             ->paginate(20)
             ->withQueryString();
 
-        $menungguVerifikasiCount = (clone $baseQuery)->menungguVerifikasi()->count();
-        $berkasLengkapCount = (clone $baseQuery)->where('status_dokumen', 'berkas_lengkap')->count();
+        $disetujuiPembimbingCount = (clone $baseQuery)
+            ->where('status_persetujuan_pembimbing', 'diizinkan')
+            ->count();
+        $perluPengujiCount = (clone $baseQuery)
+            ->where('status_persetujuan_pembimbing', 'diizinkan')
+            ->where(fn ($q) => $q->whereNull('dosen_penguji_1_id')->orWhereNull('dosen_penguji_2_id'))
+            ->count();
         $siapJadwalCount = (clone $baseQuery)->siapJadwal()->count();
         $terjadwalCount = (clone $baseQuery)->whereNotNull('tanggal_ujian')->count();
         $revisiPascaSidangMenungguCount = (clone $baseQuery)
@@ -99,8 +104,8 @@ class BatchUjianController extends Controller
             'selectedStatus',
             'selectedProdi',
             'search',
-            'menungguVerifikasiCount',
-            'berkasLengkapCount',
+            'disetujuiPembimbingCount',
+            'perluPengujiCount',
             'siapJadwalCount',
             'terjadwalCount',
             'revisiPascaSidangMenungguCount'
@@ -108,8 +113,8 @@ class BatchUjianController extends Controller
     }
 
     /**
-     * Verifikasi kelengkapan berkas ujian oleh Koordinator pengelola ruang TA.
-     * Hanya memperbarui status_dokumen & catatan_verifikasi_ta (tidak menyentuh persetujuan pembimbing).
+     * Penetapan 2 Dosen Penguji tetap (berlaku Sempro s/d Sidang Akhir) oleh Koordinator pengelola ruang TA.
+     * Persetujuan berkas/artefak pada Form Siap Maju cukup dilakukan oleh Dosen Pembimbing.
      */
     public function verifikasi(VerifyBatchUjianRequest $request, BatchTa $batchTa, UjianTa $ujian): RedirectResponse
     {
@@ -123,8 +128,8 @@ class BatchUjianController extends Controller
 
         abort_unless($belongsToBatch, 404);
 
-        if ($request->status_dokumen === 'berkas_lengkap' && ! $ujian->allSupervisorsApproved()) {
-            return redirect()->back()->with('error', 'Berkas belum dapat dinyatakan lengkap sebelum seluruh dosen pembimbing menyetujui Form Siap Maju.');
+        if (! $ujian->allSupervisorsApproved()) {
+            return redirect()->back()->with('error', 'Dosen Penguji baru dapat ditetapkan setelah seluruh dosen pembimbing menyetujui Form Siap Maju.');
         }
 
         $validated = $request->validated();
@@ -133,25 +138,30 @@ class BatchUjianController extends Controller
             $locked = UjianTa::whereKey($ujian->id)->lockForUpdate()->firstOrFail();
 
             $updates = [
-                'status_dokumen' => $validated['status_dokumen'],
-                'catatan_verifikasi_ta' => $validated['catatan_verifikasi_ta'] ?? null,
+                'dosen_penguji_1_id' => $validated['dosen_penguji_1_id'],
+                'dosen_penguji_2_id' => $validated['dosen_penguji_2_id'],
+                'status_dokumen' => 'berkas_lengkap',
                 'verified_by_ta_id' => Auth::id(),
             ];
 
-            if ($validated['status_dokumen'] === 'berkas_lengkap') {
-                $updates['dosen_penguji_1_id'] = $validated['dosen_penguji_1_id'];
-                $updates['dosen_penguji_2_id'] = $validated['dosen_penguji_2_id'];
+            if (array_key_exists('catatan_verifikasi_ta', $validated)) {
+                $updates['catatan_verifikasi_ta'] = $validated['catatan_verifikasi_ta'];
             }
 
             $locked->update($updates);
-        });
 
-        $msg = $validated['status_dokumen'] === 'berkas_lengkap'
-            ? 'Berkas pendaftaran ujian dinyatakan LENGKAP & VALID serta 2 Dosen Penguji telah ditetapkan oleh Koordinator TA.'
-            : 'Berkas ditandai KURANG LENGKAP. Catatan evaluasi telah diteruskan ke mahasiswa.';
+            // Sinkronkan 2 penguji tetap ke tahap ujian lain yang belum lulus pada TA yang sama.
+            UjianTa::where('tugas_akhir_id', $locked->tugas_akhir_id)
+                ->where('id', '!=', $locked->id)
+                ->where('status_ujian', '!=', 'lulus')
+                ->update([
+                    'dosen_penguji_1_id' => $validated['dosen_penguji_1_id'],
+                    'dosen_penguji_2_id' => $validated['dosen_penguji_2_id'],
+                ]);
+        });
 
         return redirect()
             ->route('koordinator.batch-ta.ujian.index', $batchTa)
-            ->with('success', $msg);
+            ->with('success', '2 Dosen Penguji tetap berhasil ditetapkan oleh Koordinator TA (berlaku hingga Sidang Akhir). Pengajuan siap dijadwalkan oleh BAAK.');
     }
 }

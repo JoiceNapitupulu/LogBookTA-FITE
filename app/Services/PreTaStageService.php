@@ -257,20 +257,12 @@ class PreTaStageService
                     return 'Belum lulus tahap ini; tindak lanjuti hasil evaluasi.';
                 }
 
-                if ($latestUjian->status_dokumen === 'berkas_kurang') {
-                    return 'Berkas persyaratan perlu dilengkapi kembali.';
-                }
-
                 if ($latestUjian->status_persetujuan_pembimbing === 'tidak_diizinkan') {
-                    return 'Menunggu persetujuan ulang dosen pembimbing.';
-                }
-
-                if ($latestUjian->status_dokumen !== 'berkas_lengkap') {
-                    return 'Menunggu verifikasi berkas oleh Koordinator TA.';
+                    return 'Belum diizinkan pembimbing; tindak lanjuti masukan dan ajukan ulang.';
                 }
 
                 if ($latestUjian->status_persetujuan_pembimbing !== 'diizinkan') {
-                    return 'Berkas lengkap, menunggu persetujuan dosen pembimbing.';
+                    return 'Menunggu persetujuan Form Siap Maju dari dosen pembimbing.';
                 }
 
                 if ($latestUjian->status_ujian === 'terjadwal') {
@@ -282,11 +274,11 @@ class PreTaStageService
                     return "Terjadwal {$jadwal}{$ruangan}";
                 }
 
-                if ($latestUjian->status_dokumen === 'berkas_lengkap') {
-                    return 'Berkas lengkap, menunggu penjadwalan.';
+                if (! $latestUjian->dosen_penguji_1_id || ! $latestUjian->dosen_penguji_2_id) {
+                    return 'Diizinkan pembimbing, menunggu penetapan 2 penguji oleh Koordinator TA.';
                 }
 
-                return 'Pengajuan sedang dalam proses verifikasi.';
+                return 'Siap dijadwalkan oleh BAAK.';
             }
 
             return "Sedang berada pada tahap {$cfg['title']}; siapkan {$cfg['doc_label']}.";

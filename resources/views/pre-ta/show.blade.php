@@ -121,17 +121,19 @@
 
               <div class="col-12 col-sm-6">
                 <div class="p-3 rounded border bg-light h-100">
-                  <span class="d-block text-secondary small mb-1">2. Verifikasi Berkas (Koordinator)</span>
+                  <span class="d-block text-secondary small mb-1">2. Dewan Penguji (Koordinator TA)</span>
                   <strong class="text-dark">
-                    @if ($latestUjian->status_dokumen === 'berkas_lengkap')
-                      Lengkap &amp; Valid
-                    @elseif ($latestUjian->status_dokumen === 'berkas_kurang')
-                      Berkas Kurang
+                    @if ($latestUjian->dosen_penguji_1_id && $latestUjian->dosen_penguji_2_id)
+                      2 Penguji Tetap
+                    @elseif ($latestUjian->status_persetujuan_pembimbing === 'diizinkan')
+                      Menunggu Penetapan
                     @else
-                      Menunggu Verifikasi
+                      Menunggu ACC Pembimbing
                     @endif
                   </strong>
-                  @if ($latestUjian->catatan_verifikasi_ta)
+                  @if ($latestUjian->dosen_penguji_1_id && $latestUjian->dosen_penguji_2_id)
+                    <div class="small text-secondary mt-1">Berlaku tetap dari Sempro hingga Sidang Akhir.</div>
+                  @elseif ($latestUjian->catatan_verifikasi_ta)
                     <div class="small text-secondary mt-1">{{ $latestUjian->catatan_verifikasi_ta }}</div>
                   @endif
                 </div>

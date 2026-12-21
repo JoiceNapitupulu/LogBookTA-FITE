@@ -27,20 +27,15 @@ class VerifyBatchUjianRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'status_dokumen' => ['required', 'in:berkas_lengkap,berkas_kurang'],
-            'catatan_verifikasi_ta' => ['nullable', 'string', 'max:2000'],
             'dosen_penguji_1_id' => ['nullable', 'exists:dosen_profiles,id'],
             'dosen_penguji_2_id' => ['nullable', 'exists:dosen_profiles,id', 'different:dosen_penguji_1_id'],
+            'catatan_verifikasi_ta' => ['nullable', 'string', 'max:2000'],
         ];
     }
 
     public function withValidator($validator): void
     {
         $validator->after(function ($validator): void {
-            if ($this->input('status_dokumen') !== 'berkas_lengkap') {
-                return;
-            }
-
             $batchTa = $this->route('batchTa');
             $ujian = $this->route('ujian');
             if (! $batchTa instanceof BatchTa) {
@@ -59,15 +54,17 @@ class VerifyBatchUjianRequest extends FormRequest
                 return;
             }
 
-            if (! $this->filled('dosen_penguji_1_id')) {
-                $validator->errors()->add('dosen_penguji_1_id', 'Dosen Penguji 1 wajib dipilih saat berkas dinyatakan lengkap.');
-            }
-            if (! $this->filled('dosen_penguji_2_id')) {
-                $validator->errors()->add('dosen_penguji_2_id', 'Dosen Penguji 2 wajib dipilih saat berkas dinyatakan lengkap.');
+            if (! $ujian->allSupervisorsApproved()) {
+                $validator->errors()->add('dosen_penguji_1_id', 'Dosen Penguji baru dapat ditetapkan setelah seluruh dosen pembimbing menyetujui Form Siap Maju.');
+
+                return;
             }
 
-            if (! $ujian->allSupervisorsApproved()) {
-                $validator->errors()->add('status_dokumen', 'Seluruh dosen pembimbing harus menyetujui Form Siap Maju sebelum berkas dinyatakan lengkap.');
+            if (! $this->filled('dosen_penguji_1_id')) {
+                $validator->errors()->add('dosen_penguji_1_id', 'Dosen Penguji 1 wajib dipilih.');
+            }
+            if (! $this->filled('dosen_penguji_2_id')) {
+                $validator->errors()->add('dosen_penguji_2_id', 'Dosen Penguji 2 wajib dipilih.');
             }
 
             $ujian->loadMissing('tugasAkhir');
@@ -87,12 +84,8 @@ class VerifyBatchUjianRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'status_dokumen.required' => 'Keputusan kelengkapan berkas wajib dipilih.',
-            'status_dokumen.in' => 'Status kelengkapan berkas yang dipilih tidak valid.',
-            'catatan_verifikasi_ta.max' => 'Catatan verifikasi maksimal 2000 karakter.',
-            'dosen_penguji_1_id.required_if' => 'Dosen Penguji 1 wajib dipilih saat berkas dinyatakan lengkap.',
+            'catatan_verifikasi_ta.max' => 'Catatan Koordinator maksimal 2000 karakter.',
             'dosen_penguji_1_id.exists' => 'Dosen Penguji 1 yang dipilih tidak valid.',
-            'dosen_penguji_2_id.required_if' => 'Dosen Penguji 2 wajib dipilih saat berkas dinyatakan lengkap.',
             'dosen_penguji_2_id.exists' => 'Dosen Penguji 2 yang dipilih tidak valid.',
             'dosen_penguji_2_id.different' => 'Dosen Penguji 1 dan Dosen Penguji 2 harus merupakan dosen yang berbeda.',
         ];

@@ -104,8 +104,7 @@ class UjianController extends Controller
                 $query->whereRaw('1 = 0');
             }
         } elseif ($user->isBaak()) {
-            $query->where('status_dokumen', 'berkas_lengkap')
-                ->where('status_persetujuan_pembimbing', 'diizinkan')
+            $query->where('status_persetujuan_pembimbing', 'diizinkan')
                 ->whereNotNull('dosen_penguji_1_id')
                 ->whereNotNull('dosen_penguji_2_id');
             $query->orderByRaw("CASE WHEN tanggal_ujian IS NULL OR ruangan IS NULL THEN 0 ELSE 1 END");
@@ -178,10 +177,24 @@ class UjianController extends Controller
         $validated['status_dokumen'] = 'menunggu_verifikasi';
         $validated['status_ujian'] = 'diajukan';
 
+        $existingExaminers = UjianTa::where('tugas_akhir_id', $tugasAkhir->id)
+            ->whereNotNull('dosen_penguji_1_id')
+            ->whereNotNull('dosen_penguji_2_id')
+            ->orderByDesc('id')
+            ->first(['dosen_penguji_1_id', 'dosen_penguji_2_id']);
+
+        if ($existingExaminers) {
+            $validated['dosen_penguji_1_id'] = $existingExaminers->dosen_penguji_1_id;
+            $validated['dosen_penguji_2_id'] = $existingExaminers->dosen_penguji_2_id;
+        }
+
         $ujianService->createRegistration($validated);
 
-        return redirect()->back()
-            ->with('success', 'Pendaftaran ujian berhasil dikirim! Menunggu persetujuan Form Siap Maju Dosen Pembimbing dan verifikasi berkas Koordinator TA.');
+        $successMessage = $existingExaminers
+            ? 'Form Siap Maju berhasil dikirim ke Dosen Pembimbing. 2 Dosen Penguji tetap otomatis terhubung dari tahap sebelumnya.'
+            : 'Form Siap Maju berhasil dikirim dan menunggu persetujuan Dosen Pembimbing.';
+
+        return redirect()->back()->with('success', $successMessage);
     }
 
     public function verifikasiDokumen(Request $request, UjianTa $ujian): RedirectResponse
@@ -245,7 +258,7 @@ class UjianController extends Controller
         $rules = [];
         $hasExaminerInput = $request->filled('dosen_penguji_1_id') || $request->filled('dosen_penguji_2_id');
         if ($processKoordinator) {
-            $rules['status_dokumen'] = ['required', 'in:berkas_lengkap,berkas_kurang'];
+            $rules['status_dokumen'] = ['nullable', 'in:berkas_lengkap,berkas_kurang'];
             $rules['catatan_verifikasi_ta'] = ['nullable', 'string', 'max:2000'];
             if ($hasExaminerInput) {
                 $rules['dosen_penguji_1_id'] = ['required', 'exists:dosen_profiles,id'];
@@ -260,7 +273,7 @@ class UjianController extends Controller
 
         $request->validate($rules);
 
-        if ($processKoordinator && $hasExaminerInput && $request->status_dokumen === 'berkas_lengkap') {
+        if ($processKoordinator && $hasExaminerInput) {
             $supervisors = array_filter([
                 (int) $ujian->tugasAkhir?->dosen_pembimbing_1_id,
                 (int) $ujian->tugasAkhir?->dosen_pembimbing_2_id,
@@ -278,10 +291,14 @@ class UjianController extends Controller
             $updates = [];
 
             if ($processKoordinator) {
-                $updates['status_dokumen'] = $request->status_dokumen;
-                $updates['catatan_verifikasi_ta'] = $request->catatan_verifikasi_ta;
+                if ($request->filled('status_dokumen')) {
+                    $updates['status_dokumen'] = $request->status_dokumen;
+                }
+                if ($request->exists('catatan_verifikasi_ta')) {
+                    $updates['catatan_verifikasi_ta'] = $request->catatan_verifikasi_ta;
+                }
                 $updates['verified_by_ta_id'] = Auth::id();
-                if ($hasExaminerInput && $request->status_dokumen === 'berkas_lengkap') {
+                if ($hasExaminerInput) {
                     $updates['dosen_penguji_1_id'] = $request->dosen_penguji_1_id;
                     $updates['dosen_penguji_2_id'] = $request->dosen_penguji_2_id;
                 }
@@ -311,6 +328,14 @@ class UjianController extends Controller
                 } else {
                     $updates['status_persetujuan_pembimbing'] = $request->status_persetujuan_pembimbing;
                 }
+
+                // Sinkronkan status_dokumen secara otomatis dari keputusan Form Siap Maju pembimbing.
+                if ($updates['status_persetujuan_pembimbing'] === 'diizinkan') {
+                    $updates['status_dokumen'] = 'berkas_lengkap';
+                } elseif ($updates['status_persetujuan_pembimbing'] === 'tidak_diizinkan') {
+                    $updates['status_dokumen'] = 'menunggu_verifikasi';
+                }
+
                 $updates['catatan_persetujuan_pembimbing'] = $request->catatan_persetujuan_pembimbing;
                 $updates['pengajuan_ulang_setelah'] = $request->status_persetujuan_pembimbing === 'tidak_diizinkan'
                     ? now()->addWeek()
@@ -318,14 +343,26 @@ class UjianController extends Controller
             }
 
             $locked->update($updates);
+
+            if ($processKoordinator && $hasExaminerInput) {
+                UjianTa::where('tugas_akhir_id', $locked->tugas_akhir_id)
+                    ->where('id', '!=', $locked->id)
+                    ->where('status_ujian', '!=', 'lulus')
+                    ->update([
+                        'dosen_penguji_1_id' => $request->dosen_penguji_1_id,
+                        'dosen_penguji_2_id' => $request->dosen_penguji_2_id,
+                    ]);
+            }
         });
 
         if ($processPembimbing && $request->status_persetujuan_pembimbing === 'tidak_diizinkan') {
             $msg = 'Form siap maju belum diizinkan. Mahasiswa dapat mengajukan ulang setelah jeda 1 minggu sesuai feedback pembimbing.';
+        } elseif ($processKoordinator && $hasExaminerInput) {
+            $msg = '2 Dosen Penguji tetap berhasil ditetapkan oleh Koordinator TA (berlaku hingga Sidang Akhir).';
         } elseif ($processKoordinator) {
-            $msg = $request->status_dokumen === 'berkas_lengkap'
-                ? 'Dokumen dinyatakan LENGKAP & VALID oleh Koordinator TA!'
-                : 'Dokumen ditandai KURANG LENGKAP. Catatan revisi telah diteruskan ke mahasiswa.';
+            $msg = $request->status_dokumen === 'berkas_kurang'
+                ? 'Catatan Koordinator TA telah disimpan.'
+                : 'Pembaruan Koordinator TA berhasil disimpan.';
         } else {
             $msg = 'Persetujuan Form Siap Maju oleh Dosen Pembimbing berhasil disimpan.';
         }
@@ -338,10 +375,6 @@ class UjianController extends Controller
         $user = Auth::user();
         if (! $user || ! $user->isBaak()) {
             abort(403, 'Akses ditolak: Hanya BAAK yang berwenang menetapkan tanggal, ruangan, dan fasilitas ujian.');
-        }
-
-        if ($ujian->status_dokumen !== 'berkas_lengkap') {
-            return redirect()->back()->with('error', 'Penetapan jadwal gagal: Berkas dokumen persyaratan ujian belum dinyatakan lengkap oleh Koordinator TA.');
         }
 
         if ($ujian->status_persetujuan_pembimbing !== 'diizinkan') {

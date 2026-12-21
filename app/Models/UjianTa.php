@@ -73,8 +73,8 @@ class UjianTa extends Model
 
     public function isReadyForScheduling(): bool
     {
-        return $this->status_dokumen === 'berkas_lengkap'
-            && $this->allSupervisorsApproved();
+        return $this->allSupervisorsApproved()
+            && $this->status_dokumen !== 'berkas_kurang';
     }
 
     public function allSupervisorsApproved(): bool
@@ -184,12 +184,11 @@ class UjianTa extends Model
     }
 
     /**
-     * Scope untuk antrean penetapan jadwal BAAK (berkas lengkap, izin pembimbing, & 2 penguji sudah ditetapkan Koordinator TA)
+     * Scope untuk antrean penetapan jadwal BAAK (izin pembimbing & 2 penguji tetap sudah ditetapkan Koordinator TA)
      */
     public function scopeSiapJadwal($query)
     {
-        return $query->where('status_dokumen', 'berkas_lengkap')
-            ->where('status_persetujuan_pembimbing', 'diizinkan')
+        return $query->where('status_persetujuan_pembimbing', 'diizinkan')
             ->whereNotNull('dosen_penguji_1_id')
             ->whereNotNull('dosen_penguji_2_id')
             ->whereNull('tanggal_ujian');

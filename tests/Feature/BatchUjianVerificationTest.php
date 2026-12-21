@@ -118,16 +118,15 @@ class BatchUjianVerificationTest extends TestCase
         // Anti-IDOR lintas batch: PATCH ujian milik Batch B via URL Batch A -> 404
         $this->actingAs($koor)
             ->patch(route('koordinator.batch-ta.ujian.verifikasi', ['batchTa' => $batchA->id, 'ujian' => $ujianB->id]), [
-                'status_dokumen' => 'berkas_lengkap',
                 'catatan_verifikasi_ta' => 'Coba lintas batch',
             ])
             ->assertNotFound();
 
-        $this->assertSame('menunggu_verifikasi', $ujianB->fresh()->status_dokumen);
-        $this->assertSame('menunggu_verifikasi', $ujianA->fresh()->status_dokumen);
+        $this->assertNull($ujianB->fresh()->dosen_penguji_1_id);
+        $this->assertNull($ujianA->fresh()->dosen_penguji_1_id);
     }
 
-    public function test_managing_coordinator_verifies_documents_only_without_modifying_supervisor_approval(): void
+    public function test_managing_coordinator_assigns_two_examiners_without_modifying_supervisor_approval(): void
     {
         [$koor, $koorProfile] = $this->createDosen('Koordinator Pembimbing', 'KPB', '0199006101', true);
         [, $penguji1] = $this->createDosen('Penguji Satu', 'PG1', '0199006102', false);
@@ -145,18 +144,16 @@ class BatchUjianVerificationTest extends TestCase
 
         $this->actingAs($koor)
             ->patch(route('koordinator.batch-ta.ujian.verifikasi', ['batchTa' => $batch->id, 'ujian' => $ujian->id]), [
-                'status_dokumen' => 'berkas_lengkap',
                 'dosen_penguji_1_id' => $penguji1->id,
                 'dosen_penguji_2_id' => $penguji2->id,
-                'catatan_verifikasi_ta' => 'Berkas fisik & digital lengkap.',
-                'status_persetujuan_pembimbing' => 'diizinkan',
+                'catatan_verifikasi_ta' => 'Dewan penguji tetap telah ditunjuk.',
             ])
             ->assertRedirect(route('koordinator.batch-ta.ujian.index', $batch))
             ->assertSessionHas('success');
 
         $ujian->refresh();
         $this->assertSame('berkas_lengkap', $ujian->status_dokumen);
-        $this->assertSame('Berkas fisik & digital lengkap.', $ujian->catatan_verifikasi_ta);
+        $this->assertSame('Dewan penguji tetap telah ditunjuk.', $ujian->catatan_verifikasi_ta);
         $this->assertSame($koor->id, $ujian->verified_by_ta_id);
         $this->assertSame($penguji1->id, $ujian->dosen_penguji_1_id);
         $this->assertSame($penguji2->id, $ujian->dosen_penguji_2_id);
@@ -187,13 +184,13 @@ class BatchUjianVerificationTest extends TestCase
             ->assertOk()
             ->assertSee('Hanya Lihat')
             ->assertSee('Daftar Ujian TA')
-            ->assertDontSee('Simpan Verifikasi Berkas')
+            ->assertDontSee('Simpan Penetapan Penguji')
             ->assertDontSee('Aksi Koordinator');
 
-        // 2. Mutasi verifikasi berkas pada TA 25/26 ditolak 403
+        // 2. Mutasi penetapan penguji pada TA 25/26 ditolak 403
         $this->actingAs($activeKoor)
             ->patch(route('koordinator.batch-ta.ujian.verifikasi', ['batchTa' => $ta2526->id, 'ujian' => $ujianSamuel->id]), [
-                'status_dokumen' => 'berkas_lengkap',
+                'dosen_penguji_1_id' => $activeKoor->dosenProfile->id,
             ])
             ->assertForbidden();
 
@@ -251,13 +248,12 @@ class BatchUjianVerificationTest extends TestCase
             ])
             ->assertSessionHas('success');
 
-        // Langkah 2: Koordinator pengelola ruang memverifikasi berkas dan menetapkan 2 penguji
+        // Langkah 2: Koordinator pengelola ruang menetapkan 2 penguji tetap
         $this->actingAs($koor)
             ->patch(route('koordinator.batch-ta.ujian.verifikasi', ['batchTa' => $batch->id, 'ujian' => $ujian->id]), [
-                'status_dokumen' => 'berkas_lengkap',
                 'dosen_penguji_1_id' => $penguji1->id,
                 'dosen_penguji_2_id' => $penguji2->id,
-                'catatan_verifikasi_ta' => 'Bundel persyaratan lengkap.',
+                'catatan_verifikasi_ta' => 'Penguji tetap ditunjuk.',
             ])
             ->assertSessionHas('success');
 
@@ -285,11 +281,12 @@ class BatchUjianVerificationTest extends TestCase
         ]);
     }
 
-    public function test_coordinator_cannot_mark_documents_complete_without_two_non_supervisor_examiners(): void
+    public function test_coordinator_cannot_assign_examiners_without_supervisor_approval_or_with_supervisors(): void
     {
         [$koor] = $this->createDosen('Koordinator TA', 'KTA', '0199006401', true);
         [, $pembimbingProfile] = $this->createDosen('Dosen Pembimbing', 'DPB', '0199006402', false);
         [, $penguji1] = $this->createDosen('Dosen Penguji 1', 'PJ1', '0199006403', false);
+        [, $penguji2] = $this->createDosen('Dosen Penguji 2', 'PJ2', '0199006404', false);
 
         $batch = BatchTa::create([
             'nama' => 'Ruang TA Validasi Penguji',
@@ -299,25 +296,118 @@ class BatchUjianVerificationTest extends TestCase
         ]);
 
         [, , $ujian] = $this->createStudentTaInBatch($batch, $pembimbingProfile, 'Mhs Uji Penguji', '12S23140', 'Judul Uji Penguji');
+
+        // Sebelum pembimbing ACC -> ditolak validasi
+        $this->actingAs($koor)
+            ->patch(route('koordinator.batch-ta.ujian.verifikasi', ['batchTa' => $batch->id, 'ujian' => $ujian->id]), [
+                'dosen_penguji_1_id' => $penguji1->id,
+                'dosen_penguji_2_id' => $penguji2->id,
+            ])
+            ->assertSessionHasErrors(['dosen_penguji_1_id']);
+
         $ujian->update(['status_persetujuan_pembimbing' => 'diizinkan']);
 
         // Tanpa 2 penguji -> ditolak validasi
         $this->actingAs($koor)
-            ->patch(route('koordinator.batch-ta.ujian.verifikasi', ['batchTa' => $batch->id, 'ujian' => $ujian->id]), [
-                'status_dokumen' => 'berkas_lengkap',
-            ])
+            ->patch(route('koordinator.batch-ta.ujian.verifikasi', ['batchTa' => $batch->id, 'ujian' => $ujian->id]), [])
             ->assertSessionHasErrors(['dosen_penguji_1_id', 'dosen_penguji_2_id']);
 
         // Pembimbing ditunjuk sebagai penguji -> ditolak validasi
         $this->actingAs($koor)
             ->patch(route('koordinator.batch-ta.ujian.verifikasi', ['batchTa' => $batch->id, 'ujian' => $ujian->id]), [
-                'status_dokumen' => 'berkas_lengkap',
                 'dosen_penguji_1_id' => $pembimbingProfile->id,
                 'dosen_penguji_2_id' => $penguji1->id,
             ])
             ->assertSessionHasErrors(['dosen_penguji_1_id']);
 
-        $this->assertSame('menunggu_verifikasi', $ujian->fresh()->status_dokumen);
+        $this->assertNull($ujian->fresh()->dosen_penguji_1_id);
+    }
+
+    public function test_examiners_assigned_at_sempro_automatically_carry_over_to_subsequent_stages(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+        [$koor] = $this->createDosen('Koordinator Tetap', 'KTT', '0199006701', true);
+        [$pembimbingUser, $pembimbingProfile] = $this->createDosen('Pembimbing Tetap', 'PBT', '0199006702', false);
+        [, $penguji1] = $this->createDosen('Penguji Tetap 1', 'PT1', '0199006703', false);
+        [, $penguji2] = $this->createDosen('Penguji Tetap 2', 'PT2', '0199006704', false);
+        $baak = User::factory()->create(['role' => 'baak']);
+
+        $batch = BatchTa::create([
+            'nama' => 'Ruang TA Penguji Tetap',
+            'tahun_ajaran' => '2026/2027',
+            'enroll_key' => 'TA2627-PT01',
+            'created_by' => $koor->id,
+            'min_logbook_approved' => 1,
+        ]);
+
+        [$mhsUser, $ta, $sempro] = $this->createStudentTaInBatch($batch, $pembimbingProfile, 'Mhs Penguji Tetap', '12S23170', 'Judul Penguji Tetap');
+
+        // 1. Sempro: Pembimbing ACC -> Koordinator tetapkan P1 & P2 -> BAAK jadwalkan -> Lulus
+        $this->actingAs($pembimbingUser)
+            ->patch(route('ujian.verifikasi', $sempro), [
+                'action_role' => 'pembimbing',
+                'status_persetujuan_pembimbing' => 'diizinkan',
+            ])
+            ->assertSessionHas('success');
+
+        $this->actingAs($koor)
+            ->patch(route('koordinator.batch-ta.ujian.verifikasi', ['batchTa' => $batch->id, 'ujian' => $sempro->id]), [
+                'dosen_penguji_1_id' => $penguji1->id,
+                'dosen_penguji_2_id' => $penguji2->id,
+            ])
+            ->assertSessionHas('success');
+
+        $sempro->update(['status_ujian' => 'lulus', 'tanggal_ujian' => now()->subDays(5)->toDateString()]);
+
+        // Buat 3 logbook bab disetujui sebagai syarat TA 1
+        foreach (['BAB 1', 'BAB 2', 'BAB 3'] as $idx => $bab) {
+            $ta->logbooks()->create([
+                'tanggal' => now()->subDays($idx + 1)->toDateString(),
+                'bab_progress' => $bab,
+                'bab_progresses' => [$bab],
+                'deskripsi_kegiatan' => 'Progres '.$bab,
+                'status_verifikasi' => 'disetujui',
+            ]);
+        }
+
+        // 2. Mahasiswa daftar TA 1 -> otomatis mewarisi P1 & P2 dari Sempro
+        $this->actingAs($mhsUser)
+            ->post(route('ujian.store'), [
+                'jenis_ujian' => UjianTa::JENIS_UJIAN_TA_1,
+                'file_persyaratan' => \Illuminate\Http\UploadedFile::fake()->create('ta1.pdf', 100, 'application/pdf'),
+                'link_artefak' => 'https://drive.google.com/drive/folders/ta1-test',
+                'konfirmasi_persetujuan_pembimbing' => '1',
+            ])
+            ->assertSessionHas('success');
+
+        $ta1 = UjianTa::where('tugas_akhir_id', $ta->id)
+            ->where('jenis_ujian', UjianTa::JENIS_UJIAN_TA_1)
+            ->firstOrFail();
+
+        $this->assertSame($penguji1->id, $ta1->dosen_penguji_1_id);
+        $this->assertSame($penguji2->id, $ta1->dosen_penguji_2_id);
+
+        // 3. Pembimbing ACC TA 1 -> langsung siap dijadwalkan BAAK tanpa Koordinator menetapkan ulang!
+        $this->actingAs($pembimbingUser)
+            ->patch(route('ujian.verifikasi', $ta1), [
+                'action_role' => 'pembimbing',
+                'status_persetujuan_pembimbing' => 'diizinkan',
+            ])
+            ->assertSessionHas('success');
+
+        $this->actingAs($baak)
+            ->patch(route('ujian.jadwal', $ta1), [
+                'tanggal_ujian' => now()->addDays(10)->toDateString(),
+                'ruangan' => 'Ruang Sidang FITE GD 514',
+                'jam_mulai' => '13:00',
+                'jam_selesai' => '15:00',
+            ])
+            ->assertSessionHas('success');
+
+        $ta1->refresh();
+        $this->assertSame('terjadwal', $ta1->status_ujian);
+        $this->assertSame($penguji1->id, $ta1->dosen_penguji_1_id);
+        $this->assertSame($penguji2->id, $ta1->dosen_penguji_2_id);
     }
 
     public function test_baak_cannot_schedule_exam_before_coordinator_assigns_two_examiners(): void

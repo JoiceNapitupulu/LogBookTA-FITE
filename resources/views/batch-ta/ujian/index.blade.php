@@ -1,7 +1,7 @@
 @extends('layouts.notion')
 
-@section('title', 'Verifikasi Ujian TA - ' . $batchTa->nama)
-@section('breadcrumb', 'Daftar TA / ' . $batchTa->nama . ' / Verifikasi Ujian TA')
+@section('title', 'Daftar Ujian TA - ' . $batchTa->nama)
+@section('breadcrumb', 'Daftar TA / ' . $batchTa->nama . ' / Daftar Ujian TA')
 
 @section('content')
 @php
@@ -22,8 +22,8 @@
   @component('batch-ta.partials.workspace-header', [
       'batchTa' => $batchTa,
       'activePage' => 'ujian',
-      'heading' => $canManage ? 'Verifikasi Berkas & Monitoring Ujian TA' : 'Daftar Ujian TA',
-      'subtitle' => 'Verifikasi kelengkapan berkas dan penetapan 2 Dosen Penguji untuk Seminar Proposal, Seminar TA 1, Seminar Hasil, dan Sidang Akhir khusus kelompok ruang <strong>' . e($batchTa->nama) . '</strong>. Persetujuan <em>Form Siap Maju</em> diproses oleh Dosen Pembimbing di menu Seminar &amp; Sidang TA.',
+      'heading' => $canManage ? 'Pantau Form Siap Maju & Penetapan Penguji' : 'Daftar Ujian TA',
+      'subtitle' => 'Pantau pengajuan Form Siap Maju yang telah disetujui Dosen Pembimbing pada ruang <strong>' . e($batchTa->nama) . '</strong> serta tetapkan 2 Dosen Penguji tetap (berlaku dari Seminar Proposal hingga Sidang Akhir).',
   ])
   @endcomponent
 
@@ -36,22 +36,22 @@
   <!-- 4 Kartu Metrik Scoped -->
   <div class="row g-3">
     <div class="col-6 col-xl-3">
-      <div class="card shadow-sm {{ $menungguVerifikasiCount > 0 ? 'border-warning-subtle bg-warning-subtle/30' : 'border-light-subtle bg-white' }} h-100 p-3">
-        <span class="{{ $menungguVerifikasiCount > 0 ? 'text-warning-emphasis' : 'text-secondary' }} small fw-semibold text-uppercase d-block mb-1" style="font-size: 0.7rem;">
-          Menunggu Verifikasi Berkas
+      <div class="card shadow-sm border-light-subtle h-100 p-3 bg-white">
+        <span class="text-secondary small fw-semibold text-uppercase d-block mb-1" style="font-size: 0.7rem;">
+          Disetujui Pembimbing
         </span>
-        <p class="h4 fw-bold {{ $menungguVerifikasiCount > 0 ? 'text-warning-emphasis' : 'text-dark' }} mb-0">{{ $menungguVerifikasiCount }}</p>
-        <span class="text-secondary small" style="font-size: 0.75rem;">Perlu pemeriksaan Koordinator TA</span>
+        <p class="h4 fw-bold text-dark mb-0">{{ $disetujuiPembimbingCount }}</p>
+        <span class="text-secondary small" style="font-size: 0.75rem;">Form Siap Maju sudah di-ACC dospem</span>
       </div>
     </div>
 
     <div class="col-6 col-xl-3">
-      <div class="card shadow-sm border-light-subtle h-100 p-3 bg-white">
-        <span class="text-secondary small fw-semibold text-uppercase d-block mb-1" style="font-size: 0.7rem;">
-          Berkas Lengkap &amp; Valid
+      <div class="card shadow-sm {{ $perluPengujiCount > 0 ? 'border-warning-subtle bg-warning-subtle/30' : 'border-light-subtle bg-white' }} h-100 p-3">
+        <span class="{{ $perluPengujiCount > 0 ? 'text-warning-emphasis' : 'text-secondary' }} small fw-semibold text-uppercase d-block mb-1" style="font-size: 0.7rem;">
+          Perlu Penetapan Penguji
         </span>
-        <p class="h4 fw-bold text-dark mb-0">{{ $berkasLengkapCount }}</p>
-        <span class="text-secondary small" style="font-size: 0.75rem;">Dokumen persyaratan memenuhi syarat</span>
+        <p class="h4 fw-bold {{ $perluPengujiCount > 0 ? 'text-warning-emphasis' : 'text-dark' }} mb-0">{{ $perluPengujiCount }}</p>
+        <span class="text-secondary small" style="font-size: 0.75rem;">Sudah di-ACC pembimbing, belum ada penguji</span>
       </div>
     </div>
 
@@ -61,7 +61,7 @@
           Siap Dijadwalkan BAAK
         </span>
         <p class="h4 fw-bold text-success mb-0">{{ $siapJadwalCount }}</p>
-        <span class="text-secondary small" style="font-size: 0.75rem;">Berkas lengkap, izin pembimbing &amp; 2 penguji</span>
+        <span class="text-secondary small" style="font-size: 0.75rem;">Izin pembimbing &amp; 2 penguji tetap tersedia</span>
       </div>
     </div>
 
@@ -76,14 +76,14 @@
     </div>
   </div>
 
-  <!-- Tabel Antrean Verifikasi Ujian TA -->
+  <!-- Tabel Daftar Form Siap Maju & Penetapan Penguji -->
   <div class="card shadow-sm border-light-subtle bg-white">
     <div class="card-header bg-white py-3">
       <div class="d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-3">
         <div>
-          <h2 class="h6 fw-bold text-dark mb-0">Antrean Pendaftaran &amp; Verifikasi Berkas Ujian ({{ $batchTa->nama }})</h2>
+          <h2 class="h6 fw-bold text-dark mb-0">Daftar Form Siap Maju &amp; Dewan Penguji ({{ $batchTa->nama }})</h2>
           <p class="text-secondary small mb-0">
-            Peran Anda: <strong>Koordinator TA</strong> — memeriksa kelengkapan bundel berkas persyaratan serta menetapkan 2 Dosen Penguji sebelum penjadwalan oleh BAAK.
+            Peran Anda: <strong>Koordinator TA</strong> — memantau pengajuan yang disetujui Dosen Pembimbing dan menetapkan 2 Dosen Penguji tetap hingga Sidang Akhir.
           </p>
         </div>
 
@@ -96,11 +96,11 @@
             <option value="seminar_skripsi" @selected($selectedJenis === 'seminar_skripsi')>Sidang Akhir / Skripsi</option>
           </select>
 
-          <select name="status_dokumen" class="form-select form-select-sm" style="width: auto;">
-            <option value="">Semua Status Berkas</option>
-            <option value="menunggu_verifikasi" @selected($selectedStatus === 'menunggu_verifikasi')>Menunggu Verifikasi</option>
-            <option value="berkas_lengkap" @selected($selectedStatus === 'berkas_lengkap')>Berkas Lengkap</option>
-            <option value="berkas_kurang" @selected($selectedStatus === 'berkas_kurang')>Berkas Kurang</option>
+          <select name="status_pembimbing" class="form-select form-select-sm" style="width: auto;">
+            <option value="">Semua Status Pembimbing</option>
+            <option value="diizinkan" @selected($selectedStatus === 'diizinkan')>Diizinkan Pembimbing</option>
+            <option value="menunggu_verifikasi" @selected($selectedStatus === 'menunggu_verifikasi')>Menunggu Pembimbing</option>
+            <option value="tidak_diizinkan" @selected($selectedStatus === 'tidak_diizinkan')>Tidak Diizinkan</option>
           </select>
 
           <select name="prodi" class="form-select form-select-sm" style="width: auto;">
@@ -151,8 +151,8 @@
             <tr>
               <th class="py-2.5 px-3">Kelompok Mahasiswa &amp; Pembimbing</th>
               <th class="py-2.5 px-3">Jenis Ujian</th>
-              <th class="py-2.5 px-3">Bundel Berkas</th>
-              <th class="py-2.5 px-3">Status Berkas &amp; Form Siap Maju</th>
+              <th class="py-2.5 px-3">Artefak &amp; Berkas</th>
+              <th class="py-2.5 px-3">Persetujuan Pembimbing</th>
               <th class="py-2.5 px-3">Penguji &amp; Jadwal (BAAK)</th>
               @if ($canManage)
                 <th class="py-2.5 px-3 text-end">Aksi Koordinator</th>
@@ -166,14 +166,14 @@
                 $members = $ta && $ta->anggota && $ta->anggota->isNotEmpty()
                     ? $ta->anggota
                     : ($ta?->mahasiswa ? collect([$ta->mahasiswa]) : collect());
+                $hasExaminers = $item->dosen_penguji_1_id && $item->dosen_penguji_2_id;
+                $allApproved = $item->allSupervisorsApproved();
                 $verifyPayload = [
                     'id' => $item->id,
                     'action' => route('koordinator.batch-ta.ujian.verifikasi', ['batchTa' => $batchTa->id, 'ujian' => $item->id]),
                     'jenis_ujian_label' => $item->jenis_ujian_label,
                     'judul_ta' => $ta->judul ?? '-',
                     'pembimbing_names' => collect([$ta?->pembimbing1?->user?->name, $ta?->pembimbing2?->user?->name])->filter()->implode(' & ') ?: '-',
-                    'status_dokumen' => $item->status_dokumen,
-                    'status_dokumen_input' => $item->status_dokumen === 'berkas_kurang' ? 'berkas_kurang' : 'berkas_lengkap',
                     'pembimbing_1_id' => $ta?->dosen_pembimbing_1_id,
                     'pembimbing_2_id' => $ta?->dosen_pembimbing_2_id,
                     'dosen_penguji_1_id' => $item->dosen_penguji_1_id ? (string) $item->dosen_penguji_1_id : '',
@@ -183,7 +183,7 @@
                     'catatan_persetujuan_pembimbing' => $item->catatan_persetujuan_pembimbing ?? '',
                 ];
               @endphp
-              <tr class="{{ $item->status_dokumen === 'menunggu_verifikasi' ? 'table-warning' : '' }}">
+              <tr class="{{ $allApproved && ! $hasExaminers ? 'table-warning' : '' }}">
                 <td class="px-3 py-2.5">
                   <div class="d-flex flex-wrap gap-1 mb-1">
                     @foreach ($members as $member)
@@ -201,7 +201,6 @@
 
                 <td class="px-3 py-2.5 text-nowrap">
                   <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">{{ $item->jenis_ujian_label }}</span>
-                  <span class="badge bg-light text-dark border ms-1">Batch {{ $item->batch_pengajuan ?? 1 }}</span>
                 </td>
 
                 <td class="px-3 py-2.5 text-nowrap">
@@ -209,7 +208,7 @@
                     @if ($item->file_persyaratan)
                       <a href="{{ asset('storage/' . $item->file_persyaratan) }}" target="_blank" class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1 py-0.5 px-2">
                         <i class="bi bi-file-earmark-arrow-down text-primary"></i>
-                        <span>Unduh Berkas</span>
+                        <span>Naskah Utama</span>
                       </a>
                     @endif
                     @if ($item->link_artefak)
@@ -232,14 +231,6 @@
 
                 <td class="px-3 py-2.5">
                   <div class="d-flex flex-wrap align-items-center gap-1 mb-1">
-                    @if ($item->status_dokumen === 'berkas_lengkap')
-                      <span class="badge bg-success-subtle text-success border border-success-subtle">Berkas Lengkap &amp; Valid</span>
-                    @elseif ($item->status_dokumen === 'berkas_kurang')
-                      <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Berkas Kurang</span>
-                    @else
-                      <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Menunggu Verifikasi</span>
-                    @endif
-
                     @if ($item->status_persetujuan_pembimbing === 'diizinkan')
                       <span class="badge bg-success-subtle text-success border border-success-subtle">Form Siap Maju: Diizinkan</span>
                     @elseif ($item->status_persetujuan_pembimbing === 'tidak_diizinkan')
@@ -247,6 +238,7 @@
                     @else
                       <span class="badge bg-light text-secondary border">Menunggu izin pembimbing</span>
                     @endif
+
                     @if ($item->status_revisi !== 'tidak_ada' || $item->status_ujian === 'revisi')
                       <span class="badge {{ $item->status_revisi === 'revisi_disetujui' ? 'bg-success-subtle text-success border border-success-subtle' : ($item->tingkat_revisi === 'mayor' ? 'bg-danger-subtle text-danger border border-danger-subtle' : 'bg-warning-subtle text-warning-emphasis border border-warning-subtle') }}">
                         @if ($item->status_revisi === 'revisi_disetujui')
@@ -260,16 +252,17 @@
                     @endif
                   </div>
 
-                  @if ($item->catatan_verifikasi_ta)
-                    <div class="text-secondary small text-truncate" style="max-width: 260px;" title="{{ $item->catatan_verifikasi_ta }}">
-                      <i class="bi bi-chat-left-text me-1"></i>{{ $item->catatan_verifikasi_ta }}
+                  @if ($item->catatan_persetujuan_pembimbing)
+                    <div class="text-secondary small text-truncate" style="max-width: 260px;" title="{{ $item->catatan_persetujuan_pembimbing }}">
+                      <i class="bi bi-chat-left-text me-1"></i>{{ $item->catatan_persetujuan_pembimbing }}
                     </div>
                   @endif
                 </td>
 
                 <td class="px-3 py-2.5">
-                  @if ($item->penguji1 || $item->penguji2)
+                  @if ($hasExaminers)
                     <div class="small mb-1">
+                      <span class="badge bg-light text-secondary border mb-1">Penguji Tetap</span>
                       <div><strong class="text-secondary">P1:</strong> <span class="text-dark">{{ $item->penguji1->user->name ?? '-' }}</span></div>
                       <div><strong class="text-secondary">P2:</strong> <span class="text-dark">{{ $item->penguji2->user->name ?? '-' }}</span></div>
                     </div>
@@ -286,12 +279,16 @@
 
                 @if ($canManage)
                   <td class="px-3 py-2.5 text-end text-nowrap">
-                    <button type="button"
-                            @click='openVerify(@json($verifyPayload))'
-                            class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1">
-                      <i class="bi bi-check2-square"></i>
-                      <span>Verifikasi Berkas</span>
-                    </button>
+                    @if ($allApproved)
+                      <button type="button"
+                              @click='openVerify(@json($verifyPayload))'
+                              class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1">
+                        <i class="bi bi-people"></i>
+                        <span>{{ $hasExaminers ? 'Ubah Penguji' : 'Tetapkan Penguji' }}</span>
+                      </button>
+                    @else
+                      <span class="badge bg-light text-secondary border fw-normal">Menunggu ACC Pembimbing</span>
+                    @endif
                   </td>
                 @endif
               </tr>
@@ -309,7 +306,7 @@
   </div>
 
   @if ($canManage)
-    <!-- MODAL VERIFIKASI BERKAS KOORDINATOR TA -->
+    <!-- MODAL PENETAPAN 2 DOSEN PENGUJI TETAP KOORDINATOR TA -->
     <div x-show="verifyModalOpen"
          x-cloak
          class="position-fixed top-0 start-0 w-100 h-100"
@@ -319,8 +316,8 @@
         <div class="bg-white rounded-3 shadow-lg w-100 d-flex flex-column overflow-hidden" style="max-width: 560px; max-height: 90vh;">
           <div class="d-flex align-items-start justify-content-between p-3 p-md-4 border-bottom flex-shrink-0">
             <div class="pe-3">
-              <h2 class="h6 fw-bold text-dark mb-1">Verifikasi Berkas &amp; Penetapan Penguji (Koordinator TA)</h2>
-              <p class="text-secondary small mb-0">Peran Anda: Koordinator TA — memeriksa kelengkapan berkas dan menetapkan 2 Dosen Penguji pada ruang <strong>{{ $batchTa->nama }}</strong>.</p>
+              <h2 class="h6 fw-bold text-dark mb-1">Tetapkan 2 Dosen Penguji (Koordinator TA)</h2>
+              <p class="text-secondary small mb-0">2 Dosen Penguji yang ditetapkan berlaku tetap dari Seminar Proposal hingga Sidang Akhir pada ruang <strong>{{ $batchTa->nama }}</strong>.</p>
             </div>
             <button type="button" class="btn-close flex-shrink-0" aria-label="Tutup" @click="verifyModalOpen = false"></button>
           </div>
@@ -363,38 +360,20 @@
                       <span x-text="selectedUjian.catatan_persetujuan_pembimbing"></span>
                     </div>
                   </template>
-                  <div class="text-secondary small fst-italic mt-0.5">
-                    <i class="bi bi-lock me-1"></i>Keputusan Form Siap Maju hanya dapat diisi oleh Dosen Pembimbing tim ini.
-                  </div>
                 </div>
 
-                <!-- Input Editable Koordinator: Kelengkapan Berkas -->
-                <div>
-                  <label class="form-label fw-semibold text-dark small mb-2">Keputusan Kelengkapan Berkas <span class="text-danger">*</span></label>
-                  <div class="d-flex gap-2">
-                    <label class="btn btn-outline-success btn-sm flex-fill d-flex align-items-center justify-content-center gap-2 py-2 cursor-pointer mb-0">
-                      <input type="radio" name="status_dokumen" value="berkas_lengkap" x-model="selectedUjian.status_dokumen_input" class="form-check-input mt-0">
-                      <span class="fw-semibold">Lengkap &amp; Valid</span>
-                    </label>
-                    <label class="btn btn-outline-danger btn-sm flex-fill d-flex align-items-center justify-content-center gap-2 py-2 cursor-pointer mb-0">
-                      <input type="radio" name="status_dokumen" value="berkas_kurang" x-model="selectedUjian.status_dokumen_input" class="form-check-input mt-0">
-                      <span class="fw-semibold">Kurang Lengkap</span>
-                    </label>
-                  </div>
-                </div>
-
-                <!-- Input Editable Koordinator: 2 Dosen Penguji -->
-                <div x-show="selectedUjian.status_dokumen_input === 'berkas_lengkap'" class="p-3 rounded border bg-light d-flex flex-column gap-2">
+                <!-- Input Editable Koordinator: 2 Dosen Penguji Tetap -->
+                <div class="p-3 rounded border bg-light d-flex flex-column gap-2">
                   <div>
-                    <span class="fw-semibold text-dark small d-block">Penetapan 2 Dosen Penguji <span class="text-danger">*</span></span>
-                    <span class="text-secondary small">Pilih 2 dosen berbeda yang bukan merupakan Dosen Pembimbing tim ini.</span>
+                    <span class="fw-semibold text-dark small d-block">Dewan Penguji Tetap <span class="text-danger">*</span></span>
+                    <span class="text-secondary small">Pilih 2 dosen berbeda yang bukan Dosen Pembimbing tim ini. Berlaku tetap hingga Sidang Akhir.</span>
                   </div>
                   <div class="row g-2">
                     <div class="col-12 col-sm-6">
                       <label class="form-label fw-semibold text-secondary small mb-1">Dosen Penguji 1 <span class="text-danger">*</span></label>
                       <select name="dosen_penguji_1_id"
                               x-model="selectedUjian.dosen_penguji_1_id"
-                              :required="selectedUjian.status_dokumen_input === 'berkas_lengkap'"
+                              required
                               class="form-select form-select-sm">
                         <option value="">-- Pilih Penguji 1 --</option>
                         @foreach ($dosenList as $d)
@@ -409,7 +388,7 @@
                       <label class="form-label fw-semibold text-secondary small mb-1">Dosen Penguji 2 <span class="text-danger">*</span></label>
                       <select name="dosen_penguji_2_id"
                               x-model="selectedUjian.dosen_penguji_2_id"
-                              :required="selectedUjian.status_dokumen_input === 'berkas_lengkap'"
+                              required
                               class="form-select form-select-sm">
                         <option value="">-- Pilih Penguji 2 --</option>
                         @foreach ($dosenList as $d)
@@ -424,10 +403,10 @@
                 </div>
 
                 <div>
-                  <label class="form-label fw-semibold text-dark small mb-1">Catatan Evaluasi Koordinator TA</label>
+                  <label class="form-label fw-semibold text-dark small mb-1">Catatan Koordinator TA (Opsional)</label>
                   <textarea name="catatan_verifikasi_ta"
-                            rows="3"
-                            placeholder="Tuliskan catatan kelengkapan atau kekurangan berkas untuk mahasiswa..."
+                            rows="2"
+                            placeholder="Tambahkan catatan penetapan penguji bila diperlukan..."
                             class="form-control form-control-sm"
                             :value="selectedUjian.catatan_verifikasi_ta"></textarea>
                 </div>
@@ -437,7 +416,7 @@
                 <button type="button" class="btn btn-sm btn-outline-secondary" @click="verifyModalOpen = false">Batal</button>
                 <button type="submit" class="btn btn-sm btn-dark d-inline-flex align-items-center gap-1.5">
                   <i class="bi bi-check2-circle"></i>
-                  <span>Simpan Verifikasi Berkas</span>
+                  <span>Simpan Penetapan Penguji</span>
                 </button>
               </div>
             </form>

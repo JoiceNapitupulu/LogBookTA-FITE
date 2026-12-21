@@ -155,12 +155,12 @@ class UjianSiapMajuTest extends TestCase
         $this->assertSame('diajukan', $ujian2->fresh()->status_ujian);
     }
 
-    public function test_baak_cannot_schedule_when_coordinator_has_not_verified_documents(): void
+    public function test_baak_cannot_schedule_when_supervisor_or_examiners_are_not_ready(): void
     {
         [, $ta] = $this->createStudentWithTa();
         $baak = User::factory()->create(['role' => 'baak']);
         $ujian = $this->createExam($ta, [
-            'status_persetujuan_pembimbing' => 'diizinkan',
+            'status_persetujuan_pembimbing' => 'menunggu_verifikasi',
         ]);
 
         $this->actingAs($baak)->patch(route('ujian.jadwal', $ujian), [
@@ -172,7 +172,6 @@ class UjianSiapMajuTest extends TestCase
 
         $this->assertDatabaseHas('ujian_ta', [
             'id' => $ujian->id,
-            'status_dokumen' => 'menunggu_verifikasi',
             'status_ujian' => 'diajukan',
             'tanggal_ujian' => null,
         ]);
@@ -200,9 +199,9 @@ class UjianSiapMajuTest extends TestCase
 
         $this->actingAs($coordinator)->get(route('koordinator.batch-ta.ujian.index', $batch))
             ->assertOk()
-            ->assertSee('Keputusan Form Siap Maju (Persetujuan Pembimbing)')
+            ->assertSee('Menunggu ACC Pembimbing')
             ->assertSee('Menunggu izin pembimbing')
-            ->assertSee('Peran Anda: Koordinator TA');
+            ->assertSeeText('Peran Anda: Koordinator TA');
     }
 
     public function test_coordinator_who_is_not_supervisor_cannot_modify_supervisor_approval(): void
@@ -225,8 +224,8 @@ class UjianSiapMajuTest extends TestCase
 
         $this->actingAs($coordinator)->get(route('koordinator.batch-ta.ujian.index', $batch))
             ->assertOk()
-            ->assertSee('Peran Anda: Koordinator TA')
-            ->assertSee('Keputusan Form Siap Maju hanya dapat diisi oleh Dosen Pembimbing tim ini.');
+            ->assertSeeText('Peran Anda: Koordinator TA')
+            ->assertSee('Menunggu ACC Pembimbing');
 
         // Meskipun Koordinator TA mengirimkan field status_persetujuan_pembimbing,
         // backend hanya boleh memperbarui status_dokumen karena dia bukan pembimbing tim ini.
@@ -256,9 +255,8 @@ class UjianSiapMajuTest extends TestCase
         $ujian = $this->createExam($ta);
         $otherUjian = $this->createExam($otherTa);
 
-        // Dosen pembimbing tim ini hanya bisa menyetujui Form Siap Maju, tidak bisa mengubah status_dokumen.
+        // Dosen pembimbing tim ini menyetujui Form Siap Maju dan status_dokumen otomatis menjadi berkas_lengkap.
         $this->actingAs($supervisor->user)->patch(route('ujian.verifikasi', $ujian), [
-            'status_dokumen' => 'berkas_lengkap',
             'status_persetujuan_pembimbing' => 'diizinkan',
             'catatan_persetujuan_pembimbing' => 'Siap maju seminar.',
         ])->assertSessionHas('success');
@@ -266,7 +264,7 @@ class UjianSiapMajuTest extends TestCase
         $ujian->refresh();
         $this->assertSame('diizinkan', $ujian->status_persetujuan_pembimbing);
         $this->assertSame('Siap maju seminar.', $ujian->catatan_persetujuan_pembimbing);
-        $this->assertSame('menunggu_verifikasi', $ujian->status_dokumen);
+        $this->assertSame('berkas_lengkap', $ujian->status_dokumen);
 
         // Ditolak 403 untuk tim lain yang bukan bimbingannya.
         $this->actingAs($supervisor->user)->patch(route('ujian.verifikasi', $otherUjian), [
