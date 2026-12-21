@@ -24,6 +24,7 @@ class UjianController extends Controller
 
         // 1. Mahasiswa active application
         $myUjian = null;
+        $myUjianList = collect();
         $myTugasAkhir = null;
         if ($user->isMahasiswa()) {
             $formStage = null;
@@ -52,10 +53,11 @@ class UjianController extends Controller
                     $ujianQuery->where('jenis_ujian', $formStage['jenis_ujian']);
                 }
 
-                $myUjian = $ujianQuery->latest()->first();
+                $myUjianList = $ujianQuery->latest()->get();
+                $myUjian = $myUjianList->first();
             }
 
-            return view('ujian.index', compact('myUjian', 'myTugasAkhir', 'formStage'));
+            return view('ujian.index', compact('myUjian', 'myUjianList', 'myTugasAkhir', 'formStage'));
         }
 
         // 2. Data khusus Staf (Teaching Assistant, BAAK, atau Dosen — termasuk Dosen yg menjabat Koordinator TA)

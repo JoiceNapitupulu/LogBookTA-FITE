@@ -111,214 +111,276 @@
   <div x-show="activeTab === 'mahasiswa'" x-cloak>
     <div class="d-flex flex-column gap-3">
     
-    <!-- Status Alur Verifikasi Terkini -->
-    @if ($myUjian)
-      <div class="card shadow-sm border-light-subtle">
-        <div class="card-body p-3 p-md-4">
-          <div class="d-flex align-items-center justify-content-between mb-3">
-            <div>
-              <h2 class="h6 fw-bold text-dark mb-0">Status Pendaftaran Ujian Terkini</h2>
-              <p class="text-secondary small mb-0">Jenis Ujian: <strong class="text-dark">{{ $myUjian->jenis_ujian_label }}</strong></p>
-            </div>
-            <div class="d-flex flex-wrap gap-1 justify-content-end">
-              @if ($myUjian->status_ujian === 'lulus')
-                <span class="badge bg-success text-white">Hasil: {{ $myUjian->hasil_ujian_label }}</span>
-              @elseif ($myUjian->status_ujian === 'revisi')
-                <span class="badge bg-warning text-dark">Hasil: {{ $myUjian->hasil_ujian_label }}</span>
-              @elseif ($myUjian->status_ujian === 'tidak_lulus')
-                <span class="badge bg-danger text-white">Hasil: {{ $myUjian->hasil_ujian_label }}</span>
-              @elseif ($myUjian->status_dokumen === 'berkas_lengkap')
-                <span class="badge bg-success-subtle text-success border border-success-subtle">Berkas Lengkap & Valid</span>
-              @elseif ($myUjian->status_dokumen === 'berkas_kurang')
-                <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Berkas Kurang / Perlu Perbaikan</span>
-              @else
-                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Menunggu Verifikasi</span>
-              @endif
-              <span class="badge bg-light text-dark border">Batch {{ $myUjian->batch_pengajuan }}</span>
-            </div>
-          </div>
-
-          <div class="alert {{ $myUjian->status_persetujuan_pembimbing === 'diizinkan' ? 'alert-success' : ($myUjian->status_persetujuan_pembimbing === 'tidak_diizinkan' ? 'alert-danger' : 'alert-warning') }} py-2 small mb-3">
-            <strong>Form Siap Maju:</strong>
-            @if ($myUjian->status_persetujuan_pembimbing === 'diizinkan')
-              Diizinkan pembimbing dan siap dilanjutkan ke proses penjadwalan.
-            @elseif ($myUjian->status_persetujuan_pembimbing === 'tidak_diizinkan')
-              Belum diizinkan pembimbing. Silakan tindak lanjuti feedback dan ajukan ulang
-              @if ($myUjian->pengajuan_ulang_setelah)
-                setelah {{ $myUjian->pengajuan_ulang_setelah->format('d M Y H:i') }}.
-              @endif
-            @else
-              Menunggu pemeriksaan Dosen Pembimbing atas persetujuan siap maju.
-            @endif
-            @if ($myUjian->catatan_persetujuan_pembimbing)
-              <div class="mt-1"><strong>Feedback:</strong> {{ $myUjian->catatan_persetujuan_pembimbing }}</div>
-            @endif
-          </div>
-
-          <div class="row g-2 text-center" style="font-size: 0.75rem;">
-            <!-- Step 1 -->
-            <div class="col-12 col-sm-6 col-md-3">
-              <div class="p-3 rounded border border-success-subtle bg-success-subtle/40 h-100 text-start">
-                <span class="text-success fw-bold text-uppercase d-block" style="font-size: 0.65rem;">Langkah 1</span>
-                <p class="fw-bold text-dark mb-1">Pengajuan Berkas</p>
-                <span class="text-success small fw-medium"><i class="bi bi-check-circle-fill me-0.5"></i> Diajukan Mahasiswa</span>
-              </div>
-            </div>
-
-            <!-- Step 2 -->
-            <div class="col-12 col-sm-6 col-md-3">
-              @php
-                $isLengkap = ($myUjian->status_dokumen === 'berkas_lengkap');
-                $isKurang = ($myUjian->status_dokumen === 'berkas_kurang');
-              @endphp
-              <div class="p-3 rounded border {{ $isLengkap ? 'border-success-subtle bg-success-subtle/40' : ($isKurang ? 'border-danger-subtle bg-danger-subtle/40' : 'border-warning-subtle bg-warning-subtle/40') }} h-100 text-start">
-                <span class="{{ $isLengkap ? 'text-success' : ($isKurang ? 'text-danger' : 'text-warning-emphasis') }} fw-bold text-uppercase d-block" style="font-size: 0.65rem;">Langkah 2</span>
-                <p class="fw-bold text-dark mb-1">Verifikasi Berkas</p>
-                <span class="{{ $isLengkap ? 'text-success' : ($isKurang ? 'text-danger' : 'text-warning-emphasis') }} small fw-medium">
-                  @if ($isLengkap)
-                    <i class="bi bi-check-circle-fill me-0.5"></i> Berkas Lengkap & Valid
-                  @elseif ($isKurang)
-                    <i class="bi bi-x-circle-fill me-0.5"></i> Berkas Kurang / Perlu Perbaikan
+    <!-- Status Alur Verifikasi & Riwayat Pendaftaran Ujian (Collapsible) -->
+    @php
+      $ujianItems = ($myUjianList ?? collect())->isNotEmpty()
+          ? $myUjianList
+          : collect([$myUjian])->filter()->values();
+      $allUjianIds = $ujianItems->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
+      $defaultOpenIds = $ujianItems
+          ->filter(fn ($u) => $u->status_ujian !== 'lulus' || $u->status_revisi === 'menunggu_revisi')
+          ->pluck('id')
+          ->map(fn ($id) => (int) $id)
+          ->values()
+          ->all();
+      if ($defaultOpenIds === [] && $ujianItems->isNotEmpty()) {
+          $defaultOpenIds = [(int) $ujianItems->first()->id];
+      }
+    @endphp
+    @if ($ujianItems->isNotEmpty())
+      <div class="d-flex flex-column gap-3"
+           x-data="{
+             openIds: @js($defaultOpenIds),
+             allIds: @js($allUjianIds),
+             isOpen(id) { return this.openIds.includes(Number(id)); },
+             toggle(id) {
+               id = Number(id);
+               if (this.isOpen(id)) {
+                 this.openIds = this.openIds.filter(item => item !== id);
+               } else {
+                 this.openIds.push(id);
+               }
+             },
+             anyExpanded() { return this.openIds.length > 0; },
+             toggleAll() {
+               this.openIds = this.anyExpanded() ? [] : [...this.allIds];
+             }
+           }">
+        @foreach ($ujianItems as $ujianItem)
+          <div class="ecourse-section-card">
+            <div class="px-3 px-md-4 py-3 d-flex align-items-center justify-content-between gap-2">
+              <div class="d-flex align-items-center gap-2.5 min-w-0">
+                <button
+                  type="button"
+                  class="ecourse-section-toggle"
+                  :class="{ 'is-collapsed': !isOpen({{ $ujianItem->id }}) }"
+                  :aria-expanded="isOpen({{ $ujianItem->id }}) ? 'true' : 'false'"
+                  aria-controls="ujian-card-{{ $ujianItem->id }}"
+                  aria-label="Toggle {{ $ujianItem->jenis_ujian_label }}"
+                  @click="toggle({{ $ujianItem->id }})">
+                  <i class="bi bi-chevron-down"></i>
+                </button>
+                <div class="d-flex flex-wrap align-items-center gap-2 min-w-0">
+                  <h2 class="h6 fw-bold text-dark mb-0" style="cursor: pointer;" @click="toggle({{ $ujianItem->id }})">
+                    {{ $ujianItem->jenis_ujian_label }}
+                  </h2>
+                  @if ($ujianItem->status_ujian === 'lulus')
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">Hasil: {{ $ujianItem->hasil_ujian_label }}</span>
+                  @elseif ($ujianItem->status_ujian === 'revisi')
+                    <span class="badge {{ $ujianItem->tingkat_revisi === 'mayor' ? 'bg-danger-subtle text-danger border border-danger-subtle' : 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' }}">Hasil: {{ $ujianItem->hasil_ujian_label }}</span>
+                  @elseif ($ujianItem->status_ujian === 'tidak_lulus')
+                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Hasil: {{ $ujianItem->hasil_ujian_label }}</span>
+                  @elseif ($ujianItem->status_dokumen === 'berkas_lengkap')
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">Berkas Lengkap &amp; Valid</span>
+                  @elseif ($ujianItem->status_dokumen === 'berkas_kurang')
+                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Berkas Kurang / Perlu Perbaikan</span>
                   @else
-                    <i class="bi bi-clock-history me-0.5"></i> Menunggu Verifikasi Koordinator TA
+                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Menunggu Verifikasi</span>
                   @endif
-                </span>
-              </div>
-            </div>
-
-            <!-- Step 3 -->
-            <div class="col-12 col-sm-6 col-md-3">
-              @php
-                $siapPenjadwalan = $myUjian->status_dokumen === 'berkas_lengkap'
-                  && $myUjian->status_persetujuan_pembimbing === 'diizinkan';
-              @endphp
-              <div class="p-3 rounded border {{ $myUjian->tanggal_ujian ? 'border-success-subtle bg-success-subtle/40' : ($siapPenjadwalan ? 'border-light-subtle bg-light' : 'border-warning-subtle bg-warning-subtle/40') }} h-100 text-start">
-                <span class="{{ $myUjian->tanggal_ujian ? 'text-success' : ($siapPenjadwalan ? 'text-secondary' : 'text-warning-emphasis') }} fw-bold text-uppercase d-block" style="font-size: 0.65rem;">Langkah 3</span>
-                <p class="fw-bold text-dark mb-1">Tanggal & Penguji</p>
-                <span class="{{ $myUjian->tanggal_ujian ? 'text-success' : ($siapPenjadwalan ? 'text-secondary' : 'text-warning-emphasis') }} small fw-medium">
-                  {{ $myUjian->tanggal_ujian ? $myUjian->tanggal_ujian->format('d M Y') . ' (BAAK)' : ($siapPenjadwalan ? 'Menunggu BAAK' : 'Menunggu verifikasi Koordinator TA') }}
-                </span>
-                @if ($myUjian->penguji1 || $myUjian->penguji2)
-                  <div class="mt-2 pt-2 border-top text-secondary small" style="font-size: 0.7rem;">
-                    <div><strong>P1:</strong> {{ $myUjian->penguji1->user->name ?? '-' }}</div>
-                    <div><strong>P2:</strong> {{ $myUjian->penguji2->user->name ?? '-' }}</div>
-                  </div>
-                @endif
-              </div>
-            </div>
-
-            <!-- Step 4 -->
-            <div class="col-12 col-sm-6 col-md-3">
-              <div class="p-3 rounded border {{ $myUjian->ruangan ? 'border-success-subtle bg-success-subtle/40' : 'border-light-subtle bg-light' }} h-100 text-start">
-                <span class="{{ $myUjian->ruangan ? 'text-success' : 'text-secondary' }} fw-bold text-uppercase d-block" style="font-size: 0.65rem;">Langkah 4</span>
-                <p class="fw-bold text-dark mb-1">Ruang & Fasilitas</p>
-                <span class="{{ $myUjian->ruangan ? 'text-success' : 'text-secondary' }} small fw-medium">
-                  {{ $myUjian->ruangan ?? 'Menunggu BAAK' }}
-                </span>
-                @if ($myUjian->jam_mulai && $myUjian->jam_selesai)
-                  <p class="text-secondary small mt-1 mb-0" style="font-size: 0.7rem;">{{ substr($myUjian->jam_mulai, 0, 5) }} - {{ substr($myUjian->jam_selesai, 0, 5) }} WIB</p>
-                @endif
-                @if ($myUjian->link_zoom)
-                  <div class="mt-1">
-                    <a href="{{ $myUjian->link_zoom }}" target="_blank" class="small text-primary text-decoration-none fw-semibold">
-                      <i class="bi bi-camera-video me-0.5"></i> Tautan Zoom
-                    </a>
-                  </div>
-                @endif
-              </div>
-            </div>
-          </div>
-
-          <!-- Berkas Terkirim -->
-          <div class="mt-3 pt-2 border-top d-flex flex-wrap align-items-center gap-2 small">
-            <span class="text-secondary fw-semibold">Berkas Terkirim:</span>
-            @if ($myUjian->file_persyaratan)
-              <a href="{{ asset('storage/' . $myUjian->file_persyaratan) }}" target="_blank" class="btn btn-outline-dark btn-sm py-0.5 px-2">
-                <i class="bi bi-file-earmark-pdf text-danger me-1"></i>Naskah Utama
-              </a>
-            @endif
-            @if ($myUjian->link_artefak)
-              <a href="{{ $myUjian->link_artefak }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm py-0.5 px-2">
-                <i class="bi bi-folder2-open me-1"></i>Folder Artefak
-              </a>
-            @endif
-            @if ($myUjian->file_bukti_plagiarisme)
-              <a href="{{ asset('storage/' . $myUjian->file_bukti_plagiarisme) }}" target="_blank" class="btn btn-outline-secondary btn-sm py-0.5 px-2">
-                <i class="bi bi-shield-check me-1"></i>Bukti Similarity / AI
-              </a>
-            @endif
-          </div>
-
-          <!-- Callout Catatan Verifikasi / Hasil Sidang -->
-          @if ($myUjian->catatan_verifikasi_ta)
-            <div class="mt-3">
-              @if ($myUjian->status_dokumen === 'berkas_kurang')
-                <div class="alert alert-danger d-flex align-items-start gap-2.5 mb-0 shadow-xs border-danger-subtle" role="alert">
-                  <i class="bi bi-exclamation-triangle-fill fs-5 text-danger shrink-0 mt-0.5"></i>
-                  <div class="w-100">
-                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-1 mb-1">
-                      <strong class="text-danger small">Catatan Verifikasi Koordinator TA</strong>
-                      @if ($myUjian->verifiedByTa)
-                        <span class="text-secondary small">
-                          Diverifikasi oleh: <strong class="text-dark">{{ $myUjian->verifiedByTa->name }}</strong>
-                        </span>
-                      @endif
-                    </div>
-                    <p class="small text-dark mb-2 lh-base" style="white-space: pre-line;">{{ $myUjian->catatan_verifikasi_ta }}</p>
-                    <div class="small text-danger-emphasis fst-italic border-top border-danger-subtle pt-1.5" style="font-size: 0.75rem;">
-                      <i class="bi bi-info-circle me-1"></i> Silakan lengkapi / perbaiki berkas persyaratan sesuai catatan di atas, kemudian kirim ulang pendaftaran melalui formulir di bawah.
-                    </div>
-                  </div>
+                  <span class="badge bg-light text-dark border">Batch {{ $ujianItem->batch_pengajuan }}</span>
                 </div>
-              @elseif ($myUjian->status_dokumen === 'berkas_lengkap')
-                <div class="alert alert-success d-flex align-items-start gap-2.5 mb-0 shadow-xs border-success-subtle" role="alert">
-                  <i class="bi bi-check-circle-fill fs-5 text-success shrink-0 mt-0.5"></i>
-                  <div class="w-100">
-                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-1 mb-1">
-                      <strong class="text-success small">Catatan Verifikasi &amp; Berita Acara Sidang</strong>
-                      @if ($myUjian->verifiedByTa)
-                        <span class="text-secondary small">
-                          Diverifikasi oleh: <strong class="text-dark">{{ $myUjian->verifiedByTa->name }}</strong>
-                        </span>
-                      @endif
-                    </div>
-                    <p class="small text-dark mb-0 lh-base" style="white-space: pre-line;">{{ $myUjian->catatan_verifikasi_ta }}</p>
-                  </div>
-                </div>
-              @else
-                <div class="alert alert-info d-flex align-items-start gap-2.5 mb-0 shadow-xs border-info-subtle" role="alert">
-                  <i class="bi bi-info-circle-fill fs-5 text-primary shrink-0 mt-0.5"></i>
-                  <div class="w-100">
-                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-1 mb-1">
-                      <strong class="text-primary small">Catatan Koordinator TA</strong>
-                      @if ($myUjian->verifiedByTa)
-                        <span class="text-secondary small">
-                          Oleh: <strong class="text-dark">{{ $myUjian->verifiedByTa->name }}</strong>
-                        </span>
-                      @endif
-                    </div>
-                    <p class="small text-dark mb-0 lh-base" style="white-space: pre-line;">{{ $myUjian->catatan_verifikasi_ta }}</p>
-                  </div>
-                </div>
+              </div>
+
+              @if ($loop->first)
+                <button
+                  type="button"
+                  class="btn btn-link btn-sm text-decoration-none p-0 flex-shrink-0"
+                  style="color: #0f4c81; font-weight: 500;"
+                  @click="toggleAll()"
+                  x-text="anyExpanded() ? 'Tutup semua' : 'Buka semua'">
+                  Tutup semua
+                </button>
               @endif
             </div>
-          @elseif ($myUjian->status_dokumen === 'berkas_kurang')
-            <div class="mt-3">
-              <div class="alert alert-danger d-flex align-items-start gap-2.5 mb-0 shadow-xs border-danger-subtle" role="alert">
-                <i class="bi bi-exclamation-triangle-fill fs-5 text-danger shrink-0 mt-0.5"></i>
-                <div class="w-100">
-                  <strong class="text-danger small d-block mb-1">Berkas Dinyatakan Kurang / Perlu Perbaikan</strong>
-                  <p class="small text-dark mb-2">Koordinator TA menyatakan berkas persyaratan belum lengkap atau perlu perbaikan. Silakan periksa kembali kelengkapan naskah dan dokumen, lalu kirim ulang melalui formulir pendaftaran di bawah.</p>
-                  @if ($myUjian->verifiedByTa)
-                    <span class="text-secondary small">
-                      Diverifikasi oleh: <strong class="text-dark">{{ $myUjian->verifiedByTa->name }}</strong>
-                    </span>
+
+            <div id="ujian-card-{{ $ujianItem->id }}"
+                 class="ecourse-section-body"
+                 :class="{ 'is-collapsed': !isOpen({{ $ujianItem->id }}) }">
+              <div class="px-3 px-md-4 pb-3 pt-1">
+                <div class="alert {{ $ujianItem->status_persetujuan_pembimbing === 'diizinkan' ? 'alert-success' : ($ujianItem->status_persetujuan_pembimbing === 'tidak_diizinkan' ? 'alert-danger' : 'alert-warning') }} py-2 small mb-3">
+                  <strong>Form Siap Maju:</strong>
+                  @if ($ujianItem->status_persetujuan_pembimbing === 'diizinkan')
+                    Diizinkan pembimbing dan siap dilanjutkan ke proses penjadwalan.
+                  @elseif ($ujianItem->status_persetujuan_pembimbing === 'tidak_diizinkan')
+                    Belum diizinkan pembimbing. Silakan tindak lanjuti feedback dan ajukan ulang
+                    @if ($ujianItem->pengajuan_ulang_setelah)
+                      setelah {{ $ujianItem->pengajuan_ulang_setelah->format('d M Y H:i') }}.
+                    @endif
+                  @else
+                    Menunggu pemeriksaan Dosen Pembimbing atas persetujuan siap maju.
+                  @endif
+                  @if ($ujianItem->catatan_persetujuan_pembimbing)
+                    <div class="mt-1"><strong>Feedback:</strong> {{ $ujianItem->catatan_persetujuan_pembimbing }}</div>
                   @endif
                 </div>
+
+                <div class="row g-2 text-center" style="font-size: 0.75rem;">
+                  <!-- Step 1 -->
+                  <div class="col-12 col-sm-6 col-md-3">
+                    <div class="p-3 rounded border border-success-subtle bg-success-subtle/40 h-100 text-start">
+                      <span class="text-success fw-bold text-uppercase d-block" style="font-size: 0.65rem;">Langkah 1</span>
+                      <p class="fw-bold text-dark mb-1">Pengajuan Berkas</p>
+                      <span class="text-success small fw-medium"><i class="bi bi-check-circle-fill me-0.5"></i> Diajukan Mahasiswa</span>
+                    </div>
+                  </div>
+
+                  <!-- Step 2 -->
+                  <div class="col-12 col-sm-6 col-md-3">
+                    @php
+                      $isLengkap = ($ujianItem->status_dokumen === 'berkas_lengkap');
+                      $isKurang = ($ujianItem->status_dokumen === 'berkas_kurang');
+                    @endphp
+                    <div class="p-3 rounded border {{ $isLengkap ? 'border-success-subtle bg-success-subtle/40' : ($isKurang ? 'border-danger-subtle bg-danger-subtle/40' : 'border-warning-subtle bg-warning-subtle/40') }} h-100 text-start">
+                      <span class="{{ $isLengkap ? 'text-success' : ($isKurang ? 'text-danger' : 'text-warning-emphasis') }} fw-bold text-uppercase d-block" style="font-size: 0.65rem;">Langkah 2</span>
+                      <p class="fw-bold text-dark mb-1">Verifikasi Berkas</p>
+                      <span class="{{ $isLengkap ? 'text-success' : ($isKurang ? 'text-danger' : 'text-warning-emphasis') }} small fw-medium">
+                        @if ($isLengkap)
+                          <i class="bi bi-check-circle-fill me-0.5"></i> Berkas Lengkap &amp; Valid
+                        @elseif ($isKurang)
+                          <i class="bi bi-x-circle-fill me-0.5"></i> Berkas Kurang / Perlu Perbaikan
+                        @else
+                          <i class="bi bi-clock-history me-0.5"></i> Menunggu Verifikasi Koordinator TA
+                        @endif
+                      </span>
+                    </div>
+                  </div>
+
+                  <!-- Step 3 -->
+                  <div class="col-12 col-sm-6 col-md-3">
+                    @php
+                      $siapPenjadwalan = $ujianItem->status_dokumen === 'berkas_lengkap'
+                        && $ujianItem->status_persetujuan_pembimbing === 'diizinkan';
+                    @endphp
+                    <div class="p-3 rounded border {{ $ujianItem->tanggal_ujian ? 'border-success-subtle bg-success-subtle/40' : ($siapPenjadwalan ? 'border-light-subtle bg-light' : 'border-warning-subtle bg-warning-subtle/40') }} h-100 text-start">
+                      <span class="{{ $ujianItem->tanggal_ujian ? 'text-success' : ($siapPenjadwalan ? 'text-secondary' : 'text-warning-emphasis') }} fw-bold text-uppercase d-block" style="font-size: 0.65rem;">Langkah 3</span>
+                      <p class="fw-bold text-dark mb-1">Tanggal &amp; Penguji</p>
+                      <span class="{{ $ujianItem->tanggal_ujian ? 'text-success' : ($siapPenjadwalan ? 'text-secondary' : 'text-warning-emphasis') }} small fw-medium">
+                        {{ $ujianItem->tanggal_ujian ? $ujianItem->tanggal_ujian->format('d M Y') . ' (BAAK)' : ($siapPenjadwalan ? 'Menunggu BAAK' : 'Menunggu verifikasi Koordinator TA') }}
+                      </span>
+                      @if ($ujianItem->penguji1 || $ujianItem->penguji2)
+                        <div class="mt-2 pt-2 border-top text-secondary small" style="font-size: 0.7rem;">
+                          <div><strong>P1:</strong> {{ $ujianItem->penguji1->user->name ?? '-' }}</div>
+                          <div><strong>P2:</strong> {{ $ujianItem->penguji2->user->name ?? '-' }}</div>
+                        </div>
+                      @endif
+                    </div>
+                  </div>
+
+                  <!-- Step 4 -->
+                  <div class="col-12 col-sm-6 col-md-3">
+                    <div class="p-3 rounded border {{ $ujianItem->ruangan ? 'border-success-subtle bg-success-subtle/40' : 'border-light-subtle bg-light' }} h-100 text-start">
+                      <span class="{{ $ujianItem->ruangan ? 'text-success' : 'text-secondary' }} fw-bold text-uppercase d-block" style="font-size: 0.65rem;">Langkah 4</span>
+                      <p class="fw-bold text-dark mb-1">Ruang &amp; Fasilitas</p>
+                      <span class="{{ $ujianItem->ruangan ? 'text-success' : 'text-secondary' }} small fw-medium">
+                        {{ $ujianItem->ruangan ?? 'Menunggu BAAK' }}
+                      </span>
+                      @if ($ujianItem->jam_mulai && $ujianItem->jam_selesai)
+                        <p class="text-secondary small mt-1 mb-0" style="font-size: 0.7rem;">{{ substr($ujianItem->jam_mulai, 0, 5) }} - {{ substr($ujianItem->jam_selesai, 0, 5) }} WIB</p>
+                      @endif
+                      @if ($ujianItem->link_zoom)
+                        <div class="mt-1">
+                          <a href="{{ $ujianItem->link_zoom }}" target="_blank" class="small text-primary text-decoration-none fw-semibold">
+                            <i class="bi bi-camera-video me-0.5"></i> Tautan Zoom
+                          </a>
+                        </div>
+                      @endif
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Berkas Terkirim -->
+                <div class="mt-3 pt-2 border-top d-flex flex-wrap align-items-center gap-2 small">
+                  <span class="text-secondary fw-semibold">Berkas Terkirim:</span>
+                  @if ($ujianItem->file_persyaratan)
+                    <a href="{{ asset('storage/' . $ujianItem->file_persyaratan) }}" target="_blank" class="btn btn-outline-dark btn-sm py-0.5 px-2">
+                      <i class="bi bi-file-earmark-pdf text-danger me-1"></i>Naskah Utama
+                    </a>
+                  @endif
+                  @if ($ujianItem->link_artefak)
+                    <a href="{{ $ujianItem->link_artefak }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm py-0.5 px-2">
+                      <i class="bi bi-folder2-open me-1"></i>Folder Artefak
+                    </a>
+                  @endif
+                  @if ($ujianItem->file_bukti_plagiarisme)
+                    <a href="{{ asset('storage/' . $ujianItem->file_bukti_plagiarisme) }}" target="_blank" class="btn btn-outline-secondary btn-sm py-0.5 px-2">
+                      <i class="bi bi-shield-check me-1"></i>Bukti Similarity / AI
+                    </a>
+                  @endif
+                </div>
+
+                <!-- Callout Catatan Verifikasi / Hasil Sidang -->
+                @if ($ujianItem->catatan_verifikasi_ta)
+                  <div class="mt-3">
+                    @if ($ujianItem->status_dokumen === 'berkas_kurang')
+                      <div class="alert alert-danger d-flex align-items-start gap-2.5 mb-0 shadow-xs border-danger-subtle" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill fs-5 text-danger shrink-0 mt-0.5"></i>
+                        <div class="w-100">
+                          <div class="d-flex flex-wrap align-items-center justify-content-between gap-1 mb-1">
+                            <strong class="text-danger small">Catatan Verifikasi Koordinator TA</strong>
+                            @if ($ujianItem->verifiedByTa)
+                              <span class="text-secondary small">
+                                Diverifikasi oleh: <strong class="text-dark">{{ $ujianItem->verifiedByTa->name }}</strong>
+                              </span>
+                            @endif
+                          </div>
+                          <p class="small text-dark mb-2 lh-base" style="white-space: pre-line;">{{ $ujianItem->catatan_verifikasi_ta }}</p>
+                          <div class="small text-danger-emphasis fst-italic border-top border-danger-subtle pt-1.5" style="font-size: 0.75rem;">
+                            <i class="bi bi-info-circle me-1"></i> Silakan lengkapi / perbaiki berkas persyaratan sesuai catatan di atas, kemudian kirim ulang pendaftaran melalui formulir di bawah.
+                          </div>
+                        </div>
+                      </div>
+                    @elseif ($ujianItem->status_dokumen === 'berkas_lengkap')
+                      <div class="alert alert-success d-flex align-items-start gap-2.5 mb-0 shadow-xs border-success-subtle" role="alert">
+                        <i class="bi bi-check-circle-fill fs-5 text-success shrink-0 mt-0.5"></i>
+                        <div class="w-100">
+                          <div class="d-flex flex-wrap align-items-center justify-content-between gap-1 mb-1">
+                            <strong class="text-success small">Catatan Verifikasi &amp; Berita Acara Sidang</strong>
+                            @if ($ujianItem->verifiedByTa)
+                              <span class="text-secondary small">
+                                Diverifikasi oleh: <strong class="text-dark">{{ $ujianItem->verifiedByTa->name }}</strong>
+                              </span>
+                            @endif
+                          </div>
+                          <p class="small text-dark mb-0 lh-base" style="white-space: pre-line;">{{ $ujianItem->catatan_verifikasi_ta }}</p>
+                        </div>
+                      </div>
+                    @else
+                      <div class="alert alert-info d-flex align-items-start gap-2.5 mb-0 shadow-xs border-info-subtle" role="alert">
+                        <i class="bi bi-info-circle-fill fs-5 text-primary shrink-0 mt-0.5"></i>
+                        <div class="w-100">
+                          <div class="d-flex flex-wrap align-items-center justify-content-between gap-1 mb-1">
+                            <strong class="text-primary small">Catatan Koordinator TA</strong>
+                            @if ($ujianItem->verifiedByTa)
+                              <span class="text-secondary small">
+                                Oleh: <strong class="text-dark">{{ $ujianItem->verifiedByTa->name }}</strong>
+                              </span>
+                            @endif
+                          </div>
+                          <p class="small text-dark mb-0 lh-base" style="white-space: pre-line;">{{ $ujianItem->catatan_verifikasi_ta }}</p>
+                        </div>
+                      </div>
+                    @endif
+                  </div>
+                @elseif ($ujianItem->status_dokumen === 'berkas_kurang')
+                  <div class="mt-3">
+                    <div class="alert alert-danger d-flex align-items-start gap-2.5 mb-0 shadow-xs border-danger-subtle" role="alert">
+                      <i class="bi bi-exclamation-triangle-fill fs-5 text-danger shrink-0 mt-0.5"></i>
+                      <div class="w-100">
+                        <strong class="text-danger small d-block mb-1">Berkas Dinyatakan Kurang / Perlu Perbaikan</strong>
+                        <p class="small text-dark mb-2">Koordinator TA menyatakan berkas persyaratan belum lengkap atau perlu perbaikan. Silakan periksa kembali kelengkapan naskah dan dokumen, lalu kirim ulang melalui formulir pendaftaran di bawah.</p>
+                        @if ($ujianItem->verifiedByTa)
+                          <span class="text-secondary small">
+                            Diverifikasi oleh: <strong class="text-dark">{{ $ujianItem->verifiedByTa->name }}</strong>
+                          </span>
+                        @endif
+                      </div>
+                    </div>
+                  </div>
+                @endif
               </div>
             </div>
-          @endif
-        </div>
+          </div>
+        @endforeach
       </div>
     @endif
 

@@ -684,6 +684,45 @@
         max-width: none;
       }
     }
+
+    /* Collapsible eCourse-style section cards */
+    .ecourse-section-card {
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .ecourse-section-body.is-collapsed {
+      display: none;
+    }
+
+    .ecourse-section-toggle {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background-color: #eff6ff;
+      color: #0f4c81;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, transform 0.2s ease;
+    }
+
+    .ecourse-section-toggle:hover {
+      background-color: #dbeafe;
+    }
+
+    .ecourse-section-toggle.is-collapsed i {
+      transform: rotate(-90deg);
+    }
+
+    .ecourse-section-toggle i {
+      transition: transform 0.2s ease;
+      font-size: 0.85rem;
+    }
   </style>
   @stack('styles')
 </head>
