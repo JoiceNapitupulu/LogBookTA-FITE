@@ -87,13 +87,14 @@ class PreTaShellTest extends TestCase
         $response = $this->actingAs($student)->get(route('dashboard'));
 
         $response->assertOk()
-            ->assertSee('Kelola TA')
-            ->assertSee('Progres TA')
-            ->assertSee('Sempro')
-            ->assertSee('TA 1')
-            ->assertSee('Semhas')
+            ->assertSee('Progres Tahap Tugas Akhir')
+            ->assertSee('ta-stepper', false)
+            ->assertSee('Seminar Proposal')
+            ->assertSee('Seminar TA 1')
+            ->assertSee('Seminar Hasil')
             ->assertSee('Sidang Akhir')
-            ->assertSee('Proposal Formal')
+            ->assertSee('Catatan Logbook Terakhir')
+            ->assertDontSee('Kelola Tahap Formal Tugas Akhir')
             ->assertSee(route('pre-ta.show', 'sempro'))
             ->assertSee(route('pre-ta.show', 'ta-1'))
             ->assertSee(route('pre-ta.show', 'semhas'))
@@ -213,7 +214,7 @@ class PreTaShellTest extends TestCase
         $response->assertOk()
             ->assertSee('Ruang yang dibuka')
             ->assertSee('TA 2026/2027 Terbuka')
-            ->assertDontSee('Kelola TA')
+            ->assertDontSee('Progres Tahap Tugas Akhir')
             ->assertDontSee(route('pre-ta.show', 'sempro'));
     }
 

@@ -1,7 +1,7 @@
 @extends('layouts.notion')
 
 @section('title', $stage['full_title'] . ' - Pre-TA')
-@section('breadcrumb', 'Kelola TA / ' . $stage['title'])
+@section('breadcrumb', 'Dashboard / ' . $stage['title'])
 
 @section('content')
 @php
@@ -30,25 +30,13 @@
 
 <div class="d-flex flex-column gap-4">
 
-  {{-- Internal Navbar Kelola TA | Progres TA --}}
+  {{-- Navigasi Kembali ke Dashboard & Pil 4 Tahap Formal --}}
   <div class="card shadow-sm border-light-subtle">
     <div class="card-body py-2.5 px-3 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
-      <ul class="nav nav-pills gap-1.5">
-        <li class="nav-item">
-          <a href="{{ route('dashboard', ['tab' => 'kelola']) }}"
-             class="nav-link btn-sm py-1.5 px-3 d-inline-flex align-items-center gap-2 fw-semibold active bg-dark text-white">
-            <i class="bi bi-grid-1x2"></i>
-            <span>Kelola TA</span>
-          </a>
-        </li>
-        <li class="nav-item">
-          <a href="{{ route('dashboard', ['tab' => 'progres']) }}"
-             class="nav-link btn-sm py-1.5 px-3 d-inline-flex align-items-center gap-2 fw-semibold text-secondary bg-light">
-            <i class="bi bi-list-check"></i>
-            <span>Progres TA</span>
-          </a>
-        </li>
-      </ul>
+      <a href="{{ route('dashboard') }}" class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1.5 align-self-start">
+        <i class="bi bi-arrow-left"></i>
+        <span>Kembali ke Dashboard</span>
+      </a>
 
       <div class="d-flex flex-wrap align-items-center gap-1.5">
         @foreach ($formalStages as $item)
@@ -90,11 +78,6 @@
             </div>
           </div>
         </div>
-
-        <a href="{{ route('dashboard', ['tab' => 'kelola']) }}" class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1.5 shrink-0">
-          <i class="bi bi-arrow-left"></i>
-          <span>Kembali ke Kelola TA</span>
-        </a>
       </div>
     </div>
   </div>
