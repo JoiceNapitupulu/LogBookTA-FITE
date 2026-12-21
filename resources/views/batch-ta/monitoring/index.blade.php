@@ -103,20 +103,20 @@
   <!-- Tabel Rekapitulasi Kelompok Tugas Akhir Aktif (Scoped ke $batchTa) -->
   <div class="card shadow-sm border-light-subtle bg-white">
     <div class="card-header bg-white py-3">
-      <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+      <div class="d-flex flex-column gap-3">
         <div>
           <h2 class="h6 fw-bold text-dark mb-0">Rekapitulasi Kelompok Tugas Akhir Aktif ({{ $batchTa->nama }})</h2>
         </div>
 
         <form method="GET" action="{{ route('koordinator.batch-ta.monitoring.index', $batchTa) }}" class="d-flex flex-wrap align-items-center gap-2">
-          <select name="prodi" class="form-select form-select-sm" style="width: auto;">
+          <select name="prodi" class="form-select form-select-sm pe-4" style="width: auto; min-width: 150px;">
             <option value="">Semua Prodi</option>
             @foreach (['S1 Informatika', 'S1 Sistem Informasi', 'S1 Teknik Elektro'] as $prodiOpt)
               <option value="{{ $prodiOpt }}" @selected($selectedProdi === $prodiOpt)>{{ $prodiOpt }}</option>
             @endforeach
           </select>
 
-          <select name="status" class="form-select form-select-sm" style="width: auto;">
+          <select name="status" class="form-select form-select-sm pe-4" style="width: auto; min-width: 190px;">
             <option value="">Semua Status / Tahap</option>
             @foreach ([
                 'proposal' => 'Proposal',
@@ -131,7 +131,7 @@
             @endforeach
           </select>
 
-          <div class="input-group input-group-sm" style="width: 230px;">
+          <div class="input-group input-group-sm" style="width: 260px; max-width: 100%;">
             <span class="input-group-text bg-white text-secondary">
               <i class="bi bi-search"></i>
             </span>

@@ -262,7 +262,6 @@
                 <td class="px-3 py-2.5">
                   @if ($hasExaminers)
                     <div class="small mb-1">
-                      <span class="badge bg-light text-secondary border mb-1">Penguji Tetap</span>
                       <div><strong class="text-secondary">P1:</strong> <span class="text-dark">{{ $item->penguji1->user->name ?? '-' }}</span></div>
                       <div><strong class="text-secondary">P2:</strong> <span class="text-dark">{{ $item->penguji2->user->name ?? '-' }}</span></div>
                     </div>
