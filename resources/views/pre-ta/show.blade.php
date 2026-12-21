@@ -171,12 +171,30 @@
               <div class="col-12 col-sm-4">
                 <div class="p-3 rounded border bg-light h-100">
                   <span class="d-block text-secondary small mb-1">Status Pelaksanaan</span>
-                  <strong class="text-dark text-capitalize">
-                    {{ str_replace('_', ' ', (string) ($latestUjian->status_ujian ?? 'diajukan')) }}
+                  <strong class="text-dark">
+                    @if (in_array($latestUjian->status_ujian, ['lulus', 'revisi', 'tidak_lulus'], true))
+                      {{ $latestUjian->hasil_ujian_label }}
+                    @else
+                      <span class="text-capitalize">{{ str_replace('_', ' ', (string) ($latestUjian->status_ujian ?? 'diajukan')) }}</span>
+                    @endif
                   </strong>
                 </div>
               </div>
             </div>
+
+            @if ($latestUjian->status_revisi === 'menunggu_revisi')
+              <div class="alert alert-warning d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 small mb-4">
+                <div>
+                  <strong class="d-block text-dark">
+                    Revisi {{ $latestUjian->tingkat_revisi === 'mayor' ? 'Mayor' : 'Minor' }} Menunggu Perbaikan
+                  </strong>
+                  <span>{{ $latestUjian->catatan_revisi_penguji ?: 'Silakan tindak lanjuti catatan revisi dari Dewan Penguji.' }}</span>
+                </div>
+                <a href="{{ route('ujian.index', ['jenis_ujian' => $stage['jenis_ujian']]) }}" class="btn btn-dark btn-sm text-nowrap shrink-0">
+                  Unggah Perbaikan
+                </a>
+              </div>
+            @endif
 
             <div class="border rounded p-3 mb-4 small">
               <div class="row g-2">

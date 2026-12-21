@@ -15,7 +15,6 @@ class ReviewExamRevisionRequest extends FormRequest
 
         return $user?->isDosen()
             && $ujian instanceof UjianTa
-            && $ujian->jenis_ujian === UjianTa::JENIS_UJIAN_SIDANG_AKHIR
             && $ujian->status_revisi === 'menunggu_revisi'
             && $profileId
             && in_array((int) $profileId, [(int) $ujian->dosen_penguji_1_id, (int) $ujian->dosen_penguji_2_id], true);

@@ -82,7 +82,6 @@ class BatchUjianController extends Controller
         $siapJadwalCount = (clone $baseQuery)->siapJadwal()->count();
         $terjadwalCount = (clone $baseQuery)->whereNotNull('tanggal_ujian')->count();
         $revisiPascaSidangMenungguCount = (clone $baseQuery)
-            ->where('jenis_ujian', UjianTa::JENIS_UJIAN_SIDANG_AKHIR)
             ->where('status_revisi', 'menunggu_revisi')
             ->count();
 

@@ -353,32 +353,33 @@
 
               <div class="modal-body p-4 d-flex flex-column gap-3" style="font-size: 0.8125rem; max-height: calc(100vh - 10rem); min-height: 0; overflow-y: auto;">
                 <div class="row g-2">
-                  <div class="col-6">
+                  <div class="col-12 col-sm-6">
                     <label class="form-label fw-semibold text-secondary small mb-1">Tanggal Kegiatan</label>
                     <input type="date" name="tanggal" value="{{ date('Y-m-d') }}" required class="form-control form-control-sm">
                   </div>
-                  <div class="col-6">
-                    <label class="form-label fw-semibold text-secondary small mb-1">Fokus Bab Progres</label>
-                    <fieldset class="border rounded p-2">
-                      <legend class="float-none w-auto px-1 small mb-1">Pilih satu atau beberapa bab</legend>
-                      <div class="d-flex flex-wrap gap-2">
-                        @foreach (range(1, 7) as $babNumber)
-                          <label class="form-check form-check-inline mb-0">
-                            <input type="checkbox" name="bab_progresses[]" value="BAB {{ $babNumber }}" class="form-check-input" {{ in_array('BAB '.$babNumber, old('bab_progresses', ['BAB 4'])) ? 'checked' : '' }}>
-                            <span class="form-check-label">BAB {{ $babNumber }}</span>
-                          </label>
-                        @endforeach
-                        <label class="form-check form-check-inline mb-0">
-                          <input type="checkbox" name="bab_progresses[]" value="Pengujian" class="form-check-input" {{ in_array('Pengujian', old('bab_progresses', [])) ? 'checked' : '' }}>
-                          <span class="form-check-label">Pengujian</span>
+                </div>
+
+                <div>
+                  <label class="form-label fw-semibold text-secondary small mb-1.5">Fokus Bab Progres <span class="fw-normal text-secondary">(Pilih satu atau beberapa)</span></label>
+                  <fieldset class="border rounded p-2.5 bg-white m-0">
+                    <legend class="visually-hidden">Pilih satu atau beberapa bab progres</legend>
+                    <div class="d-flex flex-wrap gap-2">
+                      @foreach (range(1, 7) as $babNumber)
+                        <label class="d-inline-flex align-items-center gap-1.5 border rounded px-2.5 py-1.5 bg-light small mb-0 cursor-pointer">
+                          <input type="checkbox" name="bab_progresses[]" value="BAB {{ $babNumber }}" class="form-check-input mt-0" {{ in_array('BAB '.$babNumber, old('bab_progresses', ['BAB 4'])) ? 'checked' : '' }}>
+                          <span class="fw-medium text-dark">BAB {{ $babNumber }}</span>
                         </label>
-                        <label class="form-check form-check-inline mb-0">
-                          <input type="checkbox" name="bab_progresses[]" value="Lainnya" class="form-check-input" {{ in_array('Lainnya', old('bab_progresses', [])) ? 'checked' : '' }}>
-                          <span class="form-check-label">Lainnya</span>
-                        </label>
-                      </div>
-                    </fieldset>
-                  </div>
+                      @endforeach
+                      <label class="d-inline-flex align-items-center gap-1.5 border rounded px-2.5 py-1.5 bg-light small mb-0 cursor-pointer">
+                        <input type="checkbox" name="bab_progresses[]" value="Pengujian" class="form-check-input mt-0" {{ in_array('Pengujian', old('bab_progresses', [])) ? 'checked' : '' }}>
+                        <span class="fw-medium text-dark">Pengujian</span>
+                      </label>
+                      <label class="d-inline-flex align-items-center gap-1.5 border rounded px-2.5 py-1.5 bg-light small mb-0 cursor-pointer">
+                        <input type="checkbox" name="bab_progresses[]" value="Lainnya" class="form-check-input mt-0" {{ in_array('Lainnya', old('bab_progresses', [])) ? 'checked' : '' }}>
+                        <span class="fw-medium text-dark">Lainnya</span>
+                      </label>
+                    </div>
+                  </fieldset>
                 </div>
 
                 <div>

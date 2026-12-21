@@ -157,20 +157,40 @@ class UjianTaService
     {
         DB::transaction(function () use ($ujian, $data): void {
             $locked = UjianTa::with('tugasAkhir')->whereKey($ujian->id)->lockForUpdate()->firstOrFail();
-            $result = $data['status_ujian'];
-            $isFinalExam = $locked->jenis_ujian === UjianTa::JENIS_UJIAN_SIDANG_AKHIR;
+            $rawResult = $data['status_ujian'];
+            $result = match ($rawResult) {
+                'revisi_minor', 'revisi_mayor', 'revisi' => 'revisi',
+                default => $rawResult,
+            };
+            $tingkatRevisi = match ($rawResult) {
+                'revisi_mayor' => 'mayor',
+                'revisi_minor', 'revisi' => 'minor',
+                default => null,
+            };
             $updates = ['status_ujian' => $result];
 
-            if ($isFinalExam && $result === 'revisi') {
+            if ($result === 'revisi') {
                 $updates['status_revisi'] = 'menunggu_revisi';
+                $updates['tingkat_revisi'] = $tingkatRevisi;
                 $updates['catatan_revisi_penguji'] = $data['catatan_hasil_ujian'] ?? null;
-            } elseif ($isFinalExam && $result === 'lulus') {
+                $updates['file_revisi_mahasiswa'] = null;
+                $updates['link_revisi_mahasiswa'] = null;
+            } elseif ($result === 'lulus') {
                 $updates['status_revisi'] = 'tidak_ada';
+                $updates['tingkat_revisi'] = null;
                 $updates['catatan_revisi_penguji'] = null;
+            } elseif ($result === 'tidak_lulus') {
+                $updates['status_revisi'] = 'tidak_ada';
+                $updates['tingkat_revisi'] = null;
             }
 
             if (! empty($data['catatan_hasil_ujian'])) {
-                $prefix = '[Hasil Sidang - '.strtoupper($result).'] ';
+                $prefixLabel = match ($rawResult) {
+                    'revisi_mayor' => 'REVISI MAYOR',
+                    'revisi_minor', 'revisi' => 'REVISI MINOR',
+                    default => strtoupper($result),
+                };
+                $prefix = '[Hasil Sidang - '.$prefixLabel.'] ';
                 $updates['catatan_verifikasi_ta'] = trim(
                     ($locked->catatan_verifikasi_ta ? $locked->catatan_verifikasi_ta."\n\n" : '').$prefix.$data['catatan_hasil_ujian']
                 );
@@ -178,17 +198,11 @@ class UjianTaService
             $locked->update($updates);
 
             if ($result === 'lulus' && $locked->tugasAkhir) {
-                $progression = match ($locked->jenis_ujian) {
-                    UjianTa::JENIS_UJIAN_SEMINAR_PROPOSAL => ['fase' => 'ta_1', 'status' => 'pengerjaan'],
-                    UjianTa::JENIS_UJIAN_TA_1 => ['fase' => 'semhas', 'status' => 'pengerjaan'],
-                    UjianTa::JENIS_UJIAN_SEMHAS => ['fase' => 'sidang_akhir', 'status' => 'sidang_akhir'],
-                    UjianTa::JENIS_UJIAN_SIDANG_AKHIR => ['fase' => 'selesai', 'status' => 'lulus_final'],
-                    default => null,
-                };
+                $progression = $this->progressionForStage($locked->jenis_ujian);
                 if ($progression) {
                     $locked->tugasAkhir->update($progression);
                 }
-            } elseif ($isFinalExam && $result === 'revisi') {
+            } elseif ($result === 'revisi') {
                 $locked->tugasAkhir?->update(['status' => 'revisi']);
             }
         });
@@ -213,11 +227,27 @@ class UjianTaService
             abort_unless($locked->status_revisi === 'menunggu_revisi', 409);
             abort_unless($locked->file_revisi_mahasiswa || $locked->link_revisi_mahasiswa, 422, 'Mahasiswa belum mengirim berkas perbaikan revisi.');
             $locked->update([
+                'status_ujian' => 'lulus',
                 'status_revisi' => 'revisi_disetujui',
                 'catatan_revisi_penguji' => $reviewNote ?: $locked->catatan_revisi_penguji,
             ]);
-            $locked->tugasAkhir?->update(['status' => 'lulus_final', 'fase' => 'selesai']);
+
+            $progression = $this->progressionForStage($locked->jenis_ujian);
+            if ($progression && $locked->tugasAkhir) {
+                $locked->tugasAkhir->update($progression);
+            }
         });
+    }
+
+    private function progressionForStage(string $jenisUjian): ?array
+    {
+        return match ($jenisUjian) {
+            UjianTa::JENIS_UJIAN_SEMINAR_PROPOSAL => ['fase' => 'ta_1', 'status' => 'pengerjaan'],
+            UjianTa::JENIS_UJIAN_TA_1 => ['fase' => 'semhas', 'status' => 'pengerjaan'],
+            UjianTa::JENIS_UJIAN_SEMHAS => ['fase' => 'sidang_akhir', 'status' => 'sidang_akhir'],
+            UjianTa::JENIS_UJIAN_SIDANG_AKHIR => ['fase' => 'selesai', 'status' => 'lulus_final'],
+            default => null,
+        };
     }
 
     private function scheduleConflict(

@@ -20,7 +20,7 @@ class StoreUjianResultRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'status_ujian' => ['required', 'in:lulus,revisi,tidak_lulus'],
+            'status_ujian' => ['required', 'in:lulus,revisi,revisi_minor,revisi_mayor,tidak_lulus'],
             'catatan_hasil_ujian' => ['nullable', 'string', 'max:2000'],
             'revisi_diperlukan' => ['nullable', 'boolean'],
         ];

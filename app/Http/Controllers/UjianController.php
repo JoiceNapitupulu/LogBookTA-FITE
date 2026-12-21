@@ -434,19 +434,19 @@ class UjianController extends Controller
         }
 
         $validated = $request->validated();
-        if ($ujian->jenis_ujian === UjianTa::JENIS_UJIAN_SIDANG_AKHIR
-            && $validated['status_ujian'] === 'revisi'
-            && blank($validated['catatan_hasil_ujian'] ?? null)) {
-            return redirect()->back()->with('error', 'Catatan revisi wajib diisi untuk hasil Lulus dengan Revisi.');
+        $isRevisionResult = in_array($validated['status_ujian'], ['revisi', 'revisi_minor', 'revisi_mayor'], true);
+        if ($isRevisionResult && blank($validated['catatan_hasil_ujian'] ?? null)) {
+            return redirect()->back()->with('error', 'Catatan revisi wajib diisi untuk hasil Lulus Perbaikan Minor / Mayor.');
         }
 
         $ujianService->recordResult($ujian, $validated);
 
-        $pesan = $ujian->jenis_ujian === UjianTa::JENIS_UJIAN_SIDANG_AKHIR && $validated['status_ujian'] === 'revisi'
-            ? 'Hasil sidang akhir LULUS DENGAN REVISI disimpan. Mahasiswa dapat mengunggah perbaikan naskah.'
-            : ($validated['status_ujian'] === 'lulus'
-            ? 'Hasil ujian LULUS berhasil disimpan. Fase Tugas Akhir mahasiswa otomatis naik ke tahap berikutnya.'
-            : 'Status hasil ujian (' . strtoupper($validated['status_ujian']) . ') berhasil disimpan.');
+        $pesan = match ($validated['status_ujian']) {
+            'revisi_mayor' => 'Hasil '.$ujian->jenis_ujian_label.' LULUS PERBAIKAN MAYOR disimpan. Mahasiswa dapat mengunggah perbaikan naskah untuk diperiksa penguji.',
+            'revisi_minor', 'revisi' => 'Hasil '.$ujian->jenis_ujian_label.' LULUS PERBAIKAN MINOR disimpan. Mahasiswa dapat mengunggah perbaikan naskah untuk diperiksa penguji.',
+            'lulus' => 'Hasil '.$ujian->jenis_ujian_label.' LULUS TANPA PERBAIKAN berhasil disimpan. Tahap Tugas Akhir mahasiswa otomatis diperbarui.',
+            default => 'Status hasil ujian (TIDAK LULUS) berhasil disimpan.',
+        };
 
         return redirect()->back()->with('success', $pesan);
     }
@@ -467,17 +467,26 @@ class UjianController extends Controller
     {
         $ujianService->approveRevision($ujian, $request->validated('catatan_revisi_penguji'));
 
+        $isFinalExam = $ujian->jenis_ujian === UjianTa::JENIS_UJIAN_SIDANG_AKHIR;
+        $notifBody = $isFinalExam
+            ? 'Dosen Penguji telah menyetujui revisi pasca-ujian. Tugas Akhir berstatus lulus final.'
+            : "Revisi {$ujian->jenis_ujian_label} telah disetujui. Status ujian naik menjadi LULUS dan tahap berikutnya telah terbuka.";
+
         $ujian->loadMissing('tugasAkhir.anggota.user', 'tugasAkhir.mahasiswa.user');
         $recipients = $ujian->tugasAkhir
             ? $ujian->tugasAkhir->anggota->pluck('user')->push($ujian->tugasAkhir->mahasiswa?->user)->filter()->unique('id')
             : collect();
         $recipients->each(fn ($recipient) => $recipient->notify(new \App\Notifications\AcademicStatusNotification(
-            'Revisi sidang disetujui',
-            'Dosen Penguji telah menyetujui revisi pasca-ujian. Tugas Akhir berstatus lulus final.',
+            $isFinalExam ? 'Revisi sidang disetujui' : 'Revisi '.$ujian->jenis_ujian_label.' disetujui',
+            $notifBody,
             route('ujian.index')
         )));
 
-        return redirect()->back()->with('success', 'Revisi pasca-sidang disetujui dan Tugas Akhir ditetapkan lulus final.');
+        $flashMessage = $isFinalExam
+            ? 'Revisi pasca-sidang disetujui dan Tugas Akhir ditetapkan lulus final.'
+            : "Revisi {$ujian->jenis_ujian_label} disetujui. Status ujian otomatis naik ke LULUS dan tahap berikutnya telah terbuka.";
+
+        return redirect()->back()->with('success', $flashMessage);
     }
 
 }

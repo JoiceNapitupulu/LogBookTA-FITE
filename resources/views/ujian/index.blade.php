@@ -122,11 +122,11 @@
             </div>
             <div class="d-flex flex-wrap gap-1 justify-content-end">
               @if ($myUjian->status_ujian === 'lulus')
-                <span class="badge bg-success text-white">Hasil: LULUS</span>
+                <span class="badge bg-success text-white">Hasil: {{ $myUjian->hasil_ujian_label }}</span>
               @elseif ($myUjian->status_ujian === 'revisi')
-                <span class="badge bg-warning text-dark">Hasil: LULUS DENGAN REVISI</span>
+                <span class="badge bg-warning text-dark">Hasil: {{ $myUjian->hasil_ujian_label }}</span>
               @elseif ($myUjian->status_ujian === 'tidak_lulus')
-                <span class="badge bg-danger text-white">Hasil: TIDAK LULUS</span>
+                <span class="badge bg-danger text-white">Hasil: {{ $myUjian->hasil_ujian_label }}</span>
               @elseif ($myUjian->status_dokumen === 'berkas_lengkap')
                 <span class="badge bg-success-subtle text-success border border-success-subtle">Berkas Lengkap & Valid</span>
               @elseif ($myUjian->status_dokumen === 'berkas_kurang')
@@ -305,10 +305,27 @@
     @if ($myUjian && $myUjian->status_revisi === 'menunggu_revisi')
       <div class="card border-warning-subtle shadow-sm">
         <div class="card-body p-3">
-          <h2 class="h6 fw-bold text-dark">Revisi Pasca-Sidang</h2>
-          <p class="small text-secondary">{{ $myUjian->catatan_revisi_penguji }}</p>
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
+            <h2 class="h6 fw-bold text-dark mb-0">Revisi Pasca-{{ $myUjian->jenis_ujian_label }}</h2>
+            <span class="badge {{ $myUjian->tingkat_revisi === 'mayor' ? 'bg-danger-subtle text-danger border border-danger-subtle' : 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' }}">
+              {{ $myUjian->tingkat_revisi === 'mayor' ? 'Perbaikan Mayor' : 'Perbaikan Minor' }}
+            </span>
+          </div>
+          <p class="small text-secondary mb-2">{{ $myUjian->catatan_revisi_penguji }}</p>
           @if ($myUjian->file_revisi_mahasiswa || $myUjian->link_revisi_mahasiswa)
-            <div class="small mb-2">Berkas perbaikan telah dikirim dan menunggu pemeriksaan Dosen Penguji.</div>
+            <div class="d-flex flex-wrap align-items-center gap-2 small">
+              <span class="text-dark fw-medium">Berkas perbaikan telah dikirim dan menunggu persetujuan Dosen Penguji.</span>
+              @if ($myUjian->file_revisi_mahasiswa)
+                <a href="{{ asset('storage/' . $myUjian->file_revisi_mahasiswa) }}" target="_blank" class="btn btn-outline-dark btn-sm py-0.5 px-2">
+                  <i class="bi bi-file-earmark-arrow-down me-1"></i>Lihat Berkas
+                </a>
+              @endif
+              @if ($myUjian->link_revisi_mahasiswa)
+                <a href="{{ $myUjian->link_revisi_mahasiswa }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm py-0.5 px-2">
+                  <i class="bi bi-box-arrow-up-right me-1"></i>Buka Tautan
+                </a>
+              @endif
+            </div>
           @else
             <form action="{{ route('ujian.revisi.store', $myUjian) }}" method="POST" enctype="multipart/form-data" class="d-flex flex-column gap-2">
               @csrf
@@ -321,7 +338,13 @@
         </div>
       </div>
     @elseif ($myUjian && $myUjian->status_revisi === 'revisi_disetujui')
-      <div class="alert alert-success small mb-0">Revisi pasca-sidang telah disetujui. Tugas Akhir Anda berstatus lulus final.</div>
+      <div class="alert alert-success small mb-0">
+        @if ($myUjian->jenis_ujian === \App\Models\UjianTa::JENIS_UJIAN_SIDANG_AKHIR)
+          Revisi pasca-sidang telah disetujui. Tugas Akhir Anda berstatus lulus final.
+        @else
+          Revisi {{ $myUjian->jenis_ujian_label }} telah disetujui. Status ujian naik menjadi LULUS dan tahap berikutnya telah terbuka.
+        @endif
+      </div>
     @endif
 
     <!-- Formulir Pendaftaran Ujian Baru / Kirim Ulang -->
@@ -764,13 +787,13 @@
                   {{ $item->ruangan ?? '-' }}
                 </td>
                 <td class="px-3 py-3 text-end text-nowrap">
-                  <div class="d-inline-flex align-items-center justify-content-end gap-1.5">
+                  <div class="d-inline-flex flex-wrap align-items-center justify-content-end gap-1.5">
                     @if ($item->status_ujian === 'lulus')
-                      <span class="badge bg-success text-white">LULUS</span>
+                      <span class="badge bg-success text-white">{{ $item->hasil_ujian_label }}</span>
                     @elseif ($item->status_ujian === 'revisi')
-                      <span class="badge bg-warning text-dark">REVISI</span>
+                      <span class="badge {{ $item->tingkat_revisi === 'mayor' ? 'bg-danger-subtle text-danger border border-danger-subtle' : 'bg-warning text-dark' }}">{{ $item->hasil_ujian_label }}</span>
                     @elseif ($item->status_ujian === 'tidak_lulus')
-                      <span class="badge bg-danger text-white">TIDAK LULUS</span>
+                      <span class="badge bg-danger text-white">{{ $item->hasil_ujian_label }}</span>
                     @else
                       <span class="badge bg-light text-dark border text-capitalize">{{ $item->status_ujian }}</span>
                     @endif
@@ -781,10 +804,19 @@
                       </button>
                     @endif
                     @if (auth()->user()->isDosen()
-                      && $item->jenis_ujian === \App\Models\UjianTa::JENIS_UJIAN_SIDANG_AKHIR
                       && $item->status_revisi === 'menunggu_revisi'
                       && ($item->file_revisi_mahasiswa || $item->link_revisi_mahasiswa)
                       && in_array((int) ($currentDosenProfileId ?? 0), [(int) $item->dosen_penguji_1_id, (int) $item->dosen_penguji_2_id], true))
+                      @if ($item->file_revisi_mahasiswa)
+                        <a href="{{ asset('storage/' . $item->file_revisi_mahasiswa) }}" target="_blank" class="btn btn-outline-secondary btn-sm py-0.5 px-2" style="font-size: 0.75rem;">
+                          <i class="bi bi-file-earmark-arrow-down me-1"></i>Berkas Revisi
+                        </a>
+                      @endif
+                      @if ($item->link_revisi_mahasiswa)
+                        <a href="{{ $item->link_revisi_mahasiswa }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm py-0.5 px-2" style="font-size: 0.75rem;">
+                          <i class="bi bi-box-arrow-up-right me-1"></i>Tautan Revisi
+                        </a>
+                      @endif
                       <form action="{{ route('ujian.revisi.verify', $item) }}" method="POST" class="d-inline">
                         @csrf
                         @method('PATCH')
@@ -1001,13 +1033,17 @@
                 <div class="d-flex flex-column gap-2">
                   <label class="btn btn-outline-success btn-sm text-start d-flex align-items-center gap-2 py-2 px-3 mb-0">
                     <input type="radio" name="status_ujian" value="lulus" :checked="selectedUjian?.status_ujian === 'lulus' || selectedUjian?.status_ujian === 'terjadwal'" class="form-check-input mt-0">
-                    <span><strong>Lulus Tanpa Revisi</strong> — Mahasiswa dinyatakan lulus final pada sidang akhir</span>
+                    <span><strong>Lulus Tanpa Perbaikan</strong> — Tahap ini selesai dan tahap berikutnya otomatis terbuka</span>
                   </label>
                   <label class="btn btn-outline-warning btn-sm text-start d-flex align-items-center gap-2 py-2 px-3 mb-0">
-                    <input type="radio" name="status_ujian" value="revisi" :checked="selectedUjian?.status_ujian === 'revisi'" class="form-check-input mt-0">
-                    <span><strong>Lulus dengan Revisi</strong> — Catatan wajib diisi dan perbaikan harus disetujui penguji</span>
+                    <input type="radio" name="status_ujian" value="revisi_minor" :checked="selectedUjian?.status_ujian === 'revisi' && selectedUjian?.tingkat_revisi !== 'mayor'" class="form-check-input mt-0">
+                    <span><strong>Lulus Perbaikan Minor</strong> — Catatan wajib diisi; perbaikan harus disetujui penguji</span>
                   </label>
                   <label class="btn btn-outline-danger btn-sm text-start d-flex align-items-center gap-2 py-2 px-3 mb-0">
+                    <input type="radio" name="status_ujian" value="revisi_mayor" :checked="selectedUjian?.status_ujian === 'revisi' && selectedUjian?.tingkat_revisi === 'mayor'" class="form-check-input mt-0">
+                    <span><strong>Lulus Perbaikan Mayor</strong> — Catatan wajib diisi; perbaikan serius harus disetujui penguji</span>
+                  </label>
+                  <label class="btn btn-outline-secondary btn-sm text-start d-flex align-items-center gap-2 py-2 px-3 mb-0">
                     <input type="radio" name="status_ujian" value="tidak_lulus" :checked="selectedUjian?.status_ujian === 'tidak_lulus'" class="form-check-input mt-0">
                     <span><strong>Tidak Lulus</strong> — Wajib mengulang ujian pada periode berikutnya</span>
                   </label>

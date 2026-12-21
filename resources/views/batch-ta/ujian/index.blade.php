@@ -227,9 +227,15 @@
                     @else
                       <span class="badge bg-light text-secondary border">Menunggu izin pembimbing</span>
                     @endif
-                    @if ($item->jenis_ujian === \App\Models\UjianTa::JENIS_UJIAN_SIDANG_AKHIR)
-                      <span class="badge {{ in_array($item->status_revisi, ['revisi_disetujui', 'tidak_ada'], true) ? 'bg-success-subtle text-success' : ($item->status_revisi === 'menunggu_revisi' ? 'bg-warning-subtle text-warning-emphasis' : 'bg-light text-secondary') }}">
-                        Revisi: {{ str_replace('_', ' ', ucfirst($item->status_revisi)) }}
+                    @if ($item->status_revisi !== 'tidak_ada' || $item->status_ujian === 'revisi')
+                      <span class="badge {{ $item->status_revisi === 'revisi_disetujui' ? 'bg-success-subtle text-success border border-success-subtle' : ($item->tingkat_revisi === 'mayor' ? 'bg-danger-subtle text-danger border border-danger-subtle' : 'bg-warning-subtle text-warning-emphasis border border-warning-subtle') }}">
+                        @if ($item->status_revisi === 'revisi_disetujui')
+                          Revisi Disetujui
+                        @elseif ($item->status_revisi === 'menunggu_revisi')
+                          Menunggu Revisi {{ $item->tingkat_revisi === 'mayor' ? 'Mayor' : 'Minor' }}
+                        @else
+                          Revisi: {{ str_replace('_', ' ', ucfirst($item->status_revisi)) }}
+                        @endif
                       </span>
                     @endif
                   </div>

@@ -46,6 +46,7 @@ class UjianTa extends Model
         'link_zoom',
         'status_ujian',
         'status_revisi',
+        'tingkat_revisi',
         'catatan_revisi_penguji',
         'file_revisi_mahasiswa',
         'link_revisi_mahasiswa',
@@ -114,6 +115,22 @@ class UjianTa extends Model
     public function verifiedByKoordinator(): BelongsTo
     {
         return $this->verifiedByTa();
+    }
+
+    public function getHasilUjianLabelAttribute(): string
+    {
+        return match ($this->status_ujian) {
+            'lulus' => $this->status_revisi === 'revisi_disetujui'
+                ? 'Lulus (Revisi Disetujui)'
+                : 'Lulus Tanpa Perbaikan',
+            'revisi' => match ($this->tingkat_revisi) {
+                'mayor' => 'Lulus Perbaikan Mayor',
+                'minor' => 'Lulus Perbaikan Minor',
+                default => 'Lulus dengan Revisi',
+            },
+            'tidak_lulus' => 'Tidak Lulus',
+            default => ucfirst(str_replace('_', ' ', (string) $this->status_ujian)),
+        };
     }
 
     public function getJenisUjianLabelAttribute(): string

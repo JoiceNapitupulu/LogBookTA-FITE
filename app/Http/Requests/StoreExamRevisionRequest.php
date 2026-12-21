@@ -14,7 +14,6 @@ class StoreExamRevisionRequest extends FormRequest
 
         return $user?->isMahasiswaTa()
             && $ujian instanceof UjianTa
-            && $ujian->jenis_ujian === UjianTa::JENIS_UJIAN_SIDANG_AKHIR
             && $ujian->status_revisi === 'menunggu_revisi'
             && $ujian->tugasAkhir?->isAnggota($user);
     }
