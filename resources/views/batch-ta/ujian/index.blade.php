@@ -6,10 +6,45 @@
 @section('content')
 @php
   $canManage = $batchTa->isManagedBy(auth()->user());
+  $batchCalendarSource = $calendarUjian ?? $ujianList->getCollection();
+  $batchCalendarEvents = \App\Support\UjianCalendarPresenter::buildEvents(
+      $batchCalendarSource,
+      function ($item) use ($batchTa, $canManage) {
+          if (! $canManage || ! $item->allSupervisorsApproved()) {
+              return ['type' => 'none', 'label' => '', 'payload' => null];
+          }
+          $ta = $item->tugasAkhir;
+          $hasExaminers = $item->dosen_penguji_1_id && $item->dosen_penguji_2_id;
+          return [
+              'type' => 'verify_batch',
+              'label' => $hasExaminers ? 'Ubah Penguji' : 'Atur Penguji',
+              'payload' => [
+                  'id' => $item->id,
+                  'action' => route('koordinator.batch-ta.ujian.verifikasi', ['batchTa' => $batchTa->id, 'ujian' => $item->id]),
+                  'jenis_ujian_label' => $item->jenis_ujian_label,
+                  'judul_ta' => $ta->judul ?? '-',
+                  'pembimbing_names' => collect([$ta?->pembimbing1?->user?->name, $ta?->pembimbing2?->user?->name])->filter()->implode(' & ') ?: '-',
+                  'pembimbing_1_id' => $ta?->dosen_pembimbing_1_id,
+                  'pembimbing_2_id' => $ta?->dosen_pembimbing_2_id,
+                  'dosen_penguji_1_id' => $item->dosen_penguji_1_id ? (string) $item->dosen_penguji_1_id : '',
+                  'dosen_penguji_2_id' => $item->dosen_penguji_2_id ? (string) $item->dosen_penguji_2_id : '',
+                  'tanggal_ujian' => $item->tanggal_ujian ? $item->tanggal_ujian->format('Y-m-d') : '',
+                  'jam_mulai' => $item->jam_mulai ? substr((string) $item->jam_mulai, 0, 5) : '',
+                  'jam_selesai' => $item->jam_selesai ? substr((string) $item->jam_selesai, 0, 5) : '',
+                  'catatan_verifikasi_ta' => $item->catatan_verifikasi_ta ?? '',
+                  'status_persetujuan_pembimbing' => $item->status_persetujuan_pembimbing,
+                  'catatan_persetujuan_pembimbing' => $item->catatan_persetujuan_pembimbing ?? '',
+              ],
+          ];
+      }
+  );
+  $batchUnscheduledCount = \App\Support\UjianCalendarPresenter::countUnscheduled($batchCalendarSource);
 @endphp
 
 <div class="d-flex flex-column gap-4"
+     @ujian-calendar-action.window="if ($event.detail?.action?.type === 'verify_batch') openVerify($event.detail.action.payload)"
      x-data="{
+        viewMode: 'table',
         verifyModalOpen: false,
         selectedUjian: null,
         openVerify(item) {
@@ -80,8 +115,27 @@
   <div class="card shadow-sm border-light-subtle bg-white">
     <div class="card-header bg-white py-3">
       <div class="d-flex flex-column gap-3">
-        <div>
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
           <h2 class="h6 fw-bold text-dark mb-0">Daftar Form Siap Maju &amp; Dewan Penguji ({{ $batchTa->nama }})</h2>
+
+          <div class="btn-group btn-group-sm flex-shrink-0" role="group" aria-label="Mode tampilan seminar">
+            <button type="button"
+                    @click="viewMode = 'table'"
+                    :class="viewMode === 'table' ? 'btn-dark' : 'btn-outline-secondary'"
+                    class="btn d-inline-flex align-items-center gap-1.5"
+                    style="height: 34px;">
+              <i class="bi bi-table"></i>
+              <span>Tabel</span>
+            </button>
+            <button type="button"
+                    @click="viewMode = 'calendar'"
+                    :class="viewMode === 'calendar' ? 'btn-dark' : 'btn-outline-secondary'"
+                    class="btn d-inline-flex align-items-center gap-1.5"
+                    style="height: 34px;">
+              <i class="bi bi-calendar3"></i>
+              <span>Kalender</span>
+            </button>
+          </div>
         </div>
 
         <form method="GET" action="{{ route('koordinator.batch-ta.ujian.index', $batchTa) }}" class="d-flex flex-wrap align-items-center gap-2">
@@ -127,6 +181,7 @@
       </div>
     </div>
 
+    <div x-show="viewMode === 'table'">
     @if ($ujianList->isEmpty())
       <div class="card-body py-5 text-center">
         <div class="mx-auto mb-3 rounded-circle bg-light border d-inline-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
@@ -305,6 +360,15 @@
         </div>
       @endif
     @endif
+    </div>
+
+    <div x-show="viewMode === 'calendar'" x-cloak class="p-3">
+      @include('ujian.partials.exam-calendar', [
+          'calendarEvents' => $batchCalendarEvents,
+          'unscheduledCount' => $batchUnscheduledCount,
+          'calendarTitle' => 'Kalender Seminar & Sidang (' . $batchTa->nama . ')',
+      ])
+    </div>
   </div>
 
   @if ($canManage)

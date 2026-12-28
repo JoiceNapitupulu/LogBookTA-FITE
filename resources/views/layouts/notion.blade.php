@@ -760,6 +760,230 @@
       transition: transform 0.2s ease;
       font-size: 0.85rem;
     }
+
+    /* Kalender Agenda Harian Seminar & Sidang TA */
+    .exam-cal-shell {
+      background-color: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .exam-cal-month-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      background-color: #fbfbfc;
+      scrollbar-width: thin;
+    }
+
+    .exam-cal-month-pill {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background-color: transparent;
+      color: #4b5563;
+      font-size: 0.78rem;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .exam-cal-month-pill:hover {
+      background-color: #eef0f4;
+      color: #111827;
+    }
+
+    .exam-cal-month-pill.is-active {
+      background-color: #111827;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .exam-cal-month-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background-color: #2563eb;
+      display: inline-block;
+    }
+
+    .exam-cal-month-pill.is-active .exam-cal-month-dot {
+      background-color: #93c5fd;
+    }
+
+    .exam-cal-agenda {
+      display: flex;
+      flex-direction: column;
+      max-height: 640px;
+      overflow-y: auto;
+    }
+
+    .exam-cal-day-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .exam-cal-day-row:last-child {
+      border-bottom: none;
+    }
+
+    .exam-cal-day-row.is-empty {
+      align-items: center;
+      padding: 8px 16px;
+      min-height: 38px;
+    }
+
+    .exam-cal-day-col {
+      width: 38px;
+      flex-shrink: 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    .exam-cal-day-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .exam-cal-day-num.is-today {
+      background-color: #111827;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .exam-cal-day-content {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .exam-cal-empty-text {
+      color: #9ca3af;
+      font-size: 0.78rem;
+    }
+
+    .exam-cal-card {
+      border-radius: 14px;
+      padding: 10px;
+      min-width: 244px;
+      max-width: 292px;
+      flex: 0 1 268px;
+      border: 1px solid transparent;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .exam-cal-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    .exam-cal-card--blue {
+      background-color: #e1e8fc;
+      border-color: #c7d5fa;
+    }
+
+    .exam-cal-card--amber {
+      background-color: #fbedcd;
+      border-color: #f3dba2;
+    }
+
+    .exam-cal-card--coral {
+      background-color: #fadbd3;
+      border-color: #f4c1b5;
+    }
+
+    .exam-cal-card--mint {
+      background-color: #d3f4e3;
+      border-color: #b1e8cc;
+    }
+
+    .exam-cal-room-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      height: 32px;
+      padding: 0 7px;
+      border-radius: 8px;
+      background-color: #ffffff;
+      color: #111827;
+      font-weight: 700;
+      font-size: 0.68rem;
+      letter-spacing: 0.01em;
+      flex-shrink: 0;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+
+    .exam-cal-inner {
+      background-color: #ffffff;
+      border-radius: 10px;
+      padding: 9px 10px;
+      border: 1px solid rgba(15, 23, 42, 0.05);
+    }
+
+    .exam-cal-stage-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.85rem;
+    }
+
+    .exam-cal-stage-icon--blue { background-color: #edf2fe; color: #2563eb; }
+    .exam-cal-stage-icon--amber { background-color: #fef6e4; color: #b45309; }
+    .exam-cal-stage-icon--coral { background-color: #fdeee9; color: #c2410c; }
+    .exam-cal-stage-icon--mint { background-color: #e6f9ef; color: #047857; }
+
+    .exam-cal-pill {
+      background-color: rgba(255, 255, 255, 0.92);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.69rem;
+      font-weight: 600;
+      color: #374151;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .exam-cal-more-btn {
+      width: 26px;
+      height: 24px;
+      border-radius: 8px;
+      border: none;
+      background-color: transparent;
+      color: #374151;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .exam-cal-more-btn:hover {
+      background-color: rgba(255, 255, 255, 0.7);
+    }
   </style>
   @stack('styles')
 </head>

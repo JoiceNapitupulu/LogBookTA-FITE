@@ -4,8 +4,11 @@
 @section('breadcrumb', 'Seminar TA')
 
 @section('content')
-<div class="d-flex flex-column gap-3" x-data="{ 
+<div class="d-flex flex-column gap-3"
+     @ujian-calendar-action.window="handleCalendarAction($event.detail)"
+     x-data="{ 
   activeTab: '{{ auth()->user()->isBaak() ? 'baak' : (auth()->user()->isMahasiswa() ? 'mahasiswa' : (auth()->user()->isDosen() ? 'pembimbing' : 'ta')) }}',
+  viewMode: 'table',
   currentDosenId: {{ auth()->user()->dosenProfile?->id ?? 'null' }},
   selectedUjian: null,
   verifyModalOpen: false,
@@ -28,6 +31,14 @@
   openResult(item) {
     this.selectedUjian = item;
     this.resultModalOpen = true;
+  },
+  handleCalendarAction(ev) {
+    if (!ev || !ev.action) return;
+    if (ev.action.type === 'schedule') {
+      this.openSchedule(ev.action.payload);
+    } else if (ev.action.type === 'result') {
+      this.openResult(ev.action.payload);
+    }
   },
   goToRegistrationForm() {
     this.activeTab = 'mahasiswa';
@@ -735,15 +746,53 @@
   <!-- TAB 3: BAAK (JADWAL, RUANGAN & LINK ZOOM) -->
   <!-- ================================================================= -->
   @if (auth()->user()->isBaak())
+  @php
+    $baakSource = ($calendarUjian ?? $allUjian->getCollection())
+        ->where('status_persetujuan_pembimbing', 'diizinkan')
+        ->filter(fn ($u) => $u->dosen_penguji_1_id && $u->dosen_penguji_2_id);
+    $baakCalendarEvents = \App\Support\UjianCalendarPresenter::buildEvents(
+        $baakSource,
+        function ($item) {
+            $needsSetup = ! $item->tanggal_ujian || ! $item->ruangan;
+            return [
+                'type' => 'schedule',
+                'label' => $needsSetup ? 'Atur Ruangan' : 'Ubah Jadwal',
+                'payload' => $item->toArray(),
+            ];
+        }
+    );
+    $baakUnscheduledCount = \App\Support\UjianCalendarPresenter::countUnscheduled($baakSource);
+  @endphp
   <div x-show="activeTab === 'baak'" x-cloak>
     <div class="d-flex flex-column gap-3">
     <div class="card shadow-sm border-light-subtle">
-      <div class="card-header bg-white py-3">
-        <h2 class="h6 fw-bold text-dark mb-0">Penetapan Jadwal &amp; Fasilitas Ruangan (BAAK IT Del)</h2>
-        <p class="text-secondary small mb-0">BAAK menetapkan tanggal pelaksanaan, jam, alokasi ruang sidang, dan tautan Zoom berdasarkan 2 Dosen Penguji yang telah ditetapkan Koordinator TA.</p>
+      <div class="card-header bg-white py-3 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
+        <div>
+          <h2 class="h6 fw-bold text-dark mb-0">Penetapan Jadwal &amp; Fasilitas Ruangan (BAAK IT Del)</h2>
+          <p class="text-secondary small mb-0">BAAK menetapkan tanggal pelaksanaan, jam, alokasi ruang sidang, dan tautan Zoom berdasarkan 2 Dosen Penguji yang telah ditetapkan Koordinator TA.</p>
+        </div>
+
+        <div class="btn-group btn-group-sm flex-shrink-0" role="group" aria-label="Mode tampilan BAAK">
+          <button type="button"
+                  @click="viewMode = 'table'"
+                  :class="viewMode === 'table' ? 'btn-dark' : 'btn-outline-secondary'"
+                  class="btn d-inline-flex align-items-center gap-1.5"
+                  style="height: 34px;">
+            <i class="bi bi-table"></i>
+            <span>Tabel</span>
+          </button>
+          <button type="button"
+                  @click="viewMode = 'calendar'"
+                  :class="viewMode === 'calendar' ? 'btn-dark' : 'btn-outline-secondary'"
+                  class="btn d-inline-flex align-items-center gap-1.5"
+                  style="height: 34px;">
+            <i class="bi bi-calendar3"></i>
+            <span>Kalender</span>
+          </button>
+        </div>
       </div>
 
-      <div class="table-responsive">
+      <div x-show="viewMode === 'table'" class="table-responsive">
         <table class="table table-hover align-middle mb-0" style="font-size: 0.8125rem;">
           <thead class="table-light">
             <tr>
@@ -843,6 +892,14 @@
           </tbody>
         </table>
       </div>
+
+      <div x-show="viewMode === 'calendar'" x-cloak class="p-3">
+        @include('ujian.partials.exam-calendar', [
+            'calendarEvents' => $baakCalendarEvents,
+            'unscheduledCount' => $baakUnscheduledCount,
+            'calendarTitle' => 'Kalender Penjadwalan BAAK',
+        ])
+      </div>
     </div>
     </div>
   </div>
@@ -851,15 +908,69 @@
   <!-- ================================================================= -->
   <!-- TAB 4: MONITORING JADWAL, STATUS & INPUT HASIL SIDANG -->
   <!-- ================================================================= -->
+  @php
+    $monitorSource = $calendarUjian ?? $allUjian->getCollection();
+    $monitorCalendarEvents = \App\Support\UjianCalendarPresenter::buildEvents(
+        $monitorSource,
+        function ($item) use ($currentDosenProfileId) {
+            $user = auth()->user();
+            $canInput = ($user->isKoordinator()
+                || ($user->isDosen() && in_array((int) ($currentDosenProfileId ?? 0), [(int) $item->dosen_penguji_1_id, (int) $item->dosen_penguji_2_id], true)))
+                && ! $item->is_hasil_terkunci
+                && in_array($item->status_ujian, ['terjadwal', 'revisi', 'tidak_lulus'], true)
+                && $item->tanggal_ujian;
+
+            if ($canInput) {
+                return [
+                    'type' => 'result',
+                    'label' => 'Input Hasil',
+                    'payload' => $item->toArray(),
+                ];
+            }
+
+            if ($user->isBaak() && $item->status_persetujuan_pembimbing === 'diizinkan' && $item->dosen_penguji_1_id && $item->dosen_penguji_2_id) {
+                return [
+                    'type' => 'schedule',
+                    'label' => (! $item->tanggal_ujian || ! $item->ruangan) ? 'Atur Ruangan' : 'Ubah Jadwal',
+                    'payload' => $item->toArray(),
+                ];
+            }
+
+            return ['type' => 'none', 'label' => '', 'payload' => null];
+        }
+    );
+    $monitorUnscheduledCount = \App\Support\UjianCalendarPresenter::countUnscheduled($monitorSource);
+  @endphp
   <div x-show="activeTab === 'ta'" x-cloak>
     <div class="d-flex flex-column gap-3">
     <div class="card shadow-sm border-light-subtle">
-      <div class="card-header bg-white py-3">
-        <h2 class="h6 fw-bold text-dark mb-0">Monitoring Jadwal &amp; Status Seminar TA</h2>
-        <p class="text-secondary small mb-0">Daftar status verifikasi berkas, tanggal pelaksanaan, ruangan seminar, dan penetapan hasil sidang mahasiswa FITE.</p>
+      <div class="card-header bg-white py-3 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
+        <div>
+          <h2 class="h6 fw-bold text-dark mb-0">Monitoring Jadwal &amp; Status Seminar TA</h2>
+          <p class="text-secondary small mb-0">Daftar status verifikasi berkas, tanggal pelaksanaan, ruangan seminar, dan penetapan hasil sidang mahasiswa FITE.</p>
+        </div>
+
+        <div class="btn-group btn-group-sm flex-shrink-0" role="group" aria-label="Mode tampilan monitoring">
+          <button type="button"
+                  @click="viewMode = 'table'"
+                  :class="viewMode === 'table' ? 'btn-dark' : 'btn-outline-secondary'"
+                  class="btn d-inline-flex align-items-center gap-1.5"
+                  style="height: 34px;">
+            <i class="bi bi-table"></i>
+            <span>Tabel</span>
+          </button>
+          <button type="button"
+                  @click="viewMode = 'calendar'"
+                  :class="viewMode === 'calendar' ? 'btn-dark' : 'btn-outline-secondary'"
+                  class="btn d-inline-flex align-items-center gap-1.5"
+                  style="height: 34px;">
+            <i class="bi bi-calendar3"></i>
+            <span>Kalender</span>
+          </button>
+        </div>
       </div>
 
-      <div class="table-responsive">
+      <div x-show="viewMode === 'table'" class="table-responsive">
         <table class="table table-hover align-middle mb-0" style="font-size: 0.8125rem;">
           <thead class="table-light">
             <tr>
@@ -1002,6 +1113,14 @@
             @endforelse
           </tbody>
         </table>
+      </div>
+
+      <div x-show="viewMode === 'calendar'" x-cloak class="p-3">
+        @include('ujian.partials.exam-calendar', [
+            'calendarEvents' => $monitorCalendarEvents,
+            'unscheduledCount' => $monitorUnscheduledCount,
+            'calendarTitle' => 'Kalender Seminar & Sidang TA',
+        ])
       </div>
     </div>
     </div>

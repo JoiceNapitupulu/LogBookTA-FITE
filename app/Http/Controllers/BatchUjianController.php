@@ -73,6 +73,11 @@ class BatchUjianController extends Controller
             });
         }
 
+        $calendarUjian = (clone $query)
+            ->orderBy('tanggal_ujian')
+            ->orderBy('jam_mulai')
+            ->get();
+
         $ujianList = $query
             ->orderByRaw("CASE WHEN status_persetujuan_pembimbing = 'diizinkan' AND (dosen_penguji_1_id IS NULL OR dosen_penguji_2_id IS NULL) THEN 0 WHEN status_persetujuan_pembimbing = 'diizinkan' THEN 1 ELSE 2 END")
             ->latest()
@@ -100,6 +105,7 @@ class BatchUjianController extends Controller
         return view('batch-ta.ujian.index', compact(
             'batchTa',
             'ujianList',
+            'calendarUjian',
             'dosenList',
             'selectedJenis',
             'selectedStatus',

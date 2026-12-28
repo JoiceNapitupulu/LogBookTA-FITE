@@ -113,6 +113,11 @@ class UjianController extends Controller
             $query->orderByRaw("CASE WHEN tanggal_ujian IS NULL OR ruangan IS NULL THEN 0 ELSE 1 END");
         }
 
+        $calendarUjian = (clone $query)
+            ->orderBy('tanggal_ujian')
+            ->orderBy('jam_mulai')
+            ->get();
+
         $allUjian = $query->latest()->paginate(20)->withQueryString();
 
         $dosenList = collect();
@@ -123,6 +128,7 @@ class UjianController extends Controller
             'myUjian',
             'myTugasAkhir',
             'allUjian',
+            'calendarUjian',
             'pembimbingUjian',
             'dosenList',
             'currentDosenProfileId'
