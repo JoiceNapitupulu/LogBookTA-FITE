@@ -30,7 +30,7 @@
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-size: 0.875rem;
       line-height: 1.55;
-      background-color: #ffffff;
+      background-color: #eef2f9;
       color: #111827;
       -webkit-font-smoothing: auto;
       -moz-osx-font-smoothing: auto;
@@ -38,7 +38,7 @@
     }
 
     .text-secondary {
-      color: #4b5563 !important;
+      color: #475569 !important;
     }
 
     h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
@@ -46,22 +46,37 @@
       letter-spacing: -0.015em;
     }
 
-    /* Modern soft-canvas collapsible sidebar with white active pill */
+    /* Liquid Glass Light Academic Shell & Mesh Backdrop */
     .gh-shell-bg {
-      background-color: #f4f5f8;
+      background:
+        radial-gradient(circle at 8% 12%, rgba(191, 219, 254, 0.58) 0%, rgba(191, 219, 254, 0) 46%),
+        radial-gradient(circle at 92% 10%, rgba(221, 214, 254, 0.52) 0%, rgba(221, 214, 254, 0) 44%),
+        radial-gradient(circle at 80% 90%, rgba(167, 243, 208, 0.44) 0%, rgba(167, 243, 208, 0) 46%),
+        radial-gradient(circle at 18% 86%, rgba(254, 240, 199, 0.40) 0%, rgba(254, 240, 199, 0) 42%),
+        linear-gradient(135deg, #f1f5fb 0%, #f5f3fa 50%, #eef6f4 100%);
     }
 
     .gh-main-panel {
-      background-color: #ffffff;
+      background: rgba(255, 255, 255, 0.62);
+      backdrop-filter: blur(24px) saturate(165%);
+      -webkit-backdrop-filter: blur(24px) saturate(165%);
       transition: border-radius 0.2s ease, box-shadow 0.2s ease;
     }
 
     @media (min-width: 768px) {
       .gh-main-panel.has-sidebar {
-        border-top-left-radius: 16px;
-        border-bottom-left-radius: 16px;
-        box-shadow: -1px 0 0 rgba(15, 23, 42, 0.05);
+        border-top-left-radius: 20px;
+        border-bottom-left-radius: 20px;
+        box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.85), -10px 0 32px rgba(15, 23, 42, 0.045);
       }
+    }
+
+    .gh-glass-header {
+      background: rgba(255, 255, 255, 0.56) !important;
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.78) !important;
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04);
     }
 
     .gh-sidebar {
@@ -69,7 +84,9 @@
       height: 100vh;
       min-height: 100vh;
       max-height: 100vh;
-      background-color: #f4f5f8;
+      background: rgba(255, 255, 255, 0.46);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
       border-right: none;
       display: flex;
       flex-direction: column;
@@ -95,10 +112,13 @@
     .gh-icon-btn {
       width: 32px;
       height: 32px;
-      border-radius: 8px;
-      border: 1px solid #d0d7de;
-      background-color: #ffffff;
-      color: #57606a;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #475569;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 2px 8px rgba(15, 23, 42, 0.06);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -107,39 +127,39 @@
     }
 
     .gh-icon-btn:hover {
-      background-color: #f3f4f6;
-      color: #1f2328;
-      border-color: #afb8c1;
+      background: rgba(255, 255, 255, 0.92);
+      color: #111827;
     }
 
     .gh-close-btn {
       width: 32px;
       height: 32px;
-      border-radius: 8px;
+      border-radius: 9px;
       border: 1px solid transparent;
       background-color: transparent;
-      color: #6b7280;
+      color: #64748b;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: background-color 0.15s ease, color 0.15s ease;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
       cursor: pointer;
     }
 
     .gh-close-btn:hover {
-      background-color: rgba(255, 255, 255, 0.75);
+      background: rgba(255, 255, 255, 0.72);
       color: #111827;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
     }
 
     .gh-nav-divider {
-      border-top: 1px solid #e6e8ef;
+      border-top: 1px solid rgba(15, 23, 42, 0.07);
       margin: 12px 10px;
     }
 
     .gh-sidebar-section-label {
       font-size: 11px;
       font-weight: 600;
-      color: #6b7280;
+      color: #64748b;
       padding: 0 14px;
       margin-bottom: 6px;
       letter-spacing: 0.01em;
@@ -147,7 +167,7 @@
 
     .nav-link-academic {
       position: relative;
-      color: #374151;
+      color: #334155;
       border-radius: 999px;
       padding: 8px 14px;
       font-size: 0.855rem;
@@ -155,30 +175,33 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+      transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
       text-decoration: none;
     }
 
     .nav-link-academic i {
-      color: #6b7280;
+      color: #64748b;
       font-size: 0.96rem;
       flex-shrink: 0;
     }
 
     .nav-link-academic:hover {
-      background-color: rgba(255, 255, 255, 0.65);
-      color: #111827;
+      background: rgba(255, 255, 255, 0.56);
+      color: #0f172a;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
     }
 
     .nav-link-academic.active {
-      background-color: #ffffff;
-      color: #111827;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.78) 100%);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      color: #0f172a;
       font-weight: 600;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.04);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 4px 14px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.85);
     }
 
     .nav-link-academic.active i {
-      color: #111827;
+      color: #0f172a;
     }
 
     .gh-nav-badge {
@@ -187,10 +210,11 @@
       height: 20px;
       padding: 0 6px;
       border-radius: 999px;
-      background-color: #111827;
+      background: linear-gradient(180deg, #1f2937 0%, #0f172a 100%);
       color: #ffffff;
       font-size: 0.68rem;
       font-weight: 700;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 6px rgba(15, 23, 42, 0.18);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -199,9 +223,12 @@
     }
 
     .gh-account-card {
-      background-color: rgba(255, 255, 255, 0.72);
-      border: 1px solid rgba(15, 23, 42, 0.06);
-      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.66);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 4px 14px rgba(15, 23, 42, 0.05);
+      border-radius: 14px;
       padding: 8px 10px;
       display: flex;
       align-items: center;
@@ -215,63 +242,90 @@
       left: 0;
       width: 100vw;
       height: 100vh;
-      background-color: rgba(15, 23, 42, 0.45);
+      background-color: rgba(15, 23, 42, 0.28);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       display: flex;
       align-items: center;
       justify-content: center;
       z-index: 1055;
     }
 
-    /* Acme-style clean cards, tables, and generous section rhythm */
+    /* Liquid Glass cards, tables, and generous section rhythm */
     .card {
-      border: 1px solid #e5e7eb !important;
-      border-radius: 12px !important;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) !important;
-      background-color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.85) !important;
+      border-radius: 16px !important;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.66) 100%) !important;
+      backdrop-filter: blur(18px) saturate(175%);
+      -webkit-backdrop-filter: blur(18px) saturate(175%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 8px 26px rgba(15, 23, 42, 0.055), 0 1px 3px rgba(15, 23, 42, 0.04) !important;
     }
 
     .card-header {
       padding: 1rem 1.25rem !important;
-      border-bottom: 1px solid #f1f5f9 !important;
-      background-color: #ffffff !important;
-      border-top-left-radius: 12px !important;
-      border-top-right-radius: 12px !important;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.06) !important;
+      background: rgba(255, 255, 255, 0.44) !important;
+      border-top-left-radius: 16px !important;
+      border-top-right-radius: 16px !important;
     }
 
     .card-body {
       padding: 1.25rem !important;
+      background: transparent;
     }
 
     .card-footer {
       padding: 0.9rem 1.25rem !important;
-      border-top: 1px solid #f1f5f9 !important;
-      background-color: #ffffff !important;
-      border-bottom-left-radius: 12px !important;
-      border-bottom-right-radius: 12px !important;
+      border-top: 1px solid rgba(15, 23, 42, 0.06) !important;
+      background: rgba(255, 255, 255, 0.44) !important;
+      border-bottom-left-radius: 16px !important;
+      border-bottom-right-radius: 16px !important;
     }
 
     .table {
+      --bs-table-bg: transparent;
       font-size: 0.84rem !important;
       color: #111827;
     }
 
     .table > thead > tr > th {
-      background-color: #f9fafb !important;
-      color: #4b5563 !important;
+      background-color: rgba(248, 250, 252, 0.62) !important;
+      color: #475569 !important;
       font-weight: 500 !important;
       font-size: 0.78rem !important;
       padding: 0.75rem 1.15rem !important;
-      border-bottom: 1px solid #e5e7eb !important;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.07) !important;
     }
 
     .table > tbody > tr > td {
       padding: 0.85rem 1.15rem !important;
-      border-bottom: 1px solid #f1f5f9 !important;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.05) !important;
       color: #111827;
+      background-color: transparent;
     }
 
     .table-hover > tbody > tr:hover > * {
-      background-color: #f9fafb !important;
+      background-color: rgba(255, 255, 255, 0.72) !important;
+    }
+
+    .toast {
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border-radius: 14px !important;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16) !important;
+    }
+
+    .nav.nav-pills {
+      background: rgba(255, 255, 255, 0.56) !important;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.85) !important;
+      border-radius: 999px !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .nav.nav-pills .nav-link {
+      border-radius: 999px !important;
     }
 
     .main-workspace-canvas {
@@ -429,12 +483,14 @@
       white-space: normal;
     }
 
-    /* Clean minimalist form & modal design system (global) */
+    /* Liquid Glass form & modal design system (global) */
     .form-control,
     .form-select {
-      background-color: #f9fafb;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
+      background-color: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      border-radius: 10px;
       color: #111827;
       font-size: 0.84rem;
       padding: 0.5rem 0.75rem;
@@ -446,7 +502,7 @@
       min-height: 34px;
       font-size: 0.82rem;
       padding: 0.44rem 0.7rem;
-      border-radius: 8px;
+      border-radius: 10px;
     }
 
     .form-control::placeholder {
@@ -455,26 +511,27 @@
 
     .form-control:hover:not(:disabled):not(:focus),
     .form-select:hover:not(:disabled):not(:focus) {
-      border-color: #d1d5db;
+      border-color: rgba(15, 23, 42, 0.18);
+      background-color: rgba(255, 255, 255, 0.84);
     }
 
     .form-control:focus,
     .form-select:focus {
-      background-color: #ffffff;
-      border-color: #94a3b8;
-      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.06) !important;
+      background-color: rgba(255, 255, 255, 0.96);
+      border-color: rgba(15, 23, 42, 0.28);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12) !important;
       outline: none;
     }
 
     .input-group .form-control {
-      background-color: #f9fafb;
+      background-color: rgba(255, 255, 255, 0.72);
     }
 
     .input-group .input-group-text {
-      background-color: #f9fafb;
-      border-color: #e5e7eb;
-      border-radius: 8px 0 0 8px;
-      color: #9ca3af;
+      background-color: rgba(255, 255, 255, 0.62);
+      border-color: rgba(15, 23, 42, 0.1);
+      border-radius: 10px 0 0 10px;
+      color: #64748b;
     }
 
     .form-label {
@@ -485,16 +542,19 @@
     }
 
     .modal-content {
-      border: 1px solid #e5e7eb !important;
-      border-radius: 14px !important;
-      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.12) !important;
+      border: 1px solid rgba(255, 255, 255, 0.92) !important;
+      border-radius: 20px !important;
+      background: rgba(255, 255, 255, 0.88) !important;
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 24px 60px rgba(15, 23, 42, 0.16) !important;
       overflow: hidden;
     }
 
     .modal-header {
-      border-bottom: 1px solid #f1f5f9 !important;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.06) !important;
       padding: 1.15rem 1.5rem !important;
-      background-color: #ffffff;
+      background: rgba(255, 255, 255, 0.45);
     }
 
     .modal-body {
@@ -502,37 +562,48 @@
     }
 
     .modal-footer {
-      border-top: 1px solid #f1f5f9 !important;
+      border-top: 1px solid rgba(15, 23, 42, 0.06) !important;
       padding: 0.9rem 1.5rem !important;
-      background-color: #ffffff;
+      background: rgba(255, 255, 255, 0.45);
     }
 
     .btn {
-      border-radius: 8px;
+      border-radius: 10px;
       font-weight: 500;
-      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .btn-dark {
-      background-color: #111827;
-      border-color: #111827;
+    .btn-dark,
+    .notion-btn-primary {
+      background: linear-gradient(180deg, #1f2937 0%, #0f172a 100%);
+      border-color: rgba(15, 23, 42, 0.88);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 12px rgba(15, 23, 42, 0.14);
     }
 
-    .btn-dark:hover {
-      background-color: #1f2937;
-      border-color: #1f2937;
+    .btn-dark:hover,
+    .notion-btn-primary:hover {
+      background: linear-gradient(180deg, #111827 0%, #020617 100%);
+      border-color: #020617;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 6px 16px rgba(15, 23, 42, 0.2);
     }
 
-    .btn-outline-secondary {
-      border-color: #e5e7eb;
-      color: #374151;
-      background-color: #ffffff;
+    .btn-outline-dark,
+    .btn-outline-secondary,
+    .notion-btn-secondary {
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-color: rgba(15, 23, 42, 0.12);
+      color: #1f2937;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 1px 4px rgba(15, 23, 42, 0.04);
     }
 
-    .btn-outline-secondary:hover {
-      background-color: #f9fafb;
-      border-color: #d1d5db;
-      color: #111827;
+    .btn-outline-dark:hover,
+    .btn-outline-secondary:hover,
+    .notion-btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.92);
+      border-color: rgba(15, 23, 42, 0.22);
+      color: #0f172a;
     }
 
     .clean-dropzone {
@@ -765,11 +836,14 @@
       }
     }
 
-    /* Collapsible eCourse-style section cards */
+    /* Collapsible eCourse-style section cards (Liquid Glass) */
     .ecourse-section-card {
-      border: 1px solid #d1d5db;
-      border-radius: 10px;
-      background: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.66) 100%);
+      backdrop-filter: blur(18px) saturate(175%);
+      -webkit-backdrop-filter: blur(18px) saturate(175%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 8px 24px rgba(15, 23, 42, 0.05);
       overflow: hidden;
     }
 
@@ -804,11 +878,14 @@
       font-size: 0.85rem;
     }
 
-    /* Kalender Agenda Harian Seminar & Sidang TA */
+    /* Kalender Agenda Harian Seminar & Sidang TA (Liquid Glass) */
     .exam-cal-shell {
-      background-color: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.64) 100%);
+      backdrop-filter: blur(18px) saturate(175%);
+      -webkit-backdrop-filter: blur(18px) saturate(175%);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 8px 24px rgba(15, 23, 42, 0.05);
+      border-radius: 16px;
       overflow: hidden;
     }
 
@@ -819,7 +896,7 @@
       width: 100%;
       gap: 6px;
       overflow-x: auto;
-      background-color: #fbfbfc;
+      background: rgba(255, 255, 255, 0.45);
       scrollbar-width: thin;
     }
 
@@ -943,23 +1020,35 @@
     }
 
     .exam-cal-card--blue {
-      background-color: #e1e8fc;
-      border-color: #c7d5fa;
+      background: linear-gradient(180deg, rgba(225, 232, 252, 0.82) 0%, rgba(212, 224, 252, 0.68) 100%);
+      border-color: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(14px) saturate(165%);
+      -webkit-backdrop-filter: blur(14px) saturate(165%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82), 0 4px 14px rgba(37, 99, 235, 0.08);
     }
 
     .exam-cal-card--amber {
-      background-color: #fbedcd;
-      border-color: #f3dba2;
+      background: linear-gradient(180deg, rgba(251, 237, 205, 0.84) 0%, rgba(249, 229, 184, 0.70) 100%);
+      border-color: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(14px) saturate(165%);
+      -webkit-backdrop-filter: blur(14px) saturate(165%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82), 0 4px 14px rgba(180, 83, 9, 0.08);
     }
 
     .exam-cal-card--coral {
-      background-color: #fadbd3;
-      border-color: #f4c1b5;
+      background: linear-gradient(180deg, rgba(250, 219, 211, 0.84) 0%, rgba(248, 206, 196, 0.70) 100%);
+      border-color: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(14px) saturate(165%);
+      -webkit-backdrop-filter: blur(14px) saturate(165%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82), 0 4px 14px rgba(194, 65, 12, 0.08);
     }
 
     .exam-cal-card--mint {
-      background-color: #d3f4e3;
-      border-color: #b1e8cc;
+      background: linear-gradient(180deg, rgba(211, 244, 227, 0.84) 0%, rgba(196, 238, 216, 0.70) 100%);
+      border-color: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(14px) saturate(165%);
+      -webkit-backdrop-filter: blur(14px) saturate(165%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82), 0 4px 14px rgba(4, 120, 87, 0.08);
     }
 
     .exam-cal-room-badge {
@@ -1029,6 +1118,16 @@
 
     .exam-cal-more-btn:hover {
       background-color: rgba(255, 255, 255, 0.7);
+    }
+
+    @media print {
+      * {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      .gh-shell-bg {
+        background: #ffffff !important;
+      }
     }
   </style>
   @stack('styles')
@@ -1279,7 +1378,7 @@
          style="min-width: 0;">
       
       <!-- Top Header 56px -->
-      <header class="bg-white border-bottom px-3 px-md-4 d-flex align-items-center justify-content-between flex-shrink-0" style="height: 56px; border-color: #f1f5f9 !important;">
+      <header class="gh-glass-header px-3 px-md-4 d-flex align-items-center justify-content-between flex-shrink-0" style="height: 56px;">
         
         <!-- Left: Hamburger Toggle Button (shown when sidebar collapsed) + Breadcrumb -->
         <div class="d-flex align-items-center gap-2.5 min-w-0">

@@ -9,8 +9,8 @@
   <!-- Ambient Fog Overlay -->
   <div class="absolute inset-0 bg-radial-at-c from-transparent via-black/40 to-black/80 pointer-events-none"></div>
 
-  <!-- Central Floating Clean Card Container -->
-  <div class="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl border border-white/50 backdrop-blur-xs overflow-hidden z-10 transition-all duration-300">
+  <!-- Central Floating Liquid Glass Card Container -->
+  <div class="relative w-full max-w-4xl bg-white/82 rounded-3xl shadow-2xl border border-white/75 backdrop-blur-2xl overflow-hidden z-10 transition-all duration-300">
     <div class="grid grid-cols-1 lg:grid-cols-2">
       
       <!-- ========================================================= -->
