@@ -422,15 +422,30 @@ class BatchTaTest extends TestCase
         $ta2627 = BatchTa::where('enroll_key', 'TA2627-FITE')->firstOrFail();
 
         $this->assertSame(10, DosenProfile::where('prodi', 'S1 Sistem Informasi')->count());
-        $this->assertSame(14, MahasiswaProfile::where('prodi', 'S1 Sistem Informasi')->count());
+        $this->assertSame(17, MahasiswaProfile::where('prodi', 'S1 Sistem Informasi')->count());
 
-        $this->assertSame(3, TugasAkhir::aktif()->forBatch($ta2526)->count());
+        $this->assertSame(5, TugasAkhir::aktif()->forBatch($ta2526)->count());
         $this->assertSame(3, $ta2526->topikTa()->count());
-        $this->assertSame(6, $ta2526->enrollments()->count());
+        $this->assertSame(9, $ta2526->enrollments()->count());
 
-        $this->assertSame(0, TugasAkhir::aktif()->forBatch($ta2627)->count());
+        $this->assertSame(1, TugasAkhir::aktif()->forBatch($ta2627)->count());
         $this->assertSame(5, $ta2627->topikTa()->count());
-        $this->assertSame(7, $ta2627->enrollments()->count());
+        $this->assertSame(8, $ta2627->enrollments()->count());
+
+        // Verifikasi skenario demo Fase 1-4 tersedia
+        $this->assertSame(BatchTa::RONDE_1, $ta2627->ronde_aktif);
+        $this->assertDatabaseHas('proposal_ta', [
+            'batch_ta_id' => $ta2627->id,
+            'sumber_topik' => 'mandiri',
+            'topik_ta_id' => null,
+        ]);
+        $this->assertDatabaseHas('tugas_akhir', [
+            'kode_ta' => 'TA-2627-SI-001',
+            'batch_ta_id' => $ta2627->id,
+        ]);
+        $this->assertDatabaseHas('arsip_tugas_akhir', [
+            'nim' => '12S22020',
+        ]);
 
         $ta2526->topikTa()->withCount('dosens')->get()->each(function (TopikTa $topik): void {
             $this->assertGreaterThanOrEqual(1, $topik->dosens_count);

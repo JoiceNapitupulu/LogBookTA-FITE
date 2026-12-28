@@ -4,15 +4,19 @@ namespace Database\Seeders;
 
 use App\Models\AnggotaTugasAkhir;
 use App\Models\ArsipTugasAkhir;
+use App\Models\BatchDosenQuota;
 use App\Models\BatchEnrollment;
 use App\Models\BatchTa;
 use App\Models\DosenProfile;
 use App\Models\JanjiBimbingan;
 use App\Models\Logbook;
 use App\Models\MahasiswaProfile;
+use App\Models\PembimbingInvitation;
+use App\Models\ProposalKandidatDosen;
 use App\Models\ProposalTa;
 use App\Models\TopikTa;
 use App\Models\TugasAkhir;
+use App\Models\TugasAkhirChangeRequest;
 use App\Models\UjianTa;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -295,6 +299,13 @@ class DatabaseSeeder extends Seeder
                 'deskripsi' => 'Arsip pelaksanaan Tugas Akhir Prodi S1 Sistem Informasi FITE Tahun Ajaran 2025/2026 beserta kelompok, pembimbing, dan topik periode sebelumnya.',
                 'enroll_key' => null,
                 'created_by' => $userDosen4->id,
+                'min_notula_sempro' => 4,
+                'min_notula_ta1' => 8,
+                'min_notula_semhas' => 8,
+                'min_notula_sidang' => 8,
+                'ronde_aktif' => BatchTa::RONDE_DITUTUP,
+                'ronde_mulai_at' => null,
+                'ronde_selesai_at' => null,
             ]
         );
 
@@ -304,8 +315,65 @@ class DatabaseSeeder extends Seeder
                 'deskripsi' => 'Ruang pelaksanaan Tugas Akhir Fakultas Informatika dan Teknik Elektro (FITE) Tahun Ajaran 2026/2027.',
                 'enroll_key' => 'TA2627-FITE',
                 'created_by' => $userDosen1->id,
+                'min_notula_sempro' => 4,
+                'min_notula_ta1' => 8,
+                'min_notula_semhas' => 8,
+                'min_notula_sidang' => 8,
+                'ronde_aktif' => BatchTa::RONDE_1,
+                'ronde_mulai_at' => now()->subHours(2),
+                'ronde_selesai_at' => now()->addHours(22),
             ]
         );
+        $batch2627->fill([
+            'min_notula_sempro' => $batch2627->min_notula_sempro ?? 4,
+            'min_notula_ta1' => $batch2627->min_notula_ta1 ?? 8,
+            'min_notula_semhas' => $batch2627->min_notula_semhas ?? 8,
+            'min_notula_sidang' => $batch2627->min_notula_sidang ?? 8,
+            'ronde_aktif' => $batch2627->ronde_aktif ?? BatchTa::RONDE_1,
+            'ronde_mulai_at' => $batch2627->ronde_mulai_at ?? now()->subHours(2),
+            'ronde_selesai_at' => $batch2627->ronde_selesai_at ?? now()->addHours(22),
+        ])->save();
+
+        // Kuota Dosen per Tahun Ajaran (Fase 1)
+        $quotaMap2526 = [
+            $dosen1Profile->id => [5, 4],
+            $dosen2Profile->id => [5, 3],
+            $dosen3Profile->id => [5, 4],
+            $dosen4Profile->id => [5, 4],
+            $dosen5Profile->id => [5, 4],
+            $dosen6Profile->id => [4, 3],
+            $dosen7Profile->id => [4, 4],
+            $dosen8Profile->id => [4, 4],
+            $dosen9Profile->id => [4, 4],
+            $dosen10Profile->id => [4, 3],
+            $dosenTeProfile->id => [4, 4],
+        ];
+        foreach ($quotaMap2526 as $dosenId => [$maks, $sisa]) {
+            BatchDosenQuota::updateOrCreate(
+                ['batch_ta_id' => $batch2526->id, 'dosen_id' => $dosenId],
+                ['kuota_maks' => $maks, 'sisa_kuota' => $sisa]
+            );
+        }
+
+        $quotaMap2627 = [
+            $dosen1Profile->id => [5, 5],
+            $dosen2Profile->id => [6, 6],
+            $dosen3Profile->id => [5, 5],
+            $dosen4Profile->id => [5, 4], // 1 terpakai oleh kelompok carry-over TA-2627-SI-001
+            $dosen5Profile->id => [5, 5],
+            $dosen6Profile->id => [4, 4],
+            $dosen7Profile->id => [4, 4],
+            $dosen8Profile->id => [4, 4],
+            $dosen9Profile->id => [4, 4],
+            $dosen10Profile->id => [4, 4],
+            $dosenTeProfile->id => [4, 4],
+        ];
+        foreach ($quotaMap2627 as $dosenId => [$maks, $sisa]) {
+            BatchDosenQuota::updateOrCreate(
+                ['batch_ta_id' => $batch2627->id, 'dosen_id' => $dosenId],
+                ['kuota_maks' => $maks, 'sisa_kuota' => $sisa]
+            );
+        }
 
         // =========================================================
         // 5. Topik Arsip TA 25/26 (Prodi S1 Sistem Informasi)
@@ -463,11 +531,10 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $tugasAkhir = TugasAkhir::updateOrCreate(
-            ['mahasiswa_id' => $mhsTaProfile->id],
+            ['mahasiswa_id' => $mhsTaProfile->id, 'batch_ta_id' => $batch2526->id, 'attempt' => 1],
             [
-                'batch_ta_id' => $batch2526->id,
+                'kode_ta' => 'TA-2526-SI-001',
                 'proposal_ta_id' => $proposal2526_1->id,
-                'attempt' => 1,
                 'fase' => 'ta_1',
                 'dosen_pembimbing_1_id' => $dosen1Profile->id,
                 'dosen_pembimbing_2_id' => $dosen2Profile->id,
@@ -479,17 +546,14 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        AnggotaTugasAkhir::updateOrCreate(
-            ['mahasiswa_id' => $mhsTaProfile->id],
-            ['tugas_akhir_id' => $tugasAkhir->id]
+        AnggotaTugasAkhir::firstOrCreate(
+            ['tugas_akhir_id' => $tugasAkhir->id, 'mahasiswa_id' => $mhsTaProfile->id]
         );
-        AnggotaTugasAkhir::updateOrCreate(
-            ['mahasiswa_id' => $mhsTaProfile3->id],
-            ['tugas_akhir_id' => $tugasAkhir->id]
+        AnggotaTugasAkhir::firstOrCreate(
+            ['tugas_akhir_id' => $tugasAkhir->id, 'mahasiswa_id' => $mhsTaProfile3->id]
         );
-        AnggotaTugasAkhir::updateOrCreate(
-            ['mahasiswa_id' => $mhsTaProfile4->id],
-            ['tugas_akhir_id' => $tugasAkhir->id]
+        AnggotaTugasAkhir::firstOrCreate(
+            ['tugas_akhir_id' => $tugasAkhir->id, 'mahasiswa_id' => $mhsTaProfile4->id]
         );
 
         // Kelompok 2 (Solo TA 1 Mahasiswa)
@@ -543,11 +607,10 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $tugasAkhir2 = TugasAkhir::updateOrCreate(
-            ['mahasiswa_id' => $mhsTaProfile2->id],
+            ['mahasiswa_id' => $mhsTaProfile2->id, 'batch_ta_id' => $batch2526->id, 'attempt' => 1],
             [
-                'batch_ta_id' => $batch2526->id,
+                'kode_ta' => 'TA-2526-SI-002',
                 'proposal_ta_id' => $proposal2526_2->id,
-                'attempt' => 1,
                 'fase' => 'selesai',
                 'dosen_pembimbing_1_id' => $dosen2Profile->id,
                 'dosen_pembimbing_2_id' => $dosen3Profile->id,
@@ -555,13 +618,16 @@ class DatabaseSeeder extends Seeder
                 'abstrak' => 'Evaluasi tingkat maturitas sistem informasi akademik menggunakan framework NIST CSF untuk mengidentifikasi celah keamanan data pribadi mahasiswa.',
                 'prodi' => 'S1 Sistem Informasi',
                 'tahun_ajaran' => '2025/2026',
-                'status' => 'selesai',
+                'status' => 'lulus_final',
+                'is_perpustakaan_clear' => true,
+                'perpustakaan_clear_at' => now()->subDays(3),
+                'perpustakaan_verified_by_user_id' => $userTA->id,
+                'catatan_perpustakaan' => 'Bebas pinjam perpustakaan & penyerahan hardcopy terverifikasi.',
             ]
         );
 
-        AnggotaTugasAkhir::updateOrCreate(
-            ['mahasiswa_id' => $mhsTaProfile2->id],
-            ['tugas_akhir_id' => $tugasAkhir2->id]
+        AnggotaTugasAkhir::firstOrCreate(
+            ['tugas_akhir_id' => $tugasAkhir2->id, 'mahasiswa_id' => $mhsTaProfile2->id]
         );
 
         // Kelompok 3 (2 Mahasiswa — Chandro HANYA Koordinator TA, bukan pembimbing)
@@ -638,11 +704,10 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $tugasAkhir3 = TugasAkhir::updateOrCreate(
-            ['mahasiswa_id' => $mhsTaProfile5->id],
+            ['mahasiswa_id' => $mhsTaProfile5->id, 'batch_ta_id' => $batch2526->id, 'attempt' => 1],
             [
-                'batch_ta_id' => $batch2526->id,
+                'kode_ta' => 'TA-2526-SI-003',
                 'proposal_ta_id' => $proposal2526_3->id,
-                'attempt' => 1,
                 'fase' => 'sempro',
                 'dosen_pembimbing_1_id' => $dosen6Profile->id,
                 'dosen_pembimbing_2_id' => $dosen5Profile->id,
@@ -654,13 +719,183 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        AnggotaTugasAkhir::updateOrCreate(
-            ['mahasiswa_id' => $mhsTaProfile5->id],
-            ['tugas_akhir_id' => $tugasAkhir3->id]
+        AnggotaTugasAkhir::firstOrCreate(
+            ['tugas_akhir_id' => $tugasAkhir3->id, 'mahasiswa_id' => $mhsTaProfile5->id]
         );
-        AnggotaTugasAkhir::updateOrCreate(
-            ['mahasiswa_id' => $mhsTaProfile6->id],
-            ['tugas_akhir_id' => $tugasAkhir3->id]
+        AnggotaTugasAkhir::firstOrCreate(
+            ['tugas_akhir_id' => $tugasAkhir3->id, 'mahasiswa_id' => $mhsTaProfile6->id]
+        );
+
+        // Kelompok 4 (Carry-Over Lintas Tahun Ajaran TA 25/26 -> TA 2026/2027)
+        $userMhsCarry = User::updateOrCreate(
+            ['email' => 'mhs.carryover@students.del.ac.id'],
+            [
+                'name' => 'Kevin Lumban Tobing',
+                'password' => $defaultPassword,
+                'role' => 'mahasiswa',
+                'email_verified_at' => now(),
+            ]
+        );
+        $mhsCarryProfile = MahasiswaProfile::updateOrCreate(
+            ['user_id' => $userMhsCarry->id],
+            [
+                'nim' => '12S21044',
+                'prodi' => 'S1 Sistem Informasi',
+                'angkatan' => 2021,
+                'is_ta' => true,
+            ]
+        );
+        foreach ([$batch2526, $batch2627] as $carryBatch) {
+            BatchEnrollment::updateOrCreate(
+                ['batch_ta_id' => $carryBatch->id, 'mahasiswa_id' => $mhsCarryProfile->id],
+                ['enrolled_at' => $carryBatch->id === $batch2526->id ? now()->subMonths(7) : now()->subDays(10)]
+            );
+        }
+        $taCarryOld = TugasAkhir::updateOrCreate(
+            ['mahasiswa_id' => $mhsCarryProfile->id, 'batch_ta_id' => $batch2526->id, 'attempt' => 1],
+            [
+                'kode_ta' => 'TA-2526-SI-004',
+                'fase' => TugasAkhir::FASE_MENGULANG,
+                'dosen_pembimbing_1_id' => $dosen4Profile->id,
+                'dosen_pembimbing_2_id' => $dosen10Profile->id,
+                'judul' => 'Integrasi Data Sensor IoT untuk Prediksi Kualitas Air Keramba Danau Toba',
+                'abstrak' => 'Riwayat pelaksanaan TA periode 2025/2026 yang dilanjutkan melalui mekanisme carry-over lintas tahun ajaran.',
+                'prodi' => 'S1 Sistem Informasi',
+                'tahun_ajaran' => '2025/2026',
+                'status' => 'sempro',
+                'batch_restart_at' => now()->subDays(10),
+                'batch_restart_catatan' => 'Dilanjutkan lintas tahun ajaran ke TA 2026/2027.',
+            ]
+        );
+        AnggotaTugasAkhir::firstOrCreate(
+            ['tugas_akhir_id' => $taCarryOld->id, 'mahasiswa_id' => $mhsCarryProfile->id]
+        );
+
+        $taCarryNew = TugasAkhir::updateOrCreate(
+            ['mahasiswa_id' => $mhsCarryProfile->id, 'batch_ta_id' => $batch2627->id, 'attempt' => 1],
+            [
+                'kode_ta' => 'TA-2627-SI-001',
+                'previous_tugas_akhir_id' => $taCarryOld->id,
+                'fase' => 'pre_ta',
+                'dosen_pembimbing_1_id' => $dosen4Profile->id,
+                'dosen_pembimbing_2_id' => null,
+                'judul' => 'Integrasi Data Sensor IoT untuk Prediksi Kualitas Air Keramba Danau Toba (Lanjutan)',
+                'abstrak' => 'Pelaksanaan lanjutan carry-over TA 2025/2026 pada tahun ajaran 2026/2027 dengan cakupan dataset dan validasi model yang diperluas.',
+                'prodi' => 'S1 Sistem Informasi',
+                'tahun_ajaran' => '2026/2027',
+                'status' => 'pengerjaan',
+            ]
+        );
+        AnggotaTugasAkhir::firstOrCreate(
+            ['tugas_akhir_id' => $taCarryNew->id, 'mahasiswa_id' => $mhsCarryProfile->id]
+        );
+
+        // Undangan Pembimbing 2 (Fase 1) pada TA Carry-Over
+        PembimbingInvitation::updateOrCreate(
+            ['tugas_akhir_id' => $taCarryNew->id, 'invited_dosen_id' => $dosen10Profile->id],
+            [
+                'invited_by_dosen_id' => $dosen4Profile->id,
+                'status' => 'menunggu',
+                'catatan' => 'Mohon kesediaan mendampingi kembali sebagai Pembimbing 2 untuk lanjutan carry-over TA 2026/2027.',
+            ]
+        );
+
+        // Pengajuan Ganti Judul (Fase 3) menunggu keputusan Koordinator TA
+        TugasAkhirChangeRequest::updateOrCreate(
+            [
+                'tugas_akhir_id' => $taCarryNew->id,
+                'jenis_perubahan' => 'judul',
+                'status' => 'menunggu',
+            ],
+            [
+                'judul_lama' => $taCarryNew->judul,
+                'judul_baru' => 'Penerapan Time-Series Forecasting Berbasis LSTM untuk Prediksi Kualitas Air Danau Toba',
+                'alasan' => 'Penyesuaian fokus metode setelah evaluasi lanjutan bersama Pembimbing 1.',
+            ]
+        );
+
+        // Kelompok 5 (Demo Revisi Pasca-Ujian 3 Pihak — Fase 3)
+        $userMhsRevisi = User::updateOrCreate(
+            ['email' => 'mhs.revisi@students.del.ac.id'],
+            [
+                'name' => 'Gabriel Manullang',
+                'password' => $defaultPassword,
+                'role' => 'mahasiswa',
+                'email_verified_at' => now(),
+            ]
+        );
+        $mhsRevisiProfile = MahasiswaProfile::updateOrCreate(
+            ['user_id' => $userMhsRevisi->id],
+            [
+                'nim' => '12S22045',
+                'prodi' => 'S1 Sistem Informasi',
+                'angkatan' => 2022,
+                'is_ta' => true,
+            ]
+        );
+        BatchEnrollment::updateOrCreate(
+            ['batch_ta_id' => $batch2526->id, 'mahasiswa_id' => $mhsRevisiProfile->id],
+            ['enrolled_at' => now()->subMonths(6)]
+        );
+        $taRevisi = TugasAkhir::updateOrCreate(
+            ['mahasiswa_id' => $mhsRevisiProfile->id, 'batch_ta_id' => $batch2526->id, 'attempt' => 1],
+            [
+                'kode_ta' => 'TA-2526-SI-005',
+                'fase' => 'semhas',
+                'dosen_pembimbing_1_id' => $dosen1Profile->id,
+                'dosen_pembimbing_2_id' => $dosen2Profile->id,
+                'judul' => 'Optimasi Klasifikasi Sentimen Ulasan Wisatawan Kawasan Danau Toba Menggunakan IndoBERT',
+                'abstrak' => 'Evaluasi performa fine-tuning IndoBERT untuk analisis sentimen ulasan destinasi wisata Danau Toba.',
+                'prodi' => 'S1 Sistem Informasi',
+                'tahun_ajaran' => '2025/2026',
+                'status' => 'revisi',
+            ]
+        );
+        AnggotaTugasAkhir::firstOrCreate(
+            ['tugas_akhir_id' => $taRevisi->id, 'mahasiswa_id' => $mhsRevisiProfile->id]
+        );
+
+        // Kelompok 6 (Lulus Final tapi Belum Clear Perpustakaan — Antrean Teaching Assistant Fase 4)
+        $userMhsSiapArsip = User::updateOrCreate(
+            ['email' => 'mhs.siaparsip@students.del.ac.id'],
+            [
+                'name' => 'Hanna Siahaan',
+                'password' => $defaultPassword,
+                'role' => 'mahasiswa',
+                'email_verified_at' => now(),
+            ]
+        );
+        $mhsSiapArsipProfile = MahasiswaProfile::updateOrCreate(
+            ['user_id' => $userMhsSiapArsip->id],
+            [
+                'nim' => '12S22048',
+                'prodi' => 'S1 Sistem Informasi',
+                'angkatan' => 2022,
+                'is_ta' => true,
+            ]
+        );
+        BatchEnrollment::updateOrCreate(
+            ['batch_ta_id' => $batch2526->id, 'mahasiswa_id' => $mhsSiapArsipProfile->id],
+            ['enrolled_at' => now()->subMonths(6)]
+        );
+        $taSiapArsip = TugasAkhir::updateOrCreate(
+            ['mahasiswa_id' => $mhsSiapArsipProfile->id, 'batch_ta_id' => $batch2526->id, 'attempt' => 1],
+            [
+                'kode_ta' => 'TA-2526-SI-006',
+                'fase' => 'selesai',
+                'dosen_pembimbing_1_id' => $dosen3Profile->id,
+                'dosen_pembimbing_2_id' => $dosen7Profile->id,
+                'judul' => 'Perancangan Aplikasi Tracking Inventaris Laboratorium FITE Berbasis QR Code',
+                'abstrak' => 'Sistem pencatatan dan peminjaman aset laboratorium fakultas menggunakan pemindaian QR Code.',
+                'prodi' => 'S1 Sistem Informasi',
+                'tahun_ajaran' => '2025/2026',
+                'status' => 'lulus_final',
+                'is_perpustakaan_clear' => false,
+                'perpustakaan_clear_at' => null,
+            ]
+        );
+        AnggotaTugasAkhir::firstOrCreate(
+            ['tugas_akhir_id' => $taSiapArsip->id, 'mahasiswa_id' => $mhsSiapArsipProfile->id]
         );
 
         // =========================================================
@@ -787,15 +1022,18 @@ class DatabaseSeeder extends Seeder
         );
 
         // =========================================================
-        // 8. Logbook, Janji Bimbingan, Ujian, & Arsip Alumni S1 SI
+        // 8. Logbook (Notula Bimbingan Free Text), Janji Bimbingan, Ujian, & Arsip Alumni S1 SI
         // =========================================================
-        // Kelompok 2 (Ruth Simanjuntak): SELESAI 100% — Logbook lengkap Bab 1-7
+        // Kelompok 2 (Ruth Simanjuntak): SELESAI / LULUS FINAL — Notula lengkap
         Logbook::updateOrCreate(
             ['tugas_akhir_id' => $tugasAkhir2->id, 'bab_progress' => 'BAB 1'],
             [
                 'tanggal' => now()->subDays(95),
+                'topik_progres' => 'Perumusan Masalah & Ruang Lingkup Privasi Data',
+                'tahap_seminar' => 'sempro',
                 'bab_progresses' => ['BAB 1'],
                 'deskripsi_kegiatan' => 'Penyusunan latar belakang masalah, identifikasi risiko privasi data, dan perumusan pertanyaan penelitian Bab 1.',
+                'notula_bimbingan' => 'Latar belakang diperkuat dengan UU PDP No. 27/2022; rumusan masalah difokuskan pada pemetaan domain Protect dan Detect NIST CSF.',
                 'kendala' => 'Menyelaraskan regulasi PDP UU No. 27/2022 dengan kontrol spesifik NIST CSF.',
                 'rencana_berikutnya' => 'Melakukan pemetaan domain Protect dan Detect pada infrastruktur kampus.',
                 'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab1_Ruth.pdf',
@@ -810,8 +1048,11 @@ class DatabaseSeeder extends Seeder
             ['tugas_akhir_id' => $tugasAkhir2->id, 'bab_progress' => 'BAB 2'],
             [
                 'tanggal' => now()->subDays(80),
+                'topik_progres' => 'Komparasi ISO 27001 vs NIST CSF v2.0',
+                'tahap_seminar' => 'sempro',
                 'bab_progresses' => ['BAB 2'],
                 'deskripsi_kegiatan' => 'Analisis komparatif standar ISO 27001 vs NIST CSF v2.0 untuk institusi pendidikan tinggi.',
+                'notula_bimbingan' => 'Matriks perbandingan kontrol keamanan ISO 27001 dan NIST CSF v2.0 disepakati sebagai dasar kerangka evaluasi.',
                 'kendala' => 'Dokumentasi acuan maturity model NIST terbaru masih sangat minim berbahasa Indonesia.',
                 'rencana_berikutnya' => 'Menyelesaikan sintesis matriks perbandingan kontrol keamanan.',
                 'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab2_Ruth_v1.pdf',
@@ -826,8 +1067,11 @@ class DatabaseSeeder extends Seeder
             ['tugas_akhir_id' => $tugasAkhir2->id, 'bab_progress' => 'BAB 3'],
             [
                 'tanggal' => now()->subDays(60),
+                'topik_progres' => 'Perancangan Instrumen Evaluasi Maturitas',
+                'tahap_seminar' => 'ta_1',
                 'bab_progresses' => ['BAB 3', 'BAB 4'],
                 'deskripsi_kegiatan' => 'Penyusunan analisis gap keamanan dan perancangan instrumen evaluasi maturitas NIST CSF.',
+                'notula_bimbingan' => 'Kuesioner wawancara unit TI dan rubrik penilaian tier maturitas telah diverifikasi pembimbing.',
                 'kendala' => null,
                 'rencana_berikutnya' => 'Melaksanakan asesmen lapangan dan wawancara unit TI.',
                 'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab3_4_Ruth.pdf',
@@ -842,8 +1086,11 @@ class DatabaseSeeder extends Seeder
             ['tugas_akhir_id' => $tugasAkhir2->id, 'bab_progress' => 'BAB 5'],
             [
                 'tanggal' => now()->subDays(35),
+                'topik_progres' => 'Pengolahan Skor Asesmen & Analisis Gap',
+                'tahap_seminar' => 'semhas',
                 'bab_progresses' => ['BAB 5', 'BAB 6'],
                 'deskripsi_kegiatan' => 'Pelaksanaan asesmen maturitas, pengolahan skor domain NIST CSF, dan pembahasan temuan utama.',
+                'notula_bimbingan' => 'Temuan gap kontrol akses dan pencatatan audit dirangkum menjadi prioritas mitigasi jangka pendek.',
                 'kendala' => null,
                 'rencana_berikutnya' => 'Menyusun rekomendasi perbaikan serta kesimpulan akhir.',
                 'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab5_6_Ruth.pdf',
@@ -858,8 +1105,11 @@ class DatabaseSeeder extends Seeder
             ['tugas_akhir_id' => $tugasAkhir2->id, 'bab_progress' => 'BAB 7'],
             [
                 'tanggal' => now()->subDays(18),
+                'topik_progres' => 'Finalisasi Kesimpulan & Kelengkapan Naskah Akhir',
+                'tahap_seminar' => 'sidang_akhir',
                 'bab_progresses' => ['BAB 7'],
                 'deskripsi_kegiatan' => 'Finalisasi kesimpulan, saran penelitian lanjutan, dan pengecekan format naskah akhir.',
+                'notula_bimbingan' => 'Format daftar pustaka, lampiran kuesioner, dan kesimpulan akhir dinyatakan siap Sidang Akhir.',
                 'kendala' => null,
                 'rencana_berikutnya' => 'Mendaftar Sidang Akhir dan menyerahkan artefak final.',
                 'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab7_Ruth.pdf',
@@ -875,8 +1125,11 @@ class DatabaseSeeder extends Seeder
             ['tugas_akhir_id' => $tugasAkhir3->id, 'bab_progress' => 'BAB 1'],
             [
                 'tanggal' => now()->subDays(16),
+                'topik_progres' => 'Identifikasi Kebutuhan Pemantauan SLA Layanan TI',
+                'tahap_seminar' => 'sempro',
                 'bab_progresses' => ['BAB 1'],
                 'deskripsi_kegiatan' => 'Penyusunan latar belakang kebutuhan pemantauan SLA layanan TI dan perumusan masalah penelitian.',
+                'notula_bimbingan' => 'Target indikator SLA ditentukan mencakup response time, resolution time, dan kepuasan pengguna.',
                 'kendala' => null,
                 'rencana_berikutnya' => 'Menyusun kajian literatur BI dan pemodelan data warehouse.',
                 'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab1_Andreas.pdf',
@@ -891,8 +1144,11 @@ class DatabaseSeeder extends Seeder
             ['tugas_akhir_id' => $tugasAkhir3->id, 'bab_progress' => 'BAB 2'],
             [
                 'tanggal' => now()->subDays(6),
+                'topik_progres' => 'Kajian Literatur BI & Analisis Sumber Data Tiket',
+                'tahap_seminar' => 'sempro',
                 'bab_progresses' => ['BAB 2', 'BAB 3'],
                 'deskripsi_kegiatan' => 'Kajian literatur Business Intelligence dan analisis sumber data tiket layanan TI kampus.',
+                'notula_bimbingan' => 'Sumber data tiket historis 2 tahun terakhir siap diekstrak ke skema star warehouse.',
                 'kendala' => null,
                 'rencana_berikutnya' => 'Melengkapi proposal formal untuk Seminar Proposal.',
                 'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab2_3_Andreas.pdf',
@@ -903,13 +1159,16 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Kelompok 1 (Samuel Siahaan dkk): Sedang di tahap Seminar TA 1 — Logbook Bab 1-4 (0 logbook Bab 5-7)
+        // Kelompok 1 (Samuel Siahaan dkk): 4 notula disetujui (sempro, siap merge PDF), 1 revisi, 1 pending
         Logbook::updateOrCreate(
-            ['tugas_akhir_id' => $tugasAkhir->id, 'bab_progress' => 'BAB 1'],
+            ['tugas_akhir_id' => $tugasAkhir->id, 'topik_progres' => 'Latar Belakang & Research Gap Deteksi Anomali'],
             [
-                'tanggal' => now()->subDays(42),
+                'tanggal' => now()->subDays(48),
+                'bab_progress' => 'BAB 1',
+                'tahap_seminar' => 'sempro',
                 'bab_progresses' => ['BAB 1'],
                 'deskripsi_kegiatan' => 'Penyusunan latar belakang, rumusan masalah, tujuan, dan ruang lingkup deteksi anomali akses informasi akademik.',
+                'notula_bimbingan' => 'Pembimbing mengarahkan agar ruang lingkup fokus pada log autentikasi dan akses layanan akademik internal IT Del.',
                 'kendala' => null,
                 'rencana_berikutnya' => 'Melanjutkan studi literatur algoritma deep learning di Bab 2.',
                 'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab1_Samuel.pdf',
@@ -921,11 +1180,14 @@ class DatabaseSeeder extends Seeder
         );
 
         Logbook::updateOrCreate(
-            ['tugas_akhir_id' => $tugasAkhir->id, 'bab_progress' => 'BAB 2'],
+            ['tugas_akhir_id' => $tugasAkhir->id, 'topik_progres' => 'Studi Literatur CNN vs Transformer Log Akses'],
             [
-                'tanggal' => now()->subDays(28),
+                'tanggal' => now()->subDays(40),
+                'bab_progress' => 'BAB 2',
+                'tahap_seminar' => 'sempro',
                 'bab_progresses' => ['BAB 2'],
                 'deskripsi_kegiatan' => 'Kajian literatur komparasi algoritma CNN vs Transformer untuk klasifikasi lalu lintas akses sistem informasi.',
+                'notula_bimbingan' => 'Minimal 15 jurnal bereputasi 5 tahun terakhir telah dirangkum dengan fokus metrik F1-Score untuk data imbalanced.',
                 'kendala' => 'Keterbatasan akses jurnal IEEE terbaru untuk tahun terbit 2024-2026.',
                 'rencana_berikutnya' => 'Melanjutkan perancangan alur diagram sistem metodologi Bab 3.',
                 'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab2_Literature_Review.pdf',
@@ -937,11 +1199,14 @@ class DatabaseSeeder extends Seeder
         );
 
         Logbook::updateOrCreate(
-            ['tugas_akhir_id' => $tugasAkhir->id, 'bab_progress' => 'BAB 3'],
+            ['tugas_akhir_id' => $tugasAkhir->id, 'topik_progres' => 'Pipeline Preprocessing Log & Pembagian Dataset 80:20'],
             [
-                'tanggal' => now()->subDays(14),
+                'tanggal' => now()->subDays(36),
+                'bab_progress' => 'BAB 3',
+                'tahap_seminar' => 'sempro',
                 'bab_progresses' => ['BAB 3'],
                 'deskripsi_kegiatan' => 'Penyusunan arsitektur data pipeline preprocessing log akses, pembersihan noise, dan pembagian dataset rasio 80:20.',
+                'notula_bimbingan' => 'Anonimisasi alamat IP dan NIM wajib dilakukan sebelum dataset dipakai pada proses pelatihan model.',
                 'kendala' => 'Ketidakseimbangan kelas anomali pada dataset log internal.',
                 'rencana_berikutnya' => 'Melakukan augmentasi teknik SMOTE dan uji coba training epoch awal.',
                 'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab3_Metodologi_v2.pdf',
@@ -953,11 +1218,33 @@ class DatabaseSeeder extends Seeder
         );
 
         Logbook::updateOrCreate(
-            ['tugas_akhir_id' => $tugasAkhir->id, 'bab_progress' => 'BAB 4'],
+            ['tugas_akhir_id' => $tugasAkhir->id, 'topik_progres' => 'Finalisasi Proposal & Simulasi Dataset Awal'],
+            [
+                'tanggal' => now()->subDays(34),
+                'bab_progress' => 'BAB 3',
+                'tahap_seminar' => 'sempro',
+                'bab_progresses' => ['BAB 3'],
+                'deskripsi_kegiatan' => 'Finalisasi draf proposal Seminar Proposal dan demo simulasi ekstraksi fitur log akses awal.',
+                'notula_bimbingan' => 'Simulasi awal berjalan lancar; 4 notula Sempro terpenuhi dan kelompok diizinkan maju Seminar Proposal.',
+                'kendala' => null,
+                'rencana_berikutnya' => 'Mengunggah bundel pendaftaran Seminar Proposal dan menyiapkan slide presentasi.',
+                'file_dokumen_mhs' => 'uploads/logbooks/Final_Proposal_Sempro_Samuel.pdf',
+                'catatan_dosen' => 'Siap maju Seminar Proposal. Pertahankan konsistensi eksperimen.',
+                'file_revisi_dosen' => null,
+                'status_verifikasi' => 'disetujui',
+                'verified_by_dosen_id' => $dosen1Profile->id,
+            ]
+        );
+
+        Logbook::updateOrCreate(
+            ['tugas_akhir_id' => $tugasAkhir->id, 'topik_progres' => 'Desain Eksperimen CNN 1D + BiLSTM'],
             [
                 'tanggal' => now()->subDays(5),
+                'bab_progress' => 'BAB 4',
+                'tahap_seminar' => 'ta_1',
                 'bab_progresses' => ['BAB 4'],
                 'deskripsi_kegiatan' => 'Perancangan desain eksperimen dan arsitektur model CNN 1D + BiLSTM serta skenario evaluasi akurasi, precision, recall, dan F1-Score.',
+                'notula_bimbingan' => 'Pembimbing meminta penambahan rincian stratified k-fold cross-validation pada subbab 4.2 sebelum disetujui.',
                 'kendala' => 'Penyesuaian parameter arsitektur untuk data log yang tidak seimbang.',
                 'rencana_berikutnya' => 'Menyempurnakan diagram rancangan eksperimen sebelum Seminar TA 1.',
                 'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab4_Model_v3.pdf',
@@ -968,6 +1255,25 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        Logbook::updateOrCreate(
+            ['tugas_akhir_id' => $tugasAkhir->id, 'topik_progres' => 'Evaluasi Hyperparameter & Confusion Matrix Awal'],
+            [
+                'tanggal' => now()->subDays(1),
+                'bab_progress' => null,
+                'tahap_seminar' => 'ta_1',
+                'bab_progresses' => null,
+                'deskripsi_kegiatan' => 'Eksperimen awal tuning learning rate dan ukuran batch untuk menurunkan false positive pada deteksi anomali.',
+                'notula_bimbingan' => 'Learning rate 0.001 dengan dropout 0.3 menghasilkan F1-Score awal 0.89; menunggu verifikasi hasil uji oleh pembimbing.',
+                'kendala' => 'Waktu training per fold cukup panjang pada GPU terbatas.',
+                'rencana_berikutnya' => 'Menyiapkan grafik kurva loss dan perbandingan baseline.',
+                'file_dokumen_mhs' => 'uploads/logbooks/Evaluasi_Hyperparameter_Samuel.pdf',
+                'catatan_dosen' => null,
+                'file_revisi_dosen' => null,
+                'status_verifikasi' => 'pending',
+                'verified_by_dosen_id' => null,
+            ]
+        );
+
         JanjiBimbingan::updateOrCreate(
             ['tugas_akhir_id' => $tugasAkhir->id, 'topik_pembahasan' => 'Evaluasi Hasil Revisi Confusion Matrix Bab 4 & Kesiapan Seminar TA'],
             [
@@ -975,7 +1281,7 @@ class DatabaseSeeder extends Seeder
                 'inisiator' => 'mahasiswa',
                 'tanggal_waktu' => now()->addDays(3)->setTime(10, 0),
                 'metode' => 'offline',
-                'lokasi_atau_link' => 'Ruang Dosen Gedung 5 Lantai 1 (GD 512)',
+                'lokasi_atau_link' => null, // Lokasi opsional sebelum ruangan di-booking lewat BAAK Fakultas
                 'status' => 'menunggu_persetujuan',
                 'alasan_penolakan' => null,
             ]
@@ -1009,7 +1315,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Ujian Kelompok 1 — Sempro (Lulus) & Seminar TA 1 (Terjadwal)
+        // Ujian Kelompok 1 — Sempro (Lulus & Terkunci) & Seminar TA 1 (Terjadwal + Permintaan Cetak H-2)
         UjianTa::updateOrCreate(
             ['tugas_akhir_id' => $tugasAkhir->id, 'jenis_ujian' => 'seminar_proposal'],
             [
@@ -1026,7 +1332,14 @@ class DatabaseSeeder extends Seeder
                 'jam_mulai' => '09:00:00',
                 'jam_selesai' => '11:00:00',
                 'ruangan' => 'Ruang Sidang FITE GD 514',
+                'cetak_h2_status' => 'selesai',
+                'cetak_h2_requested_at' => now()->subDays(37),
+                'cetak_h2_completed_at' => now()->subDays(36),
+                'cetak_h2_catatan' => '4 rangkap selesai dicetak BAAK.',
                 'status_ujian' => 'lulus',
+                'is_hasil_terkunci' => true,
+                'nilai_angka' => 86.50,
+                'nilai_huruf' => 'A',
                 'status_revisi' => 'tidak_ada',
                 'batch_pengajuan' => 1,
             ]
@@ -1049,14 +1362,18 @@ class DatabaseSeeder extends Seeder
                 'jam_selesai' => '11:00:00',
                 'ruangan' => 'Ruang Sidang FITE GD 514',
                 'link_zoom' => 'https://zoom.us/j/itdel-sidang-fite1',
+                'cetak_h2_status' => 'diminta',
+                'cetak_h2_requested_at' => now()->subDay(),
+                'cetak_h2_catatan' => 'Mohon cetak 4 rangkap naskah Seminar TA 1.',
                 'status_ujian' => 'terjadwal',
+                'is_hasil_terkunci' => false,
                 'status_revisi' => 'tidak_ada',
                 'tingkat_revisi' => null,
                 'batch_pengajuan' => 1,
             ]
         );
 
-        // Ujian Kelompok 2 (Ruth Simanjuntak) — Seluruh 4 tahap Lulus
+        // Ujian Kelompok 2 (Ruth Simanjuntak) — Seluruh 4 tahap Lulus & Terkunci
         $ruthExams = [
             ['jenis' => 'seminar_proposal', 'days_ago' => 85, 'file' => 'Bundel_Sempro_12S22020.zip'],
             ['jenis' => 'seminar_ta_1', 'days_ago' => 55, 'file' => 'Bundel_TA1_12S22020.zip'],
@@ -1081,6 +1398,9 @@ class DatabaseSeeder extends Seeder
                     'jam_selesai' => '12:00:00',
                     'ruangan' => 'Ruang Sidang FITE GD 515',
                     'status_ujian' => 'lulus',
+                    'is_hasil_terkunci' => true,
+                    'nilai_angka' => 88.00,
+                    'nilai_huruf' => 'A',
                     'status_revisi' => 'tidak_ada',
                     'tingkat_revisi' => null,
                     'batch_pengajuan' => 1,
@@ -1100,7 +1420,97 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Arsip Tugas Akhir Alumni S1 Sistem Informasi
+        // Ujian Kelompok 5 (Gabriel Manullang): Demo Revisi Multi-Pihak (P1 setuju, P2 perlu perbaikan, Pembimbing menunggu)
+        UjianTa::updateOrCreate(
+            ['tugas_akhir_id' => $taRevisi->id, 'jenis_ujian' => UjianTa::JENIS_UJIAN_SEMHAS],
+            [
+                'file_persyaratan' => $this->ensureSampleProposalPdf(
+                    'uploads/persyaratan/semhas-12S22045.pdf',
+                    'Naskah Seminar Hasil - Gabriel Manullang'
+                ),
+                'status_dokumen' => 'berkas_lengkap',
+                'status_persetujuan_pembimbing' => 'diizinkan',
+                'persetujuan_pembimbing_1' => 'diizinkan',
+                'persetujuan_pembimbing_2' => 'diizinkan',
+                'verified_by_ta_id' => $userDosen1->id,
+                'catatan_verifikasi_ta' => 'Berkas Seminar Hasil lengkap dan valid.',
+                'tanggal_ujian' => now()->subDays(4)->toDateString(),
+                'dosen_penguji_1_id' => $dosen5Profile->id,
+                'dosen_penguji_2_id' => $dosen6Profile->id,
+                'jam_mulai' => '13:00:00',
+                'jam_selesai' => '15:00:00',
+                'ruangan' => 'Ruang Sidang FITE GD 516',
+                'status_ujian' => 'revisi',
+                'is_hasil_terkunci' => false,
+                'nilai_angka' => 82.00,
+                'nilai_huruf' => 'AB',
+                'tingkat_revisi' => 'minor',
+                'catatan_revisi_penguji' => 'Lengkapi perbandingan model baseline dan perjelas error analysis.',
+                'status_revisi' => 'menunggu_verifikasi_revisi',
+                'file_revisi_mahasiswa' => $this->ensureSampleProposalPdf(
+                    'uploads/revisi/revisi-semhas-12S22045.pdf',
+                    'Dokumen Revisi Seminar Hasil - Gabriel Manullang'
+                ),
+                'acc_revisi_penguji_1' => 'disetujui',
+                'catatan_revisi_penguji_1' => 'Perbaikan analisis evaluasi sudah sesuai.',
+                'acc_revisi_penguji_2' => 'perlu_perbaikan',
+                'catatan_revisi_penguji_2' => 'Lengkapi tabel perbandingan baseline pada Bab 5.',
+                'acc_revisi_pembimbing' => 'menunggu',
+                'batch_pengajuan' => 1,
+            ]
+        );
+
+        // Ujian Kelompok 6 (Hanna Siahaan): Sidang Akhir Lulus Final, menunggu Clear Perpustakaan (Fase 4)
+        UjianTa::updateOrCreate(
+            ['tugas_akhir_id' => $taSiapArsip->id, 'jenis_ujian' => UjianTa::JENIS_UJIAN_SIDANG_AKHIR],
+            [
+                'file_persyaratan' => $this->ensureSampleProposalPdf(
+                    'uploads/persyaratan/sidang-12S22048.pdf',
+                    'Naskah Sidang Akhir - Hanna Siahaan'
+                ),
+                'status_dokumen' => 'berkas_lengkap',
+                'status_persetujuan_pembimbing' => 'diizinkan',
+                'persetujuan_pembimbing_1' => 'diizinkan',
+                'persetujuan_pembimbing_2' => 'diizinkan',
+                'verified_by_ta_id' => $userDosen1->id,
+                'tanggal_ujian' => now()->subDays(2)->toDateString(),
+                'dosen_penguji_1_id' => $dosen8Profile->id,
+                'dosen_penguji_2_id' => $dosen9Profile->id,
+                'jam_mulai' => '09:00:00',
+                'jam_selesai' => '11:00:00',
+                'ruangan' => 'Ruang Sidang FITE GD 517',
+                'status_ujian' => 'lulus',
+                'is_hasil_terkunci' => true,
+                'nilai_angka' => 87.50,
+                'nilai_huruf' => 'A',
+                'status_revisi' => 'tidak_ada',
+                'batch_pengajuan' => 1,
+            ]
+        );
+
+        // Arsip Tugas Akhir Terverifikasi Clear & Final Perpustakaan (terkait tugas_akhir_id — anti-duplikasi Fase 4)
+        ArsipTugasAkhir::updateOrCreate(
+            ['tugas_akhir_id' => $tugasAkhir2->id],
+            [
+                'judul' => $tugasAkhir2->judul,
+                'penulis' => 'Ruth Simanjuntak',
+                'nim' => '12S22020',
+                'prodi' => 'S1 Sistem Informasi',
+                'tahun_lulus' => 2026,
+                'nama_dospem_1' => 'Humasak Tommy Argo Simanjuntak, S.T., M.ISD.',
+                'nama_dospem_2' => 'Junita Amalia, S.Pd., M.Si.',
+                'kata_kunci' => 'NIST CSF, Keamanan Siber, Tata Kelola TI, PDP',
+                'abstrak' => $tugasAkhir2->abstrak,
+                'file_dokumen' => $this->ensureSampleProposalPdf(
+                    'uploads/arsip/Naskah_TA_12S22020_Ruth.pdf',
+                    'Naskah Final TA - Evaluasi Keamanan Siber NIST CSF'
+                ),
+                'perpustakaan_clear_at' => $tugasAkhir2->perpustakaan_clear_at,
+                'uploaded_by_user_id' => $userTA->id,
+            ]
+        );
+
+        // Arsip Tugas Akhir Alumni S1 Sistem Informasi (Legacy NULL tugas_akhir_id)
         ArsipTugasAkhir::updateOrCreate(
             ['nim' => '12S20011'],
             [
@@ -1113,7 +1523,11 @@ class DatabaseSeeder extends Seeder
                 'nama_dospem_2' => 'Humasak Tommy Argo Simanjuntak, S.T., M.ISD.',
                 'kata_kunci' => 'SPK, Pariwisata, Danau Toba, Analitik',
                 'abstrak' => 'Penelitian ini merancang sistem pendukung keputusan untuk memetakan pola kunjungan wisata dan rekomendasi pengembangan destinasi Danau Toba.',
-                'file_dokumen' => 'uploads/arsip/Naskah_TA_12S20011_Grace.pdf',
+                'file_dokumen' => $this->ensureSampleProposalPdf(
+                    'uploads/arsip/Naskah_TA_12S20011_Grace.pdf',
+                    'Naskah Final TA - SPK Manajemen Wisata Danau Toba'
+                ),
+                'perpustakaan_clear_at' => now()->subMonths(6),
                 'uploaded_by_user_id' => $userTA->id,
             ]
         );
@@ -1130,7 +1544,11 @@ class DatabaseSeeder extends Seeder
                 'nama_dospem_2' => 'Rosni R. Lumbantoruan, M.ISD., Ph.D.',
                 'kata_kunci' => 'Microservices, Docker, Kafka, E-Commerce',
                 'abstrak' => 'Membangun arsitektur backend terdistribusi untuk mengatasi lonjakan beban transaksi produk UMKM kopi dan andaliman Toba.',
-                'file_dokumen' => 'uploads/arsip/Naskah_TA_12S20042_Bona.pdf',
+                'file_dokumen' => $this->ensureSampleProposalPdf(
+                    'uploads/arsip/Naskah_TA_12S20042_Bona.pdf',
+                    'Naskah Final TA - Microservices E-Commerce Pertanian Toba'
+                ),
+                'perpustakaan_clear_at' => now()->subYear(),
                 'uploaded_by_user_id' => $userTA->id,
             ]
         );
@@ -1147,7 +1565,11 @@ class DatabaseSeeder extends Seeder
                 'nama_dospem_2' => 'Samuel Indra Gunawan Situmeang, S.T.I., M.Sc.',
                 'kata_kunci' => 'TOGAF ADM, Enterprise Architecture, UMKM',
                 'abstrak' => 'Menyusun cetak biru arsitektur bisnis, data, aplikasi, dan teknologi untuk digitalisasi proses pengadaan koperasi kopi kawasan Toba.',
-                'file_dokumen' => 'uploads/arsip/Naskah_TA_12S20005_Tulus.pdf',
+                'file_dokumen' => $this->ensureSampleProposalPdf(
+                    'uploads/arsip/Naskah_TA_12S20005_Tulus.pdf',
+                    'Naskah Final TA - Enterprise Architecture TOGAF ADM'
+                ),
+                'perpustakaan_clear_at' => now()->subYear(),
                 'uploaded_by_user_id' => $userTA->id,
             ]
         );
@@ -1266,11 +1688,12 @@ class DatabaseSeeder extends Seeder
             $dosen7Profile->id => ['urutan' => 3],
         ]);
 
-        // Proposal 1: Mahasiswa Willem Sinaga (Mhs TA Pencari Topik SI) mengajukan Topik 1 (Status: diajukan)
+        // Proposal 1: Mahasiswa Willem Sinaga (Topik Dosen + 3 Kandidat)
         $proposal2627_1 = ProposalTa::updateOrCreate(
             ['topik_ta_id' => $topik1->id, 'mahasiswa_id' => $mhsTopik2Profile->id],
             [
                 'batch_ta_id' => $batch2627->id,
+                'sumber_topik' => ProposalTa::SUMBER_DOSEN,
                 'attempt' => 1,
                 'judul_proposal' => 'Penerapan Domain EDM dan APO COBIT 2019 pada Digitalisasi UMKM Produk Olahan Kopi',
                 'link_ecourse' => 'https://ecourse.del.ac.id/mod/assign/view.php?id=1204',
@@ -1285,12 +1708,19 @@ class DatabaseSeeder extends Seeder
         $proposal2627_1->anggota()->sync([
             $mhsTopik2Profile->id => ['peran' => 'ketua'],
         ]);
+        foreach ([$dosen2Profile->id => 1, $dosen8Profile->id => 2, $dosen9Profile->id => 3] as $kandidatDosenId => $urutan) {
+            ProposalKandidatDosen::updateOrCreate(
+                ['proposal_ta_id' => $proposal2627_1->id, 'urutan' => $urutan],
+                ['dosen_id' => $kandidatDosenId, 'status' => ProposalKandidatDosen::STATUS_MENUNGGU]
+            );
+        }
 
-        // Proposal 2: Mahasiswa Nia Silalahi (Mhs TA Pencari Topik SI) mengajukan Topik 3 (Status: diajukan)
+        // Proposal 2: Mahasiswa Nia Silalahi (Topik Dosen + 3 Kandidat)
         $proposal2627_2 = ProposalTa::updateOrCreate(
             ['topik_ta_id' => $topik3->id, 'mahasiswa_id' => $mhsTopikProfile->id],
             [
                 'batch_ta_id' => $batch2627->id,
+                'sumber_topik' => ProposalTa::SUMBER_DOSEN,
                 'attempt' => 1,
                 'judul_proposal' => 'Evaluasi Kepatuhan Kontrol Akses Sistem Akademik Menggunakan Kerangka ISO/IEC 27001 Annex A',
                 'link_ecourse' => 'https://ecourse.del.ac.id/mod/assign/view.php?id=1205',
@@ -1305,6 +1735,63 @@ class DatabaseSeeder extends Seeder
         $proposal2627_2->anggota()->sync([
             $mhsTopikProfile->id => ['peran' => 'ketua'],
         ]);
+        foreach ([$dosen1Profile->id => 1, $dosen3Profile->id => 2, $dosen5Profile->id => 3] as $kandidatDosenId => $urutan) {
+            ProposalKandidatDosen::updateOrCreate(
+                ['proposal_ta_id' => $proposal2627_2->id, 'urutan' => $urutan],
+                ['dosen_id' => $kandidatDosenId, 'status' => ProposalKandidatDosen::STATUS_MENUNGGU]
+            );
+        }
+
+        // Proposal 3: Kelompok Topik Buatan Sendiri (Mandiri) + 3 Kandidat (Simulasi Ronde 1 ditolak -> lanjut Ronde 2)
+        $proposalMandiri = ProposalTa::updateOrCreate(
+            [
+                'batch_ta_id' => $batch2627->id,
+                'mahasiswa_id' => $mhsSi1Profile->id,
+                'sumber_topik' => ProposalTa::SUMBER_MANDIRI,
+            ],
+            [
+                'topik_ta_id' => null,
+                'attempt' => 1,
+                'judul_proposal' => 'Sistem Rekomendasi Jalur Wisata Berkelanjutan Berbasis Graph Neural Network di Kawasan Kaldera Toba',
+                'file_proposal' => $this->ensureSampleProposalPdf(
+                    'proposals/proposal-mandiri-gnn-toba.pdf',
+                    'Proposal Topik Mandiri - Rekomendasi Wisata GNN Kaldera Toba'
+                ),
+                'ringkasan' => 'Topik mandiri kelompok yang memodelkan graf destinasi wisata dan kapasitas lingkungan berbasis GNN.',
+                'status' => ProposalTa::STATUS_DIAJUKAN,
+            ]
+        );
+        $proposalMandiri->anggota()->sync([
+            $mhsSi1Profile->id => ['peran' => 'ketua'],
+            $mhsSi2Profile->id => ['peran' => 'anggota'],
+        ]);
+        ProposalKandidatDosen::updateOrCreate(
+            ['proposal_ta_id' => $proposalMandiri->id, 'urutan' => 1],
+            [
+                'dosen_id' => $dosen5Profile->id,
+                'status' => ProposalKandidatDosen::STATUS_DITOLAK,
+                'catatan_review' => 'Kuota riset topik graf semester ini sedang penuh.',
+                'reviewed_at' => now()->subHours(5),
+            ]
+        );
+        ProposalKandidatDosen::updateOrCreate(
+            ['proposal_ta_id' => $proposalMandiri->id, 'urutan' => 2],
+            [
+                'dosen_id' => $dosen6Profile->id,
+                'status' => ProposalKandidatDosen::STATUS_MENUNGGU,
+                'catatan_review' => null,
+                'reviewed_at' => null,
+            ]
+        );
+        ProposalKandidatDosen::updateOrCreate(
+            ['proposal_ta_id' => $proposalMandiri->id, 'urutan' => 3],
+            [
+                'dosen_id' => $dosen7Profile->id,
+                'status' => ProposalKandidatDosen::STATUS_MENUNGGU,
+                'catatan_review' => null,
+                'reviewed_at' => null,
+            ]
+        );
 
         // Mahasiswa TA Baru (Belum Enroll ke Ruang TA manapun — untuk demo alur enroll dari awal)
         $mhsBaruUser = User::updateOrCreate(
