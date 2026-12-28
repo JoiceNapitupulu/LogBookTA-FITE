@@ -117,6 +117,91 @@ class DashboardController extends Controller
         $unassignedExamsCount = UjianTa::siapJadwal()->count();
         $unscheduledBaakCount = UjianTa::menungguFasilitas()->count();
 
+        // Data khusus Dashboard BAAK
+        $baakPerluRuangCount = 0;
+        $baakCetakH2Count = 0;
+        $baakMendatangCount = 0;
+        $baakTotalTerjadwalCount = 0;
+        $baakUpcomingExams = collect();
+        $baakActionQueue = collect();
+
+        if ($user->isBaak()) {
+            $baakBaseQuery = UjianTa::query()
+                ->where('status_persetujuan_pembimbing', 'diizinkan')
+                ->whereNotNull('dosen_penguji_1_id')
+                ->whereNotNull('dosen_penguji_2_id');
+
+            $baakPerluRuangCount = (clone $baakBaseQuery)
+                ->where(fn ($q) => $q->whereNull('tanggal_ujian')->orWhereNull('ruangan'))
+                ->count();
+
+            $baakCetakH2Count = (clone $baakBaseQuery)
+                ->where('cetak_h2_status', 'diminta')
+                ->count();
+
+            $baakMendatangCount = (clone $baakBaseQuery)
+                ->whereDate('tanggal_ujian', '>=', now()->toDateString())
+                ->whereNotNull('ruangan')
+                ->where('status_ujian', 'terjadwal')
+                ->count();
+
+            $baakTotalTerjadwalCount = (clone $baakBaseQuery)
+                ->whereNotNull('tanggal_ujian')
+                ->whereNotNull('ruangan')
+                ->count();
+
+            $baakUpcomingExams = (clone $baakBaseQuery)
+                ->with([
+                    'tugasAkhir.mahasiswa.user',
+                    'tugasAkhir.anggota.user',
+                    'penguji1.user',
+                    'penguji2.user',
+                ])
+                ->whereDate('tanggal_ujian', '>=', now()->toDateString())
+                ->orderBy('tanggal_ujian')
+                ->orderBy('jam_mulai')
+                ->limit(6)
+                ->get();
+
+            $baakActionQueue = (clone $baakBaseQuery)
+                ->with([
+                    'tugasAkhir.mahasiswa.user',
+                    'tugasAkhir.anggota.user',
+                ])
+                ->where(function ($q): void {
+                    $q->whereNull('tanggal_ujian')
+                        ->orWhereNull('ruangan')
+                        ->orWhere('cetak_h2_status', 'diminta');
+                })
+                ->orderByRaw('CASE WHEN tanggal_ujian IS NULL OR ruangan IS NULL THEN 0 ELSE 1 END')
+                ->orderBy('tanggal_ujian')
+                ->limit(6)
+                ->get();
+        }
+
+        // Data khusus Dashboard Teaching Assistant
+        $taPendingClearCount = 0;
+        $taSiapArsipCount = 0;
+        $taPendingClearList = collect();
+
+        if ($user->isTA()) {
+            $pendingClearQuery = TugasAkhir::query()
+                ->eligiblePerpustakaanClear()
+                ->whereDoesntHave('arsip')
+                ->where(function ($q): void {
+                    $q->where('is_perpustakaan_clear', false)
+                        ->orWhereNull('perpustakaan_clear_at');
+                });
+
+            $taPendingClearCount = (clone $pendingClearQuery)->count();
+            $taSiapArsipCount = TugasAkhir::query()->siapDiarsipkan()->count();
+            $taPendingClearList = (clone $pendingClearQuery)
+                ->with(['mahasiswa.user', 'anggota.user'])
+                ->orderBy('judul')
+                ->limit(5)
+                ->get();
+        }
+
         $activeTaIds = TugasAkhir::aktif()->pluck('id');
         $activeTaMhsIds = TugasAkhir::aktif()->pluck('mahasiswa_id')
             ->merge(AnggotaTugasAkhir::whereIn('tugas_akhir_id', $activeTaIds)->pluck('mahasiswa_id'))
@@ -167,6 +252,15 @@ class DashboardController extends Controller
             'pendingUjianCount',
             'unassignedExamsCount',
             'unscheduledBaakCount',
+            'baakPerluRuangCount',
+            'baakCetakH2Count',
+            'baakMendatangCount',
+            'baakTotalTerjadwalCount',
+            'baakUpcomingExams',
+            'baakActionQueue',
+            'taPendingClearCount',
+            'taSiapArsipCount',
+            'taPendingClearList',
             'belumEntryCount',
             'menungguReviewProposalCount'
         ));

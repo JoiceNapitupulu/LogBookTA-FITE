@@ -122,6 +122,52 @@ class SidebarShellTest extends TestCase
             ->assertDontSee('Kelola Koordinator');
     }
 
+    public function test_baak_dashboard_shows_room_and_cetak_h2_summary_without_ta_verification_queue(): void
+    {
+        $baak = User::factory()->create(['role' => 'baak']);
+        [$ta, , $p1, $p2] = $this->createContext();
+
+        UjianTa::create([
+            'tugas_akhir_id' => $ta->id,
+            'jenis_ujian' => UjianTa::JENIS_UJIAN_TA_1,
+            'file_persyaratan' => 'uploads/persyaratan/ta1.pdf',
+            'status_dokumen' => 'berkas_lengkap',
+            'status_persetujuan_pembimbing' => 'diizinkan',
+            'dosen_penguji_1_id' => $p1->id,
+            'dosen_penguji_2_id' => $p2->id,
+            'tanggal_ujian' => now()->addDays(4)->toDateString(),
+            'jam_mulai' => '09:00:00',
+            'jam_selesai' => '11:00:00',
+            'ruangan' => 'Ruang Sidang FITE GD 514',
+            'cetak_h2_status' => 'diminta',
+            'status_ujian' => 'terjadwal',
+        ]);
+
+        $this->actingAs($baak)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Perlu Plot Ruangan')
+            ->assertSee('Permintaan Cetak H-2')
+            ->assertSee('Seminar Mendatang')
+            ->assertSee('Total Terjadwal')
+            ->assertSee('Jadwal Seminar &amp; Sidang Mendatang', false)
+            ->assertSee('Antrean Tindakan BAAK')
+            ->assertDontSee('Antrean Verifikasi Berkas (TA)');
+    }
+
+    public function test_ta_dashboard_shows_perpustakaan_clear_and_arsip_summary(): void
+    {
+        $assistant = User::factory()->create(['role' => 'teaching_assistant']);
+
+        $this->actingAs($assistant)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Menunggu Clear Perpustakaan')
+            ->assertSee('Siap Diarsipkan')
+            ->assertSee('Total Arsip Digital')
+            ->assertDontSee('Alokasi Ruangan Ujian (BAAK)');
+    }
+
     private function createContext(): array
     {
         $koordinator = User::factory()->create(['role' => 'dosen']);

@@ -309,53 +309,250 @@
   @endif
 
   <!-- ================================================================= -->
-  <!-- KONDISI 4: TEACHING ASSISTANT & BAAK -->
+  <!-- KONDISI 4A: BAAK (RINGKASAN PENJADWALAN RUANGAN & CETAK H-2) -->
   <!-- ================================================================= -->
-  @if ($user->isTA() || $user->isBaak())
+  @if ($user->isBaak())
+    <div class="row g-3">
+      <div class="col-6 col-xl-3">
+        <div class="card h-100 p-3 {{ ($baakPerluRuangCount ?? 0) > 0 ? 'border-warning-subtle' : '' }}">
+          <div class="d-flex align-items-center justify-content-between text-secondary mb-2">
+            <span class="small fw-semibold text-uppercase" style="font-size: 0.7rem;">Perlu Plot Ruangan</span>
+            <i class="bi bi-building fs-5 {{ ($baakPerluRuangCount ?? 0) > 0 ? 'text-warning-emphasis' : '' }}"></i>
+          </div>
+          <p class="h3 fw-bold mb-1 {{ ($baakPerluRuangCount ?? 0) > 0 ? 'text-warning-emphasis' : 'text-dark' }}">{{ $baakPerluRuangCount ?? 0 }}</p>
+          <p class="text-secondary small mb-0" style="font-size: 0.78rem;">Siap diplot ruang sidang &amp; tautan Zoom</p>
+        </div>
+      </div>
+
+      <div class="col-6 col-xl-3">
+        <div class="card h-100 p-3 {{ ($baakCetakH2Count ?? 0) > 0 ? 'border-primary-subtle' : '' }}">
+          <div class="d-flex align-items-center justify-content-between text-secondary mb-2">
+            <span class="small fw-semibold text-uppercase" style="font-size: 0.7rem;">Permintaan Cetak H-2</span>
+            <i class="bi bi-printer fs-5 {{ ($baakCetakH2Count ?? 0) > 0 ? 'text-primary' : '' }}"></i>
+          </div>
+          <p class="h3 fw-bold mb-1 {{ ($baakCetakH2Count ?? 0) > 0 ? 'text-primary' : 'text-dark' }}">{{ $baakCetakH2Count ?? 0 }}</p>
+          <p class="text-secondary small mb-0" style="font-size: 0.78rem;">Pengajuan cetak naskah menunggu BAAK</p>
+        </div>
+      </div>
+
+      <div class="col-6 col-xl-3">
+        <div class="card h-100 p-3">
+          <div class="d-flex align-items-center justify-content-between text-secondary mb-2">
+            <span class="small fw-semibold text-uppercase" style="font-size: 0.7rem;">Seminar Mendatang</span>
+            <i class="bi bi-calendar-event fs-5"></i>
+          </div>
+          <p class="h3 fw-bold text-dark mb-1">{{ $baakMendatangCount ?? 0 }}</p>
+          <p class="text-secondary small mb-0" style="font-size: 0.78rem;">Jadwal aktif dari hari ini ke depan</p>
+        </div>
+      </div>
+
+      <div class="col-6 col-xl-3">
+        <div class="card h-100 p-3">
+          <div class="d-flex align-items-center justify-content-between text-secondary mb-2">
+            <span class="small fw-semibold text-uppercase" style="font-size: 0.7rem;">Total Terjadwal</span>
+            <i class="bi bi-calendar-check fs-5 text-success"></i>
+          </div>
+          <p class="h3 fw-bold text-dark mb-1">{{ $baakTotalTerjadwalCount ?? 0 }}</p>
+          <p class="text-secondary small mb-0" style="font-size: 0.78rem;">Seluruh seminar yang telah dialokasikan ruang</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <!-- Kolom Kiri: Jadwal Seminar & Sidang Mendatang -->
+      <div class="col-12 col-lg-7">
+        <div class="card h-100">
+          <div class="card-header d-flex align-items-center justify-content-between gap-2">
+            <div>
+              <h2 class="h6 fw-bold text-dark mb-0">Jadwal Seminar &amp; Sidang Mendatang</h2>
+              <p class="text-secondary small mb-0">Ringkasan pemakaian ruang sidang dan jadwal terdekat.</p>
+            </div>
+            <a href="{{ route('ujian.index') }}"
+               class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1.5 flex-shrink-0"
+               style="height: 34px;">
+              <span>Lihat Semua</span>
+            </a>
+          </div>
+
+          <div class="card-body p-0">
+            @forelse (($baakUpcomingExams ?? collect()) as $exam)
+              @php
+                $examTa = $exam->tugasAkhir;
+                $examMembers = $examTa && $examTa->anggota->isNotEmpty() ? $examTa->anggota : ($examTa?->mahasiswa ? collect([$examTa->mahasiswa]) : collect());
+                $examLead = $examMembers->first()?->user?->name ?? 'Mahasiswa';
+                $examGroupLabel = $examMembers->count() > 1 ? "{$examLead} dkk" : $examLead;
+                $stagePillClass = match ($exam->jenis_ujian) {
+                    \App\Models\UjianTa::JENIS_UJIAN_SEMINAR_PROPOSAL => 'background:#e1e8fc;color:#1e40af;',
+                    \App\Models\UjianTa::JENIS_UJIAN_TA_1 => 'background:#fbedcd;color:#92400e;',
+                    \App\Models\UjianTa::JENIS_UJIAN_SEMHAS => 'background:#fadbd3;color:#9a3412;',
+                    \App\Models\UjianTa::JENIS_UJIAN_SIDANG_AKHIR => 'background:#d3f4e3;color:#065f46;',
+                    default => 'background:#f3f4f6;color:#374151;',
+                };
+                $jamLabel = ($exam->jam_mulai && $exam->jam_selesai)
+                    ? substr((string) $exam->jam_mulai, 0, 5) . ' - ' . substr((string) $exam->jam_selesai, 0, 5)
+                    : 'Jam belum diatur';
+              @endphp
+              <div class="px-3 px-md-4 py-3 d-flex align-items-center gap-3 {{ ! $loop->last ? 'border-bottom' : '' }}" style="border-color: #f1f5f9 !important;">
+                <div class="rounded-3 bg-light border text-center flex-shrink-0 py-1.5 px-2" style="width: 58px;">
+                  <div class="fw-bold text-dark lh-1" style="font-size: 1rem;">{{ $exam->tanggal_ujian?->format('d') }}</div>
+                  <div class="text-secondary text-uppercase mt-0.5" style="font-size: 0.65rem;">{{ $exam->tanggal_ujian?->format('M') }}</div>
+                </div>
+                <div class="min-w-0 flex-grow-1">
+                  <div class="d-flex flex-wrap align-items-center gap-1.5 mb-1">
+                    <span class="badge rounded-pill fw-semibold px-2 py-1" style="font-size: 0.68rem; {{ $stagePillClass }}">{{ $exam->jenis_ujian_label }}</span>
+                    @if ($exam->cetak_h2_status === 'diminta')
+                      <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle" style="font-size: 0.68rem;">Cetak H-2</span>
+                    @endif
+                  </div>
+                  <div class="fw-semibold text-dark text-truncate" style="font-size: 0.85rem;">{{ $examGroupLabel }}</div>
+                  <div class="text-secondary small text-truncate">
+                    <i class="bi bi-geo-alt me-1"></i>{{ $exam->ruangan ?: ($exam->link_zoom ? 'Online (Zoom)' : 'Menunggu ruangan') }} &middot; {{ $jamLabel }}
+                  </div>
+                </div>
+              </div>
+            @empty
+              <div class="py-5 px-3 text-center text-secondary small">
+                <i class="bi bi-calendar3 fs-3 d-block mb-2 opacity-50"></i>
+                Belum ada jadwal seminar mendatang.
+              </div>
+            @endforelse
+          </div>
+        </div>
+      </div>
+
+      <!-- Kolom Kanan: Antrean Tindakan BAAK -->
+      <div class="col-12 col-lg-5">
+        <div class="card h-100">
+          <div class="card-header d-flex align-items-center justify-content-between gap-2">
+            <div>
+              <h2 class="h6 fw-bold text-dark mb-0">Antrean Tindakan BAAK</h2>
+              <p class="text-secondary small mb-0">Plot ruangan atau selesaikan permintaan cetak.</p>
+            </div>
+            <a href="{{ route('ujian.index') }}"
+               class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5 flex-shrink-0"
+               style="height: 34px;">
+              <span>Atur Jadwal</span>
+            </a>
+          </div>
+
+          <div class="card-body p-0">
+            @forelse (($baakActionQueue ?? collect()) as $queueItem)
+              @php
+                $qTa = $queueItem->tugasAkhir;
+                $qMembers = $qTa && $qTa->anggota->isNotEmpty() ? $qTa->anggota : ($qTa?->mahasiswa ? collect([$qTa->mahasiswa]) : collect());
+                $qLead = $qMembers->first()?->user?->name ?? 'Mahasiswa';
+                $qGroupLabel = $qMembers->count() > 1 ? "{$qLead} dkk" : $qLead;
+                $needsRoom = ! $queueItem->tanggal_ujian || ! $queueItem->ruangan;
+              @endphp
+              <div class="px-3 px-md-4 py-3 d-flex align-items-center justify-content-between gap-2 {{ ! $loop->last ? 'border-bottom' : '' }}" style="border-color: #f1f5f9 !important;">
+                <div class="min-w-0">
+                  <div class="d-flex flex-wrap align-items-center gap-1.5 mb-1">
+                    @if ($needsRoom)
+                      <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle" style="font-size: 0.68rem;">Perlu Ruangan</span>
+                    @endif
+                    @if ($queueItem->cetak_h2_status === 'diminta')
+                      <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.68rem;">Cetak H-2</span>
+                    @endif
+                  </div>
+                  <div class="fw-semibold text-dark text-truncate" style="font-size: 0.84rem;">{{ $qGroupLabel }}</div>
+                  <div class="text-secondary small text-truncate">{{ $queueItem->jenis_ujian_label }}</div>
+                </div>
+
+                <div class="flex-shrink-0">
+                  @if (! $needsRoom && $queueItem->cetak_h2_status === 'diminta')
+                    <form action="{{ route('ujian.cetak-h2.complete', $queueItem) }}" method="POST" class="m-0">
+                      @csrf
+                      @method('PATCH')
+                      <button type="submit" class="btn btn-outline-success btn-sm text-nowrap" style="height: 34px;">Selesai Cetak</button>
+                    </form>
+                  @else
+                    <a href="{{ route('ujian.index') }}" class="btn btn-outline-dark btn-sm text-nowrap d-inline-flex align-items-center" style="height: 34px;">Atur Jadwal</a>
+                  @endif
+                </div>
+              </div>
+            @empty
+              <div class="py-5 px-3 text-center text-secondary small">
+                <i class="bi bi-check-circle fs-3 d-block mb-2 text-success opacity-75"></i>
+                Semua ruangan dan permintaan cetak sudah tertangani.
+              </div>
+            @endforelse
+          </div>
+        </div>
+      </div>
+    </div>
+  @endif
+
+  <!-- ================================================================= -->
+  <!-- KONDISI 4B: TEACHING ASSISTANT (CLEAR PERPUSTAKAAN & ARSIP) -->
+  <!-- ================================================================= -->
+  @if ($user->isTA())
     <div class="row g-3">
       <div class="col-12 col-md-4">
-        <div class="card shadow-sm border-light-subtle h-100 p-3 bg-white">
+        <div class="card h-100 p-3 {{ ($taPendingClearCount ?? 0) > 0 ? 'border-warning-subtle' : '' }}">
           <div class="d-flex align-items-center justify-content-between text-secondary mb-2">
-            <span class="small fw-bold text-uppercase">Antrean Verifikasi Berkas (TA)</span>
-            <i class="bi bi-file-earmark-check fs-5"></i>
+            <span class="small fw-semibold text-uppercase" style="font-size: 0.7rem;">Menunggu Clear Perpustakaan</span>
+            <i class="bi bi-patch-check fs-5 {{ ($taPendingClearCount ?? 0) > 0 ? 'text-warning-emphasis' : '' }}"></i>
           </div>
-          <p class="h3 fw-bold text-dark mb-1">{{ $pendingUjianCount }}</p>
-          <p class="text-secondary small mb-3">Berkas ujian mahasiswa menunggu validasi fisik/soft-copy</p>
-          <a href="{{ route('ujian.index') }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1 w-fit">
-            <span>Periksa Berkas</span>
-            <i class="bi bi-arrow-right"></i>
-          </a>
+          <p class="h3 fw-bold mb-1 {{ ($taPendingClearCount ?? 0) > 0 ? 'text-warning-emphasis' : 'text-dark' }}">{{ $taPendingClearCount ?? 0 }}</p>
+          <p class="text-secondary small mb-0" style="font-size: 0.78rem;">TA lulus final menunggu verifikasi bebas pinjam</p>
         </div>
       </div>
 
       <div class="col-12 col-md-4">
-        <div class="card shadow-sm border-light-subtle h-100 p-3 bg-white">
+        <div class="card h-100 p-3 {{ ($taSiapArsipCount ?? 0) > 0 ? 'border-success-subtle' : '' }}">
           <div class="d-flex align-items-center justify-content-between text-secondary mb-2">
-            <span class="small fw-bold text-uppercase">Alokasi Ruangan Ujian (BAAK)</span>
-            <i class="bi bi-building fs-5"></i>
+            <span class="small fw-semibold text-uppercase" style="font-size: 0.7rem;">Siap Diarsipkan</span>
+            <i class="bi bi-cloud-arrow-up fs-5 {{ ($taSiapArsipCount ?? 0) > 0 ? 'text-success' : '' }}"></i>
           </div>
-          <p class="h3 fw-bold text-dark mb-1">{{ $unscheduledBaakCount }}</p>
-          <p class="text-secondary small mb-3">Jadwal tanggal terbit menanti alokasi ruang GD & link Zoom</p>
-          <a href="{{ route('ujian.index') }}" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1 w-fit">
-            <span>Atur Jadwal</span>
-            <i class="bi bi-arrow-right"></i>
-          </a>
+          <p class="h3 fw-bold mb-1 {{ ($taSiapArsipCount ?? 0) > 0 ? 'text-success' : 'text-dark' }}">{{ $taSiapArsipCount ?? 0 }}</p>
+          <p class="text-secondary small mb-0" style="font-size: 0.78rem;">Sudah Clear Perpustakaan, belum diterbitkan</p>
         </div>
       </div>
 
       <div class="col-12 col-md-4">
-        <div class="card shadow-sm border-light-subtle h-100 p-3 bg-white">
+        <div class="card h-100 p-3">
           <div class="d-flex align-items-center justify-content-between text-secondary mb-2">
-            <span class="small fw-bold text-uppercase">Total Arsip Digital Alumni</span>
+            <span class="small fw-semibold text-uppercase" style="font-size: 0.7rem;">Total Arsip Digital</span>
             <i class="bi bi-archive fs-5"></i>
           </div>
           <p class="h3 fw-bold text-dark mb-1">{{ $totalArsipCount }}</p>
-          <p class="text-secondary small mb-3">Karya naskah skripsi terunggah di repositori FITE</p>
-          <a href="{{ route('arsip.index') }}" class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1 w-fit">
-            <span>Pustaka Naskah</span>
-            <i class="bi bi-arrow-right"></i>
-          </a>
+          <p class="text-secondary small mb-0" style="font-size: 0.78rem;">Naskah skripsi terbit di Pustaka Arsip TA</p>
         </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header d-flex align-items-center justify-content-between gap-2">
+        <div>
+          <h2 class="h6 fw-bold text-dark mb-0">Antrean Verifikasi Clear &amp; Final Perpustakaan</h2>
+          <p class="text-secondary small mb-0">Tugas Akhir lulus final yang menunggu konfirmasi sebelum dipublikasikan ke arsip.</p>
+        </div>
+        <a href="{{ route('arsip.index') }}"
+           class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5 flex-shrink-0"
+           style="height: 34px;">
+          <span>Buka Pustaka</span>
+        </a>
+      </div>
+      <div class="card-body p-0">
+        @forelse (($taPendingClearList ?? collect()) as $clearTa)
+          @php
+            $clearMembers = $clearTa->anggota->isNotEmpty()
+                ? $clearTa->anggota->map(fn ($m) => $m->user?->name)->filter()->implode(', ')
+                : ($clearTa->mahasiswa?->user?->name ?? 'Mahasiswa');
+          @endphp
+          <div class="px-3 px-md-4 py-3 d-flex align-items-center justify-content-between gap-3 {{ ! $loop->last ? 'border-bottom' : '' }}" style="border-color: #f1f5f9 !important;">
+            <div class="min-w-0">
+              <div class="fw-semibold text-dark text-truncate" style="font-size: 0.85rem;">{{ $clearTa->judul }}</div>
+              <div class="text-secondary small">{{ $clearMembers }} &middot; {{ $clearTa->prodi }}</div>
+            </div>
+            <a href="{{ route('arsip.index') }}" class="btn btn-outline-dark btn-sm flex-shrink-0 d-inline-flex align-items-center" style="height: 34px;">Kelola</a>
+          </div>
+        @empty
+          <div class="py-5 px-3 text-center text-secondary small">
+            <i class="bi bi-check-circle fs-3 d-block mb-2 text-success opacity-75"></i>
+            Tidak ada antrean verifikasi Clear Perpustakaan saat ini.
+          </div>
+        @endforelse
       </div>
     </div>
   @endif
