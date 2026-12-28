@@ -417,7 +417,7 @@
 
               <div class="mb-2">
                 <label class="form-label small fw-semibold text-dark">
-                  Catatan Hasil Bimbingan <span class="text-danger small fw-normal">* (Wajib diisi, minimal 10 karakter)</span>
+                  Catatan Hasil Bimbingan <span class="text-danger">*</span>
                 </label>
                 <textarea name="catatan_hasil" rows="4" required minlength="10" maxlength="2000"
                           placeholder="Tuliskan evaluasi progres, arahan revisi, atau poin tindak lanjut untuk mahasiswa..."
