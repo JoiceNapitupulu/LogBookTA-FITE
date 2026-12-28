@@ -465,7 +465,7 @@
     }
 
     /* Uniform Liquid Glass Pill Button System */
-    .btn:not(.btn-close):not(.btn-link) {
+    .btn:not(.btn-close):not(.btn-link):not(label) {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -481,39 +481,113 @@
       transition: transform 0.14s ease, box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.14s ease;
     }
 
-    .btn:not(.btn-close):not(.btn-link):hover:not(:disabled):not(.disabled) {
+    .btn:not(.btn-close):not(.btn-link):not(label):hover:not(:disabled):not(.disabled) {
       transform: translateY(-1px);
     }
 
-    .btn:not(.btn-close):not(.btn-link):active:not(:disabled):not(.disabled) {
+    .btn:not(.btn-close):not(.btn-link):not(label):active:not(:disabled):not(.disabled) {
       transform: translateY(0) scale(0.985);
     }
 
-    .btn-sm:not(.btn-close):not(.btn-link) {
-      min-height: 34px !important;
-      padding: 0.375rem 0.95rem !important;
-      font-size: 0.8125rem !important;
+    .btn-sm:not(.btn-close):not(.btn-link):not(label) {
+      min-height: 34px;
+      padding: 0.375rem 0.95rem;
+      font-size: 0.8125rem;
       line-height: 1.25;
       border-radius: 999px;
     }
 
-    /* Preserve crisp square corners for icon-only buttons and attached input-group buttons */
-    .btn.p-0:not(.btn-close):not(.btn-link),
-    .btn.rounded-2:not(.btn-close):not(.btn-link) {
+    /* Preserve crisp square/circle sizing for icon-only buttons and attached input-group buttons */
+    .btn.p-0:not(.btn-close):not(.btn-link):not(label),
+    .btn.rounded-2:not(.btn-close):not(.btn-link):not(label) {
       border-radius: 10px !important;
       padding: 0 !important;
     }
 
-    .input-group > .btn:not(.btn-close):not(.btn-link) {
+    .btn.rounded-circle.p-0:not(.btn-close):not(.btn-link):not(label) {
+      border-radius: 999px !important;
+    }
+
+    .input-group > .btn:not(.btn-close):not(.btn-link):not(label) {
       border-radius: 0 10px 10px 0 !important;
       transform: none !important;
     }
 
+    /* Choice-card radio buttons (label.btn) — always wrap cleanly, never clip */
     label.btn {
-      min-height: 38px !important;
-      padding: 0.5rem 0.95rem !important;
-      white-space: normal;
+      display: flex !important;
+      align-items: flex-start !important;
+      justify-content: flex-start !important;
+      width: 100%;
+      min-height: 40px !important;
+      padding: 0.65rem 0.9rem !important;
+      font-size: 0.8125rem !important;
+      font-weight: 500 !important;
+      line-height: 1.45 !important;
       border-radius: 12px !important;
+      white-space: normal !important;
+      text-align: left !important;
+      gap: 0.65rem !important;
+      cursor: pointer;
+      transform: none !important;
+    }
+
+    label.btn.justify-content-center {
+      align-items: center !important;
+      justify-content: center !important;
+      text-align: center !important;
+    }
+
+    label.btn > span {
+      min-width: 0;
+      flex: 1 1 auto;
+      white-space: normal !important;
+      overflow-wrap: break-word;
+    }
+
+    label.btn.justify-content-center > span {
+      flex: 0 1 auto;
+    }
+
+    label.btn input[type="radio"],
+    label.btn input[type="checkbox"] {
+      flex-shrink: 0 !important;
+      margin-top: 2px !important;
+      margin-left: 0 !important;
+    }
+
+    label.btn.justify-content-center input[type="radio"],
+    label.btn.justify-content-center input[type="checkbox"] {
+      margin-top: 0 !important;
+    }
+
+    /* Standardized circular frosted close button across ALL modals & drawers */
+    .btn-close {
+      margin: 0 !important;
+      margin-left: auto !important;
+      padding: 0 !important;
+      width: 30px !important;
+      height: 30px !important;
+      border-radius: 999px !important;
+      background-size: 10px 10px !important;
+      background-position: center !important;
+      background-color: rgba(15, 23, 42, 0.06) !important;
+      opacity: 0.72 !important;
+      flex-shrink: 0 !important;
+      transition: background-color 0.14s ease, opacity 0.14s ease !important;
+    }
+
+    .btn-close:hover {
+      background-color: rgba(15, 23, 42, 0.12) !important;
+      opacity: 1 !important;
+    }
+
+    .btn-close.btn-close-white {
+      background-color: rgba(255, 255, 255, 0.16) !important;
+    }
+
+    .btn-close.btn-close-white:hover {
+      background-color: rgba(255, 255, 255, 0.28) !important;
     }
 
     /* Liquid Glass form & modal design system (global) */
@@ -585,18 +659,27 @@
     }
 
     .modal-header {
+      display: flex !important;
+      align-items: flex-start !important;
+      justify-content: space-between !important;
+      gap: 1rem !important;
       border-bottom: 1px solid rgba(15, 23, 42, 0.06) !important;
-      padding: 1.15rem 1.5rem !important;
+      padding: 1.15rem 1.4rem !important;
       background: rgba(255, 255, 255, 0.45);
     }
 
     .modal-body {
-      padding: 1.25rem 1.5rem !important;
+      padding: 1.25rem 1.4rem !important;
+      overflow-x: hidden;
     }
 
     .modal-footer {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-end !important;
+      gap: 0.5rem !important;
       border-top: 1px solid rgba(15, 23, 42, 0.06) !important;
-      padding: 0.9rem 1.5rem !important;
+      padding: 0.9rem 1.4rem !important;
       background: rgba(255, 255, 255, 0.45);
     }
 
@@ -1262,6 +1345,53 @@
       background-color: rgba(255, 255, 255, 0.7);
     }
 
+    .exam-cal-year-btn {
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: #475569;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .exam-cal-year-btn:hover {
+      background-color: rgba(15, 23, 42, 0.07);
+      color: #0f172a;
+    }
+
+    .exam-cal-legend-btn {
+      height: 26px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      background: rgba(255, 255, 255, 0.72);
+      color: #475569;
+      font-size: 0.72rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .exam-cal-legend-btn:hover {
+      background: rgba(255, 255, 255, 0.95);
+      color: #0f172a;
+    }
+
+    .exam-cal-legend-btn.is-active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+
     @media print {
       * {
         backdrop-filter: none !important;
@@ -1557,9 +1687,13 @@
           
           <!-- Lonceng Notifikasi In-App -->
           <div class="position-relative" @click.away="notifDropdownOpen = false">
-            <button @click="notifDropdownOpen = !notifDropdownOpen" class="btn btn-sm btn-light text-secondary position-relative p-1.5" title="Pemberitahuan">
+            <button type="button"
+                    @click="notifDropdownOpen = !notifDropdownOpen"
+                    class="btn btn-light p-0 rounded-circle position-relative"
+                    style="width: 34px; height: 34px;"
+                    title="Pemberitahuan">
               <i class="bi bi-bell fs-6"></i>
-              <span class="position-absolute top-1 start-100 translate-middle p-1 bg-primary border border-light rounded-circle">
+              <span class="position-absolute top-0 end-0 translate-middle p-1 bg-primary border border-light rounded-circle" style="margin-top: 6px; margin-right: -2px;">
                 <span class="visually-hidden">Notifikasi</span>
               </span>
             </button>

@@ -1283,7 +1283,7 @@
   @if (auth()->user()->isDosen() || auth()->user()->isKoordinator())
   <!-- MODAL: INPUT BERITA ACARA & HASIL SIDANG -->
   <div x-show="resultModalOpen" x-cloak class="modal-backdrop-custom">
-    <div class="modal-dialog modal-dialog-centered w-100 mx-3" style="max-width: 500px;" @click.away="resultModalOpen = false">
+    <div class="modal-dialog modal-dialog-centered w-100 mx-3" style="max-width: 560px;" @click.away="resultModalOpen = false">
       <div class="modal-content bg-white shadow-lg border-0 rounded-3">
         <div class="modal-header border-bottom py-3 px-4 justify-content-between">
           <div>

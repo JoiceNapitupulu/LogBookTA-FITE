@@ -132,11 +132,11 @@
 
     <div class="d-flex align-items-center gap-2 position-relative">
       <div class="d-inline-flex align-items-center border rounded-pill bg-white px-1" style="height: 34px;">
-        <button type="button" @click="shiftYear(-1)" class="btn btn-sm border-0 px-2 py-0 text-secondary" title="Tahun sebelumnya">
+        <button type="button" @click="shiftYear(-1)" class="exam-cal-year-btn" title="Tahun sebelumnya">
           <i class="bi bi-chevron-left"></i>
         </button>
-        <span class="fw-semibold text-dark px-1" style="font-size: 0.8rem;" x-text="activeYear"></span>
-        <button type="button" @click="shiftYear(1)" class="btn btn-sm border-0 px-2 py-0 text-secondary" title="Tahun berikutnya">
+        <span class="fw-semibold text-dark px-1.5" style="font-size: 0.8rem;" x-text="activeYear"></span>
+        <button type="button" @click="shiftYear(1)" class="exam-cal-year-btn" title="Tahun berikutnya">
           <i class="bi bi-chevron-right"></i>
         </button>
       </div>
@@ -190,9 +190,8 @@
     <template x-for="st in stageOptions" :key="st.value">
       <button type="button"
               @click="toggleStageFilter(st.value)"
-              class="btn btn-sm rounded-pill d-inline-flex align-items-center gap-1.5 border py-0 px-2.5"
-              :class="filterStage === st.value ? 'border-dark bg-dark text-white' : 'border-light-subtle bg-light text-secondary'"
-              style="height: 26px; font-size: 0.72rem;">
+              class="exam-cal-legend-btn"
+              :class="{ 'is-active': filterStage === st.value }">
         <span class="rounded-circle d-inline-block" :style="`width: 8px; height: 8px; background: ${st.color};`"></span>
         <span x-text="st.label"></span>
       </button>
