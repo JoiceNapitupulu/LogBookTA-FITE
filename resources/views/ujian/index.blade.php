@@ -73,6 +73,7 @@
     </div>
 
     <!-- Tab Switcher ala Bootstrap Nav Pills -->
+    @if (!auth()->user()->isBaak())
     <div class="nav nav-pills bg-light p-1 rounded border gap-1 flex-wrap" style="font-size: 0.8125rem;">
       @if (auth()->user()->isMahasiswa())
       <button type="button" @click="goToRegistrationForm()" :class="activeTab === 'mahasiswa' ? 'active bg-white text-dark shadow-sm fw-semibold' : 'text-secondary'" class="nav-link py-1.5 px-3 border-0 d-inline-flex align-items-center gap-1.5 text-nowrap">
@@ -87,18 +88,13 @@
           <span>Persetujuan Pembimbing</span>
         </button>
         @endif
-        @if (auth()->user()->isBaak())
-        <button type="button" @click="activeTab = 'baak'" :class="activeTab === 'baak' ? 'active bg-white text-dark shadow-sm fw-semibold' : 'text-secondary'" class="nav-link py-1.5 px-3 border-0 d-inline-flex align-items-center gap-1.5 text-nowrap">
-          <i class="bi bi-calendar-event"></i>
-          <span>Penjadwalan &amp; Ruangan</span>
-        </button>
-        @endif
         <button type="button" @click="activeTab = 'ta'" :class="activeTab === 'ta' ? 'active bg-white text-dark shadow-sm fw-semibold' : 'text-secondary'" class="nav-link py-1.5 px-3 border-0 d-inline-flex align-items-center gap-1.5 text-nowrap">
           <i class="bi bi-eye"></i>
           <span>Monitoring Jadwal &amp; Status</span>
         </button>
       @endif
     </div>
+    @endif
   </div>
 
   @if (auth()->user()->isKoordinator())
@@ -808,6 +804,13 @@
             @forelse ($allUjian->where('status_persetujuan_pembimbing', 'diizinkan')->whereNotNull('dosen_penguji_1_id')->whereNotNull('dosen_penguji_2_id') as $item)
               @php
                 $needsBaakSetup = ! $item->tanggal_ujian || ! $item->ruangan;
+                $baakStatusBadge = match ($item->status_ujian) {
+                    'lulus' => ['bg-success-subtle text-success border-success-subtle', 'Lulus'],
+                    'revisi' => ['bg-warning-subtle text-warning-emphasis border-warning-subtle', 'Revisi'],
+                    'tidak_lulus' => ['bg-danger-subtle text-danger border-danger-subtle', 'Tidak Lulus'],
+                    'terjadwal' => ['bg-primary-subtle text-primary border-primary-subtle', 'Terjadwal'],
+                    default => ['bg-light text-secondary border', ucfirst(str_replace('_', ' ', (string) $item->status_ujian))],
+                };
               @endphp
               <tr class="{{ $needsBaakSetup ? 'table-warning' : '' }}">
                 <td class="px-3 py-3">
@@ -821,12 +824,18 @@
                           </span>
                         @endforeach
                       </div>
-                      <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle align-self-start">{{ $item->jenis_ujian_label }}</span>
+                      <div class="d-flex flex-wrap align-items-center gap-1">
+                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">{{ $item->jenis_ujian_label }}</span>
+                        <span class="badge border {{ $baakStatusBadge[0] }}">{{ $baakStatusBadge[1] }}</span>
+                      </div>
                     </div>
                   @else
                     <p class="fw-bold text-dark mb-0">{{ $item->tugasAkhir->mahasiswa->user->name ?? '-' }}</p>
                     <p class="text-secondary small mb-0">{{ $item->tugasAkhir->mahasiswa->nim ?? '-' }}</p>
-                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle mt-1">{{ $item->jenis_ujian_label }}</span>
+                    <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
+                      <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">{{ $item->jenis_ujian_label }}</span>
+                      <span class="badge border {{ $baakStatusBadge[0] }}">{{ $baakStatusBadge[1] }}</span>
+                    </div>
                   @endif
                 </td>
                 <td class="px-3 py-3 text-nowrap">
@@ -908,6 +917,7 @@
   <!-- ================================================================= -->
   <!-- TAB 4: MONITORING JADWAL, STATUS & INPUT HASIL SIDANG -->
   <!-- ================================================================= -->
+  @if (! auth()->user()->isBaak())
   @php
     $monitorSource = $calendarUjian ?? $allUjian->getCollection();
     $monitorCalendarEvents = \App\Support\UjianCalendarPresenter::buildEvents(
@@ -1125,6 +1135,7 @@
     </div>
     </div>
   </div>
+  @endif
   @endif
 
   @if (auth()->user()->isDosen())

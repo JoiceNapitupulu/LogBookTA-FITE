@@ -123,20 +123,32 @@ class UjianCalendarViewTest extends TestCase
 
         $baak = User::factory()->create(['role' => 'baak']);
 
-        foreach ([$baak, $koordinator] as $user) {
-            $response = $this->actingAs($user)
-                ->get(route('ujian.index'))
-                ->assertOk()
-                ->assertSee('Tabel')
-                ->assertSee('Kalender')
-                ->assertSee('application/json', false)
-                ->assertSee('GD 514')
-                ->assertSee('Kalender Seminar &amp; Sidang TA', false);
+        $baakResponse = $this->actingAs($baak)
+            ->get(route('ujian.index'))
+            ->assertOk()
+            ->assertSee('Tabel')
+            ->assertSee('Kalender')
+            ->assertSee('application/json', false)
+            ->assertSee('GD 514')
+            ->assertSee('Kalender Penjadwalan BAAK')
+            ->assertDontSee('Monitoring Jadwal &amp; Status', false);
 
-            $htmlWithoutScripts = preg_replace('#<script\b[^>]*>.*?</script>#is', '', $response->getContent());
-            $this->assertStringNotContainsString('get activeFilterCount()', (string) $htmlWithoutScripts);
-            $this->assertStringNotContainsString('this.todayStr', (string) $htmlWithoutScripts);
-        }
+        $baakHtmlWithoutScripts = preg_replace('#<script\b[^>]*>.*?</script>#is', '', $baakResponse->getContent());
+        $this->assertStringNotContainsString('get activeFilterCount()', (string) $baakHtmlWithoutScripts);
+        $this->assertStringNotContainsString('this.todayStr', (string) $baakHtmlWithoutScripts);
+
+        $koorResponse = $this->actingAs($koordinator)
+            ->get(route('ujian.index'))
+            ->assertOk()
+            ->assertSee('Tabel')
+            ->assertSee('Kalender')
+            ->assertSee('application/json', false)
+            ->assertSee('GD 514')
+            ->assertSee('Kalender Seminar &amp; Sidang TA', false);
+
+        $koorHtmlWithoutScripts = preg_replace('#<script\b[^>]*>.*?</script>#is', '', $koorResponse->getContent());
+        $this->assertStringNotContainsString('get activeFilterCount()', (string) $koorHtmlWithoutScripts);
+        $this->assertStringNotContainsString('this.todayStr', (string) $koorHtmlWithoutScripts);
 
         $batchResponse = $this->actingAs($koordinator)
             ->get(route('koordinator.batch-ta.ujian.index', $batch))
