@@ -7,6 +7,7 @@ use App\Models\BatchTa;
 use App\Models\DosenProfile;
 use App\Models\TugasAkhir;
 use App\Models\UjianTa;
+use App\Services\UjianTaService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -116,7 +117,7 @@ class BatchUjianController extends Controller
      * Penetapan 2 Dosen Penguji tetap (berlaku Sempro s/d Sidang Akhir) oleh Koordinator pengelola ruang TA.
      * Persetujuan berkas/artefak pada Form Siap Maju cukup dilakukan oleh Dosen Pembimbing.
      */
-    public function verifikasi(VerifyBatchUjianRequest $request, BatchTa $batchTa, UjianTa $ujian): RedirectResponse
+    public function verifikasi(VerifyBatchUjianRequest $request, BatchTa $batchTa, UjianTa $ujian, UjianTaService $ujianService): RedirectResponse
     {
         $batchTa->loadMissing('creator');
         abort_unless($batchTa->isManagedBy(Auth::user()), 403, $batchTa->readOnlyMessage());
@@ -133,35 +134,17 @@ class BatchUjianController extends Controller
         }
 
         $validated = $request->validated();
+        $error = $ujianService->assignExaminersAndScheduleByKoordinator($ujian, $validated, (int) Auth::id());
+        if ($error !== null) {
+            return redirect()->back()->with('error', $error);
+        }
 
-        DB::transaction(function () use ($ujian, $validated) {
-            $locked = UjianTa::whereKey($ujian->id)->lockForUpdate()->firstOrFail();
-
-            $updates = [
-                'dosen_penguji_1_id' => $validated['dosen_penguji_1_id'],
-                'dosen_penguji_2_id' => $validated['dosen_penguji_2_id'],
-                'status_dokumen' => 'berkas_lengkap',
-                'verified_by_ta_id' => Auth::id(),
-            ];
-
-            if (array_key_exists('catatan_verifikasi_ta', $validated)) {
-                $updates['catatan_verifikasi_ta'] = $validated['catatan_verifikasi_ta'];
-            }
-
-            $locked->update($updates);
-
-            // Sinkronkan 2 penguji tetap ke tahap ujian lain yang belum lulus pada TA yang sama.
-            UjianTa::where('tugas_akhir_id', $locked->tugas_akhir_id)
-                ->where('id', '!=', $locked->id)
-                ->where('status_ujian', '!=', 'lulus')
-                ->update([
-                    'dosen_penguji_1_id' => $validated['dosen_penguji_1_id'],
-                    'dosen_penguji_2_id' => $validated['dosen_penguji_2_id'],
-                ]);
-        });
+        $msg = ! empty($validated['tanggal_ujian'])
+            ? '2 Dosen Penguji tetap serta tanggal dan jam seminar berhasil ditetapkan oleh Koordinator TA. BAAK dapat memplot ruangan/Zoom.'
+            : '2 Dosen Penguji tetap berhasil ditetapkan oleh Koordinator TA (berlaku hingga Sidang Akhir). Pengajuan siap dijadwalkan oleh BAAK.';
 
         return redirect()
             ->route('koordinator.batch-ta.ujian.index', $batchTa)
-            ->with('success', '2 Dosen Penguji tetap berhasil ditetapkan oleh Koordinator TA (berlaku hingga Sidang Akhir). Pengajuan siap dijadwalkan oleh BAAK.');
+            ->with('success', $msg);
     }
 }

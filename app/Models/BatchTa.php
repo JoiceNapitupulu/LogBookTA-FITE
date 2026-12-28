@@ -42,6 +42,10 @@ class BatchTa extends Model
         'status',
         'created_by',
         'min_logbook_approved',
+        'min_notula_sempro',
+        'min_notula_ta1',
+        'min_notula_semhas',
+        'min_notula_sidang',
         'ronde_aktif',
         'ronde_mulai_at',
         'ronde_selesai_at',
@@ -50,9 +54,31 @@ class BatchTa extends Model
     protected function casts(): array
     {
         return [
+            'min_logbook_approved' => 'integer',
+            'min_notula_sempro' => 'integer',
+            'min_notula_ta1' => 'integer',
+            'min_notula_semhas' => 'integer',
+            'min_notula_sidang' => 'integer',
             'ronde_mulai_at' => 'datetime',
             'ronde_selesai_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Minimal notula bimbingan berstatus 'disetujui' untuk setiap tahap seminar.
+     */
+    public function minNotulaForStage(string $jenisUjian): int
+    {
+        return match ($jenisUjian) {
+            UjianTa::JENIS_UJIAN_SEMINAR_PROPOSAL => $this->min_notula_sempro
+                ?? (($this->min_logbook_approved !== null && (int) $this->min_logbook_approved !== 8)
+                    ? (int) $this->min_logbook_approved
+                    : 4),
+            UjianTa::JENIS_UJIAN_TA_1 => $this->min_notula_ta1 ?? (int) ($this->min_logbook_approved ?? 8),
+            UjianTa::JENIS_UJIAN_SEMHAS => $this->min_notula_semhas ?? (int) ($this->min_logbook_approved ?? 8),
+            UjianTa::JENIS_UJIAN_SIDANG_AKHIR => $this->min_notula_sidang ?? (int) ($this->min_logbook_approved ?? 8),
+            default => (int) ($this->min_logbook_approved ?? 8),
+        };
     }
 
     protected static function booted(): void

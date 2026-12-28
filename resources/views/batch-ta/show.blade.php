@@ -297,6 +297,61 @@
     </div>
   </div>
 
+  <!-- Bagian 0D: Minimal Notula Disetujui per Tahap Seminar -->
+  <div class="ecourse-section-card">
+    <div class="px-3 px-md-4 py-3 d-flex align-items-center justify-content-between gap-2">
+      <div class="d-flex align-items-center gap-2.5 min-w-0">
+        <button
+          type="button"
+          class="ecourse-section-toggle js-section-toggle is-collapsed"
+          data-target="section-min-notula"
+          aria-expanded="false"
+          aria-controls="section-min-notula"
+          aria-label="Toggle Minimal Notula">
+          <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="min-w-0">
+          <h2 class="h6 fw-bold text-dark mb-0">Minimal Notula Bimbingan per Tahap Seminar</h2>
+          <p class="text-secondary small mb-0">Syarat jumlah notula berstatus disetujui sebelum mahasiswa mengajukan Form Siap Maju.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="section-min-notula" class="ecourse-section-body js-ecourse-section is-collapsed border-top">
+      <div class="px-3 px-md-4 py-3">
+        <form method="POST" action="{{ route('koordinator.batch-ta.min-notula.update', $batchTa) }}" class="row g-2 align-items-end">
+          @csrf
+          @method('PATCH')
+          <div class="col-6 col-md-2">
+            <label class="form-label small fw-semibold text-dark mb-1">Sempro</label>
+            <input type="number" name="min_notula_sempro" min="0" max="50" class="form-control form-control-sm"
+                   value="{{ $batchTa->minNotulaForStage(\App\Models\UjianTa::JENIS_UJIAN_SEMINAR_PROPOSAL) }}" @disabled(! $canManage)>
+          </div>
+          <div class="col-6 col-md-2">
+            <label class="form-label small fw-semibold text-dark mb-1">TA 1</label>
+            <input type="number" name="min_notula_ta1" min="0" max="50" class="form-control form-control-sm"
+                   value="{{ $batchTa->minNotulaForStage(\App\Models\UjianTa::JENIS_UJIAN_TA_1) }}" @disabled(! $canManage)>
+          </div>
+          <div class="col-6 col-md-2">
+            <label class="form-label small fw-semibold text-dark mb-1">Semhas</label>
+            <input type="number" name="min_notula_semhas" min="0" max="50" class="form-control form-control-sm"
+                   value="{{ $batchTa->minNotulaForStage(\App\Models\UjianTa::JENIS_UJIAN_SEMHAS) }}" @disabled(! $canManage)>
+          </div>
+          <div class="col-6 col-md-2">
+            <label class="form-label small fw-semibold text-dark mb-1">Sidang Akhir</label>
+            <input type="number" name="min_notula_sidang" min="0" max="50" class="form-control form-control-sm"
+                   value="{{ $batchTa->minNotulaForStage(\App\Models\UjianTa::JENIS_UJIAN_SIDANG_AKHIR) }}" @disabled(! $canManage)>
+          </div>
+          @if ($canManage)
+            <div class="col-12 col-md-4 d-flex justify-content-md-end">
+              <button type="submit" class="btn btn-dark btn-sm">Simpan</button>
+            </div>
+          @endif
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- Bagian 1: Daftar Topik & Calon Dosen Pembimbing -->
   <div class="ecourse-section-card">
     <div class="px-3 px-md-4 py-3 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">

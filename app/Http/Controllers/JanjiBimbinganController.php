@@ -95,6 +95,10 @@ class JanjiBimbinganController extends Controller
                 abort(403, 'Akses ditolak: Anda bukan anggota kelompok Tugas Akhir ini.');
             }
 
+            if ($tugasAkhir->isLulusFinal()) {
+                return redirect()->back()->with('error', 'Tugas Akhir sudah lulus final. Janji bimbingan baru tidak dapat diajukan.');
+            }
+
             if (empty($validated['dosen_id'])) {
                 abort(422, 'Dosen pembimbing wajib dipilih.');
             }

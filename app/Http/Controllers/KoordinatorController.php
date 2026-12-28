@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreTugasAkhirChangeRequest;
+use App\Http\Requests\UpdateTugasAkhirPembimbingRequest;
 use App\Models\AnggotaTugasAkhir;
+use App\Models\BatchDosenQuota;
 use App\Models\MahasiswaProfile;
 use App\Models\ProposalTa;
 use App\Models\TugasAkhir;
+use App\Models\TugasAkhirChangeRequest;
 use App\Models\UjianTa;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -31,57 +35,160 @@ class KoordinatorController extends Controller
         return view('tugas-akhir.change-requests', ['changeRequests' => $query->latest()->get(), 'tugasAkhir' => $user->isMahasiswaTa() ? $user->tugasAkhir() : null]);
     }
 
-    public function storeChangeRequest(\App\Http\Requests\StoreTugasAkhirChangeRequest $request): \Illuminate\Http\RedirectResponse
+    public function storeChangeRequest(StoreTugasAkhirChangeRequest $request): \Illuminate\Http\RedirectResponse
     {
         $data = $request->validated();
         $ta = TugasAkhir::aktif()->whereKey($data['tugas_akhir_id'])->firstOrFail();
         abort_unless($ta->isAnggota($request->user()), 403);
-        $ta->changeRequests()->create($data);
 
-        return back()->with('success', 'Permohonan perubahan TA telah dikirim untuk persetujuan pembimbing dan Koordinator.');
+        if ($ta->isLulusFinal()) {
+            return back()->with('error', 'Tugas Akhir yang sudah lulus final tidak dapat diubah judulnya.');
+        }
+
+        $ta->changeRequests()->create([
+            'jenis_perubahan' => 'judul',
+            'judul_lama' => $ta->judul,
+            'judul_baru' => $data['judul_baru'],
+            'alasan' => $data['alasan'],
+            'status' => 'menunggu_persetujuan',
+        ]);
+
+        return back()->with('success', 'Permohonan ganti judul TA telah dikirim untuk persetujuan Koordinator TA.');
     }
 
-    public function decideChangeRequest(\Illuminate\Http\Request $request, \App\Models\TugasAkhirChangeRequest $changeRequest): \Illuminate\Http\RedirectResponse
+    public function decideChangeRequest(\Illuminate\Http\Request $request, TugasAkhirChangeRequest $changeRequest): \Illuminate\Http\RedirectResponse
     {
         $user = $request->user();
-        abort_unless($user?->isDosen(), 403);
+        abort_unless($user?->isKoordinator(), 403, 'Hanya Koordinator TA yang berwenang memutuskan permohonan perubahan ini.');
         $decision = $request->validate(['keputusan' => ['required', 'in:setuju,tolak']]);
 
-        \Illuminate\Support\Facades\DB::transaction(function () use ($user, $changeRequest, $decision): void {
-            $item = \App\Models\TugasAkhirChangeRequest::with('tugasAkhir')->lockForUpdate()->findOrFail($changeRequest->id);
+        DB::transaction(function () use ($user, $changeRequest, $decision): void {
+            $item = TugasAkhirChangeRequest::with('tugasAkhir')->lockForUpdate()->findOrFail($changeRequest->id);
             abort_unless($item->status === 'menunggu_persetujuan', 409);
             $ta = $item->tugasAkhir;
-            $dosenId = $user->dosenProfile?->id;
-            $isRelatedSupervisor = $dosenId && in_array((int) $dosenId, array_filter([
-                (int) $ta->dosen_pembimbing_1_id,
-                (int) $ta->dosen_pembimbing_2_id,
-                (int) $item->dosen_pembimbing_baru_id,
-            ]), true);
-            $isCoordinator = $user->isKoordinator();
-            abort_unless($isCoordinator || $isRelatedSupervisor, 403);
 
             if ($decision['keputusan'] === 'tolak') {
-                $item->update(['status' => 'ditolak', 'diputuskan_at' => now()]);
+                $item->update([
+                    'status' => 'ditolak',
+                    'disetujui_koordinator_id' => $user->id,
+                    'diputuskan_at' => now(),
+                ]);
+
                 return;
             }
-            if ($isCoordinator) {
-                $item->disetujui_koordinator_id = $user->id;
+
+            if ($item->judul_baru) {
+                $ta->update(['judul' => $item->judul_baru]);
             }
-            if ($isRelatedSupervisor) {
-                $item->persetujuan_pembimbing = true;
-            }
-            if ($item->disetujui_koordinator_id && $item->persetujuan_pembimbing) {
-                $updates = [];
-                if ($item->judul_baru) $updates['judul'] = $item->judul_baru;
-                if ($item->dosen_pembimbing_baru_id) $updates['dosen_pembimbing_1_id'] = $item->dosen_pembimbing_baru_id;
-                $ta->update($updates);
-                $item->status = 'disetujui';
-                $item->diputuskan_at = now();
-            }
-            $item->save();
+            $item->update([
+                'status' => 'disetujui',
+                'disetujui_koordinator_id' => $user->id,
+                'diputuskan_at' => now(),
+            ]);
         });
 
-        return back()->with('success', 'Keputusan permohonan perubahan telah dicatat.');
+        return back()->with('success', 'Keputusan permohonan ganti judul TA telah disimpan.');
+    }
+
+    /**
+     * Penggantian dosen pembimbing khusus wewenang Koordinator TA:
+     * cek tidak bentrok dengan penguji + sinkronisasi kuota Tahun Ajaran.
+     */
+    public function updatePembimbing(UpdateTugasAkhirPembimbingRequest $request, TugasAkhir $tugasAkhir): \Illuminate\Http\RedirectResponse
+    {
+        $user = $request->user();
+        $tugasAkhir->loadMissing('batchTa.creator');
+        if ($tugasAkhir->batchTa !== null) {
+            abort_unless($tugasAkhir->batchTa->isManagedBy($user), 403, $tugasAkhir->batchTa->readOnlyMessage());
+        }
+
+        if ($tugasAkhir->isLulusFinal()) {
+            return back()->with('error', 'Pembimbing tidak dapat diubah untuk TA yang sudah lulus final.');
+        }
+
+        $validated = $request->validated();
+        $newP1 = (int) $validated['dosen_pembimbing_1_id'];
+        $newP2 = isset($validated['dosen_pembimbing_2_id']) && $validated['dosen_pembimbing_2_id'] !== ''
+            ? (int) $validated['dosen_pembimbing_2_id']
+            : null;
+        $newSupervisors = array_values(array_filter([$newP1, $newP2]));
+
+        // Pastikan pembimbing baru tidak bentrok dengan dosen penguji yang sudah ditunjuk.
+        $hasExaminerConflict = UjianTa::where('tugas_akhir_id', $tugasAkhir->id)
+            ->where(function ($q) use ($newSupervisors) {
+                $q->whereIn('dosen_penguji_1_id', $newSupervisors)
+                    ->orWhereIn('dosen_penguji_2_id', $newSupervisors);
+            })
+            ->exists();
+
+        if ($hasExaminerConflict) {
+            return back()->with('error', 'Dosen pembimbing baru tidak boleh sama dengan Dosen Penguji yang sudah ditunjuk pada kelompok ini.');
+        }
+
+        $error = DB::transaction(function () use ($tugasAkhir, $user, $newP1, $newP2, $newSupervisors, $validated) {
+            $lockedTa = TugasAkhir::lockForUpdate()->findOrFail($tugasAkhir->id);
+            $oldSupervisors = array_values(array_filter([
+                $lockedTa->dosen_pembimbing_1_id ? (int) $lockedTa->dosen_pembimbing_1_id : null,
+                $lockedTa->dosen_pembimbing_2_id ? (int) $lockedTa->dosen_pembimbing_2_id : null,
+            ]));
+
+            $removed = array_diff($oldSupervisors, $newSupervisors);
+            $added = array_diff($newSupervisors, $oldSupervisors);
+
+            if ($lockedTa->batch_ta_id !== null) {
+                foreach ($added as $dosenId) {
+                    $quota = BatchDosenQuota::where('batch_ta_id', $lockedTa->batch_ta_id)
+                        ->where('dosen_id', $dosenId)
+                        ->lockForUpdate()
+                        ->first();
+                    if ($quota && $quota->sisa_kuota < 1) {
+                        return 'Kuota bimbingan dosen pembimbing baru pada periode ini sudah habis.';
+                    }
+                }
+
+                foreach ($removed as $dosenId) {
+                    $quota = BatchDosenQuota::where('batch_ta_id', $lockedTa->batch_ta_id)
+                        ->where('dosen_id', $dosenId)
+                        ->lockForUpdate()
+                        ->first();
+                    if ($quota && $quota->sisa_kuota < $quota->kuota_maks) {
+                        $quota->increment('sisa_kuota');
+                    }
+                }
+
+                foreach ($added as $dosenId) {
+                    $quota = BatchDosenQuota::where('batch_ta_id', $lockedTa->batch_ta_id)
+                        ->where('dosen_id', $dosenId)
+                        ->lockForUpdate()
+                        ->first();
+                    if ($quota) {
+                        $quota->decrement('sisa_kuota');
+                    }
+                }
+            }
+
+            $lockedTa->update([
+                'dosen_pembimbing_1_id' => $newP1,
+                'dosen_pembimbing_2_id' => $newP2,
+            ]);
+
+            $lockedTa->changeRequests()->create([
+                'jenis_perubahan' => 'pembimbing',
+                'dosen_pembimbing_baru_id' => $newP1,
+                'alasan' => $validated['alasan'] ?? 'Penyesuaian pembimbing oleh Koordinator TA.',
+                'status' => 'disetujui',
+                'disetujui_koordinator_id' => $user->id,
+                'diputuskan_at' => now(),
+            ]);
+
+            return null;
+        });
+
+        if ($error !== null) {
+            return back()->with('error', $error);
+        }
+
+        return back()->with('success', 'Dosen pembimbing berhasil diperbarui dan kuota Tahun Ajaran telah disinkronkan.');
     }
 
     public function index(Request $request): View

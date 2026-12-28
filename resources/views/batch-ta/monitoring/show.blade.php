@@ -153,6 +153,50 @@
         </div>
       @endif
 
+      @if ($batchTa->isManagedBy(auth()->user()) && ! $tugasAkhir->isLulusFinal() && ! $tugasAkhir->isMengulang() && ! $tugasAkhir->isGagalBatch1())
+        <div class="mt-3 pt-3 border-top">
+          <form method="POST"
+                action="{{ route('koordinator.tugas-akhir.pembimbing.update', $tugasAkhir) }}"
+                class="row g-2 align-items-end">
+            @csrf
+            @method('PATCH')
+            <div class="col-12">
+              <span class="text-secondary text-uppercase fw-semibold d-block" style="font-size: 11px; letter-spacing: 0.4px;">
+                Ganti Dosen Pembimbing (Wewenang Koordinator TA)
+              </span>
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label small mb-1">Pembimbing 1</label>
+              <select name="dosen_pembimbing_1_id" class="form-select form-select-sm" required>
+                @foreach (($allDosenOptions ?? collect()) as $dOpt)
+                  <option value="{{ $dOpt->id }}" @selected((int) $tugasAkhir->dosen_pembimbing_1_id === (int) $dOpt->id)>
+                    {{ $dOpt->user->name ?? '-' }} ({{ $dOpt->kode_dosen ?? '-' }})
+                  </option>
+                @endforeach
+              </select>
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label small mb-1">Pembimbing 2 (Opsional)</label>
+              <select name="dosen_pembimbing_2_id" class="form-select form-select-sm">
+                <option value="">Tidak ada</option>
+                @foreach (($allDosenOptions ?? collect()) as $dOpt)
+                  <option value="{{ $dOpt->id }}" @selected((int) $tugasAkhir->dosen_pembimbing_2_id === (int) $dOpt->id)>
+                    {{ $dOpt->user->name ?? '-' }} ({{ $dOpt->kode_dosen ?? '-' }})
+                  </option>
+                @endforeach
+              </select>
+            </div>
+            <div class="col-12 col-md-2">
+              <label class="form-label small mb-1">Alasan</label>
+              <input type="text" name="alasan" class="form-control form-control-sm" placeholder="Opsional" maxlength="1000">
+            </div>
+            <div class="col-12 col-md-2">
+              <button type="submit" class="btn btn-outline-dark btn-sm w-100">Simpan</button>
+            </div>
+          </form>
+        </div>
+      @endif
+
       @if ($batchTa->isManagedBy(auth()->user()) && in_array($tugasAkhir->fase, ['pre_ta', 'sempro', 'ta_1', 'semhas', 'sidang_akhir'], true))
         <div class="mt-3 pt-3 border-top">
           <form method="POST"

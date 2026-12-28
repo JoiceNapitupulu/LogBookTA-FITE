@@ -18,12 +18,12 @@ class ExamRevisionWorkflowTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_sempro_minor_revision_blocks_ta1_until_examiner_approves_pdf_revision(): void
+    public function test_sempro_minor_revision_blocks_ta1_until_all_parties_approve_pdf_revision(): void
     {
         Storage::fake('public');
         Notification::fake();
 
-        [$student, $ta, $examiner, $exam] = $this->createScheduledStage(UjianTa::JENIS_UJIAN_SEMINAR_PROPOSAL);
+        [$student, $ta, $supervisor, $examiner, $examiner2, $exam] = $this->createScheduledStage(UjianTa::JENIS_UJIAN_SEMINAR_PROPOSAL);
         $this->createApprovedLogbooks($ta, 8);
 
         $this->actingAs($examiner->user)->patch(route('ujian.hasil', $exam), [
@@ -45,7 +45,6 @@ class ExamRevisionWorkflowTest extends TestCase
             'konfirmasi_persetujuan_pembimbing' => '1',
         ])->assertSessionHas('error');
 
-        // Mahasiswa melihat card Revisi Pasca-Seminar Proposal dan mengunggah PDF perbaikan
         $this->actingAs($student)->get(route('ujian.index', ['jenis_ujian' => UjianTa::JENIS_UJIAN_SEMINAR_PROPOSAL]))
             ->assertOk()
             ->assertSee('Revisi Pasca-Seminar Proposal')
@@ -55,20 +54,27 @@ class ExamRevisionWorkflowTest extends TestCase
             'file_revisi_mahasiswa' => UploadedFile::fake()->create('revisi-sempro.pdf', 120, 'application/pdf'),
         ])->assertSessionHas('success');
 
-        // Penguji melihat tautan berkas revisi & tombol Setujui
-        $this->actingAs($examiner->user)->get(route('ujian.index'))
-            ->assertOk()
-            ->assertSee('Revisi')
-            ->assertSee('Setujui');
-
+        // Penguji 1 ACC saja belum meluluskan
         $this->actingAs($examiner->user)->patch(route('ujian.revisi.verify', $exam), [
             'keputusan' => 'revisi_disetujui',
             'catatan_revisi_penguji' => 'Perbaikan minor sudah sesuai.',
+        ])->assertSessionHas('success');
+        $this->assertSame('revisi', $exam->fresh()->status_ujian);
+
+        // Penguji 2 & Pembimbing ikut ACC -> naik ke lulus & terkunci
+        $this->actingAs($examiner2->user)->patch(route('ujian.revisi.verify', $exam), [
+            'keputusan' => 'revisi_disetujui',
+        ])->assertSessionHas('success');
+        $this->assertSame('revisi', $exam->fresh()->status_ujian);
+
+        $this->actingAs($supervisor->user)->patch(route('ujian.revisi.verify', $exam), [
+            'keputusan' => 'revisi_disetujui',
         ])->assertSessionHas('success');
 
         $exam->refresh();
         $ta->refresh();
         $this->assertSame('lulus', $exam->status_ujian);
+        $this->assertTrue($exam->is_hasil_terkunci);
         $this->assertSame('revisi_disetujui', $exam->status_revisi);
         $this->assertSame('ta_1', $ta->fase);
         $this->assertSame('pengerjaan', $ta->status);
@@ -86,9 +92,8 @@ class ExamRevisionWorkflowTest extends TestCase
     {
         Notification::fake();
 
-        [$student, $ta, $examiner, $exam] = $this->createScheduledStage(UjianTa::JENIS_UJIAN_TA_1);
+        [$student, $ta, $supervisor, $examiner, $examiner2, $exam] = $this->createScheduledStage(UjianTa::JENIS_UJIAN_TA_1);
 
-        // Catatan wajib untuk perbaikan mayor
         $this->actingAs($examiner->user)->patch(route('ujian.hasil', $exam), [
             'status_ujian' => 'revisi_mayor',
             'catatan_hasil_ujian' => '',
@@ -107,21 +112,23 @@ class ExamRevisionWorkflowTest extends TestCase
             'link_revisi_mahasiswa' => 'https://drive.google.com/drive/folders/revisi-ta1-contoh',
         ])->assertSessionHas('success');
 
-        $this->actingAs($examiner->user)->patch(route('ujian.revisi.verify', $exam), [
-            'keputusan' => 'revisi_disetujui',
-        ])->assertSessionHas('success');
+        foreach ([$examiner, $examiner2, $supervisor] as $actor) {
+            $this->actingAs($actor->user)->patch(route('ujian.revisi.verify', $exam), [
+                'keputusan' => 'revisi_disetujui',
+            ])->assertSessionHas('success');
+        }
 
         $this->assertSame('lulus', $exam->fresh()->status_ujian);
         $this->assertSame('revisi_disetujui', $exam->fresh()->status_revisi);
         $this->assertSame('semhas', $ta->fresh()->fase);
     }
 
-    public function test_semhas_minor_revision_advances_to_sidang_akhir_when_approved(): void
+    public function test_semhas_minor_revision_advances_to_sidang_akhir_when_all_parties_approve(): void
     {
         Storage::fake('public');
         Notification::fake();
 
-        [$student, $ta, $examiner, $exam] = $this->createScheduledStage(UjianTa::JENIS_UJIAN_SEMHAS);
+        [$student, $ta, $supervisor, $examiner, $examiner2, $exam] = $this->createScheduledStage(UjianTa::JENIS_UJIAN_SEMHAS);
 
         $this->actingAs($examiner->user)->patch(route('ujian.hasil', $exam), [
             'status_ujian' => 'revisi_minor',
@@ -132,9 +139,11 @@ class ExamRevisionWorkflowTest extends TestCase
             'file_revisi_mahasiswa' => UploadedFile::fake()->create('revisi-semhas.pdf', 100, 'application/pdf'),
         ])->assertSessionHas('success');
 
-        $this->actingAs($examiner->user)->patch(route('ujian.revisi.verify', $exam), [
-            'keputusan' => 'revisi_disetujui',
-        ])->assertSessionHas('success');
+        foreach ([$examiner, $examiner2, $supervisor] as $actor) {
+            $this->actingAs($actor->user)->patch(route('ujian.revisi.verify', $exam), [
+                'keputusan' => 'revisi_disetujui',
+            ])->assertSessionHas('success');
+        }
 
         $this->assertSame('lulus', $exam->fresh()->status_ujian);
         $this->assertSame('revisi_disetujui', $exam->fresh()->status_revisi);
@@ -169,6 +178,14 @@ class ExamRevisionWorkflowTest extends TestCase
             'prodi' => 'S1 Sistem Informasi',
         ]);
 
+        $examiner2User = User::factory()->create(['role' => 'dosen']);
+        $examiner2 = DosenProfile::create([
+            'user_id' => $examiner2User->id,
+            'nidn' => 'EX2'.$examiner2User->id,
+            'kode_dosen' => 'F'.$examiner2User->id,
+            'prodi' => 'S1 Sistem Informasi',
+        ]);
+
         $ta = TugasAkhir::create([
             'mahasiswa_id' => $profile->id,
             'dosen_pembimbing_1_id' => $supervisor->id,
@@ -189,9 +206,10 @@ class ExamRevisionWorkflowTest extends TestCase
             'status_ujian' => 'terjadwal',
             'tanggal_ujian' => now()->toDateString(),
             'dosen_penguji_1_id' => $examiner->id,
+            'dosen_penguji_2_id' => $examiner2->id,
         ]);
 
-        return [$student, $ta, $examiner, $exam];
+        return [$student, $ta, $supervisor, $examiner, $examiner2, $exam];
     }
 
     private function createApprovedLogbooks(TugasAkhir $ta, int $count): void

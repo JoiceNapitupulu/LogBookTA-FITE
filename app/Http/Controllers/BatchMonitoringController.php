@@ -314,6 +314,8 @@ class BatchMonitoringController extends Controller
                 });
         }
 
+        $allDosenOptions = DosenProfile::with('user')->orderBy('kode_dosen')->get();
+
         return view('batch-ta.monitoring.show', compact(
             'batchTa',
             'tugasAkhir',
@@ -321,6 +323,7 @@ class BatchMonitoringController extends Controller
             'isPembimbingKelompok',
             'isPembimbing1',
             'availableCoSupervisors',
+            'allDosenOptions',
             'formalStages',
             'logbookStats'
         ));

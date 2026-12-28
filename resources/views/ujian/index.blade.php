@@ -160,6 +160,12 @@
                   </h2>
                   @if ($ujianItem->status_ujian === 'lulus')
                     <span class="badge bg-success-subtle text-success border border-success-subtle">Hasil: {{ $ujianItem->hasil_ujian_label }}</span>
+                    @if ($ujianItem->nilai_angka !== null || $ujianItem->nilai_huruf)
+                      <span class="badge bg-dark text-white">Nilai: {{ $ujianItem->nilai_angka !== null ? number_format($ujianItem->nilai_angka, 1) : '' }} {{ $ujianItem->nilai_huruf ? '(' . $ujianItem->nilai_huruf . ')' : '' }}</span>
+                    @endif
+                    @if ($ujianItem->is_hasil_terkunci)
+                      <span class="badge bg-light text-secondary border"><i class="bi bi-lock-fill me-1"></i>Terkunci</span>
+                    @endif
                   @elseif ($ujianItem->status_ujian === 'revisi')
                     <span class="badge {{ $ujianItem->tingkat_revisi === 'mayor' ? 'bg-danger-subtle text-danger border border-danger-subtle' : 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' }}">Hasil: {{ $ujianItem->hasil_ujian_label }}</span>
                   @elseif ($ujianItem->status_ujian === 'tidak_lulus')
@@ -298,6 +304,20 @@
                       <i class="bi bi-shield-check me-1"></i>Bukti Similarity / AI
                     </a>
                   @endif
+                  @if ($ujianItem->tanggal_ujian)
+                    <span class="ms-auto d-inline-flex align-items-center gap-2">
+                      @if ($ujianItem->cetak_h2_status === 'selesai_dicetak')
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">Cetak H-2: Selesai</span>
+                      @elseif ($ujianItem->cetak_h2_status === 'diminta')
+                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Cetak H-2: Diminta ke BAAK</span>
+                      @else
+                        <form action="{{ route('ujian.cetak-h2.request', $ujianItem) }}" method="POST" class="d-inline m-0">
+                          @csrf
+                          <button type="submit" class="btn btn-outline-dark btn-sm">Minta Cetak H-2</button>
+                        </form>
+                      @endif
+                    </span>
+                  @endif
                 </div>
 
                 <!-- Callout Catatan Verifikasi / Hasil Sidang -->
@@ -377,6 +397,17 @@
     @endif
 
     @if ($myUjian && $myUjian->status_revisi === 'menunggu_revisi')
+      @php
+        $revBadge = fn (string $st) => match ($st) {
+            'disetujui' => ['label' => 'Disetujui', 'class' => 'bg-success-subtle text-success border border-success-subtle'],
+            'perlu_perbaikan' => ['label' => 'Perlu Perbaikan', 'class' => 'bg-danger-subtle text-danger border border-danger-subtle'],
+            default => ['label' => 'Menunggu', 'class' => 'bg-warning-subtle text-warning-emphasis border border-warning-subtle'],
+        };
+        $bP1 = $revBadge((string) ($myUjian->acc_revisi_penguji_1 ?? 'menunggu'));
+        $bP2 = $revBadge((string) ($myUjian->acc_revisi_penguji_2 ?? 'menunggu'));
+        $bPemb = $revBadge((string) ($myUjian->acc_revisi_pembimbing ?? 'menunggu'));
+        $needsResubmit = ! ($myUjian->file_revisi_mahasiswa || $myUjian->link_revisi_mahasiswa) || $myUjian->hasRevisionRejectedByAnyParty();
+      @endphp
       <div class="card border-warning-subtle shadow-sm">
         <div class="card-body p-3">
           <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
@@ -386,9 +417,31 @@
             </span>
           </div>
           <p class="small text-secondary mb-2">{{ $myUjian->catatan_revisi_penguji }}</p>
-          @if ($myUjian->file_revisi_mahasiswa || $myUjian->link_revisi_mahasiswa)
+
+          <div class="d-flex flex-wrap gap-2 mb-2 small">
+            <span class="badge {{ $bP1['class'] }}">Penguji 1: {{ $bP1['label'] }}</span>
+            <span class="badge {{ $bP2['class'] }}">Penguji 2: {{ $bP2['label'] }}</span>
+            <span class="badge {{ $bPemb['class'] }}">Pembimbing: {{ $bPemb['label'] }}</span>
+          </div>
+
+          @if ($myUjian->hasRevisionRejectedByAnyParty())
+            <div class="alert alert-danger py-2 px-3 small mb-2">
+              <strong class="d-block">Terdapat permintaan perbaikan ulang:</strong>
+              @if ($myUjian->catatan_revisi_penguji_1 && $myUjian->acc_revisi_penguji_1 === 'perlu_perbaikan')
+                <div><strong>Penguji 1:</strong> {{ $myUjian->catatan_revisi_penguji_1 }}</div>
+              @endif
+              @if ($myUjian->catatan_revisi_penguji_2 && $myUjian->acc_revisi_penguji_2 === 'perlu_perbaikan')
+                <div><strong>Penguji 2:</strong> {{ $myUjian->catatan_revisi_penguji_2 }}</div>
+              @endif
+              @if ($myUjian->catatan_revisi_pembimbing && $myUjian->acc_revisi_pembimbing === 'perlu_perbaikan')
+                <div><strong>Pembimbing:</strong> {{ $myUjian->catatan_revisi_pembimbing }}</div>
+              @endif
+            </div>
+          @endif
+
+          @if (! $needsResubmit)
             <div class="d-flex flex-wrap align-items-center gap-2 small">
-              <span class="text-dark fw-medium">Berkas perbaikan telah dikirim dan menunggu persetujuan Dosen Penguji.</span>
+              <span class="text-dark fw-medium">Berkas perbaikan telah dikirim dan menunggu persetujuan 3 pihak (Penguji 1, Penguji 2, Pembimbing).</span>
               @if ($myUjian->file_revisi_mahasiswa)
                 <a href="{{ asset('storage/' . $myUjian->file_revisi_mahasiswa) }}" target="_blank" class="btn btn-outline-dark btn-sm py-0.5 px-2">
                   <i class="bi bi-file-earmark-arrow-down me-1"></i>Lihat Berkas
@@ -414,15 +467,15 @@
     @elseif ($myUjian && $myUjian->status_revisi === 'revisi_disetujui')
       <div class="alert alert-success small mb-0">
         @if ($myUjian->jenis_ujian === \App\Models\UjianTa::JENIS_UJIAN_SIDANG_AKHIR)
-          Revisi pasca-sidang telah disetujui. Tugas Akhir Anda berstatus lulus final.
+          Seluruh pihak menyetujui revisi pasca-sidang. Tugas Akhir Anda berstatus lulus final dan hasil dikunci permanen.
         @else
-          Revisi {{ $myUjian->jenis_ujian_label }} telah disetujui. Status ujian naik menjadi LULUS dan tahap berikutnya telah terbuka.
+          Seluruh pihak menyetujui revisi {{ $myUjian->jenis_ujian_label }}. Status ujian naik menjadi LULUS dan dikunci permanen.
         @endif
       </div>
     @endif
 
     <!-- Formulir Pendaftaran Ujian Baru / Kirim Ulang -->
-    @if ($myTugasAkhir && $myTugasAkhir->status !== 'selesai')
+    @if ($myTugasAkhir && ! $myTugasAkhir->isLulusFinal())
       <div id="formulir-pendaftaran-ujian" class="card shadow-sm border-light-subtle">
         <div class="card-header bg-white py-3">
           <h2 class="h6 fw-bold text-dark mb-0">
@@ -549,11 +602,11 @@
           </form>
         </div>
       </div>
-    @elseif ($myTugasAkhir && $myTugasAkhir->status === 'selesai')
+    @elseif ($myTugasAkhir && $myTugasAkhir->isLulusFinal())
       <div class="alert alert-success d-flex align-items-center gap-2 mb-0" role="alert">
         <i class="bi bi-patch-check-fill fs-5"></i>
         <div class="small">
-          <strong>Selamat!</strong> Seluruh tahapan Seminar dan Sidang Tugas Akhir Anda telah dinyatakan <strong>Lulus &amp; Selesai</strong>.
+          <strong>Selamat!</strong> Seluruh tahapan Seminar dan Sidang Tugas Akhir Anda telah dinyatakan <strong>Lulus Final</strong>.
         </div>
       </div>
     @endif
@@ -763,9 +816,20 @@
                 </td>
                 <td class="px-3 py-3 text-end text-nowrap">
                   @if (auth()->user()->isBaak())
-                    <button @click="openSchedule({{ $item->toJson() }})" class="btn btn-dark btn-sm">
-                      {{ $needsBaakSetup ? 'Atur Jadwal' : 'Ubah Jadwal' }}
-                    </button>
+                    <div class="d-inline-flex flex-wrap align-items-center justify-content-end gap-1.5">
+                      <button @click="openSchedule({{ $item->toJson() }})" class="btn btn-dark btn-sm">
+                        {{ $needsBaakSetup ? 'Atur Ruangan' : 'Ubah Jadwal' }}
+                      </button>
+                      @if ($item->cetak_h2_status === 'diminta')
+                        <form action="{{ route('ujian.cetak-h2.complete', $item) }}" method="POST" class="d-inline m-0">
+                          @csrf
+                          @method('PATCH')
+                          <button type="submit" class="btn btn-outline-success btn-sm">Selesai Cetak</button>
+                        </form>
+                      @elseif ($item->cetak_h2_status === 'selesai_dicetak')
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">Dicetak</span>
+                      @endif
+                    </div>
                   @else
                     <span class="text-secondary small fst-italic">Khusus BAAK</span>
                   @endif
@@ -810,9 +874,20 @@
           <tbody>
             @forelse ($allUjian as $item)
               @php
+                $isReviewParty = auth()->user()->isDosen() && in_array(
+                    (int) ($currentDosenProfileId ?? 0),
+                    array_filter([
+                        (int) $item->dosen_penguji_1_id,
+                        (int) $item->dosen_penguji_2_id,
+                        (int) $item->tugasAkhir?->dosen_pembimbing_1_id,
+                        (int) $item->tugasAkhir?->dosen_pembimbing_2_id,
+                    ]),
+                    true
+                );
                 $canInputHasil = (auth()->user()->isKoordinator()
                   || (auth()->user()->isDosen() && in_array((int) ($currentDosenProfileId ?? 0), [(int) $item->dosen_penguji_1_id, (int) $item->dosen_penguji_2_id], true)))
-                  && in_array($item->status_ujian, ['terjadwal', 'revisi', 'lulus', 'tidak_lulus'], true)
+                  && ! $item->is_hasil_terkunci
+                  && in_array($item->status_ujian, ['terjadwal', 'revisi', 'tidak_lulus'], true)
                   && $item->tanggal_ujian;
               @endphp
               <tr>
@@ -876,15 +951,23 @@
                       <span class="badge bg-light text-dark border text-capitalize">{{ $item->status_ujian }}</span>
                     @endif
 
+                    @if ($item->nilai_angka !== null || $item->nilai_huruf)
+                      <span class="badge bg-dark text-white">{{ $item->nilai_angka !== null ? number_format($item->nilai_angka, 1) : '' }}{{ $item->nilai_huruf ? ' ('.$item->nilai_huruf.')' : '' }}</span>
+                    @endif
+
+                    @if ($item->is_hasil_terkunci)
+                      <span class="badge bg-light text-secondary border"><i class="bi bi-lock-fill me-1"></i>Terkunci</span>
+                    @endif
+
                     @if ($canInputHasil)
                       <button type="button" @click="openResult({{ $item->toJson() }})" class="btn btn-outline-dark btn-sm">
                         Input Hasil
                       </button>
                     @endif
-                    @if (auth()->user()->isDosen()
+                    @if ($isReviewParty
+                      && ! $item->is_hasil_terkunci
                       && $item->status_revisi === 'menunggu_revisi'
-                      && ($item->file_revisi_mahasiswa || $item->link_revisi_mahasiswa)
-                      && in_array((int) ($currentDosenProfileId ?? 0), [(int) $item->dosen_penguji_1_id, (int) $item->dosen_penguji_2_id], true))
+                      && ($item->file_revisi_mahasiswa || $item->link_revisi_mahasiswa))
                       @if ($item->file_revisi_mahasiswa)
                         <a href="{{ asset('storage/' . $item->file_revisi_mahasiswa) }}" target="_blank" class="btn btn-outline-secondary btn-sm">
                           <i class="bi bi-file-earmark-arrow-down"></i>Revisi
@@ -900,6 +983,13 @@
                         @method('PATCH')
                         <input type="hidden" name="keputusan" value="revisi_disetujui">
                         <button type="submit" class="btn btn-outline-success btn-sm">Setujui</button>
+                      </form>
+                      <form action="{{ route('ujian.revisi.verify', $item) }}" method="POST" class="d-inline-flex align-items-center gap-1">
+                        @csrf
+                        @method('PATCH')
+                        <input type="hidden" name="keputusan" value="perlu_perbaikan">
+                        <input type="text" name="catatan_revisi_penguji" required placeholder="Alasan perbaikan ulang..." class="form-control form-control-sm" style="width: 150px;">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Kembalikan</button>
                       </form>
                     @endif
                   </div>
@@ -1123,6 +1213,22 @@
                     <input type="radio" name="status_ujian" value="tidak_lulus" :checked="selectedUjian?.status_ujian === 'tidak_lulus'" class="form-check-input mt-0">
                     <span><strong>Tidak Lulus</strong> — Wajib mengulang ujian pada periode berikutnya</span>
                   </label>
+                </div>
+              </div>
+
+              <div class="row g-2">
+                <div class="col-6">
+                  <label class="form-label fw-semibold text-secondary small mb-1">Nilai Angka (0–100)</label>
+                  <input type="number" name="nilai_angka" min="0" max="100" step="0.01" :value="selectedUjian?.nilai_angka ?? ''" placeholder="Contoh: 85.5" class="form-control form-control-sm">
+                </div>
+                <div class="col-6">
+                  <label class="form-label fw-semibold text-secondary small mb-1">Nilai Huruf (Opsional)</label>
+                  <select name="nilai_huruf" class="form-select form-select-sm">
+                    <option value="">Otomatis</option>
+                    @foreach (['A', 'AB', 'B', 'BC', 'C', 'D', 'E'] as $nh)
+                      <option value="{{ $nh }}" :selected="selectedUjian?.nilai_huruf === '{{ $nh }}'">{{ $nh }}</option>
+                    @endforeach
+                  </select>
                 </div>
               </div>
 

@@ -87,6 +87,8 @@ Route::middleware('auth')->group(function () {
         Route::patch('/ujian/{ujian}/hasil', [UjianController::class, 'simpanHasil'])->name('ujian.hasil');
         Route::post('/ujian/{ujian}/revisi', [UjianController::class, 'submitRevisi'])->name('ujian.revisi.store');
         Route::patch('/ujian/{ujian}/revisi/verify', [UjianController::class, 'reviewRevisi'])->name('ujian.revisi.verify');
+        Route::post('/ujian/{ujian}/cetak-h2', [UjianController::class, 'requestCetakH2'])->name('ujian.cetak-h2.request');
+        Route::patch('/ujian/{ujian}/cetak-h2/complete', [UjianController::class, 'completeCetakH2'])->name('ujian.cetak-h2.complete');
 
         // === F6: Pre-TA Shell ===
         Route::get('/pre-ta/{tahap}', [PreTaController::class, 'show'])->name('pre-ta.show');
@@ -110,6 +112,7 @@ Route::middleware('auth')->group(function () {
             Route::patch('/{batchTa}/status', [BatchTaController::class, 'updateStatus'])->name('update-status');
             Route::put('/{batchTa}/quotas', [BatchTaController::class, 'updateQuotas'])->name('quotas.update');
             Route::patch('/{batchTa}/ronde', [BatchTaController::class, 'updateRonde'])->name('ronde.update');
+            Route::patch('/{batchTa}/min-notula', [BatchTaController::class, 'updateMinNotula'])->name('min-notula.update');
             Route::post('/{batchTa}/regenerate-key', [BatchTaController::class, 'regenerateKey'])->name('regenerate-key');
             Route::delete('/{batchTa}', [BatchTaController::class, 'destroy'])->name('destroy');
 
@@ -133,6 +136,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/koordinator/batch-2-restart', [BatchRestartController::class, 'index'])->name('koordinator.batch2.index');
         Route::post('/koordinator/batch-2-restart/{tugasAkhir}', [BatchRestartController::class, 'store'])->name('koordinator.batch2.store');
         Route::post('/koordinator/carry-over/{tugasAkhir}', [BatchRestartController::class, 'carryOver'])->name('koordinator.carry-over.store');
+        Route::patch('/koordinator/tugas-akhir/{tugasAkhir}/pembimbing', [KoordinatorController::class, 'updatePembimbing'])->name('koordinator.tugas-akhir.pembimbing.update');
     });
 
     // Tampilan Ruang & Periode TA (GET Read-Only untuk seluruh Dosen Pembimbing & Full untuk Koordinator pengelola)

@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\RequestCetakH2Request;
 use App\Http\Requests\StoreUjianTaRequest;
 use App\Http\Requests\StoreExamRevisionRequest;
 use App\Http\Requests\ReviewExamRevisionRequest;
 use App\Http\Requests\StoreUjianResultRequest;
 use App\Models\DosenProfile;
 use App\Models\UjianTa;
+use App\Models\User;
+use App\Notifications\AcademicStatusNotification;
 use App\Services\PreTaStageService;
 use App\Services\UjianTaService;
 use Illuminate\Http\RedirectResponse;
@@ -146,8 +149,8 @@ class UjianController extends Controller
             return redirect()->back()->with('error', 'Pendaftaran ujian gagal: ID Tugas Akhir tidak sesuai dengan kelompok Anda.');
         }
 
-        if ($tugasAkhir->status === 'selesai') {
-            return redirect()->back()->with('error', 'Pendaftaran ujian gagal: Tugas Akhir Anda sudah dinyatakan selesai/lulus seluruh tahapan sidang.');
+        if ($tugasAkhir->isLulusFinal()) {
+            return redirect()->back()->with('error', 'Pendaftaran ujian gagal: Tugas Akhir Anda sudah dinyatakan lulus final.');
         }
 
         $validated = $request->validated();
@@ -161,8 +164,8 @@ class UjianController extends Controller
         $validated['tugas_akhir_id'] = $tugasAkhir->id;
         $validated['status_persetujuan_pembimbing'] = 'menunggu_verifikasi';
         $latest = $eligibility['latest'];
-        $validated['batch_pengajuan'] = ($latest?->batch_pengajuan ?? 0)
-            + ($latest?->status_persetujuan_pembimbing === 'tidak_diizinkan' ? 1 : ($latest ? 0 : 1));
+        $isRepeat = $latest && ($latest->status_persetujuan_pembimbing === 'tidak_diizinkan' || $latest->status_ujian === 'tidak_lulus');
+        $validated['batch_pengajuan'] = ($latest?->batch_pengajuan ?? 0) + ($isRepeat ? 1 : ($latest ? 0 : 1));
 
         if ($request->hasFile('file_persyaratan')) {
             $path = $request->file('file_persyaratan')->store('uploads/persyaratan', 'public');
@@ -385,11 +388,15 @@ class UjianController extends Controller
             return redirect()->back()->with('error', 'Penetapan jadwal gagal: 2 Dosen Penguji belum ditetapkan oleh Koordinator TA.');
         }
 
+        $hasKoordinatorSchedule = $ujian->tanggal_ujian !== null
+            && ! empty($ujian->jam_mulai)
+            && ! empty($ujian->jam_selesai);
+
         $validated = $request->validate([
-            'tanggal_ujian' => ['required', 'date'],
+            'tanggal_ujian' => [$hasKoordinatorSchedule ? 'nullable' : 'required', 'date'],
             'ruangan' => ['required', 'string', 'max:100'],
-            'jam_mulai' => ['required', 'date_format:H:i'],
-            'jam_selesai' => ['required', 'date_format:H:i', 'after:jam_mulai'],
+            'jam_mulai' => [$hasKoordinatorSchedule ? 'nullable' : 'required', 'date_format:H:i'],
+            'jam_selesai' => [$hasKoordinatorSchedule ? 'nullable' : 'required', 'date_format:H:i', 'after:jam_mulai'],
             'link_zoom' => ['nullable', 'url', 'max:255'],
         ], [
             'tanggal_ujian.required' => 'Tanggal pelaksanaan ujian wajib ditentukan.',
@@ -406,13 +413,17 @@ class UjianController extends Controller
             return redirect()->back()->with('error', 'Penetapan jadwal gagal: '.$pesanBentrok);
         }
 
+        $freshUjian = $ujian->fresh();
+        $displayDate = $freshUjian->tanggal_ujian?->format('Y-m-d') ?? '-';
+        $displayTime = $freshUjian->jam_mulai ? substr((string) $freshUjian->jam_mulai, 0, 5) : '-';
+
         $ujian->loadMissing('tugasAkhir.anggota.user', 'tugasAkhir.mahasiswa.user');
         $recipients = $ujian->tugasAkhir
             ? $ujian->tugasAkhir->anggota->pluck('user')->push($ujian->tugasAkhir->mahasiswa?->user)->filter()->unique('id')
             : collect();
-        $recipients->each(fn ($recipient) => $recipient->notify(new \App\Notifications\AcademicStatusNotification(
+        $recipients->each(fn ($recipient) => $recipient->notify(new AcademicStatusNotification(
             'Jadwal ujian diterbitkan',
-            "Jadwal {$ujian->jenis_ujian_label} telah diterbitkan pada {$validated['tanggal_ujian']} pukul {$validated['jam_mulai']}.",
+            "Jadwal {$ujian->jenis_ujian_label} telah diterbitkan pada {$displayDate} pukul {$displayTime} di {$validated['ruangan']}.",
             route('ujian.index')
         )));
 
@@ -493,13 +504,16 @@ class UjianController extends Controller
             return redirect()->back()->with('error', 'Catatan revisi wajib diisi untuk hasil Lulus Perbaikan Minor / Mayor.');
         }
 
-        $ujianService->recordResult($ujian, $validated);
+        $resultError = $ujianService->recordResult($ujian, $validated);
+        if ($resultError !== null) {
+            return redirect()->back()->with('error', $resultError);
+        }
 
         $pesan = match ($validated['status_ujian']) {
-            'revisi_mayor' => 'Hasil '.$ujian->jenis_ujian_label.' LULUS PERBAIKAN MAYOR disimpan. Mahasiswa dapat mengunggah perbaikan naskah untuk diperiksa penguji.',
-            'revisi_minor', 'revisi' => 'Hasil '.$ujian->jenis_ujian_label.' LULUS PERBAIKAN MINOR disimpan. Mahasiswa dapat mengunggah perbaikan naskah untuk diperiksa penguji.',
-            'lulus' => 'Hasil '.$ujian->jenis_ujian_label.' LULUS TANPA PERBAIKAN berhasil disimpan. Tahap Tugas Akhir mahasiswa otomatis diperbarui.',
-            default => 'Status hasil ujian (TIDAK LULUS) berhasil disimpan.',
+            'revisi_mayor' => 'Hasil '.$ujian->jenis_ujian_label.' LULUS PERBAIKAN MAYOR disimpan. Mahasiswa dapat mengunggah perbaikan naskah untuk diperiksa 3 pihak (Penguji 1, Penguji 2, Pembimbing).',
+            'revisi_minor', 'revisi' => 'Hasil '.$ujian->jenis_ujian_label.' LULUS PERBAIKAN MINOR disimpan. Mahasiswa dapat mengunggah perbaikan naskah untuk diperiksa 3 pihak (Penguji 1, Penguji 2, Pembimbing).',
+            'lulus' => 'Hasil '.$ujian->jenis_ujian_label.' LULUS TANPA PERBAIKAN berhasil disimpan dan dikunci permanen. Tahap Tugas Akhir mahasiswa otomatis diperbarui.',
+            default => 'Status hasil ujian (TIDAK LULUS) berhasil disimpan. Mahasiswa dapat langsung mendaftar ulang.',
         };
 
         return redirect()->back()->with('success', $pesan);
@@ -514,33 +528,112 @@ class UjianController extends Controller
 
         $ujianService->submitRevision($ujian, $filePath, $validated['link_revisi_mahasiswa'] ?? null);
 
-        return redirect()->back()->with('success', 'Berkas perbaikan revisi berhasil dikirim kepada Dosen Penguji.');
+        return redirect()->back()->with('success', 'Berkas perbaikan revisi berhasil dikirim kepada Penguji 1, Penguji 2, dan Dosen Pembimbing.');
     }
 
     public function reviewRevisi(ReviewExamRevisionRequest $request, UjianTa $ujian, UjianTaService $ujianService): RedirectResponse
     {
-        $ujianService->approveRevision($ujian, $request->validated('catatan_revisi_penguji'));
+        $validated = $request->validated();
+        $dosenId = (int) Auth::user()->dosenProfile->id;
+        $outcome = $ujianService->reviewRevision(
+            $ujian,
+            $dosenId,
+            $validated['keputusan'],
+            $validated['catatan_revisi_penguji'] ?? null
+        );
 
         $isFinalExam = $ujian->jenis_ujian === UjianTa::JENIS_UJIAN_SIDANG_AKHIR;
-        $notifBody = $isFinalExam
-            ? 'Dosen Penguji telah menyetujui revisi pasca-ujian. Tugas Akhir berstatus lulus final.'
-            : "Revisi {$ujian->jenis_ujian_label} telah disetujui. Status ujian naik menjadi LULUS dan tahap berikutnya telah terbuka.";
+        $ujian->loadMissing('tugasAkhir.anggota.user', 'tugasAkhir.mahasiswa.user');
+        $recipients = $ujian->tugasAkhir
+            ? $ujian->tugasAkhir->anggota->pluck('user')->push($ujian->tugasAkhir->mahasiswa?->user)->filter()->unique('id')
+            : collect();
+
+        if ($outcome['rejected']) {
+            $recipients->each(fn ($recipient) => $recipient->notify(new AcademicStatusNotification(
+                'Revisi '.$ujian->jenis_ujian_label.' perlu perbaikan ulang',
+                'Salah satu penguji/pembimbing meminta perbaikan ulang pada berkas revisi Anda.',
+                route('ujian.index')
+            )));
+
+            return redirect()->back()->with('success', 'Catatan perbaikan ulang berhasil dikirim kepada mahasiswa.');
+        }
+
+        if ($outcome['finalized']) {
+            $notifBody = $isFinalExam
+                ? 'Seluruh penguji dan pembimbing telah menyetujui revisi. Tugas Akhir berstatus lulus final dan hasil dikunci permanen.'
+                : "Seluruh penguji dan pembimbing menyetujui revisi {$ujian->jenis_ujian_label}. Status ujian naik menjadi LULUS dan dikunci permanen.";
+
+            $recipients->each(fn ($recipient) => $recipient->notify(new AcademicStatusNotification(
+                $isFinalExam ? 'Revisi sidang disetujui (Lulus Final)' : 'Revisi '.$ujian->jenis_ujian_label.' disetujui',
+                $notifBody,
+                route('ujian.index')
+            )));
+
+            $flashMessage = $isFinalExam
+                ? 'Seluruh pihak menyetujui revisi. Tugas Akhir ditetapkan Lulus Final dan hasil dikunci permanen.'
+                : "Seluruh pihak menyetujui revisi {$ujian->jenis_ujian_label}. Status ujian naik ke LULUS dan dikunci permanen.";
+
+            return redirect()->back()->with('success', $flashMessage);
+        }
+
+        return redirect()->back()->with('success', 'Persetujuan revisi Anda tercatat. Menunggu persetujuan pihak penguji/pembimbing lainnya.');
+    }
+
+    /**
+     * Mahasiswa mengajukan permintaan cetak berkas seminar H-2 kepada BAAK.
+     */
+    public function requestCetakH2(RequestCetakH2Request $request, UjianTa $ujian): RedirectResponse
+    {
+        $user = Auth::user();
+        $ta = $user->tugasAkhir();
+        abort_unless($ta && $ta->isAnggota($user) && (int) $ujian->tugas_akhir_id === (int) $ta->id, 403);
+
+        if (! $ujian->tanggal_ujian) {
+            return redirect()->back()->with('error', 'Permintaan cetak H-2 hanya dapat diajukan setelah jadwal seminar ditetapkan.');
+        }
+
+        $ujian->update([
+            'cetak_h2_status' => 'diminta',
+            'cetak_h2_requested_at' => now(),
+            'cetak_h2_catatan' => $request->validated('cetak_h2_catatan'),
+        ]);
+
+        User::where('role', 'baak')->get()->each(fn (User $baak) => $baak->notify(new AcademicStatusNotification(
+            'Permintaan cetak berkas H-2',
+            "Kelompok \"{$ta->judul}\" meminta cetak berkas H-2 untuk {$ujian->jenis_ujian_label}.",
+            route('ujian.index')
+        )));
+
+        return redirect()->back()->with('success', 'Permintaan cetak berkas H-2 berhasil dikirim ke BAAK.');
+    }
+
+    /**
+     * BAAK menandai permintaan cetak berkas H-2 telah selesai dicetak.
+     */
+    public function completeCetakH2(Request $request, UjianTa $ujian): RedirectResponse
+    {
+        abort_unless(Auth::user()?->isBaak(), 403, 'Akses ditolak: Hanya BAAK yang dapat menyelesaikan permintaan cetak H-2.');
+
+        if ($ujian->cetak_h2_status !== 'diminta') {
+            return redirect()->back()->with('error', 'Tidak ada permintaan cetak H-2 yang menunggu untuk ujian ini.');
+        }
+
+        $ujian->update([
+            'cetak_h2_status' => 'selesai_dicetak',
+            'cetak_h2_completed_at' => now(),
+        ]);
 
         $ujian->loadMissing('tugasAkhir.anggota.user', 'tugasAkhir.mahasiswa.user');
         $recipients = $ujian->tugasAkhir
             ? $ujian->tugasAkhir->anggota->pluck('user')->push($ujian->tugasAkhir->mahasiswa?->user)->filter()->unique('id')
             : collect();
-        $recipients->each(fn ($recipient) => $recipient->notify(new \App\Notifications\AcademicStatusNotification(
-            $isFinalExam ? 'Revisi sidang disetujui' : 'Revisi '.$ujian->jenis_ujian_label.' disetujui',
-            $notifBody,
+        $recipients->each(fn ($recipient) => $recipient->notify(new AcademicStatusNotification(
+            'Berkas cetak H-2 selesai',
+            "Berkas cetak H-2 untuk {$ujian->jenis_ujian_label} sudah selesai disiapkan oleh BAAK.",
             route('ujian.index')
         )));
 
-        $flashMessage = $isFinalExam
-            ? 'Revisi pasca-sidang disetujui dan Tugas Akhir ditetapkan lulus final.'
-            : "Revisi {$ujian->jenis_ujian_label} disetujui. Status ujian otomatis naik ke LULUS dan tahap berikutnya telah terbuka.";
-
-        return redirect()->back()->with('success', $flashMessage);
+        return redirect()->back()->with('success', 'Permintaan cetak berkas H-2 ditandai selesai dicetak.');
     }
 
 }

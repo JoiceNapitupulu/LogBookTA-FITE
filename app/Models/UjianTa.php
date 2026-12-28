@@ -45,10 +45,23 @@ class UjianTa extends Model
         'jam_selesai',
         'ruangan',
         'link_zoom',
+        'cetak_h2_status',
+        'cetak_h2_requested_at',
+        'cetak_h2_completed_at',
+        'cetak_h2_catatan',
         'status_ujian',
+        'is_hasil_terkunci',
+        'nilai_angka',
+        'nilai_huruf',
         'status_revisi',
+        'acc_revisi_penguji_1',
+        'acc_revisi_penguji_2',
+        'acc_revisi_pembimbing',
         'tingkat_revisi',
         'catatan_revisi_penguji',
+        'catatan_revisi_penguji_1',
+        'catatan_revisi_penguji_2',
+        'catatan_revisi_pembimbing',
         'file_revisi_mahasiswa',
         'link_revisi_mahasiswa',
     ];
@@ -61,6 +74,10 @@ class UjianTa extends Model
             'pengajuan_ulang_setelah' => 'datetime',
             'dosen_penguji_1_id' => 'integer',
             'dosen_penguji_2_id' => 'integer',
+            'is_hasil_terkunci' => 'boolean',
+            'nilai_angka' => 'float',
+            'cetak_h2_requested_at' => 'datetime',
+            'cetak_h2_completed_at' => 'datetime',
         ];
     }
 
@@ -96,6 +113,51 @@ class UjianTa extends Model
         return $this->persetujuan_pembimbing_1 === 'diizinkan'
             && $this->persetujuan_pembimbing_2 === 'diizinkan'
             && $this->status_persetujuan_pembimbing === 'diizinkan';
+    }
+
+    /**
+     * Persetujuan revisi pasca-ujian wajib dari seluruh pihak yang ada:
+     * Penguji 1 + Penguji 2 + Pembimbing.
+     */
+    public function allRevisionPartiesApproved(): bool
+    {
+        if ($this->dosen_penguji_1_id && $this->acc_revisi_penguji_1 !== 'disetujui') {
+            return false;
+        }
+
+        if ($this->dosen_penguji_2_id && $this->acc_revisi_penguji_2 !== 'disetujui') {
+            return false;
+        }
+
+        $ta = $this->tugasAkhir;
+        $hasSupervisor = $ta && ($ta->dosen_pembimbing_1_id || $ta->dosen_pembimbing_2_id);
+        if ($hasSupervisor && $this->acc_revisi_pembimbing !== 'disetujui') {
+            return false;
+        }
+
+        return true;
+    }
+
+    public function hasRevisionRejectedByAnyParty(): bool
+    {
+        return in_array('perlu_perbaikan', [
+            $this->acc_revisi_penguji_1,
+            $this->acc_revisi_penguji_2,
+            $this->acc_revisi_pembimbing,
+        ], true);
+    }
+
+    public static function convertNilaiHuruf(float $nilai): string
+    {
+        return match (true) {
+            $nilai >= 80 => 'A',
+            $nilai >= 73 => 'AB',
+            $nilai >= 65 => 'B',
+            $nilai >= 57 => 'BC',
+            $nilai >= 50 => 'C',
+            $nilai >= 40 => 'D',
+            default => 'E',
+        };
     }
 
     public function hasPassedFormalStage(): bool
@@ -191,6 +253,6 @@ class UjianTa extends Model
         return $query->where('status_persetujuan_pembimbing', 'diizinkan')
             ->whereNotNull('dosen_penguji_1_id')
             ->whereNotNull('dosen_penguji_2_id')
-            ->whereNull('tanggal_ujian');
+            ->whereNull('ruangan');
     }
 }

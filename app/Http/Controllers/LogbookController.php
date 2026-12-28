@@ -107,6 +107,10 @@ class LogbookController extends Controller
             abort(403, 'Akses ditolak: Anda bukan anggota kelompok Tugas Akhir ini.');
         }
 
+        if ($tugasAkhir->isLulusFinal()) {
+            return redirect()->back()->with('error', 'Tugas Akhir sudah lulus final. Notula baru tidak dapat ditambahkan.');
+        }
+
         $notula = trim((string) ($validated['notula_bimbingan'] ?? $validated['deskripsi_kegiatan'] ?? ''));
         $deskripsi = trim((string) ($validated['deskripsi_kegiatan'] ?? $notula));
         $babProgresses = ! empty($validated['bab_progresses']) ? array_values($validated['bab_progresses']) : null;

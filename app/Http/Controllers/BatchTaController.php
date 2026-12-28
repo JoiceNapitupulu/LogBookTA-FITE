@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreBatchTaRequest;
+use App\Http\Requests\UpdateBatchMinNotulaRequest;
 use App\Http\Requests\UpdateBatchQuotaRequest;
 use App\Http\Requests\UpdateBatchRondeRequest;
 use App\Http\Requests\UpdateBatchTaRequest;
@@ -428,6 +429,17 @@ class BatchTaController extends Controller
         });
 
         return back()->with('success', "Status ronde seleksi diperbarui menjadi: {$updated->rondeLabel()}.");
+    }
+
+    /**
+     * Memperbarui ketentuan minimal notula bimbingan disetujui per tahap seminar.
+     */
+    public function updateMinNotula(UpdateBatchMinNotulaRequest $request, BatchTa $batchTa): RedirectResponse
+    {
+        $this->authorizeManager($batchTa);
+        $batchTa->update($request->validated());
+
+        return back()->with('success', "Syarat minimal notula per tahap seminar untuk ruang {$batchTa->nama} berhasil diperbarui.");
     }
 
     /**

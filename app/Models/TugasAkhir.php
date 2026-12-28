@@ -257,6 +257,11 @@ class TugasAkhir extends Model
         return $this->fase === self::FASE_MENGULANG;
     }
 
+    public function isLulusFinal(): bool
+    {
+        return in_array($this->status, ['lulus_final', 'selesai'], true);
+    }
+
     /**
      * Membuat kode unik TA lintas tahun ajaran, mis. TA-2627-SI-001.
      */

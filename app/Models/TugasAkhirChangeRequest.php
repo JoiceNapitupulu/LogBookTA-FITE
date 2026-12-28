@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class TugasAkhirChangeRequest extends Model
 {
-    protected $fillable = ['tugas_akhir_id', 'judul_baru', 'dosen_pembimbing_baru_id', 'alasan', 'status', 'persetujuan_pembimbing', 'disetujui_koordinator_id', 'diputuskan_at'];
+    protected $fillable = ['tugas_akhir_id', 'jenis_perubahan', 'judul_lama', 'judul_baru', 'dosen_pembimbing_baru_id', 'alasan', 'status', 'persetujuan_pembimbing', 'disetujui_koordinator_id', 'diputuskan_at'];
 
     protected function casts(): array
     {

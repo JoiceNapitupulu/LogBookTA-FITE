@@ -175,6 +175,9 @@
                     'pembimbing_2_id' => $ta?->dosen_pembimbing_2_id,
                     'dosen_penguji_1_id' => $item->dosen_penguji_1_id ? (string) $item->dosen_penguji_1_id : '',
                     'dosen_penguji_2_id' => $item->dosen_penguji_2_id ? (string) $item->dosen_penguji_2_id : '',
+                    'tanggal_ujian' => $item->tanggal_ujian ? $item->tanggal_ujian->format('Y-m-d') : '',
+                    'jam_mulai' => $item->jam_mulai ? substr((string) $item->jam_mulai, 0, 5) : '',
+                    'jam_selesai' => $item->jam_selesai ? substr((string) $item->jam_selesai, 0, 5) : '',
                     'catatan_verifikasi_ta' => $item->catatan_verifikasi_ta ?? '',
                     'status_persetujuan_pembimbing' => $item->status_persetujuan_pembimbing,
                     'catatan_persetujuan_pembimbing' => $item->catatan_persetujuan_pembimbing ?? '',
@@ -267,9 +270,12 @@
                   @endif
                   @if ($item->tanggal_ujian)
                     <span class="fw-semibold text-dark d-block">{{ $item->tanggal_ujian->format('d M Y') }}</span>
-                    <span class="text-secondary small">{{ $item->ruangan ?? 'Ruangan belum ditentukan' }}</span>
+                    @if ($item->jam_mulai && $item->jam_selesai)
+                      <span class="text-secondary small d-block">{{ substr((string) $item->jam_mulai, 0, 5) }} - {{ substr((string) $item->jam_selesai, 0, 5) }} WIB</span>
+                    @endif
+                    <span class="text-secondary small">{{ $item->ruangan ?? 'Ruangan menunggu BAAK' }}</span>
                   @else
-                    <span class="text-secondary small">Belum dijadwalkan BAAK</span>
+                    <span class="text-secondary small">Belum dijadwalkan</span>
                   @endif
                 </td>
 
@@ -394,6 +400,28 @@
                           </option>
                         @endforeach
                       </select>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Jadwal Hari & Jam Seminar (Koordinator TA — Opsi 1a) -->
+                <div class="p-3 rounded border bg-light d-flex flex-column gap-2">
+                  <div>
+                    <span class="fw-semibold text-dark small d-block">Jadwal Hari &amp; Jam Seminar</span>
+                    <span class="text-secondary small">Setelah ditetapkan, BAAK akan memplot ruangan dan link Zoom.</span>
+                  </div>
+                  <div class="row g-2">
+                    <div class="col-12 col-sm-4">
+                      <label class="form-label fw-semibold text-secondary small mb-1">Tanggal</label>
+                      <input type="date" name="tanggal_ujian" x-model="selectedUjian.tanggal_ujian" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-6 col-sm-4">
+                      <label class="form-label fw-semibold text-secondary small mb-1">Jam Mulai</label>
+                      <input type="time" name="jam_mulai" x-model="selectedUjian.jam_mulai" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-6 col-sm-4">
+                      <label class="form-label fw-semibold text-secondary small mb-1">Jam Selesai</label>
+                      <input type="time" name="jam_selesai" x-model="selectedUjian.jam_selesai" class="form-control form-control-sm">
                     </div>
                   </div>
                 </div>

@@ -29,6 +29,9 @@ class VerifyBatchUjianRequest extends FormRequest
         return [
             'dosen_penguji_1_id' => ['nullable', 'exists:dosen_profiles,id'],
             'dosen_penguji_2_id' => ['nullable', 'exists:dosen_profiles,id', 'different:dosen_penguji_1_id'],
+            'tanggal_ujian' => ['nullable', 'date'],
+            'jam_mulai' => ['nullable', 'required_with:tanggal_ujian', 'date_format:H:i'],
+            'jam_selesai' => ['nullable', 'required_with:tanggal_ujian', 'date_format:H:i', 'after:jam_mulai'],
             'catatan_verifikasi_ta' => ['nullable', 'string', 'max:2000'],
         ];
     }
