@@ -1830,6 +1830,132 @@ class DatabaseSeeder extends Seeder
             ['batch_ta_id' => $batch2627->id, 'mahasiswa_id' => $mhsEnrolledProfile->id],
             ['enrolled_at' => now()->subDays(2)]
         );
+
+        // =========================================================
+        // 9. Demo Isolasi Multi-Prodi FITE (S1 Informatika, S1 Teknik Elektro, & Non-TA Tingkat 3)
+        // =========================================================
+        $userKoorIf = User::updateOrCreate(
+            ['email' => 'koor.if@del.ac.id'],
+            [
+                'name' => 'Dr. Arnaldo Marulitua Sinaga, S.T., M.InfoTech.',
+                'password' => $defaultPassword,
+                'role' => 'dosen',
+                'email_verified_at' => now(),
+            ]
+        );
+        $koorIfProfile = DosenProfile::updateOrCreate(
+            ['user_id' => $userKoorIf->id],
+            [
+                'nidn' => '0112038201',
+                'kode_dosen' => 'AMS',
+                'prodi' => 'S1 Informatika',
+                'is_koordinator_ta' => true,
+            ]
+        );
+
+        $batchIf2627 = BatchTa::firstOrCreate(
+            ['tahun_ajaran' => '2026/2027', 'nama' => 'Tugas Akhir (TA) IF 2026/2027'],
+            [
+                'prodi' => 'S1 Informatika',
+                'deskripsi' => 'Ruang pelaksanaan Tugas Akhir Prodi S1 Informatika FITE Tahun Ajaran 2026/2027.',
+                'enroll_key' => 'TA2627-IF01',
+                'created_by' => $userKoorIf->id,
+                'min_notula_sempro' => 4,
+                'min_notula_ta1' => 8,
+                'min_notula_semhas' => 8,
+                'min_notula_sidang' => 8,
+                'ronde_aktif' => BatchTa::RONDE_1,
+                'ronde_mulai_at' => now()->subHours(2),
+                'ronde_selesai_at' => now()->addHours(22),
+            ]
+        );
+
+        BatchDosenQuota::updateOrCreate(
+            ['batch_ta_id' => $batchIf2627->id, 'dosen_id' => $koorIfProfile->id],
+            ['kuota_maks' => 5, 'sisa_kuota' => 5]
+        );
+        BatchDosenQuota::updateOrCreate(
+            ['batch_ta_id' => $batchIf2627->id, 'dosen_id' => $dosen7Profile->id],
+            ['kuota_maks' => 4, 'sisa_kuota' => 4]
+        );
+
+        $topikIf = TopikTa::updateOrCreate(
+            ['judul_topik' => 'Optimasi Deteksi Anomali Jaringan Berbasis Deep Learning'],
+            [
+                'batch_ta_id' => $batchIf2627->id,
+                'dosen_id' => $koorIfProfile->id,
+                'deskripsi' => 'Eksplorasi model deep learning ringan untuk mendeteksi anomali lalu lintas jaringan secara real-time.',
+                'bidang' => 'Cybersecurity & AI',
+                'prodi' => 'S1 Informatika',
+                'kuota' => 3,
+                'status' => 'dipublikasikan',
+                'tahap1_selesai' => false,
+            ]
+        );
+        $topikIf->dosens()->sync([
+            $koorIfProfile->id => ['urutan' => 1],
+            $dosen7Profile->id => ['urutan' => 2],
+        ]);
+
+        // Mahasiswa TA S1 Informatika (belum enroll)
+        $mhsIfUser = User::updateOrCreate(
+            ['email' => 'mhs.if@students.del.ac.id'],
+            [
+                'name' => 'Kevin Manurung',
+                'password' => $defaultPassword,
+                'role' => 'mahasiswa',
+                'email_verified_at' => now(),
+            ]
+        );
+        MahasiswaProfile::updateOrCreate(
+            ['user_id' => $mhsIfUser->id],
+            [
+                'nim' => '11S23001',
+                'prodi' => 'S1 Informatika',
+                'angkatan' => 2023,
+                'is_ta' => true,
+            ]
+        );
+
+        // Mahasiswa TA S1 Teknik Elektro (belum enroll; belum ada ruang TE terbuka)
+        $mhsTeUser = User::updateOrCreate(
+            ['email' => 'mhs.te@students.del.ac.id'],
+            [
+                'name' => 'Dodi Pasaribu',
+                'password' => $defaultPassword,
+                'role' => 'mahasiswa',
+                'email_verified_at' => now(),
+            ]
+        );
+        MahasiswaProfile::updateOrCreate(
+            ['user_id' => $mhsTeUser->id],
+            [
+                'nim' => '14S23001',
+                'prodi' => 'S1 Teknik Elektro',
+                'angkatan' => 2023,
+                'is_ta' => true,
+            ]
+        );
+
+        // Mahasiswa Non-TA / Tingkat 3 ke bawah (S1 Informatika, is_ta = false)
+        $mhsTingkat3User = User::updateOrCreate(
+            ['email' => 'mhs.tingkat3@students.del.ac.id'],
+            [
+                'name' => 'Lukas Nainggolan',
+                'password' => $defaultPassword,
+                'role' => 'mahasiswa',
+                'email_verified_at' => now(),
+            ]
+        );
+        MahasiswaProfile::updateOrCreate(
+            ['user_id' => $mhsTingkat3User->id],
+            [
+                'nim' => '11S24010',
+                'prodi' => 'S1 Informatika',
+                'angkatan' => 2024,
+                'is_ta' => false,
+            ]
+        );
     }
 
     private function ensureSampleProposalPdf(string $path, string $title): string

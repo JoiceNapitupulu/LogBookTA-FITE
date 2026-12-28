@@ -73,7 +73,7 @@ class ProdiIsolationTest extends TestCase
             ->post(route('koordinator.batch-ta.store'), [
                 'nama' => 'TA IF 2026/2027',
                 'tahun_ajaran' => '2026/2027',
-                'enroll_key' => 'TA2627-IF01',
+                'enroll_key' => 'TA2627-IF99',
                 'prodi' => 'S1 Sistem Informasi', // harus diabaikan & diambil dari prodi Koordinator IF
             ])
             ->assertRedirect(route('koordinator.batch-ta.index'));
