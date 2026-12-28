@@ -360,6 +360,16 @@ label.btn.justify-content-center input[type="checkbox"] {
   border-radius: 10px;
 }
 
+.form-select {
+  padding-right: 2.25rem;
+  background-position: right 0.75rem center;
+}
+
+.form-select-sm {
+  padding-right: 2.15rem;
+  background-position: right 0.65rem center;
+}
+
 .form-control::placeholder {
   color: #9ca3af;
 }

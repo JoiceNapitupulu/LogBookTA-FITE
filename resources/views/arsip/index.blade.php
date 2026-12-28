@@ -204,7 +204,7 @@
           <!-- Filter Tahun Dropdown -->
           <div class="d-flex align-items-center gap-2">
             <label for="tahunSelect" class="text-secondary small fw-semibold text-nowrap mb-0">Tahun Lulus:</label>
-            <select id="tahunSelect" name="tahun" onchange="this.form.submit()" class="form-select form-select-sm py-1" style="width: auto; font-size: 0.8125rem;">
+            <select id="tahunSelect" name="tahun" onchange="this.form.submit()" class="form-select form-select-sm py-1" style="width: auto; min-width: 145px; font-size: 0.8125rem;">
               <option value="all">Semua Tahun</option>
               @foreach ($availableYears as $year)
                 <option value="{{ $year }}" {{ request('tahun') == $year ? 'selected' : '' }}>{{ $year }}</option>
