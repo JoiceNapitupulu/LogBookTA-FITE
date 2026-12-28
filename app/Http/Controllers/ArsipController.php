@@ -6,6 +6,7 @@ use App\Http\Requests\StoreArsipRequest;
 use App\Http\Requests\VerifyPerpustakaanClearRequest;
 use App\Models\ArsipTugasAkhir;
 use App\Models\TugasAkhir;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -39,14 +40,17 @@ class ArsipController extends Controller
 
     public function download(ArsipTugasAkhir $arsip): StreamedResponse|RedirectResponse
     {
-        if (! $arsip->file_dokumen || ! Storage::disk('public')->exists($arsip->file_dokumen)) {
+        /** @var FilesystemAdapter $disk */
+        $disk = Storage::disk('public');
+
+        if (! $arsip->file_dokumen || ! $disk->exists($arsip->file_dokumen)) {
             return redirect()->route('arsip.show', $arsip)
                 ->with('error', 'Berkas PDF arsip tidak ditemukan di penyimpanan server.');
         }
 
         $filename = Str::slug($arsip->judul ?: 'arsip-ta') . '.pdf';
 
-        return Storage::disk('public')->download($arsip->file_dokumen, $filename);
+        return $disk->download($arsip->file_dokumen, $filename);
     }
 
     private function catalog(Request $request, bool $openUpload): View

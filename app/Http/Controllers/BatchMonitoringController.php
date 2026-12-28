@@ -9,6 +9,7 @@ use App\Models\ProposalTa;
 use App\Models\TugasAkhir;
 use App\Models\UjianTa;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class BatchMonitoringController extends Controller
@@ -212,6 +213,35 @@ class BatchMonitoringController extends Controller
             ? $tugasAkhir->anggota
             : ($tugasAkhir->mahasiswa ? collect([$tugasAkhir->mahasiswa]) : collect());
 
+        $formalStages = $this->buildFormalStages($tugasAkhir);
+
+        $logbookStats = [
+            'total' => $tugasAkhir->logbooks->count(),
+            'disetujui' => $tugasAkhir->logbooks->where('status_verifikasi', 'disetujui')->count(),
+            'menunggu' => $tugasAkhir->logbooks->whereIn('status_verifikasi', ['pending', 'menunggu'])->count(),
+            'revisi' => $tugasAkhir->logbooks->where('status_verifikasi', 'revisi')->count(),
+        ];
+
+        $isPembimbing1 = $dosenProfileId !== null && (int) $tugasAkhir->dosen_pembimbing_1_id === (int) $dosenProfileId;
+        $availableCoSupervisors = $this->buildAvailableCoSupervisors($batchTa, $tugasAkhir, $isPembimbing1);
+
+        $allDosenOptions = DosenProfile::with('user')->orderBy('kode_dosen')->get();
+
+        return view('batch-ta.monitoring.show', compact(
+            'batchTa',
+            'tugasAkhir',
+            'members',
+            'isPembimbingKelompok',
+            'isPembimbing1',
+            'availableCoSupervisors',
+            'allDosenOptions',
+            'formalStages',
+            'logbookStats'
+        ));
+    }
+
+    private function buildFormalStages(TugasAkhir $tugasAkhir): Collection
+    {
         $stageDefinitions = [
             [
                 'key' => UjianTa::JENIS_UJIAN_SEMINAR_PROPOSAL,
@@ -236,7 +266,8 @@ class BatchMonitoringController extends Controller
         ];
 
         $previousCompleted = true;
-        $formalStages = collect($stageDefinitions)->map(function (array $stage) use ($tugasAkhir, &$previousCompleted) {
+
+        return collect($stageDefinitions)->map(function (array $stage) use ($tugasAkhir, &$previousCompleted) {
             $ujian = $tugasAkhir->ujianTa->firstWhere('jenis_ujian', $stage['key']);
 
             if ($ujian) {
@@ -287,45 +318,27 @@ class BatchMonitoringController extends Controller
                 'detail_text' => $detailText,
             ];
         });
+    }
 
-        $logbookStats = [
-            'total' => $tugasAkhir->logbooks->count(),
-            'disetujui' => $tugasAkhir->logbooks->where('status_verifikasi', 'disetujui')->count(),
-            'menunggu' => $tugasAkhir->logbooks->whereIn('status_verifikasi', ['pending', 'menunggu'])->count(),
-            'revisi' => $tugasAkhir->logbooks->where('status_verifikasi', 'revisi')->count(),
-        ];
-
-        $isPembimbing1 = $dosenProfileId !== null && (int) $tugasAkhir->dosen_pembimbing_1_id === (int) $dosenProfileId;
-        $availableCoSupervisors = collect();
-        if ($isPembimbing1 && $tugasAkhir->dosen_pembimbing_2_id === null) {
-            $batchQuotas = $tugasAkhir->batch_ta_id
-                ? $batchTa->dosenQuotas()->get()->keyBy('dosen_id')
-                : collect();
-
-            $availableCoSupervisors = DosenProfile::with('user')
-                ->where('id', '!=', $tugasAkhir->dosen_pembimbing_1_id)
-                ->orderBy('kode_dosen')
-                ->get()
-                ->map(function (DosenProfile $d) use ($batchQuotas) {
-                    $quota = $batchQuotas->get($d->id);
-                    $d->batch_sisa_kuota = $quota?->sisa_kuota;
-
-                    return $d;
-                });
+    private function buildAvailableCoSupervisors(BatchTa $batchTa, TugasAkhir $tugasAkhir, bool $isPembimbing1): Collection
+    {
+        if (! $isPembimbing1 || $tugasAkhir->dosen_pembimbing_2_id !== null) {
+            return collect();
         }
 
-        $allDosenOptions = DosenProfile::with('user')->orderBy('kode_dosen')->get();
+        $batchQuotas = $tugasAkhir->batch_ta_id
+            ? $batchTa->dosenQuotas()->get()->keyBy('dosen_id')
+            : collect();
 
-        return view('batch-ta.monitoring.show', compact(
-            'batchTa',
-            'tugasAkhir',
-            'members',
-            'isPembimbingKelompok',
-            'isPembimbing1',
-            'availableCoSupervisors',
-            'allDosenOptions',
-            'formalStages',
-            'logbookStats'
-        ));
+        $candidates = DosenProfile::with('user')
+            ->where('id', '!=', $tugasAkhir->dosen_pembimbing_1_id)
+            ->orderBy('kode_dosen')
+            ->get();
+
+        foreach ($candidates as $dosen) {
+            $dosen->batch_sisa_kuota = $batchQuotas->get($dosen->id)?->sisa_kuota;
+        }
+
+        return $candidates;
     }
 }

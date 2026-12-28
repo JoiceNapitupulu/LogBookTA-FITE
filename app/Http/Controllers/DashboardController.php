@@ -12,6 +12,7 @@ use App\Models\MahasiswaProfile;
 use App\Models\ProposalTa;
 use App\Models\TugasAkhir;
 use App\Models\UjianTa;
+use App\Models\User;
 use App\Services\PreTaStageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,7 +26,20 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
 
-        // 1. Context data for Mahasiswa
+        $data = array_merge(
+            ['user' => $user],
+            $this->buildMahasiswaContext($user, $request, $preTaStageService),
+            $this->buildDosenContext($user),
+            $this->buildAcademicOverviewMetrics(),
+            $this->buildBaakContext($user),
+            $this->buildTaContext($user),
+        );
+
+        return view('dashboard.index', $data);
+    }
+
+    private function buildMahasiswaContext(User $user, Request $request, PreTaStageService $preTaStageService): array
+    {
         $mahasiswaProfile = null;
         $tugasAkhir = null;
         $logbooks = collect();
@@ -76,7 +90,22 @@ class DashboardController extends Controller
             }
         }
 
-        // 2. Context data for Dosen Pembimbing
+        return compact(
+            'mahasiswaProfile',
+            'tugasAkhir',
+            'batchTaTerbuka',
+            'batchTaDiikuti',
+            'logbooks',
+            'janjiBimbingan',
+            'ujianTa',
+            'taSteps',
+            'formalStages',
+            'activeWorkspaceTab',
+        );
+    }
+
+    private function buildDosenContext(User $user): array
+    {
         $dosenProfile = null;
         $mahasiswaBimbingan = collect();
         $pendingReviewsCount = 0;
@@ -109,15 +138,16 @@ class DashboardController extends Controller
             }
         }
 
-        // 3. Context metrics for Koordinator / TA / BAAK
-        $totalTaAktif = TugasAkhir::aktif()->count();
-        $totalMhsSiapSidang = TugasAkhir::whereIn('status', ['seminar_ta', 'sidang_akhir'])->count();
-        $totalArsipCount = ArsipTugasAkhir::count();
-        $pendingUjianCount = UjianTa::menungguVerifikasi()->count();
-        $unassignedExamsCount = UjianTa::siapJadwal()->count();
-        $unscheduledBaakCount = UjianTa::menungguFasilitas()->count();
+        return compact(
+            'dosenProfile',
+            'mahasiswaBimbingan',
+            'pendingReviewsCount',
+            'upcomingMeetingsCount',
+        );
+    }
 
-        // Data khusus Dashboard BAAK
+    private function buildBaakContext(User $user): array
+    {
         $baakPerluRuangCount = 0;
         $baakMendatangCount = 0;
         $baakTotalTerjadwalCount = 0;
@@ -169,7 +199,17 @@ class DashboardController extends Controller
                 ->get();
         }
 
-        // Data khusus Dashboard Teaching Assistant
+        return compact(
+            'baakPerluRuangCount',
+            'baakMendatangCount',
+            'baakTotalTerjadwalCount',
+            'baakUpcomingExams',
+            'baakActionQueue',
+        );
+    }
+
+    private function buildTaContext(User $user): array
+    {
         $taPendingClearCount = 0;
         $taSiapArsipCount = 0;
         $taPendingClearList = collect();
@@ -191,6 +231,22 @@ class DashboardController extends Controller
                 ->limit(5)
                 ->get();
         }
+
+        return compact(
+            'taPendingClearCount',
+            'taSiapArsipCount',
+            'taPendingClearList',
+        );
+    }
+
+    private function buildAcademicOverviewMetrics(): array
+    {
+        $totalTaAktif = TugasAkhir::aktif()->count();
+        $totalMhsSiapSidang = TugasAkhir::whereIn('status', ['seminar_ta', 'sidang_akhir'])->count();
+        $totalArsipCount = ArsipTugasAkhir::count();
+        $pendingUjianCount = UjianTa::menungguVerifikasi()->count();
+        $unassignedExamsCount = UjianTa::siapJadwal()->count();
+        $unscheduledBaakCount = UjianTa::menungguFasilitas()->count();
 
         $activeTaIds = TugasAkhir::aktif()->pluck('id');
         $activeTaMhsIds = TugasAkhir::aktif()->pluck('mahasiswa_id')
@@ -220,39 +276,16 @@ class DashboardController extends Controller
             ->count();
         $menungguReviewProposalCount = $pendingProposalIds->count();
 
-        return view('dashboard.index', compact(
-            'user',
-            'mahasiswaProfile',
-            'tugasAkhir',
-            'batchTaTerbuka',
-            'batchTaDiikuti',
-            'logbooks',
-            'janjiBimbingan',
-            'ujianTa',
-            'taSteps',
-            'formalStages',
-            'activeWorkspaceTab',
-            'dosenProfile',
-            'mahasiswaBimbingan',
-            'pendingReviewsCount',
-            'upcomingMeetingsCount',
+        return compact(
             'totalTaAktif',
             'totalMhsSiapSidang',
             'totalArsipCount',
             'pendingUjianCount',
             'unassignedExamsCount',
             'unscheduledBaakCount',
-            'baakPerluRuangCount',
-            'baakMendatangCount',
-            'baakTotalTerjadwalCount',
-            'baakUpcomingExams',
-            'baakActionQueue',
-            'taPendingClearCount',
-            'taSiapArsipCount',
-            'taPendingClearList',
             'belumEntryCount',
-            'menungguReviewProposalCount'
-        ));
+            'menungguReviewProposalCount',
+        );
     }
 
     /**
@@ -276,11 +309,11 @@ class DashboardController extends Controller
 
         // 1. Status Proposal
         // Selesai jika proposal kelompok diterima/lolos, dospem sudah ditugaskan, atau status TA sudah melewati proposal
-        $hasLolosProposal = \App\Models\ProposalTa::whereIn('mahasiswa_id', $memberIds)
-            ->whereIn('status', [\App\Models\ProposalTa::STATUS_DITERIMA, 'lolos'])
+        $hasLolosProposal = ProposalTa::whereIn('mahasiswa_id', $memberIds)
+            ->whereIn('status', [ProposalTa::STATUS_DITERIMA, 'lolos'])
             ->exists();
 
-        $hasSubmittedProposal = \App\Models\ProposalTa::whereIn('mahasiswa_id', $memberIds)
+        $hasSubmittedProposal = ProposalTa::whereIn('mahasiswa_id', $memberIds)
             ->whereIn('status', ['diajukan', 'tahap1_direview'])
             ->exists();
 
