@@ -3,101 +3,120 @@
   $calUnscheduled = (int) ($unscheduledCount ?? 0);
   $calTitle = $calendarTitle ?? 'Kalender Seminar & Sidang TA';
   $calToday = now()->format('Y-m-d');
+  $calScriptId = 'exam-cal-data-' . uniqid();
 @endphp
 
+@once
+  <script>
+    window.ujianExamCalendar = function (scriptId, todayStr, defaultYear, defaultMonth) {
+      let parsedEvents = [];
+      try {
+        const el = document.getElementById(scriptId);
+        parsedEvents = el ? JSON.parse(el.textContent || '[]') : [];
+      } catch (err) {
+        parsedEvents = [];
+      }
+
+      return {
+        events: Array.isArray(parsedEvents) ? parsedEvents : [],
+        todayStr: todayStr,
+        activeYear: Number(defaultYear),
+        activeMonth: Number(defaultMonth),
+        filterStage: 'all',
+        onlyScheduledDays: false,
+        filterOpen: false,
+        detailEvent: null,
+        monthNames: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+        stageOptions: [
+          { value: 'seminar_proposal', label: 'Sempro', color: '#8ba8f5' },
+          { value: 'seminar_ta_1', label: 'TA 1', color: '#eab84c' },
+          { value: 'seminar_hasil', label: 'Semhas', color: '#e58875' },
+          { value: 'seminar_skripsi', label: 'Sidang Akhir', color: '#58c492' }
+        ],
+        init() {
+          if (this.events.length === 0) return;
+          const upcoming = this.events.find(e => e.date >= this.todayStr);
+          const target = upcoming || this.events[this.events.length - 1];
+          if (target) {
+            this.activeYear = Number(target.year);
+            this.activeMonth = Number(target.month);
+          }
+        },
+        get activeFilterCount() {
+          let count = 0;
+          if (this.filterStage !== 'all') count++;
+          if (this.onlyScheduledDays) count++;
+          return count;
+        },
+        get filteredEvents() {
+          return this.events.filter(e => {
+            if (this.filterStage !== 'all' && e.jenis_ujian !== this.filterStage) return false;
+            return true;
+          });
+        },
+        monthHasEvents(monthNum) {
+          return this.filteredEvents.some(e => Number(e.year) === Number(this.activeYear) && Number(e.month) === Number(monthNum));
+        },
+        get dayRows() {
+          const daysInMonth = new Date(this.activeYear, this.activeMonth, 0).getDate();
+          const rows = [];
+          for (let d = 1; d <= daysInMonth; d++) {
+            const mm = String(this.activeMonth).padStart(2, '0');
+            const dd = String(d).padStart(2, '0');
+            const dateStr = `${this.activeYear}-${mm}-${dd}`;
+            const dayEvents = this.filteredEvents.filter(e => e.date === dateStr);
+            if (this.onlyScheduledDays && dayEvents.length === 0) continue;
+            const jsDay = new Date(this.activeYear, this.activeMonth - 1, d).getDay();
+            rows.push({
+              day: d,
+              dateStr: dateStr,
+              isToday: dateStr === this.todayStr,
+              isWeekend: jsDay === 0 || jsDay === 6,
+              events: dayEvents
+            });
+          }
+          return rows;
+        },
+        get monthEventCount() {
+          return this.filteredEvents.filter(e => Number(e.year) === Number(this.activeYear) && Number(e.month) === Number(this.activeMonth)).length;
+        },
+        toggleStageFilter(val) {
+          this.filterStage = (this.filterStage === val) ? 'all' : val;
+        },
+        shiftYear(delta) {
+          this.activeYear = Number(this.activeYear) + delta;
+        },
+        statusIcon(status) {
+          if (status === 'lulus' || status === 'terjadwal') return 'bi-check-circle-fill text-success';
+          if (status === 'revisi') return 'bi-exclamation-circle-fill text-warning';
+          if (status === 'tidak_lulus') return 'bi-x-circle-fill text-danger';
+          return 'bi-clock-fill text-secondary';
+        },
+        stageIcon(theme) {
+          if (theme === 'blue') return 'bi-file-earmark-text';
+          if (theme === 'amber') return 'bi-easel2';
+          if (theme === 'coral') return 'bi-clipboard-data';
+          return 'bi-mortarboard';
+        },
+        formatDateIndo(dateStr) {
+          if (!dateStr) return '-';
+          const parts = dateStr.split('-');
+          const idx = Math.max(0, Math.min(11, Number(parts[1]) - 1));
+          return `${Number(parts[2])} ${this.monthNames[idx]} ${parts[0]}`;
+        },
+        triggerParentAction(ev) {
+          this.detailEvent = null;
+          this.$dispatch('ujian-calendar-action', ev);
+        }
+      };
+    };
+  </script>
+@endonce
+
+<script type="application/json" id="{{ $calScriptId }}">@json($calEvents)</script>
+
 <div class="exam-cal-shell"
-     x-data="{
-       events: @json($calEvents),
-       todayStr: @js($calToday),
-       activeYear: {{ (int) now()->year }},
-       activeMonth: {{ (int) now()->month }},
-       filterStage: 'all',
-       onlyScheduledDays: false,
-       filterOpen: false,
-       detailEvent: null,
-       monthNames: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
-       stageOptions: [
-         { value: 'seminar_proposal', label: 'Sempro', color: '#8ba8f5' },
-         { value: 'seminar_ta_1', label: 'TA 1', color: '#eab84c' },
-         { value: 'seminar_hasil', label: 'Semhas', color: '#e58875' },
-         { value: 'seminar_skripsi', label: 'Sidang Akhir', color: '#58c492' }
-       ],
-       init() {
-         if (this.events.length === 0) return;
-         const upcoming = this.events.find(e => e.date >= this.todayStr);
-         const target = upcoming || this.events[this.events.length - 1];
-         if (target) {
-           this.activeYear = Number(target.year);
-           this.activeMonth = Number(target.month);
-         }
-       },
-       get activeFilterCount() {
-         let count = 0;
-         if (this.filterStage !== 'all') count++;
-         if (this.onlyScheduledDays) count++;
-         return count;
-       },
-       get filteredEvents() {
-         return this.events.filter(e => {
-           if (this.filterStage !== 'all' && e.jenis_ujian !== this.filterStage) return false;
-           return true;
-         });
-       },
-       monthHasEvents(monthNum) {
-         return this.filteredEvents.some(e => Number(e.year) === Number(this.activeYear) && Number(e.month) === Number(monthNum));
-       },
-       get dayRows() {
-         const daysInMonth = new Date(this.activeYear, this.activeMonth, 0).getDate();
-         const rows = [];
-         for (let d = 1; d <= daysInMonth; d++) {
-           const mm = String(this.activeMonth).padStart(2, '0');
-           const dd = String(d).padStart(2, '0');
-           const dateStr = `${this.activeYear}-${mm}-${dd}`;
-           const dayEvents = this.filteredEvents.filter(e => e.date === dateStr);
-           if (this.onlyScheduledDays && dayEvents.length === 0) continue;
-           const jsDay = new Date(this.activeYear, this.activeMonth - 1, d).getDay();
-           rows.push({
-             day: d,
-             dateStr,
-             isToday: dateStr === this.todayStr,
-             isWeekend: jsDay === 0 || jsDay === 6,
-             events: dayEvents
-           });
-         }
-         return rows;
-       },
-       get monthEventCount() {
-         return this.filteredEvents.filter(e => Number(e.year) === Number(this.activeYear) && Number(e.month) === Number(this.activeMonth)).length;
-       },
-       toggleStageFilter(val) {
-         this.filterStage = (this.filterStage === val) ? 'all' : val;
-       },
-       shiftYear(delta) {
-         this.activeYear = Number(this.activeYear) + delta;
-       },
-       statusIcon(status) {
-         if (status === 'lulus' || status === 'terjadwal') return 'bi-check-circle-fill text-success';
-         if (status === 'revisi') return 'bi-exclamation-circle-fill text-warning';
-         if (status === 'tidak_lulus') return 'bi-x-circle-fill text-danger';
-         return 'bi-clock-fill text-secondary';
-       },
-       stageIcon(theme) {
-         if (theme === 'blue') return 'bi-file-earmark-text';
-         if (theme === 'amber') return 'bi-easel2';
-         if (theme === 'coral') return 'bi-clipboard-data';
-         return 'bi-mortarboard';
-       },
-       formatDateIndo(dateStr) {
-         if (!dateStr) return '-';
-         const [y, m, d] = dateStr.split('-');
-         const idx = Math.max(0, Math.min(11, Number(m) - 1));
-         return `${Number(d)} ${this.monthNames[idx]} ${y}`;
-       },
-       triggerParentAction(ev) {
-         this.detailEvent = null;
-         this.$dispatch('ujian-calendar-action', ev);
-       }
-     }">
+     x-data="window.ujianExamCalendar('{{ $calScriptId }}', '{{ $calToday }}', {{ (int) now()->year }}, {{ (int) now()->month }})">
 
   <!-- Header Kalender + Year Switcher + Filter Popover -->
   <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 px-md-4 pt-3 pb-2">

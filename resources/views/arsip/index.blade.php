@@ -35,10 +35,11 @@
 @endphp
 
 @section('content')
+<script type="application/json" id="arsip-ta-map">@json($archiveableMap)</script>
 <div class="d-flex flex-column gap-3"
      x-data="{
        uploadModal: @js($shouldOpenUpload),
-       taMap: @json($archiveableMap),
+       taMap: JSON.parse(document.getElementById('arsip-ta-map')?.textContent || '{}'),
        selectedTaId: @js((string) old('tugas_akhir_id', '')),
        judul: @js(old('judul', '')),
        penulis: @js(old('penulis', '')),

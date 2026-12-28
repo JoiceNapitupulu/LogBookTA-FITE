@@ -124,22 +124,31 @@ class UjianCalendarViewTest extends TestCase
         $baak = User::factory()->create(['role' => 'baak']);
 
         foreach ([$baak, $koordinator] as $user) {
-            $this->actingAs($user)
+            $response = $this->actingAs($user)
                 ->get(route('ujian.index'))
                 ->assertOk()
                 ->assertSee('Tabel')
                 ->assertSee('Kalender')
+                ->assertSee('application/json', false)
                 ->assertSee('GD 514')
                 ->assertSee('Kalender Seminar &amp; Sidang TA', false);
+
+            $htmlWithoutScripts = preg_replace('#<script\b[^>]*>.*?</script>#is', '', $response->getContent());
+            $this->assertStringNotContainsString('get activeFilterCount()', (string) $htmlWithoutScripts);
+            $this->assertStringNotContainsString('this.todayStr', (string) $htmlWithoutScripts);
         }
 
-        $this->actingAs($koordinator)
+        $batchResponse = $this->actingAs($koordinator)
             ->get(route('koordinator.batch-ta.ujian.index', $batch))
             ->assertOk()
             ->assertSee('Tabel')
             ->assertSee('Kalender')
+            ->assertSee('application/json', false)
             ->assertSee('GD 514')
             ->assertSee('Kalender Seminar &amp; Sidang', false);
+
+        $batchHtmlWithoutScripts = preg_replace('#<script\b[^>]*>.*?</script>#is', '', $batchResponse->getContent());
+        $this->assertStringNotContainsString('get activeFilterCount()', (string) $batchHtmlWithoutScripts);
     }
 
     private function createTugasAkhirWithBatch(): TugasAkhir
