@@ -99,6 +99,17 @@ class UjianController extends Controller
                             ->orWhere('dosen_penguji_1_id', $dosenProfile->id)
                             ->orWhere('dosen_penguji_2_id', $dosenProfile->id);
                     });
+                } elseif ($dosenProfile->prodi) {
+                    $koorProdi = $dosenProfile->prodi;
+                    $query->where(function ($outer) use ($dosenProfile, $koorProdi) {
+                        $outer->whereHas('tugasAkhir', function ($q) use ($dosenProfile, $koorProdi) {
+                            $q->where('prodi', $koorProdi)
+                                ->orWhere('dosen_pembimbing_1_id', $dosenProfile->id)
+                                ->orWhere('dosen_pembimbing_2_id', $dosenProfile->id);
+                        })
+                            ->orWhere('dosen_penguji_1_id', $dosenProfile->id)
+                            ->orWhere('dosen_penguji_2_id', $dosenProfile->id);
+                    });
                 }
 
                 $query->orderByRaw("CASE WHEN status_persetujuan_pembimbing = 'menunggu_verifikasi' THEN 0 ELSE 1 END");
@@ -225,6 +236,9 @@ class UjianController extends Controller
             );
 
         $batchTa = $ujian->tugasAkhir?->batchTa;
+        $taProdi = $ujian->tugasAkhir?->prodi;
+        $koorProdi = $user?->dosenProfile?->prodi;
+        $isKoordinatorProdiMatch = $taProdi === null || $koorProdi === null || $taProdi === $koorProdi;
         $actionRole = $request->input('action_role');
 
         if ($actionRole === 'pembimbing') {
@@ -244,6 +258,11 @@ class UjianController extends Controller
             if ($batchTa !== null && ! $batchTa->isManagedBy($user)) {
                 abort(403, $batchTa->readOnlyMessage());
             }
+            abort_unless(
+                $isKoordinatorProdiMatch,
+                403,
+                'Akses ditolak: Koordinator TA hanya berwenang memproses ujian untuk program studi sendiri.'
+            );
             $processKoordinator = true;
             $processPembimbing = false;
         } else {
@@ -251,9 +270,19 @@ class UjianController extends Controller
                 abort(403, 'Akses ditolak: Hanya Koordinator TA atau Dosen Pembimbing tim ini yang berwenang memproses verifikasi ujian.');
             }
 
-            if ($isKoordinator && $batchTa !== null && $batchTa->created_by !== null && ! $batchTa->isManagedBy($user)) {
+            $blockedByBatchOrProdi = $isKoordinator && (
+                ($batchTa !== null && $batchTa->created_by !== null && ! $batchTa->isManagedBy($user))
+                || ! $isKoordinatorProdiMatch
+            );
+
+            if ($blockedByBatchOrProdi) {
                 if (! $isPembimbing || ! $request->filled('status_persetujuan_pembimbing')) {
-                    abort(403, $batchTa->readOnlyMessage());
+                    abort(
+                        403,
+                        ! $isKoordinatorProdiMatch
+                            ? 'Akses ditolak: Koordinator TA hanya berwenang memproses ujian untuk program studi sendiri.'
+                            : $batchTa->readOnlyMessage()
+                    );
                 }
                 $processKoordinator = false;
                 $processPembimbing = true;

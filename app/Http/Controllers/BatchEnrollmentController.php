@@ -17,6 +17,12 @@ class BatchEnrollmentController extends Controller
     public function show(Request $request, BatchTa $batchTa): View
     {
         $mahasiswa = $this->mahasiswaProfile($request);
+        abort_unless(
+            $batchTa->isCompatibleWithProdi($mahasiswa->prodi),
+            403,
+            "Ruang TA ini khusus untuk program studi {$batchTa->prodi}."
+        );
+
         $isEnrolled = $batchTa->enrollments()
             ->where('mahasiswa_id', $mahasiswa->id)
             ->exists();
@@ -32,10 +38,22 @@ class BatchEnrollmentController extends Controller
     public function store(EnrollBatchRequest $request, BatchTa $batchTa): RedirectResponse
     {
         $mahasiswa = $this->mahasiswaProfile($request);
+        abort_unless(
+            $batchTa->isCompatibleWithProdi($mahasiswa->prodi),
+            403,
+            'Anda hanya dapat mendaftar pada ruang TA sesuai program studi Anda.'
+        );
+
         $validated = $request->validated();
 
         DB::transaction(function () use ($batchTa, $mahasiswa, $validated): void {
             $lockedBatch = BatchTa::query()->lockForUpdate()->findOrFail($batchTa->id);
+
+            abort_unless(
+                $lockedBatch->isCompatibleWithProdi($mahasiswa->prodi),
+                403,
+                'Anda hanya dapat mendaftar pada ruang TA sesuai program studi Anda.'
+            );
 
             $providedKey = trim($validated['enroll_key']);
             if (

@@ -903,14 +903,14 @@ class TopikProposalTest extends TestCase
         $mhs1 = MahasiswaProfile::create([
             'user_id' => User::factory()->create(['role' => 'mahasiswa'])->id,
             'nim' => '11S'.random_int(10000, 99999),
-            'prodi' => 'S1 Informatika',
+            'prodi' => $batch->prodi,
             'angkatan' => 2023,
             'is_ta' => true,
         ]);
         $mhs2 = MahasiswaProfile::create([
             'user_id' => User::factory()->create(['role' => 'mahasiswa'])->id,
             'nim' => '11S'.random_int(10000, 99999),
-            'prodi' => 'S1 Informatika',
+            'prodi' => $batch->prodi,
             'angkatan' => 2023,
             'is_ta' => true,
         ]);
@@ -964,7 +964,7 @@ class TopikProposalTest extends TestCase
         $mhs3 = MahasiswaProfile::create([
             'user_id' => User::factory()->create(['role' => 'mahasiswa'])->id,
             'nim' => '11S'.random_int(10000, 99999),
-            'prodi' => 'S1 Informatika',
+            'prodi' => $batch->prodi,
             'angkatan' => 2023,
             'is_ta' => true,
         ]);

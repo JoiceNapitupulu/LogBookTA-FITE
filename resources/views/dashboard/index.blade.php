@@ -109,6 +109,27 @@
       @endif
     @endif
 
+  @elseif ($user->isMahasiswa())
+    <div class="card">
+      <div class="card-body p-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+        <div class="d-flex align-items-start gap-3">
+          <div class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center flex-shrink-0"
+               style="width: 44px; height: 44px;">
+            <i class="bi bi-info-circle fs-5"></i>
+          </div>
+          <div>
+            <h2 class="h6 fw-bold text-dark mb-1">Akses Ruang Tugas Akhir Belum Dibuka</h2>
+            <p class="text-secondary small mb-0">
+              Akun Anda belum terdaftar sebagai peserta Tugas Akhir aktif (khusus mahasiswa tingkat akhir yang telah memenuhi prasyarat TA). Daftar ruang TA yang sedang dibuka hanya ditampilkan untuk mahasiswa TA pada program studi yang sesuai.
+            </p>
+          </div>
+        </div>
+        <a href="{{ route('arsip.index') }}" class="btn btn-outline-dark btn-sm flex-shrink-0">
+          <i class="bi bi-archive"></i>
+          <span>Pustaka Arsip TA</span>
+        </a>
+      </div>
+    </div>
   @endif
 
   <!-- ================================================================= -->

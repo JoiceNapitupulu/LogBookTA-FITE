@@ -205,6 +205,10 @@ class TugasAkhir extends Model
                 ->orWhere(function (Builder $legacy) use ($batchTa) {
                     $legacy->whereNull('batch_ta_id')
                         ->where('tahun_ajaran', $batchTa->tahun_ajaran);
+
+                    if ($batchTa->prodi) {
+                        $legacy->where('prodi', $batchTa->prodi);
+                    }
                 });
         });
     }

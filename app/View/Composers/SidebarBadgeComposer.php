@@ -95,8 +95,12 @@ class SidebarBadgeComposer
                 ->whereHas('proposal', fn ($q) => $q->where('status', ProposalTa::STATUS_DIAJUKAN))
                 ->count();
 
+            $koordinatorProdi = $user->dosenProfile?->prodi;
             $pendingChanges = $user->isKoordinator()
-                ? TugasAkhirChangeRequest::query()->where('status', 'menunggu')->count()
+                ? TugasAkhirChangeRequest::query()
+                    ->whereIn('status', ['menunggu', 'menunggu_persetujuan'])
+                    ->when($koordinatorProdi, fn ($q) => $q->whereHas('tugasAkhir', fn ($tq) => $tq->where('prodi', $koordinatorProdi)))
+                    ->count()
                 : 0;
 
             $badges['batch'] = $pendingInvitations + $pendingProposals + $pendingChanges;

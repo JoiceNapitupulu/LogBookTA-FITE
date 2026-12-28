@@ -32,11 +32,18 @@ class BatchTa extends Model
         self::STATUS_TUTUP,
     ];
 
+    public const PRODI_LIST = [
+        'S1 Informatika',
+        'S1 Sistem Informasi',
+        'S1 Teknik Elektro',
+    ];
+
     protected $table = 'batch_ta';
 
     protected $fillable = [
         'nama',
         'tahun_ajaran',
+        'prodi',
         'deskripsi',
         'enroll_key',
         'status',
@@ -94,6 +101,10 @@ class BatchTa extends Model
             $batch->status = $batch->enroll_key !== null
                 ? self::STATUS_BUKA
                 : self::STATUS_TUTUP;
+
+            if (blank($batch->prodi) && $batch->created_by !== null) {
+                $batch->prodi = DosenProfile::where('user_id', $batch->created_by)->value('prodi');
+            }
         });
     }
 
@@ -202,6 +213,36 @@ class BatchTa extends Model
     }
 
     /**
+     * Scope ruang TA berdasarkan program studi FITE.
+     */
+    public function scopeForProdi(Builder $query, string $prodi): Builder
+    {
+        return $query->where('prodi', $prodi);
+    }
+
+    /**
+     * Cek apakah ruang TA kompatibel dengan prodi mahasiswa (null = legacy/lintas prodi).
+     */
+    public function isCompatibleWithProdi(?string $prodi): bool
+    {
+        if ($this->prodi === null) {
+            return true;
+        }
+
+        return $prodi !== null && $this->prodi === $prodi;
+    }
+
+    public function prodiShortLabel(): string
+    {
+        return match ($this->prodi) {
+            'S1 Sistem Informasi' => 'SI',
+            'S1 Informatika' => 'IF',
+            'S1 Teknik Elektro' => 'TE',
+            default => (string) ($this->prodi ?? 'FITE'),
+        };
+    }
+
+    /**
      * Scope urutan tahun ajaran terbaru ke terlama.
      */
     public function scopeTerbaru(Builder $query): Builder
@@ -223,24 +264,48 @@ class BatchTa extends Model
 
     /**
      * Menentukan apakah user berwenang mengelola (mengubah/menghapus) ruang TA ini.
-     * Fail-closed: jika created_by null, tidak ada yang bisa mengedit.
+     * - Fail-closed: jika created_by null, tidak ada yang bisa mengedit.
+     * - Isolasi prodi ketat: Koordinator dari prodi lain dilarang mengelola ruang ini.
+     * - Arsip lama (status tutup): tetap hormati created_by agar terkunci read-only.
+     * - Ruang aktif (status buka): Koordinator aktif pada prodi yang sama berwenang mengelola
+     *   agar pergantian Koordinator dalam prodi yang sama tetap lancar.
      */
     public function isManagedBy(?User $user): bool
     {
-        return $user !== null
-            && $user->isKoordinator()
-            && $this->created_by !== null
-            && (int) $this->created_by === (int) $user->id;
+        if ($user === null || ! $user->isKoordinator()) {
+            return false;
+        }
+
+        if ($this->created_by === null) {
+            return false;
+        }
+
+        $userProdi = $user->dosenProfile?->prodi;
+
+        if ($this->prodi !== null && $userProdi !== null && $this->prodi !== $userProdi) {
+            return false;
+        }
+
+        if ($this->isTutup()) {
+            return (int) $this->created_by === (int) $user->id;
+        }
+
+        if ($this->prodi !== null && $userProdi !== null) {
+            return $this->prodi === $userProdi;
+        }
+
+        return (int) $this->created_by === (int) $user->id;
     }
 
     /**
-     * Pesan standar akses hanya-lihat saat ruang TA dikelola Koordinator periode lain.
+     * Pesan standar akses hanya-lihat saat ruang TA dikelola Koordinator periode/prodi lain.
      */
     public function readOnlyMessage(): string
     {
         $managerName = $this->creator?->name ?? 'Koordinator TA periode lain';
+        $prodiNote = $this->prodi ? " ({$this->prodi})" : '';
 
-        return "Anda hanya memiliki akses lihat (read-only) karena pengelola ruang TA ini adalah {$managerName}.";
+        return "Anda hanya memiliki akses lihat (read-only) karena ruang TA{$prodiNote} ini dikelola oleh {$managerName}.";
     }
 
     public function statusLabel(): string

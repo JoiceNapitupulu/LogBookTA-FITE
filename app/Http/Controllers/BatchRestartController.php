@@ -37,6 +37,9 @@ class BatchRestartController extends Controller
         if ($selectedBatch) {
             $kandidatQuery->forBatch($selectedBatch);
             $riwayatQuery->forBatch($selectedBatch);
+        } elseif ($koorProdi = $request->user()?->dosenProfile?->prodi) {
+            $kandidatQuery->where('prodi', $koorProdi);
+            $riwayatQuery->where('prodi', $koorProdi);
         }
 
         $kandidat = $kandidatQuery->orderBy('batch_ta_id')->orderBy('id')->get();
@@ -73,6 +76,12 @@ class BatchRestartController extends Controller
                 $tugasAkhir->batchTa->isManagedBy(Auth::user()),
                 403,
                 $tugasAkhir->batchTa->readOnlyMessage()
+            );
+        } elseif ($tugasAkhir->prodi && Auth::user()?->dosenProfile?->prodi) {
+            abort_unless(
+                $tugasAkhir->prodi === Auth::user()->dosenProfile->prodi,
+                403,
+                'Anda hanya berwenang memproses pengulangan TA untuk program studi Anda.'
             );
         }
 

@@ -41,6 +41,16 @@
   </div>
 
   <div class="col-12">
+    <div class="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 bg-light border small">
+      <span class="text-secondary">Program Studi Ruang TA:</span>
+      <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle fw-medium">
+        {{ $isEdit ? ($batchTa->prodi ?? auth()->user()?->dosenProfile?->prodi ?? 'FITE') : (auth()->user()?->dosenProfile?->prodi ?? 'FITE') }}
+      </span>
+      <span class="text-secondary">(otomatis dari prodi Koordinator TA)</span>
+    </div>
+  </div>
+
+  <div class="col-12">
     <label for="enroll_key" class="form-label fw-semibold small text-dark">
       Enrollment Key <span class="text-secondary fw-normal">(Penentu Status Pendaftaran)</span>
     </label>

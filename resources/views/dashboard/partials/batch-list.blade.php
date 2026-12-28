@@ -35,6 +35,9 @@
                 <text x="104" y="88" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="9.5" font-weight="600">Terdaftar</text>
               </svg>
               <h4 class="fw-semibold text-dark mb-1" style="font-size: 0.95rem;">{{ $batch->nama }}</h4>
+              @if ($batch->prodi)
+                <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle mb-1" style="font-size: 0.68rem;">{{ $batch->prodi }}</span>
+              @endif
               <span class="small text-secondary">TA {{ $batch->tahun_ajaran }} &middot; Masuk Ruang</span>
             </a>
           </div>
@@ -74,6 +77,9 @@
                 <text x="108" y="88" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="9.5" font-weight="600">Dibuka</text>
               </svg>
               <h4 class="fw-semibold text-dark mb-1" style="font-size: 0.95rem;">{{ $batch->nama }}</h4>
+              @if ($batch->prodi)
+                <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle mb-1" style="font-size: 0.68rem;">{{ $batch->prodi }}</span>
+              @endif
               <span class="small text-secondary">TA {{ $batch->tahun_ajaran }} &middot; Lihat dan enroll</span>
             </a>
           </div>

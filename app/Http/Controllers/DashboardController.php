@@ -59,14 +59,22 @@ class DashboardController extends Controller
 
             if ($user->isMahasiswaTa() && $mahasiswaProfile) {
                 $batchTaTerbuka = BatchTa::buka()
+                    ->where(function ($query) use ($mahasiswaProfile): void {
+                        $query->where('prodi', $mahasiswaProfile->prodi)
+                            ->orWhereNull('prodi');
+                    })
                     ->whereDoesntHave('enrollments', fn ($query) => $query->where('mahasiswa_id', $mahasiswaProfile->id))
                     ->terbaru()
                     ->get();
 
-                $batchTaDiikuti = BatchTa::whereHas(
-                    'enrollments',
-                    fn ($query) => $query->where('mahasiswa_id', $mahasiswaProfile->id)
-                )
+                $batchTaDiikuti = BatchTa::where(function ($query) use ($mahasiswaProfile): void {
+                    $query->where('prodi', $mahasiswaProfile->prodi)
+                        ->orWhereNull('prodi');
+                })
+                    ->whereHas(
+                        'enrollments',
+                        fn ($query) => $query->where('mahasiswa_id', $mahasiswaProfile->id)
+                    )
                     ->terbaru()
                     ->get();
             }

@@ -119,10 +119,47 @@ class BatchTaOwnershipTest extends TestCase
         $batchLama = BatchTa::create([
             'nama' => 'TA 25/26 Milik Mantan Koor',
             'tahun_ajaran' => '2025/2026',
+            'prodi' => 'S1 Informatika',
             'deskripsi' => 'Arsip periode lalu.',
-            'enroll_key' => 'TA2526-KEEP',
+            'enroll_key' => null,
             'created_by' => $mantanKoor->id,
         ]);
+
+        [$koorProdiLain] = $this->createDosen('Koordinator SI', 'KSI', '0199001003', true);
+        $koorProdiLain->dosenProfile->update(['prodi' => 'S1 Sistem Informasi']);
+        $batchAktifProdiLain = BatchTa::create([
+            'nama' => 'TA 26/27 Aktif SI',
+            'tahun_ajaran' => '2026/2027',
+            'prodi' => 'S1 Sistem Informasi',
+            'enroll_key' => 'TA2627-SI01',
+            'created_by' => $koorProdiLain->id,
+        ]);
+
+        $this->actingAs($koorAktif)
+            ->get(route('koordinator.batch-ta.edit', $batchAktifProdiLain))
+            ->assertForbidden();
+
+        $this->actingAs($koorAktif)
+            ->put(route('koordinator.batch-ta.update', $batchAktifProdiLain), [
+                'nama' => 'Dibajak Lintas Prodi',
+                'tahun_ajaran' => '2026/2027',
+                'enroll_key' => 'TA2627-HACK',
+            ])
+            ->assertForbidden();
+
+        $this->actingAs($koorAktif)
+            ->patch(route('koordinator.batch-ta.update-status', $batchAktifProdiLain), [
+                'action' => 'close',
+            ])
+            ->assertForbidden();
+
+        $this->actingAs($koorAktif)
+            ->post(route('koordinator.batch-ta.regenerate-key', $batchAktifProdiLain))
+            ->assertForbidden();
+
+        $this->actingAs($koorAktif)
+            ->delete(route('koordinator.batch-ta.destroy', $batchAktifProdiLain))
+            ->assertForbidden();
 
         $this->actingAs($koorAktif)
             ->get(route('koordinator.batch-ta.edit', $batchLama))
@@ -138,7 +175,7 @@ class BatchTaOwnershipTest extends TestCase
 
         $this->actingAs($koorAktif)
             ->patch(route('koordinator.batch-ta.update-status', $batchLama), [
-                'action' => 'close',
+                'action' => 'open',
             ])
             ->assertForbidden();
 
@@ -152,8 +189,9 @@ class BatchTaOwnershipTest extends TestCase
 
         $batchLama->refresh();
         $this->assertSame('TA 25/26 Milik Mantan Koor', $batchLama->nama);
-        $this->assertSame('TA2526-KEEP', $batchLama->enroll_key);
-        $this->assertSame(BatchTa::STATUS_BUKA, $batchLama->status);
+        $this->assertNull($batchLama->enroll_key);
+        $this->assertSame(BatchTa::STATUS_TUTUP, $batchLama->status);
+        $this->assertSame('TA2627-SI01', $batchAktifProdiLain->fresh()->enroll_key);
     }
 
     public function test_non_manager_koordinator_receives_403_on_scoped_and_legacy_topik_mutations(): void
@@ -311,6 +349,17 @@ class BatchTaOwnershipTest extends TestCase
         $johannes = $johannes->fresh();
         $marlina = $marlina->fresh();
 
+        // Saat ruang aktif masih dibuka, pergantian Koordinator dalam prodi yang sama tetap lancar.
+        $this->assertTrue($batch2627->fresh()->isManagedBy($marlina));
+
+        // Tutup ruang tahun lalu menjadi arsip agar terkunci read-only sesuai created_by.
+        $this->actingAs($marlina)
+            ->patch(route('koordinator.batch-ta.update-status', $batch2627), [
+                'action' => 'close',
+            ])
+            ->assertSessionHas('success');
+        $batch2627->refresh();
+
         $this->actingAs($marlina)
             ->post(route('koordinator.batch-ta.store'), [
                 'nama' => 'Tugas Akhir (TA) 2027/2028',
@@ -327,7 +376,7 @@ class BatchTaOwnershipTest extends TestCase
             ->get(route('koordinator.batch-ta.edit', $batch2728))
             ->assertOk();
 
-        // Ruang 2026/2027 milik Johannes otomatis terkunci read-only bagi Marlina.
+        // Ruang arsip 2026/2027 milik Johannes otomatis terkunci read-only bagi Marlina.
         $this->assertFalse($batch2627->isManagedBy($marlina));
         $this->actingAs($marlina)
             ->get(route('koordinator.batch-ta.show', $batch2627))

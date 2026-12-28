@@ -75,6 +75,11 @@
         <span>&middot;</span>
       @endif
       <span>TA {{ $courseBatch->tahun_ajaran }}</span>
+      @if ($courseBatch->prodi)
+        <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle fw-medium" style="font-size: 11px;">
+          {{ $courseBatch->prodi }}
+        </span>
+      @endif
       @if ($courseBatch->isBuka())
         <span class="badge bg-success-subtle text-success border border-success-subtle fw-medium" style="font-size: 11px;">Dibuka</span>
       @else

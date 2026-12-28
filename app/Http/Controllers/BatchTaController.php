@@ -29,11 +29,17 @@ class BatchTaController extends Controller
     public function index(Request $request): View
     {
         $selectedStatus = $request->query('status');
+        $rawProdi = trim((string) $request->query('prodi', ''));
+        $selectedProdi = in_array($rawProdi, BatchTa::PRODI_LIST, true) ? $rawProdi : '';
         $search = trim((string) $request->query('search', ''));
 
         $query = BatchTa::with('creator')
             ->withCount(['tugasAkhirPeriode', 'topikTa', 'enrollments'])
             ->terbaru();
+
+        if ($selectedProdi !== '') {
+            $query->forProdi($selectedProdi);
+        }
 
         if ($selectedStatus === BatchTa::STATUS_BUKA) {
             $query->buka();
@@ -48,6 +54,7 @@ class BatchTaController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('nama', 'like', "%{$search}%")
                     ->orWhere('tahun_ajaran', 'like', "%{$search}%")
+                    ->orWhere('prodi', 'like', "%{$search}%")
                     ->orWhere('enroll_key', 'like', "%{$search}%");
             });
         }
@@ -58,16 +65,33 @@ class BatchTaController extends Controller
             $batch->tugas_akhir_periode_count = TugasAkhir::aktif()->forBatch($batch)->count();
         });
 
+        $prodiCounts = ['semua' => BatchTa::count()];
+        foreach (BatchTa::PRODI_LIST as $prodiOption) {
+            $prodiCounts[$prodiOption] = BatchTa::forProdi($prodiOption)->count();
+        }
+
+        $statusBaseQuery = BatchTa::query();
+        if ($selectedProdi !== '') {
+            $statusBaseQuery->forProdi($selectedProdi);
+        }
+
         $statusCounts = [
-            'semua' => BatchTa::count(),
-            BatchTa::STATUS_BUKA => BatchTa::buka()->count(),
-            BatchTa::STATUS_TUTUP => BatchTa::where(function ($q) {
+            'semua' => (clone $statusBaseQuery)->count(),
+            BatchTa::STATUS_BUKA => (clone $statusBaseQuery)->buka()->count(),
+            BatchTa::STATUS_TUTUP => (clone $statusBaseQuery)->where(function ($q) {
                 $q->whereNull('enroll_key')
                     ->orWhere('status', BatchTa::STATUS_TUTUP);
             })->count(),
         ];
 
-        return view('batch-ta.index', compact('batches', 'selectedStatus', 'search', 'statusCounts'));
+        return view('batch-ta.index', compact(
+            'batches',
+            'selectedStatus',
+            'selectedProdi',
+            'prodiCounts',
+            'search',
+            'statusCounts'
+        ));
     }
 
     /**
@@ -90,6 +114,7 @@ class BatchTaController extends Controller
         $batchTa = DB::transaction(function () use ($request) {
             $data = $request->validated();
             $data['created_by'] = Auth::id();
+            $data['prodi'] = Auth::user()?->dosenProfile?->prodi ?? 'S1 Sistem Informasi';
 
             return BatchTa::create($data);
         });

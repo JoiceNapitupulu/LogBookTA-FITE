@@ -54,6 +54,11 @@
         </a>
         <span>&middot;</span>
         <span>TA {{ $batchTa->tahun_ajaran }}</span>
+        @if ($batchTa->prodi)
+          <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle fw-medium" style="font-size: 11px;">
+            {{ $batchTa->prodi }}
+          </span>
+        @endif
         <span class="badge {{ $badge['class'] }} fw-medium" style="font-size: 11px;">
           {{ $badge['label'] }}
         </span>

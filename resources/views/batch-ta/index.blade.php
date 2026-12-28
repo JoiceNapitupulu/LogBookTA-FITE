@@ -101,24 +101,43 @@
     @endif
   </div>
 
+  <!-- Filter Prodi FITE -->
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <span class="small text-secondary fw-medium me-1">Program Studi:</span>
+    <a href="{{ route('koordinator.batch-ta.index', array_filter(['status' => $selectedStatus, 'search' => $search])) }}"
+       class="btn btn-sm {{ empty($selectedProdi) ? 'btn-dark' : 'btn-outline-secondary' }}">
+      Semua ({{ $prodiCounts['semua'] ?? 0 }})
+    </a>
+    @foreach (['S1 Sistem Informasi' => 'SI', 'S1 Informatika' => 'IF', 'S1 Teknik Elektro' => 'TE'] as $prodiName => $shortCode)
+      <a href="{{ route('koordinator.batch-ta.index', array_filter(['prodi' => $prodiName, 'status' => $selectedStatus, 'search' => $search])) }}"
+         class="btn btn-sm {{ ($selectedProdi ?? '') === $prodiName ? 'btn-dark' : 'btn-outline-secondary' }}"
+         title="{{ $prodiName }}">
+        {{ $shortCode }} ({{ $prodiCounts[$prodiName] ?? 0 }})
+      </a>
+    @endforeach
+  </div>
+
   <!-- Filter Ringkas & Pencarian -->
   <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
     <div class="d-flex flex-wrap align-items-center gap-2">
-      <a href="{{ route('koordinator.batch-ta.index', array_filter(['search' => $search])) }}"
+      <a href="{{ route('koordinator.batch-ta.index', array_filter(['prodi' => $selectedProdi, 'search' => $search])) }}"
          class="btn btn-sm {{ empty($selectedStatus) ? 'btn-dark' : 'btn-outline-secondary' }}">
         Semua ({{ $statusCounts['semua'] }})
       </a>
-      <a href="{{ route('koordinator.batch-ta.index', array_filter(['status' => \App\Models\BatchTa::STATUS_BUKA, 'search' => $search])) }}"
+      <a href="{{ route('koordinator.batch-ta.index', array_filter(['prodi' => $selectedProdi, 'status' => \App\Models\BatchTa::STATUS_BUKA, 'search' => $search])) }}"
          class="btn btn-sm {{ $selectedStatus === \App\Models\BatchTa::STATUS_BUKA ? 'btn-success' : 'btn-outline-secondary' }}">
         Dibuka ({{ $statusCounts[\App\Models\BatchTa::STATUS_BUKA] }})
       </a>
-      <a href="{{ route('koordinator.batch-ta.index', array_filter(['status' => \App\Models\BatchTa::STATUS_TUTUP, 'search' => $search])) }}"
+      <a href="{{ route('koordinator.batch-ta.index', array_filter(['prodi' => $selectedProdi, 'status' => \App\Models\BatchTa::STATUS_TUTUP, 'search' => $search])) }}"
          class="btn btn-sm {{ $selectedStatus === \App\Models\BatchTa::STATUS_TUTUP ? 'btn-secondary' : 'btn-outline-secondary' }}">
         Periode Lalu / Ditutup ({{ $statusCounts[\App\Models\BatchTa::STATUS_TUTUP] }})
       </a>
     </div>
 
     <form method="GET" action="{{ route('koordinator.batch-ta.index') }}" class="d-flex align-items-center gap-2">
+      @if (! empty($selectedProdi))
+        <input type="hidden" name="prodi" value="{{ $selectedProdi }}">
+      @endif
       @if ($selectedStatus)
         <input type="hidden" name="status" value="{{ $selectedStatus }}">
       @endif
@@ -316,7 +335,10 @@
               {{ $creatorName }}
             </div>
 
-            <div class="mt-2">
+            <div class="mt-2 d-flex flex-wrap align-items-center justify-content-center gap-1">
+              @if ($batch->prodi)
+                <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle fw-medium" style="font-size: 0.68rem;">{{ $batch->prodi }}</span>
+              @endif
               @if ($canManage)
                 <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-medium" style="font-size: 0.7rem;">Pengelola Anda</span>
               @else

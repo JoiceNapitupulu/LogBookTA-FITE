@@ -296,6 +296,7 @@ class DatabaseSeeder extends Seeder
         $batch2526 = BatchTa::updateOrCreate(
             ['tahun_ajaran' => '2025/2026', 'nama' => 'TA 25/26'],
             [
+                'prodi' => 'S1 Sistem Informasi',
                 'deskripsi' => 'Arsip pelaksanaan Tugas Akhir Prodi S1 Sistem Informasi FITE Tahun Ajaran 2025/2026 beserta kelompok, pembimbing, dan topik periode sebelumnya.',
                 'enroll_key' => null,
                 'created_by' => $userDosen4->id,
@@ -313,6 +314,7 @@ class DatabaseSeeder extends Seeder
             ['tahun_ajaran' => '2026/2027', 'nama' => 'Tugas Akhir (TA) 2026/2027'],
             [
                 'deskripsi' => 'Ruang pelaksanaan Tugas Akhir Fakultas Informatika dan Teknik Elektro (FITE) Tahun Ajaran 2026/2027.',
+                'prodi' => 'S1 Sistem Informasi',
                 'enroll_key' => 'TA2627-FITE',
                 'created_by' => $userDosen1->id,
                 'min_notula_sempro' => 4,

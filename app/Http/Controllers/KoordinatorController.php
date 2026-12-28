@@ -30,6 +30,18 @@ class KoordinatorController extends Controller
             $profileId = (int) $user->dosenProfile?->id;
             $query->whereHas('tugasAkhir', fn ($q) => $q->where('dosen_pembimbing_1_id', $profileId)->orWhere('dosen_pembimbing_2_id', $profileId))
                 ->orWhere('dosen_pembimbing_baru_id', $profileId);
+        } else {
+            $profileId = (int) $user->dosenProfile?->id;
+            $koorProdi = $user->dosenProfile?->prodi;
+            if ($koorProdi) {
+                $query->where(function ($outer) use ($koorProdi, $profileId): void {
+                    $outer->whereHas('tugasAkhir', function ($q) use ($koorProdi, $profileId): void {
+                        $q->where('prodi', $koorProdi)
+                            ->orWhere('dosen_pembimbing_1_id', $profileId)
+                            ->orWhere('dosen_pembimbing_2_id', $profileId);
+                    })->orWhere('dosen_pembimbing_baru_id', $profileId);
+                });
+            }
         }
 
         return view('tugas-akhir.change-requests', ['changeRequests' => $query->latest()->get(), 'tugasAkhir' => $user->isMahasiswaTa() ? $user->tugasAkhir() : null]);
@@ -63,9 +75,19 @@ class KoordinatorController extends Controller
         $decision = $request->validate(['keputusan' => ['required', 'in:setuju,tolak']]);
 
         DB::transaction(function () use ($user, $changeRequest, $decision): void {
-            $item = TugasAkhirChangeRequest::with('tugasAkhir')->lockForUpdate()->findOrFail($changeRequest->id);
+            $item = TugasAkhirChangeRequest::with('tugasAkhir.batchTa.creator')->lockForUpdate()->findOrFail($changeRequest->id);
             abort_unless($item->status === 'menunggu_persetujuan', 409);
             $ta = $item->tugasAkhir;
+
+            if ($ta->batchTa !== null) {
+                abort_unless($ta->batchTa->isManagedBy($user), 403, $ta->batchTa->readOnlyMessage());
+            } elseif ($ta->prodi && $user->dosenProfile?->prodi) {
+                abort_unless(
+                    $ta->prodi === $user->dosenProfile->prodi,
+                    403,
+                    'Anda hanya berwenang memproses permohonan ganti judul untuk program studi Anda.'
+                );
+            }
 
             if ($decision['keputusan'] === 'tolak') {
                 $item->update([
@@ -100,6 +122,12 @@ class KoordinatorController extends Controller
         $tugasAkhir->loadMissing('batchTa.creator');
         if ($tugasAkhir->batchTa !== null) {
             abort_unless($tugasAkhir->batchTa->isManagedBy($user), 403, $tugasAkhir->batchTa->readOnlyMessage());
+        } elseif ($tugasAkhir->prodi && $user->dosenProfile?->prodi) {
+            abort_unless(
+                $tugasAkhir->prodi === $user->dosenProfile->prodi,
+                403,
+                'Anda hanya berwenang mengubah pembimbing untuk program studi Anda.'
+            );
         }
 
         if ($tugasAkhir->isLulusFinal()) {
@@ -198,6 +226,9 @@ class KoordinatorController extends Controller
             abort(403, 'Akses ditolak: Hanya Koordinator TA yang berwenang mengakses panel ini.');
         }
 
+        $koorProdi = $user->dosenProfile?->prodi;
+        $selectedProdi = $request->filled('prodi') ? (string) $request->prodi : $koorProdi;
+
         $query = TugasAkhir::aktif()->with([
             'mahasiswa.user',
             'anggota.user',
@@ -207,8 +238,8 @@ class KoordinatorController extends Controller
             'ujianTa',
         ]);
 
-        if ($request->filled('prodi')) {
-            $query->where('prodi', $request->prodi);
+        if ($selectedProdi) {
+            $query->where('prodi', $selectedProdi);
         }
         if ($request->filled('status')) {
             $query->where('status', $request->status);
@@ -216,8 +247,12 @@ class KoordinatorController extends Controller
 
         $tugasAkhirList = $query->paginate(20)->withQueryString();
 
-        $activeTaIds = TugasAkhir::aktif()->pluck('id');
-        $activeTaMhsIds = TugasAkhir::aktif()->pluck('mahasiswa_id')
+        $activeTaBase = TugasAkhir::aktif();
+        if ($koorProdi) {
+            $activeTaBase->where('prodi', $koorProdi);
+        }
+        $activeTaIds = (clone $activeTaBase)->pluck('id');
+        $activeTaMhsIds = (clone $activeTaBase)->pluck('mahasiswa_id')
             ->merge(AnggotaTugasAkhir::whereIn('tugas_akhir_id', $activeTaIds)->pluck('mahasiswa_id'))
             ->filter()
             ->unique()
@@ -227,6 +262,9 @@ class KoordinatorController extends Controller
             ProposalTa::STATUS_DIAJUKAN,
             ProposalTa::STATUS_TAHAP1_DIREVIEW,
         ]);
+        if ($koorProdi) {
+            $pendingProposalQuery->whereHas('mahasiswa', fn ($q) => $q->where('prodi', $koorProdi));
+        }
         $pendingProposalIds = (clone $pendingProposalQuery)->pluck('id');
         $pendingProposalMhsIds = (clone $pendingProposalQuery)->pluck('mahasiswa_id')
             ->merge(
@@ -240,6 +278,7 @@ class KoordinatorController extends Controller
 
         $menungguReviewMhs = MahasiswaProfile::with('user')
             ->where('is_ta', true)
+            ->when($koorProdi, fn ($q) => $q->where('prodi', $koorProdi))
             ->whereNotIn('id', $activeTaMhsIds)
             ->whereIn('id', $pendingProposalMhsIds)
             ->orderBy('nim')
@@ -247,16 +286,19 @@ class KoordinatorController extends Controller
 
         $belumEntryMhs = MahasiswaProfile::with('user')
             ->where('is_ta', true)
+            ->when($koorProdi, fn ($q) => $q->where('prodi', $koorProdi))
             ->whereNotIn('id', $activeTaMhsIds)
             ->whereNotIn('id', $pendingProposalMhsIds)
             ->orderBy('nim')
             ->get();
 
-        // Metrik Ringkasan Khusus Koordinator TA
-        $totalTaAktif = TugasAkhir::aktif()->count();
+        // Metrik Ringkasan Khusus Koordinator TA (scoped per prodi)
+        $totalTaAktif = (clone $activeTaBase)->count();
         $belumEntryCount = $belumEntryMhs->count();
         $menungguReviewCount = $menungguReviewMhs->count();
-        $siapJadwalCount = UjianTa::siapJadwal()->count();
+        $siapJadwalCount = UjianTa::siapJadwal()
+            ->when($koorProdi, fn ($q) => $q->whereHas('tugasAkhir', fn ($tq) => $tq->where('prodi', $koorProdi)))
+            ->count();
 
         return view('koordinator.index', compact(
             'tugasAkhirList',

@@ -73,6 +73,10 @@ class ProposalTaController extends Controller
                 return 'Ruang TA sudah ditutup, pengajuan tidak dapat dilakukan.';
             }
 
+            if (! $batchTerkunci->isCompatibleWithProdi($mahasiswa->prodi)) {
+                return 'Anda hanya dapat mengajukan proposal pada ruang TA sesuai program studi Anda.';
+            }
+
             $enrolledMemberCount = BatchEnrollment::query()
                 ->where('batch_ta_id', $batchTerkunci->id)
                 ->whereIn('mahasiswa_id', $seluruhAnggotaIds)
@@ -199,6 +203,10 @@ class ProposalTaController extends Controller
                 return 'Ruang TA sudah ditutup, pengajuan tidak dapat dilakukan.';
             }
 
+            if (! $batchTerkunci->isCompatibleWithProdi($mahasiswa->prodi)) {
+                return 'Anda hanya dapat mengajukan proposal pada ruang TA sesuai program studi Anda.';
+            }
+
             $enrolledMemberCount = BatchEnrollment::query()
                 ->where('batch_ta_id', $batchTerkunci->id)
                 ->whereIn('mahasiswa_id', $seluruhAnggotaIds)
@@ -285,6 +293,10 @@ class ProposalTaController extends Controller
 
         $error = DB::transaction(function () use ($request, $validated, $batchTa, $mahasiswa, $seluruhAnggotaIds, $dosenId, $preTaStageService) {
             $lockedBatch = BatchTa::query()->lockForUpdate()->findOrFail($batchTa->id);
+
+            if (! $lockedBatch->isCompatibleWithProdi($mahasiswa->prodi)) {
+                return 'Anda hanya dapat mendaftar pada ruang TA sesuai program studi Anda.';
+            }
 
             if (! $lockedBatch->isRondeExtraOpen()) {
                 return 'Ronde Extra (Gel. 4 FIFO) sedang tidak dibuka atau waktu sudah berakhir.';
