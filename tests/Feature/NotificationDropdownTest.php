@@ -88,4 +88,31 @@ class NotificationDropdownTest extends TestCase
 
         $this->assertSame(0, $owner->fresh()->unreadNotifications()->count());
     }
+
+    public function test_localhost_absolute_url_normalizes_to_current_host_and_blocks_external_hosts(): void
+    {
+        $user = $this->createDosen('N05', '0177000105');
+
+        $user->notify(new AcademicStatusNotification(
+            'Tinjauan proposal',
+            'Ada proposal baru.',
+            'http://localhost:8000/koordinator/batch-ta/2/seleksi-proposal?tab=pending'
+        ));
+        $user->notify(new AcademicStatusNotification(
+            'Link eksternal tidak sah',
+            'Harus diarahkan ke dashboard.',
+            'https://evil.example/steal'
+        ));
+
+        $localNotif = $user->notifications()->where('data->title', 'Tinjauan proposal')->firstOrFail();
+        $evilNotif = $user->notifications()->where('data->title', 'Link eksternal tidak sah')->firstOrFail();
+
+        $this->actingAs($user)
+            ->post('http://127.0.0.1:8000'.route('notifications.read', $localNotif->id, false))
+            ->assertRedirect('http://127.0.0.1:8000/koordinator/batch-ta/2/seleksi-proposal?tab=pending');
+
+        $this->actingAs($user)
+            ->post('http://127.0.0.1:8000'.route('notifications.read', $evilNotif->id, false))
+            ->assertRedirect('http://127.0.0.1:8000/dashboard');
+    }
 }

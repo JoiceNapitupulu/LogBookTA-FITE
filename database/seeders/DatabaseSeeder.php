@@ -1963,12 +1963,12 @@ class DatabaseSeeder extends Seeder
             $notifKoorSi->notify(new \App\Notifications\AcademicStatusNotification(
                 'Pengajuan janji bimbingan baru',
                 'Samuel Siahaan dkk mengajukan bimbingan pada 31 Dec 2026 pukul 10:00 WIB.',
-                route('bimbingan.index')
+                route('bimbingan.index', [], false)
             ));
             $notifKoorSi->notify(new \App\Notifications\AcademicStatusNotification(
                 'Proposal topik menunggu tinjauan',
                 'Ada proposal topik baru pada ruang Tugas Akhir (TA) 2026/2027.',
-                route('koordinator.batch-ta.seleksi.index', $batch2627)
+                route('koordinator.batch-ta.seleksi.index', $batch2627, false)
             ));
             $notifKoorSi->notifications()->oldest()->first()?->markAsRead();
         }
@@ -1978,12 +1978,12 @@ class DatabaseSeeder extends Seeder
             $notifMhsTa->notify(new \App\Notifications\AcademicStatusNotification(
                 'Catatan logbook diperbarui',
                 'Dosen pembimbing telah meninjau entri notula bimbingan Anda.',
-                route('logbook.index')
+                route('logbook.index', [], false)
             ));
             $notifMhsTa->notify(new \App\Notifications\AcademicStatusNotification(
                 'Jadwal seminar telah diterbitkan',
                 'Silakan periksa jadwal dan ruangan Seminar & Ujian TA Anda.',
-                route('ujian.index')
+                route('ujian.index', [], false)
             ));
             $notifMhsTa->notifications()->oldest()->first()?->markAsRead();
         }

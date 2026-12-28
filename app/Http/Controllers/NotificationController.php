@@ -18,10 +18,10 @@ class NotificationController extends Controller
             $notification->markAsRead();
         }
 
-        $targetUrl = $notification->data['url'] ?? null;
+        $relativeTarget = $this->resolveRelativeTarget($notification->data['url'] ?? null, $request);
 
-        if ($this->isSafeRedirectUrl($targetUrl, $request)) {
-            return redirect()->to($targetUrl);
+        if ($relativeTarget !== null) {
+            return redirect()->to($relativeTarget);
         }
 
         return redirect()->route('dashboard');
@@ -34,31 +34,49 @@ class NotificationController extends Controller
         return redirect()->back();
     }
 
-    private function isSafeRedirectUrl(mixed $url, Request $request): bool
+    private function resolveRelativeTarget(mixed $url, Request $request): ?string
     {
         if (! is_string($url) || trim($url) === '') {
-            return false;
+            return null;
         }
 
         $trimmed = trim($url);
 
         if (str_starts_with($trimmed, '/') && ! str_starts_with($trimmed, '//')) {
-            return true;
+            return $trimmed;
         }
 
         $parsed = parse_url($trimmed);
         if (! is_array($parsed) || empty($parsed['host'])) {
-            return false;
+            return null;
         }
 
         $scheme = strtolower((string) ($parsed['scheme'] ?? ''));
         if (! in_array($scheme, ['http', 'https'], true)) {
-            return false;
+            return null;
         }
 
-        $appHost = parse_url((string) config('app.url'), PHP_URL_HOST);
+        $host = strtolower($parsed['host']);
+        $appHost = strtolower((string) (parse_url((string) config('app.url'), PHP_URL_HOST) ?? ''));
+        $allowedHosts = array_filter([
+            strtolower($request->getHost()),
+            $appHost,
+            'localhost',
+            '127.0.0.1',
+        ]);
 
-        return strcasecmp($parsed['host'], $request->getHost()) === 0
-            || ($appHost && strcasecmp($parsed['host'], $appHost) === 0);
+        if (! in_array($host, $allowedHosts, true)) {
+            return null;
+        }
+
+        $path = $parsed['path'] ?? '/';
+        if (! str_starts_with($path, '/') || str_starts_with($path, '//')) {
+            return null;
+        }
+
+        $query = isset($parsed['query']) && $parsed['query'] !== '' ? '?'.$parsed['query'] : '';
+        $fragment = isset($parsed['fragment']) && $parsed['fragment'] !== '' ? '#'.$parsed['fragment'] : '';
+
+        return $path.$query.$fragment;
     }
 }
