@@ -238,16 +238,6 @@ class Phase3SeminarRevisiGantiJudulTest extends TestCase
             'status_ujian' => 'terjadwal',
         ]);
 
-        // Permintaan cetak H-2 oleh mahasiswa -> diselesaikan BAAK
-        $this->actingAs($mhs)->post(route('ujian.cetak-h2.request', $ujian), [
-            'cetak_h2_catatan' => 'Cetak 4 rangkap.',
-        ])->assertSessionHas('success');
-        $this->assertSame('diminta', $ujian->fresh()->cetak_h2_status);
-
-        $this->actingAs($uP1)->patch(route('ujian.cetak-h2.complete', $ujian))->assertForbidden();
-        $this->actingAs($baak)->patch(route('ujian.cetak-h2.complete', $ujian))->assertSessionHas('success');
-        $this->assertSame('selesai_dicetak', $ujian->fresh()->cetak_h2_status);
-
         // Input nilai + revisi minor
         $this->actingAs($uP1)->patch(route('ujian.hasil', $ujian), [
             'status_ujian' => 'revisi_minor',

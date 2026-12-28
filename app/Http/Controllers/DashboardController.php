@@ -119,7 +119,6 @@ class DashboardController extends Controller
 
         // Data khusus Dashboard BAAK
         $baakPerluRuangCount = 0;
-        $baakCetakH2Count = 0;
         $baakMendatangCount = 0;
         $baakTotalTerjadwalCount = 0;
         $baakUpcomingExams = collect();
@@ -133,10 +132,6 @@ class DashboardController extends Controller
 
             $baakPerluRuangCount = (clone $baakBaseQuery)
                 ->where(fn ($q) => $q->whereNull('tanggal_ujian')->orWhereNull('ruangan'))
-                ->count();
-
-            $baakCetakH2Count = (clone $baakBaseQuery)
-                ->where('cetak_h2_status', 'diminta')
                 ->count();
 
             $baakMendatangCount = (clone $baakBaseQuery)
@@ -168,12 +163,7 @@ class DashboardController extends Controller
                     'tugasAkhir.mahasiswa.user',
                     'tugasAkhir.anggota.user',
                 ])
-                ->where(function ($q): void {
-                    $q->whereNull('tanggal_ujian')
-                        ->orWhereNull('ruangan')
-                        ->orWhere('cetak_h2_status', 'diminta');
-                })
-                ->orderByRaw('CASE WHEN tanggal_ujian IS NULL OR ruangan IS NULL THEN 0 ELSE 1 END')
+                ->where(fn ($q) => $q->whereNull('tanggal_ujian')->orWhereNull('ruangan'))
                 ->orderBy('tanggal_ujian')
                 ->limit(6)
                 ->get();
@@ -253,7 +243,6 @@ class DashboardController extends Controller
             'unassignedExamsCount',
             'unscheduledBaakCount',
             'baakPerluRuangCount',
-            'baakCetakH2Count',
             'baakMendatangCount',
             'baakTotalTerjadwalCount',
             'baakUpcomingExams',

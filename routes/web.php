@@ -90,8 +90,6 @@ Route::middleware('auth')->group(function () {
         Route::patch('/ujian/{ujian}/hasil', [UjianController::class, 'simpanHasil'])->name('ujian.hasil');
         Route::post('/ujian/{ujian}/revisi', [UjianController::class, 'submitRevisi'])->name('ujian.revisi.store');
         Route::patch('/ujian/{ujian}/revisi/verify', [UjianController::class, 'reviewRevisi'])->name('ujian.revisi.verify');
-        Route::post('/ujian/{ujian}/cetak-h2', [UjianController::class, 'requestCetakH2'])->name('ujian.cetak-h2.request');
-        Route::patch('/ujian/{ujian}/cetak-h2/complete', [UjianController::class, 'completeCetakH2'])->name('ujian.cetak-h2.complete');
 
         // === F6: Pre-TA Shell ===
         Route::get('/pre-ta/{tahap}', [PreTaController::class, 'show'])->name('pre-ta.show');

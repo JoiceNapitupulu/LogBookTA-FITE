@@ -311,20 +311,6 @@
                       <i class="bi bi-shield-check me-1"></i>Bukti Similarity / AI
                     </a>
                   @endif
-                  @if ($ujianItem->tanggal_ujian)
-                    <span class="ms-auto d-inline-flex align-items-center gap-2">
-                      @if ($ujianItem->cetak_h2_status === 'selesai_dicetak')
-                        <span class="badge bg-success-subtle text-success border border-success-subtle">Cetak H-2: Selesai</span>
-                      @elseif ($ujianItem->cetak_h2_status === 'diminta')
-                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Cetak H-2: Diminta ke BAAK</span>
-                      @else
-                        <form action="{{ route('ujian.cetak-h2.request', $ujianItem) }}" method="POST" class="d-inline m-0">
-                          @csrf
-                          <button type="submit" class="btn btn-outline-dark btn-sm">Minta Cetak H-2</button>
-                        </form>
-                      @endif
-                    </span>
-                  @endif
                 </div>
 
                 <!-- Callout Catatan Verifikasi / Hasil Sidang -->
@@ -874,20 +860,9 @@
                 </td>
                 <td class="px-3 py-3 text-end text-nowrap">
                   @if (auth()->user()->isBaak())
-                    <div class="d-inline-flex flex-wrap align-items-center justify-content-end gap-1.5">
-                      <button @click="openSchedule({{ $item->toJson() }})" class="btn btn-dark btn-sm">
-                        {{ $needsBaakSetup ? 'Atur Ruangan' : 'Ubah Jadwal' }}
-                      </button>
-                      @if ($item->cetak_h2_status === 'diminta')
-                        <form action="{{ route('ujian.cetak-h2.complete', $item) }}" method="POST" class="d-inline m-0">
-                          @csrf
-                          @method('PATCH')
-                          <button type="submit" class="btn btn-outline-success btn-sm">Selesai Cetak</button>
-                        </form>
-                      @elseif ($item->cetak_h2_status === 'selesai_dicetak')
-                        <span class="badge bg-success-subtle text-success border border-success-subtle">Dicetak</span>
-                      @endif
-                    </div>
+                    <button @click="openSchedule({{ $item->toJson() }})" class="btn btn-dark btn-sm">
+                      {{ $needsBaakSetup ? 'Atur Ruangan' : 'Ubah Jadwal' }}
+                    </button>
                   @else
                     <span class="text-secondary small fst-italic">Khusus BAAK</span>
                   @endif

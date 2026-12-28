@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\RequestCetakH2Request;
 use App\Http\Requests\StoreUjianTaRequest;
 use App\Http\Requests\StoreExamRevisionRequest;
 use App\Http\Requests\ReviewExamRevisionRequest;
@@ -583,63 +582,6 @@ class UjianController extends Controller
         }
 
         return redirect()->back()->with('success', 'Persetujuan revisi Anda tercatat. Menunggu persetujuan pihak penguji/pembimbing lainnya.');
-    }
-
-    /**
-     * Mahasiswa mengajukan permintaan cetak berkas seminar H-2 kepada BAAK.
-     */
-    public function requestCetakH2(RequestCetakH2Request $request, UjianTa $ujian): RedirectResponse
-    {
-        $user = Auth::user();
-        $ta = $user->tugasAkhir();
-        abort_unless($ta && $ta->isAnggota($user) && (int) $ujian->tugas_akhir_id === (int) $ta->id, 403);
-
-        if (! $ujian->tanggal_ujian) {
-            return redirect()->back()->with('error', 'Permintaan cetak H-2 hanya dapat diajukan setelah jadwal seminar ditetapkan.');
-        }
-
-        $ujian->update([
-            'cetak_h2_status' => 'diminta',
-            'cetak_h2_requested_at' => now(),
-            'cetak_h2_catatan' => $request->validated('cetak_h2_catatan'),
-        ]);
-
-        User::where('role', 'baak')->get()->each(fn (User $baak) => $baak->notify(new AcademicStatusNotification(
-            'Permintaan cetak berkas H-2',
-            "Kelompok \"{$ta->judul}\" meminta cetak berkas H-2 untuk {$ujian->jenis_ujian_label}.",
-            route('ujian.index')
-        )));
-
-        return redirect()->back()->with('success', 'Permintaan cetak berkas H-2 berhasil dikirim ke BAAK.');
-    }
-
-    /**
-     * BAAK menandai permintaan cetak berkas H-2 telah selesai dicetak.
-     */
-    public function completeCetakH2(Request $request, UjianTa $ujian): RedirectResponse
-    {
-        abort_unless(Auth::user()?->isBaak(), 403, 'Akses ditolak: Hanya BAAK yang dapat menyelesaikan permintaan cetak H-2.');
-
-        if ($ujian->cetak_h2_status !== 'diminta') {
-            return redirect()->back()->with('error', 'Tidak ada permintaan cetak H-2 yang menunggu untuk ujian ini.');
-        }
-
-        $ujian->update([
-            'cetak_h2_status' => 'selesai_dicetak',
-            'cetak_h2_completed_at' => now(),
-        ]);
-
-        $ujian->loadMissing('tugasAkhir.anggota.user', 'tugasAkhir.mahasiswa.user');
-        $recipients = $ujian->tugasAkhir
-            ? $ujian->tugasAkhir->anggota->pluck('user')->push($ujian->tugasAkhir->mahasiswa?->user)->filter()->unique('id')
-            : collect();
-        $recipients->each(fn ($recipient) => $recipient->notify(new AcademicStatusNotification(
-            'Berkas cetak H-2 selesai',
-            "Berkas cetak H-2 untuk {$ujian->jenis_ujian_label} sudah selesai disiapkan oleh BAAK.",
-            route('ujian.index')
-        )));
-
-        return redirect()->back()->with('success', 'Permintaan cetak berkas H-2 ditandai selesai dicetak.');
     }
 
 }

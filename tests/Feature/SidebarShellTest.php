@@ -122,7 +122,7 @@ class SidebarShellTest extends TestCase
             ->assertDontSee('Kelola Koordinator');
     }
 
-    public function test_baak_dashboard_shows_room_and_cetak_h2_summary_without_ta_verification_queue(): void
+    public function test_baak_dashboard_shows_room_summary_without_ta_verification_or_cetak_h2(): void
     {
         $baak = User::factory()->create(['role' => 'baak']);
         [$ta, , $p1, $p2] = $this->createContext();
@@ -139,7 +139,6 @@ class SidebarShellTest extends TestCase
             'jam_mulai' => '09:00:00',
             'jam_selesai' => '11:00:00',
             'ruangan' => 'Ruang Sidang FITE GD 514',
-            'cetak_h2_status' => 'diminta',
             'status_ujian' => 'terjadwal',
         ]);
 
@@ -147,11 +146,11 @@ class SidebarShellTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee('Perlu Plot Ruangan')
-            ->assertSee('Permintaan Cetak H-2')
             ->assertSee('Seminar Mendatang')
             ->assertSee('Total Terjadwal')
             ->assertSee('Jadwal Seminar &amp; Sidang Mendatang', false)
-            ->assertSee('Antrean Tindakan BAAK')
+            ->assertSee('Antrean Plot Ruangan &amp; Zoom', false)
+            ->assertDontSee('Permintaan Cetak H-2')
             ->assertDontSee('Antrean Verifikasi Berkas (TA)');
     }
 

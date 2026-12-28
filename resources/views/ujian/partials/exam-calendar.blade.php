@@ -262,7 +262,7 @@
                     </div>
                   </div>
 
-                  <!-- Baris 3: Pill Status + Jumlah Anggota + Optional Cetak H-2 + Tombol Detail -->
+                  <!-- Baris 3: Pill Status + Jumlah Anggota + Tombol Detail -->
                   <div class="d-flex align-items-center justify-content-between gap-1.5">
                     <div class="d-flex flex-wrap align-items-center gap-1 min-w-0">
                       <span class="exam-cal-pill d-inline-flex align-items-center gap-1">
@@ -272,11 +272,6 @@
                       <span class="exam-cal-pill d-inline-flex align-items-center gap-1">
                         <i class="bi bi-people text-secondary"></i>
                         <span x-text="ev.anggota_count"></span>
-                      </span>
-                      <span x-show="ev.cetak_h2_status === 'diminta'"
-                            x-cloak
-                            class="exam-cal-pill text-warning-emphasis">
-                        H-2
                       </span>
                     </div>
 

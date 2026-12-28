@@ -83,7 +83,6 @@ class UjianCalendarPresenter
                 'penguji' => $penguji,
                 'status_ujian' => (string) ($item->status_ujian ?? 'diajukan'),
                 'status_label' => self::statusLabel((string) ($item->status_ujian ?? 'diajukan')),
-                'cetak_h2_status' => (string) ($item->cetak_h2_status ?? 'belum_diminta'),
                 'nilai_text' => $nilaiText,
                 'is_hasil_terkunci' => (bool) $item->is_hasil_terkunci,
                 'link_zoom' => $item->link_zoom,

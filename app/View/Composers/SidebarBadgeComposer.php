@@ -107,8 +107,7 @@ class SidebarBadgeComposer
                 ->whereNotNull('dosen_penguji_2_id')
                 ->where(function ($q): void {
                     $q->whereNull('tanggal_ujian')
-                        ->orWhereNull('ruangan')
-                        ->orWhere('cetak_h2_status', 'diminta');
+                        ->orWhereNull('ruangan');
                 })
                 ->count();
         } elseif ($user->isTA()) {

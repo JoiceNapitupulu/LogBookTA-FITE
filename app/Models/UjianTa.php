@@ -45,10 +45,6 @@ class UjianTa extends Model
         'jam_selesai',
         'ruangan',
         'link_zoom',
-        'cetak_h2_status',
-        'cetak_h2_requested_at',
-        'cetak_h2_completed_at',
-        'cetak_h2_catatan',
         'status_ujian',
         'is_hasil_terkunci',
         'nilai_angka',
@@ -76,8 +72,6 @@ class UjianTa extends Model
             'dosen_penguji_2_id' => 'integer',
             'is_hasil_terkunci' => 'boolean',
             'nilai_angka' => 'float',
-            'cetak_h2_requested_at' => 'datetime',
-            'cetak_h2_completed_at' => 'datetime',
         ];
     }
 

@@ -1315,7 +1315,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Ujian Kelompok 1 — Sempro (Lulus & Terkunci) & Seminar TA 1 (Terjadwal + Permintaan Cetak H-2)
+        // Ujian Kelompok 1 — Sempro (Lulus & Terkunci) & Seminar TA 1 (Terjadwal)
         UjianTa::updateOrCreate(
             ['tugas_akhir_id' => $tugasAkhir->id, 'jenis_ujian' => 'seminar_proposal'],
             [
@@ -1332,10 +1332,6 @@ class DatabaseSeeder extends Seeder
                 'jam_mulai' => '09:00:00',
                 'jam_selesai' => '11:00:00',
                 'ruangan' => 'Ruang Sidang FITE GD 514',
-                'cetak_h2_status' => 'selesai',
-                'cetak_h2_requested_at' => now()->subDays(37),
-                'cetak_h2_completed_at' => now()->subDays(36),
-                'cetak_h2_catatan' => '4 rangkap selesai dicetak BAAK.',
                 'status_ujian' => 'lulus',
                 'is_hasil_terkunci' => true,
                 'nilai_angka' => 86.50,
@@ -1362,9 +1358,6 @@ class DatabaseSeeder extends Seeder
                 'jam_selesai' => '11:00:00',
                 'ruangan' => 'Ruang Sidang FITE GD 514',
                 'link_zoom' => 'https://zoom.us/j/itdel-sidang-fite1',
-                'cetak_h2_status' => 'diminta',
-                'cetak_h2_requested_at' => now()->subDay(),
-                'cetak_h2_catatan' => 'Mohon cetak 4 rangkap naskah Seminar TA 1.',
                 'status_ujian' => 'terjadwal',
                 'is_hasil_terkunci' => false,
                 'status_revisi' => 'tidak_ada',
