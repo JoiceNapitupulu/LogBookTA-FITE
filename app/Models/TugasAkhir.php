@@ -33,6 +33,10 @@ class TugasAkhir extends Model
         'status',
         'attempt',
         'fase',
+        'is_perpustakaan_clear',
+        'perpustakaan_clear_at',
+        'perpustakaan_verified_by_user_id',
+        'catatan_perpustakaan',
         'batch_restart_at',
         'batch_restart_catatan',
     ];
@@ -40,6 +44,8 @@ class TugasAkhir extends Model
     protected function casts(): array
     {
         return [
+            'is_perpustakaan_clear' => 'boolean',
+            'perpustakaan_clear_at' => 'datetime',
             'batch_restart_at' => 'datetime',
         ];
     }
@@ -179,6 +185,11 @@ class TugasAkhir extends Model
         return $this->hasOne(ArsipTugasAkhir::class, 'tugas_akhir_id');
     }
 
+    public function perpustakaanVerifiedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'perpustakaan_verified_by_user_id');
+    }
+
     public function changeRequests(): HasMany
     {
         return $this->hasMany(TugasAkhirChangeRequest::class, 'tugas_akhir_id');
@@ -257,9 +268,41 @@ class TugasAkhir extends Model
         return $this->fase === self::FASE_MENGULANG;
     }
 
+    public function scopeLulusFinal(Builder $query): Builder
+    {
+        return $query->whereIn('status', ['lulus_final', 'selesai']);
+    }
+
+    public function scopeEligiblePerpustakaanClear(Builder $query): Builder
+    {
+        return $query->lulusFinal()->where(function (Builder $q): void {
+            $q->whereHas('ujianTa', fn (Builder $u) => $u
+                ->where('jenis_ujian', UjianTa::JENIS_UJIAN_SIDANG_AKHIR)
+                ->where('status_ujian', 'lulus')
+                ->whereIn('status_revisi', ['revisi_disetujui', 'tidak_ada']))
+                ->orWhere(function (Builder $legacy): void {
+                    $legacy->where('status', 'selesai')
+                        ->whereDoesntHave('ujianTa', fn (Builder $u) => $u->where('jenis_ujian', UjianTa::JENIS_UJIAN_SIDANG_AKHIR));
+                });
+        });
+    }
+
+    public function scopeSiapDiarsipkan(Builder $query): Builder
+    {
+        return $query->eligiblePerpustakaanClear()
+            ->where('is_perpustakaan_clear', true)
+            ->whereNotNull('perpustakaan_clear_at')
+            ->whereDoesntHave('arsip');
+    }
+
     public function isLulusFinal(): bool
     {
         return in_array($this->status, ['lulus_final', 'selesai'], true);
+    }
+
+    public function isPerpustakaanClear(): bool
+    {
+        return (bool) ($this->is_perpustakaan_clear && $this->perpustakaan_clear_at !== null);
     }
 
     /**

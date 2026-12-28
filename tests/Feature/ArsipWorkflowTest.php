@@ -156,7 +156,11 @@ class ArsipWorkflowTest extends TestCase
     private function createTaskWithFinalExam(string $revisionStatus): TugasAkhir
     {
         [$ta] = $this->createRevisionCase();
-        $ta->update(['status' => 'lulus_final']);
+        $ta->update([
+            'status' => 'lulus_final',
+            'is_perpustakaan_clear' => true,
+            'perpustakaan_clear_at' => now(),
+        ]);
         $ta->ujianSidangAkhir()->update([
             'status_ujian' => 'lulus',
             'status_revisi' => $revisionStatus,

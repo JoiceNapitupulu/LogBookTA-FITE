@@ -108,6 +108,13 @@ class User extends Authenticatable
         return $this->isMahasiswa() && ($this->mahasiswaProfile?->is_ta ?? false);
     }
 
+    public function hasEnrolledBatch(): bool
+    {
+        return $this->isMahasiswa()
+            && $this->mahasiswaProfile !== null
+            && $this->mahasiswaProfile->batchEnrollments()->exists();
+    }
+
     public function isDosen(): bool
     {
         return $this->role === 'dosen';

@@ -24,6 +24,7 @@ class ArsipTugasAkhir extends Model
         'kata_kunci',
         'abstrak',
         'file_dokumen',
+        'perpustakaan_clear_at',
         'uploaded_by_user_id',
     ];
 
@@ -31,6 +32,7 @@ class ArsipTugasAkhir extends Model
     {
         return [
             'tahun_lulus' => 'integer',
+            'perpustakaan_clear_at' => 'datetime',
         ];
     }
 

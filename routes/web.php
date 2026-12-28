@@ -42,6 +42,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/arsip', [ArsipController::class, 'index'])->name('arsip.index');
     Route::get('/arsip/create', [ArsipController::class, 'create'])->name('arsip.create');
     Route::post('/arsip', [ArsipController::class, 'store'])->name('arsip.store');
+    Route::patch('/arsip/verifikasi-perpustakaan/{tugasAkhir}', [ArsipController::class, 'verifyPerpustakaanClear'])->name('arsip.perpustakaan.clear');
+    Route::get('/arsip/{arsip}', [ArsipController::class, 'show'])->name('arsip.show');
+    Route::get('/arsip/{arsip}/download', [ArsipController::class, 'download'])->name('arsip.download');
 
     // Pendaftaran Ruang TA
     Route::get('/batch/{batchTa}/enroll', [BatchEnrollmentController::class, 'show'])->name('batch.enroll.form');
