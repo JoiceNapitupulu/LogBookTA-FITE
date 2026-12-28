@@ -400,7 +400,7 @@
             <tr>
               <th class="py-2.5 px-3">Judul Topik</th>
               <th class="py-2.5 px-3">Calon Dosen Pembimbing</th>
-              <th class="py-2.5 px-3">Proposal Masuk / Diterima</th>
+              <th class="py-2.5 px-3 text-end text-nowrap" style="width: 200px;">Proposal Masuk / Diterima</th>
             </tr>
           </thead>
           <tbody>
@@ -425,9 +425,11 @@
                     @endforelse
                   </div>
                 </td>
-                <td class="px-3 py-2.5 text-nowrap">
-                  <span class="badge bg-light text-dark border">{{ $topik->proposals_count ?? 0 }} Masuk</span>
-                  <span class="badge bg-success-subtle text-success border border-success-subtle">{{ $topik->lolos_count ?? 0 }} Diterima</span>
+                <td class="px-3 py-2.5 text-end text-nowrap">
+                  <div class="d-inline-flex align-items-center justify-content-end gap-1.5">
+                    <span class="badge bg-light text-dark border text-center" style="min-width: 74px; font-variant-numeric: tabular-nums;">{{ $topik->proposals_count ?? 0 }} Masuk</span>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle text-center" style="min-width: 84px; font-variant-numeric: tabular-nums;">{{ $topik->lolos_count ?? 0 }} Diterima</span>
+                  </div>
                 </td>
               </tr>
             @endforeach

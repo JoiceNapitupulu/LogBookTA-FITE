@@ -294,8 +294,10 @@
                   </td>
 
                   <td class="px-3 py-2.5 text-nowrap">
-                    <span class="badge bg-light text-dark border">{{ $topik->proposals_count ?? 0 }} Masuk</span>
-                    <span class="badge bg-success-subtle text-success border border-success-subtle">{{ $topik->lolos_count ?? 0 }} Diterima</span>
+                    <div class="d-inline-flex align-items-center gap-1.5">
+                      <span class="badge bg-light text-dark border text-center" style="min-width: 74px; font-variant-numeric: tabular-nums;">{{ $topik->proposals_count ?? 0 }} Masuk</span>
+                      <span class="badge bg-success-subtle text-success border border-success-subtle text-center" style="min-width: 84px; font-variant-numeric: tabular-nums;">{{ $topik->lolos_count ?? 0 }} Diterima</span>
+                    </div>
                   </td>
 
                   @if ($canManage)
