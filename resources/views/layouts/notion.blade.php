@@ -409,78 +409,111 @@
     }
 
     .notion-btn-primary {
-      background-color: #212529;
+      background: linear-gradient(180deg, #273244 0%, #0f172a 100%);
       color: #ffffff;
       font-size: 0.8125rem;
-      font-weight: 500;
-      border-radius: 7px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      border-radius: 999px;
       min-height: 34px;
-      padding: 0.375rem 0.85rem;
+      padding: 0.375rem 0.95rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.375rem;
+      gap: 0.4rem;
       line-height: 1.25;
       white-space: nowrap;
-      transition: background-color 0.15s ease-in-out;
-      border: 1px solid transparent;
+      transition: transform 0.14s ease, box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+      border: 1px solid rgba(15, 23, 42, 0.86);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 12px rgba(15, 23, 42, 0.14);
       text-decoration: none;
     }
     .notion-btn-primary:hover {
-      background-color: #000000;
+      background: linear-gradient(180deg, #1e293b 0%, #020617 100%);
       color: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 7px 18px rgba(15, 23, 42, 0.2);
     }
 
     .notion-btn-secondary {
-      background-color: #ffffff;
-      color: #212529;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.64) 100%);
+      backdrop-filter: blur(14px) saturate(180%);
+      -webkit-backdrop-filter: blur(14px) saturate(180%);
+      color: #1e293b;
       font-size: 0.8125rem;
-      font-weight: 500;
-      border-radius: 7px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      border-radius: 999px;
       min-height: 34px;
-      padding: 0.375rem 0.85rem;
+      padding: 0.375rem 0.95rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.375rem;
+      gap: 0.4rem;
       line-height: 1.25;
       white-space: nowrap;
-      transition: all 0.15s ease-in-out;
-      border: 1px solid #dee2e6;
+      transition: transform 0.14s ease, box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 2px 10px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(15, 23, 42, 0.07);
       text-decoration: none;
     }
     .notion-btn-secondary:hover {
-      background-color: #f8f9fa;
-      color: #000000;
-      border-color: #ced4da;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.82) 100%);
+      color: #0f172a;
+      transform: translateY(-1px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 5px 14px rgba(15, 23, 42, 0.09), 0 0 0 1px rgba(15, 23, 42, 0.11);
     }
 
-    /* Uniform Button Sizing System */
+    /* Uniform Liquid Glass Pill Button System */
     .btn:not(.btn-close):not(.btn-link) {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.375rem;
+      gap: 0.4rem;
       min-height: 34px;
-      padding: 0.375rem 0.85rem;
+      padding: 0.375rem 0.95rem;
       font-size: 0.8125rem;
-      font-weight: 500;
+      font-weight: 600;
+      letter-spacing: -0.01em;
       line-height: 1.25;
-      border-radius: 7px;
+      border-radius: 999px;
       white-space: nowrap;
+      transition: transform 0.14s ease, box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.14s ease;
+    }
+
+    .btn:not(.btn-close):not(.btn-link):hover:not(:disabled):not(.disabled) {
+      transform: translateY(-1px);
+    }
+
+    .btn:not(.btn-close):not(.btn-link):active:not(:disabled):not(.disabled) {
+      transform: translateY(0) scale(0.985);
     }
 
     .btn-sm:not(.btn-close):not(.btn-link) {
       min-height: 34px !important;
-      padding: 0.375rem 0.85rem !important;
+      padding: 0.375rem 0.95rem !important;
       font-size: 0.8125rem !important;
       line-height: 1.25;
+      border-radius: 999px;
+    }
+
+    /* Preserve crisp square corners for icon-only buttons and attached input-group buttons */
+    .btn.p-0:not(.btn-close):not(.btn-link),
+    .btn.rounded-2:not(.btn-close):not(.btn-link) {
+      border-radius: 10px !important;
+      padding: 0 !important;
+    }
+
+    .input-group > .btn:not(.btn-close):not(.btn-link) {
+      border-radius: 0 10px 10px 0 !important;
+      transform: none !important;
     }
 
     label.btn {
       min-height: 38px !important;
-      padding: 0.5rem 0.85rem !important;
+      padding: 0.5rem 0.95rem !important;
       white-space: normal;
+      border-radius: 12px !important;
     }
 
     /* Liquid Glass form & modal design system (global) */
@@ -567,43 +600,152 @@
       background: rgba(255, 255, 255, 0.45);
     }
 
-    .btn {
-      border-radius: 10px;
-      font-weight: 500;
-      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    /* Liquid Glass Button Variants */
+    .btn-dark {
+      background: linear-gradient(180deg, #273244 0%, #0f172a 100%);
+      border-color: rgba(15, 23, 42, 0.86);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 12px rgba(15, 23, 42, 0.14);
     }
 
-    .btn-dark,
-    .notion-btn-primary {
-      background: linear-gradient(180deg, #1f2937 0%, #0f172a 100%);
-      border-color: rgba(15, 23, 42, 0.88);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 12px rgba(15, 23, 42, 0.14);
-    }
-
-    .btn-dark:hover,
-    .notion-btn-primary:hover {
-      background: linear-gradient(180deg, #111827 0%, #020617 100%);
+    .btn-dark:hover:not(:disabled) {
+      background: linear-gradient(180deg, #1e293b 0%, #020617 100%);
       border-color: #020617;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 6px 16px rgba(15, 23, 42, 0.2);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 7px 18px rgba(15, 23, 42, 0.2);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+      border-color: rgba(37, 99, 235, 0.9);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 4px 12px rgba(37, 99, 235, 0.22);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+      border-color: #1d4ed8;
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 7px 18px rgba(37, 99, 235, 0.28);
     }
 
     .btn-outline-dark,
     .btn-outline-secondary,
-    .notion-btn-secondary {
-      background: rgba(255, 255, 255, 0.68);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-color: rgba(15, 23, 42, 0.12);
-      color: #1f2937;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 1px 4px rgba(15, 23, 42, 0.04);
+    .btn-light {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.64) 100%);
+      backdrop-filter: blur(14px) saturate(180%);
+      -webkit-backdrop-filter: blur(14px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      color: #1e293b;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 2px 8px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(15, 23, 42, 0.08);
     }
 
-    .btn-outline-dark:hover,
-    .btn-outline-secondary:hover,
-    .notion-btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.92);
-      border-color: rgba(15, 23, 42, 0.22);
+    .btn-outline-dark:hover:not(:disabled),
+    .btn-outline-secondary:hover:not(:disabled),
+    .btn-light:hover:not(:disabled) {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.84) 100%);
+      border-color: rgba(255, 255, 255, 1);
       color: #0f172a;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 5px 14px rgba(15, 23, 42, 0.1), 0 0 0 1px rgba(15, 23, 42, 0.12);
+    }
+
+    .btn-outline-primary {
+      background: linear-gradient(180deg, rgba(239, 246, 255, 0.92) 0%, rgba(219, 234, 254, 0.72) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(191, 219, 254, 0.95);
+      color: #1d4ed8;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 8px rgba(37, 99, 235, 0.08);
+    }
+
+    .btn-outline-primary:hover:not(:disabled) {
+      background: linear-gradient(180deg, rgba(219, 234, 254, 0.98) 0%, rgba(191, 219, 254, 0.88) 100%);
+      color: #1e40af;
+      border-color: rgba(147, 197, 253, 1);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 5px 14px rgba(37, 99, 235, 0.14);
+    }
+
+    .btn-outline-success {
+      background: linear-gradient(180deg, rgba(236, 253, 245, 0.92) 0%, rgba(209, 250, 229, 0.72) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(167, 243, 208, 0.95);
+      color: #047857;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 8px rgba(5, 150, 105, 0.08);
+    }
+
+    .btn-outline-success:hover:not(:disabled) {
+      background: linear-gradient(180deg, rgba(209, 250, 229, 0.98) 0%, rgba(167, 243, 208, 0.88) 100%);
+      color: #065f46;
+      border-color: rgba(110, 231, 183, 1);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 5px 14px rgba(5, 150, 105, 0.14);
+    }
+
+    .btn-outline-danger {
+      background: linear-gradient(180deg, rgba(254, 242, 242, 0.92) 0%, rgba(254, 226, 226, 0.72) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(254, 202, 202, 0.95);
+      color: #b91c1c;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 8px rgba(220, 38, 38, 0.08);
+    }
+
+    .btn-outline-danger:hover:not(:disabled) {
+      background: linear-gradient(180deg, rgba(254, 226, 226, 0.98) 0%, rgba(254, 202, 202, 0.9) 100%);
+      color: #991b1b;
+      border-color: rgba(252, 165, 165, 1);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 5px 14px rgba(220, 38, 38, 0.14);
+    }
+
+    .btn-outline-warning {
+      background: linear-gradient(180deg, rgba(255, 251, 235, 0.92) 0%, rgba(254, 243, 199, 0.74) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(253, 230, 138, 0.95);
+      color: #92400e;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 8px rgba(217, 119, 6, 0.08);
+    }
+
+    .btn-outline-warning:hover:not(:disabled) {
+      background: linear-gradient(180deg, rgba(254, 243, 199, 0.98) 0%, rgba(253, 230, 138, 0.88) 100%);
+      color: #78350f;
+      border-color: rgba(252, 211, 77, 1);
+    }
+
+    /* Liquid Glass Segmented Control (Tabel | Kalender) */
+    .btn-group {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      gap: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.58);
+      backdrop-filter: blur(14px) saturate(180%);
+      -webkit-backdrop-filter: blur(14px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 2px 10px rgba(15, 23, 42, 0.05), 0 0 0 1px rgba(15, 23, 42, 0.05);
+    }
+
+    .btn-group > .btn:not(.btn-close):not(.btn-link) {
+      border-radius: 999px !important;
+      margin-left: 0 !important;
+      transform: none !important;
+      min-height: 30px !important;
+      height: 30px !important;
+      padding: 0 0.85rem !important;
+    }
+
+    .btn-group > .btn-outline-secondary:not(.btn-dark) {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      color: #475569;
+    }
+
+    .btn-group > .btn-outline-secondary:not(.btn-dark):hover {
+      background: rgba(255, 255, 255, 0.65);
+      color: #0f172a;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
 
     .clean-dropzone {
