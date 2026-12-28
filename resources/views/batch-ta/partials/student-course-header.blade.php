@@ -65,7 +65,7 @@
   @endpush
   @endonce
 
-  <div class="d-flex flex-column gap-2 mb-2">
+  <div class="d-flex flex-column gap-3 mb-2">
     <div class="d-flex flex-wrap align-items-center gap-2 small text-secondary">
       @if (! request()->routeIs('dashboard', 'workspace'))
         <a href="{{ route('dashboard') }}" class="text-decoration-none text-secondary d-inline-flex align-items-center gap-1">

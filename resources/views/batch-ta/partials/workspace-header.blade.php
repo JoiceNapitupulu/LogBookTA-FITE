@@ -47,7 +47,7 @@
   <!-- Baris Atas: Judul Course & Aksi Kanan Atas -->
   <div class="d-flex flex-column flex-md-row align-items-md-start justify-content-between gap-2">
     <div class="flex-grow-1" style="min-width: 0;">
-      <div class="d-flex flex-wrap align-items-center gap-2 mb-1 small text-secondary">
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-3 small text-secondary">
         <a href="{{ route('koordinator.batch-ta.index') }}" class="text-decoration-none text-secondary d-inline-flex align-items-center gap-1">
           <i class="bi bi-arrow-left"></i>
           <span>Daftar TA</span>
@@ -64,7 +64,7 @@
         @endif
       </div>
 
-      <h1 class="h3 fw-bold text-dark mb-1">{{ $batchTa->nama }}</h1>
+      <h1 class="h3 fw-bold text-dark mb-2">{{ $batchTa->nama }}</h1>
 
       <div class="text-secondary small">
         Pengelola: <strong class="text-dark">{{ $batchTa->creator->name ?? 'Koordinator TA' }}</strong>
@@ -85,7 +85,7 @@
   </div>
 
   <!-- Navigasi Tab Horizontal ala eCourse -->
-  <div class="d-flex flex-column flex-xl-row align-items-xl-end justify-content-between gap-2 ecourse-nav-tabs mt-1">
+  <div class="d-flex flex-column flex-xl-row align-items-xl-end justify-content-between gap-2 ecourse-nav-tabs mt-2">
     <nav class="d-flex flex-wrap align-items-center" aria-label="Navigasi Ruang TA">
       <a href="{{ route('koordinator.batch-ta.show', $batchTa) }}"
          class="ecourse-nav-link {{ $activePage === 'ringkasan' ? 'is-active' : '' }}">
