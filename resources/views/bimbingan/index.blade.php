@@ -89,8 +89,8 @@
                       Dosen: <strong class="text-dark">{{ $item->dosen->user->name ?? '-' }}</strong>
                     </p>
 
-                    <div class="d-flex flex-wrap align-items-center gap-2">
-                      <div class="d-inline-flex align-items-center gap-1.5 px-2.5 py-1 rounded bg-light border text-secondary small">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                      <div class="d-inline-flex align-items-center gap-1.5 px-2.5 rounded-3 bg-light border text-secondary small" style="min-height: 34px;">
                         <i class="bi {{ $item->metode === 'offline' ? 'bi-geo-alt' : 'bi-camera-video' }}"></i>
                         <span>{{ $item->metode === 'offline' ? 'Ruangan:' : 'Tautan:' }} {{ $item->lokasi_atau_link ?: 'Belum ditentukan (booking BAAK)' }}</span>
                       </div>
@@ -112,25 +112,34 @@
                   </div>
 
                   <!-- Footer Card Aksi Dosen / Status Mahasiswa -->
-                  <div class="pt-3 mt-3 border-top d-flex align-items-center justify-content-between">
+                  <div class="pt-3 mt-3 border-top">
                     @if (auth()->user()->isDosen() && auth()->user()->dosenProfile?->id === $item->dosen_id)
-                      <span class="small text-secondary">Aksi konfirmasi jadwal:</span>
-                      <div class="d-flex align-items-center gap-2">
-                        <form action="{{ route('bimbingan.status', $item->id) }}" method="POST" class="mb-0">
-                          @csrf
-                          @method('PATCH')
-                          <input type="hidden" name="status" value="ditolak">
-                          <button type="submit" class="btn btn-outline-danger btn-sm">Tolak</button>
-                        </form>
+                      <form id="reject-janji-{{ $item->id }}" action="{{ route('bimbingan.status', $item->id) }}" method="POST" class="d-none">
+                        @csrf
+                        @method('PATCH')
+                        <input type="hidden" name="status" value="ditolak">
+                      </form>
 
-                        <form action="{{ route('bimbingan.status', $item->id) }}" method="POST" class="mb-0">
-                          @csrf
-                          @method('PATCH')
-                          <input type="hidden" name="status" value="disetujui">
-                          <input type="datetime-local" name="tanggal_waktu" value="{{ $item->tanggal_waktu->format('Y-m-d\TH:i') }}" class="form-control form-control-sm mb-2" aria-label="Tanggal dan waktu yang disetujui">
-                          <button type="submit" class="btn btn-success btn-sm">Setujui</button>
-                        </form>
-                      </div>
+                      <form action="{{ route('bimbingan.status', $item->id) }}" method="POST" class="mb-0">
+                        @csrf
+                        @method('PATCH')
+                        <input type="hidden" name="status" value="disetujui">
+                        <label class="form-label small text-secondary fw-medium mb-1.5 d-block">
+                          Konfirmasi Tanggal &amp; Jam Bimbingan
+                        </label>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                          <input type="datetime-local"
+                                 name="tanggal_waktu"
+                                 value="{{ $item->tanggal_waktu->format('Y-m-d\TH:i') }}"
+                                 class="form-control form-control-sm flex-grow-1"
+                                 style="min-width: 190px;"
+                                 aria-label="Tanggal dan waktu yang disetujui">
+                          <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                            <button type="submit" form="reject-janji-{{ $item->id }}" class="btn btn-outline-danger btn-sm">Tolak</button>
+                            <button type="submit" class="btn btn-success btn-sm">Setujui</button>
+                          </div>
+                        </div>
+                      </form>
                     @else
                       <span class="small text-secondary d-flex align-items-center gap-1">
                         <i class="bi bi-clock-history"></i> Menunggu konfirmasi {{ $item->dosen->user->name ?? 'Dosen' }}
