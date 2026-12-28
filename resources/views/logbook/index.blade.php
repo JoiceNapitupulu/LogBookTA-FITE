@@ -1,12 +1,49 @@
 @extends('layouts.notion')
 
-@section('title', 'Logbook Aktivitas')
-@section('breadcrumb', 'Logbook Aktivitas')
+@section('title', 'Notula & Logbook Bimbingan')
+@section('breadcrumb', 'Notula & Logbook')
 
 @section('content')
+@php
+  $autoEditId = session('edit_logbook_id');
+  $autoEditPayload = null;
+  if ($autoEditId && auth()->user()->isMahasiswa()) {
+      $draftLog = $logbooks->firstWhere('id', (int) $autoEditId);
+      if ($draftLog && $draftLog->canBeEditedByStudent()) {
+          $autoEditPayload = [
+              'id' => $draftLog->id,
+              'tanggal' => $draftLog->tanggal?->format('Y-m-d') ?? date('Y-m-d'),
+              'topik_progres' => $draftLog->displayTopik(),
+              'tahap_seminar' => $draftLog->tahap_seminar ?? '',
+              'notula_bimbingan' => $draftLog->displayNotula(),
+              'kendala' => $draftLog->kendala ?? '',
+              'rencana_berikutnya' => $draftLog->rencana_berikutnya ?? '',
+              'catatan_dosen' => $draftLog->catatan_dosen ?? '',
+              'status_verifikasi' => $draftLog->status_verifikasi,
+              'file_dokumen_mhs' => $draftLog->file_dokumen_mhs ? basename($draftLog->file_dokumen_mhs) : null,
+          ];
+      }
+  }
+  $tahapOptions = \App\Models\Logbook::TAHAP_SEMINAR_OPTIONS;
+  $selectedTahap = $selectedTahap ?? null;
+  $babOptions = [
+      'BAB 1' => 'Pendahuluan',
+      'BAB 2' => 'Landasan Teori',
+      'BAB 3' => 'Analisis',
+      'BAB 4' => 'Rancangan / Desain',
+      'BAB 5' => 'Implementasi',
+      'BAB 6' => 'Hasil & Pembahasan',
+      'BAB 7' => 'Kesimpulan & Saran',
+      'Pengujian' => '',
+      'Lainnya' => '',
+  ];
+@endphp
+
 <div class="d-flex flex-column gap-3" x-data="{ 
   viewMode: 'table',
   openCreateModal: false,
+  editModalOpen: {{ $autoEditPayload ? 'true' : 'false' }},
+  editLogbook: @js($autoEditPayload),
   selectedLogbook: null,
   reviewDrawerOpen: false,
   openReview(log) {
@@ -15,6 +52,10 @@
       status_verifikasi: log.status_verifikasi === 'revisi' ? 'revisi' : 'disetujui',
     };
     this.reviewDrawerOpen = true;
+  },
+  openEdit(log) {
+    this.editLogbook = { ...log };
+    this.editModalOpen = true;
   }
 }">
 
@@ -25,26 +66,60 @@
   <!-- Header Halaman Akademik -->
   <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 pb-3 border-bottom">
     <div>
-      <h1 class="h4 fw-bold text-dark mb-1">Logbook Aktivitas & Progres TA</h1>
-      <p class="text-secondary small mb-0">Dokumentasi berkala pelaksanaan riset tugas akhir dan riwayat evaluasi pembimbing.</p>
+      <h1 class="h4 fw-bold text-dark mb-1">Notula &amp; Logbook Bimbingan TA</h1>
+      <p class="text-secondary small mb-0">Catatan notula bimbingan bebas (free text), tindak lanjut revisi, dan ekspor PDF lampiran Surat Siap Maju.</p>
     </div>
 
-    @if (auth()->user()->isMahasiswa())
-      <button @click="openCreateModal = true" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5 shrink-0">
-        <i class="bi bi-pencil-square"></i>
-        <span>Isi Logbook</span>
-      </button>
-    @endif
+    <div class="d-flex flex-wrap align-items-center gap-2 shrink-0">
+      @if ((auth()->user()->isMahasiswa() && $myTa) || (auth()->user()->isDosen() && isset($bimbinganTaList) && $bimbinganTaList->isNotEmpty()))
+        <div class="dropdown">
+          <button type="button" class="btn btn-outline-dark btn-sm dropdown-toggle d-inline-flex align-items-center gap-1.5" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-printer"></i>
+            <span>Ekspor Notula</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm small">
+            @php
+              $exportBaseParams = auth()->user()->isDosen() && isset($bimbinganTaList) && $bimbinganTaList->first()
+                  ? ['tugas_akhir_id' => $bimbinganTaList->first()->id]
+                  : [];
+            @endphp
+            <li>
+              <a class="dropdown-item" target="_blank" href="{{ route('logbook.export', $exportBaseParams) }}">
+                Semua Tahap Seminar
+              </a>
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            @foreach ($tahapOptions as $tKey => $tLabel)
+              <li>
+                <a class="dropdown-item" target="_blank" href="{{ route('logbook.export', array_merge($exportBaseParams, ['tahap' => $tKey])) }}">
+                  {{ $tLabel }}
+                </a>
+              </li>
+            @endforeach
+          </ul>
+        </div>
+      @endif
+
+      @if (auth()->user()->isMahasiswa())
+        <button @click="openCreateModal = true" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
+          <i class="bi bi-pencil-square"></i>
+          <span>Catat Notula</span>
+        </button>
+      @endif
+    </div>
   </div>
 
   @if (auth()->user()->isMahasiswa() && $myTa)
     <div class="p-3 bg-white border rounded shadow-xs d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2" style="font-size: 0.8125rem;">
-      <div class="d-flex align-items-center gap-2">
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        @if ($myTa->kode_ta)
+          <span class="badge bg-dark text-white font-monospace">{{ $myTa->kode_ta }}</span>
+        @endif
         <span class="fw-bold text-dark">{{ Str::limit($myTa->judul, 70) }}</span>
         <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">{{ $myTa->prodi }}</span>
       </div>
       @if ($myTa->anggota && $myTa->anggota->isNotEmpty())
-        <div class="d-flex align-items-center gap-1.5 text-secondary small">
+        <div class="d-flex flex-wrap align-items-center gap-1.5 text-secondary small">
           <span class="fw-semibold text-dark">Kelompok:</span>
           @foreach ($myTa->anggota as $member)
             <span class="badge bg-light text-dark border">{{ $member->user->name ?? '-' }} ({{ $member->nim }})</span>
@@ -56,8 +131,6 @@
 
   <!-- View Mode Switcher & Filter Controls -->
   <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-    
-    <!-- View Switcher -->
     <div class="btn-group btn-group-sm" role="group">
       <button type="button" @click="viewMode = 'table'" 
               :class="viewMode === 'table' ? 'btn btn-dark' : 'btn btn-outline-secondary'"
@@ -79,13 +152,19 @@
       </button>
     </div>
 
-    <!-- Quick Filters Form -->
-    <form method="GET" action="{{ route('logbook.index') }}" class="d-flex align-items-center gap-2">
+    <form method="GET" action="{{ route('logbook.index') }}" class="d-flex flex-wrap align-items-center gap-2">
       <select name="status" onchange="this.form.submit()" class="form-select form-select-sm" style="width: auto; font-size: 0.8125rem;">
         <option value="">Semua Status</option>
         <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Menunggu Evaluasi</option>
         <option value="revisi" {{ request('status') === 'revisi' ? 'selected' : '' }}>Perlu Revisi</option>
         <option value="disetujui" {{ request('status') === 'disetujui' ? 'selected' : '' }}>Disetujui</option>
+      </select>
+
+      <select name="tahap" onchange="this.form.submit()" class="form-select form-select-sm" style="width: auto; font-size: 0.8125rem;">
+        <option value="">Semua Tahap</option>
+        @foreach ($tahapOptions as $tKey => $tLabel)
+          <option value="{{ $tKey }}" {{ $selectedTahap === $tKey ? 'selected' : '' }}>{{ $tLabel }}</option>
+        @endforeach
       </select>
 
       <select name="bab" onchange="this.form.submit()" class="form-select form-select-sm" style="width: auto; font-size: 0.8125rem;">
@@ -94,11 +173,11 @@
           <option value="BAB {{ $babNumber }}" {{ $selectedBab === 'BAB '.$babNumber ? 'selected' : '' }}>BAB {{ $babNumber }}</option>
         @endforeach
       </select>
+
       @if ($selectedBab)
         <a href="{{ route('logbook.index', request()->except('bab', 'page')) }}" class="btn btn-outline-secondary btn-sm text-nowrap">Semua Bab</a>
       @endif
     </form>
-
   </div>
 
   <!-- VIEW 1: TABLE VIEW -->
@@ -107,38 +186,53 @@
       <table class="table table-hover align-middle mb-0" style="font-size: 0.8125rem;">
         <thead class="table-light">
           <tr>
-            <th class="py-2.5 px-3">Tgl / Bab</th>
+            <th class="py-2.5 px-3">Tanggal / Topik</th>
             @if (!auth()->user()->isMahasiswa())
               <th class="py-2.5 px-3">Mahasiswa</th>
             @endif
-            <th class="py-2.5 px-3">Aktivitas Progres</th>
+            <th class="py-2.5 px-3">Notula Bimbingan</th>
             <th class="py-2.5 px-3">Kendala / Rencana</th>
-            <th class="py-2.5 px-3">Dokumen Draf</th>
-            <th class="py-2.5 px-3">Catatan Evaluasi Dosen</th>
+            <th class="py-2.5 px-3">Dokumen</th>
+            <th class="py-2.5 px-3">Catatan Dosen</th>
             <th class="py-2.5 px-3">Status</th>
             <th class="py-2.5 px-3 text-end">Aksi</th>
           </tr>
         </thead>
         <tbody>
           @forelse ($logbooks as $log)
+            @php
+              $editPayload = [
+                  'id' => $log->id,
+                  'tanggal' => $log->tanggal?->format('Y-m-d') ?? date('Y-m-d'),
+                  'topik_progres' => $log->displayTopik(),
+                  'tahap_seminar' => $log->tahap_seminar ?? '',
+                  'notula_bimbingan' => $log->displayNotula(),
+                  'kendala' => $log->kendala ?? '',
+                  'rencana_berikutnya' => $log->rencana_berikutnya ?? '',
+                  'catatan_dosen' => $log->catatan_dosen ?? '',
+                  'status_verifikasi' => $log->status_verifikasi,
+                  'file_dokumen_mhs' => $log->file_dokumen_mhs ? basename($log->file_dokumen_mhs) : null,
+              ];
+            @endphp
             <tr>
               <td class="px-3 py-3 text-nowrap">
                 <span class="fw-bold text-dark d-block">{{ $log->tanggal->format('d M Y') }}</span>
-                <span class="badge bg-light text-secondary border mt-0.5">{{ implode(', ', $log->bab_progresses ?: [$log->bab_progress]) }}</span>
+                <span class="badge bg-light text-dark border mt-0.5 fw-normal">{{ Str::limit($log->displayTopik(), 32) }}</span>
+                @if ($log->tahapLabel())
+                  <span class="badge bg-primary-subtle text-primary border border-primary-subtle mt-0.5 d-inline-block">{{ $log->tahapLabel() }}</span>
+                @endif
               </td>
 
               @if (!auth()->user()->isMahasiswa())
                 <td class="px-3 py-3">
                   @if ($log->tugasAkhir->anggota && $log->tugasAkhir->anggota->isNotEmpty())
-                    <div class="d-flex flex-column gap-1">
-                      <div class="d-flex flex-wrap gap-1">
-                        @foreach ($log->tugasAkhir->anggota as $member)
-                          <span class="badge bg-light text-dark border">
-                            <span class="fw-semibold">{{ $member->user->name ?? '-' }}</span>
-                            <span class="text-secondary">({{ $member->nim }})</span>
-                          </span>
-                        @endforeach
-                      </div>
+                    <div class="d-flex flex-wrap gap-1">
+                      @foreach ($log->tugasAkhir->anggota as $member)
+                        <span class="badge bg-light text-dark border">
+                          <span class="fw-semibold">{{ $member->user->name ?? '-' }}</span>
+                          <span class="text-secondary">({{ $member->nim }})</span>
+                        </span>
+                      @endforeach
                     </div>
                   @else
                     <p class="fw-bold text-dark mb-0">{{ $log->tugasAkhir->mahasiswa->user->name ?? '-' }}</p>
@@ -148,7 +242,7 @@
               @endif
 
               <td class="px-3 py-3" style="max-width: 280px;">
-                <p class="fw-medium text-dark mb-0 line-clamp-2">{{ $log->deskripsi_kegiatan }}</p>
+                <p class="fw-medium text-dark mb-0 line-clamp-2">{{ $log->displayNotula() }}</p>
               </td>
 
               <td class="px-3 py-3 text-secondary" style="max-width: 240px;">
@@ -198,20 +292,33 @@
 
               <td class="px-3 py-3 text-end text-nowrap">
                 @if (auth()->user()->isDosen() && auth()->user()->isPembimbingOf($log->tugasAkhir))
-                  <button @click="openReview({{ $log->toJson() }})" class="btn btn-dark btn-sm">
-                    Evaluasi & Revisi
-                  </button>
+                  <div class="d-inline-flex align-items-center gap-1">
+                    <button @click="openReview({{ $log->toJson() }})" class="btn btn-dark btn-sm">
+                      Evaluasi
+                    </button>
+                    <a href="{{ route('logbook.export', ['tugas_akhir_id' => $log->tugas_akhir_id]) }}" target="_blank" class="btn btn-outline-secondary btn-sm" title="Ekspor Notula Kelompok">
+                      <i class="bi bi-printer"></i>
+                    </a>
+                  </div>
                 @elseif (auth()->user()->isDosen())
                   <span class="text-secondary small">Bukan Pembimbing</span>
+                @elseif ($log->status_verifikasi === 'revisi')
+                  <button type="button" @click='openEdit(@json($editPayload))' class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-arrow-repeat"></i> Perbaiki
+                  </button>
+                @elseif ($log->canBeEditedByStudent())
+                  <button type="button" @click='openEdit(@json($editPayload))' class="btn btn-outline-dark btn-sm">
+                    <i class="bi bi-pencil"></i> Edit
+                  </button>
                 @else
-                  <span class="badge bg-light text-secondary border">Terdata</span>
+                  <span class="badge bg-light text-secondary border">Terkunci</span>
                 @endif
               </td>
             </tr>
           @empty
             <tr>
               <td colspan="8" class="py-4 text-center text-secondary">
-                Tidak ada data logbook yang ditemukan.
+                Tidak ada data notula bimbingan yang ditemukan.
               </td>
             </tr>
           @endforelse
@@ -228,7 +335,6 @@
 
   <!-- VIEW 2: KANBAN BOARD VIEW -->
   <div x-show="viewMode === 'kanban'" class="row g-3">
-    <!-- Col 1: Pending -->
     <div class="col-12 col-md-4">
       <div class="card shadow-sm border-warning-subtle h-100 bg-warning-subtle/20">
         <div class="card-header bg-white py-2.5 d-flex align-items-center justify-content-between border-warning-subtle">
@@ -239,10 +345,10 @@
           @forelse ($logbooks->where('status_verifikasi', 'pending') as $item)
             <div class="card shadow-xs border p-2.5 bg-white">
               <div class="d-flex align-items-center justify-content-between text-secondary small mb-1" style="font-size: 0.75rem;">
-                <span class="badge bg-light text-dark border">{{ implode(', ', $item->bab_progresses ?: [$item->bab_progress]) }}</span>
+                <span class="badge bg-light text-dark border">{{ Str::limit($item->displayTopik(), 24) }}</span>
                 <span>{{ $item->tanggal->format('d M Y') }}</span>
               </div>
-              <p class="small fw-semibold text-dark mb-0 line-clamp-2">{{ $item->deskripsi_kegiatan }}</p>
+              <p class="small fw-semibold text-dark mb-0 line-clamp-2">{{ $item->displayNotula() }}</p>
             </div>
           @empty
             <p class="text-secondary small text-center my-3">Kosong</p>
@@ -251,7 +357,6 @@
       </div>
     </div>
 
-    <!-- Col 2: Revisi -->
     <div class="col-12 col-md-4">
       <div class="card shadow-sm border-danger-subtle h-100 bg-danger-subtle/20">
         <div class="card-header bg-white py-2.5 d-flex align-items-center justify-content-between border-danger-subtle">
@@ -262,10 +367,10 @@
           @forelse ($logbooks->where('status_verifikasi', 'revisi') as $item)
             <div class="card shadow-xs border p-2.5 bg-white">
               <div class="d-flex align-items-center justify-content-between text-secondary small mb-1" style="font-size: 0.75rem;">
-                <span class="badge bg-light text-dark border">{{ implode(', ', $item->bab_progresses ?: [$item->bab_progress]) }}</span>
+                <span class="badge bg-light text-dark border">{{ Str::limit($item->displayTopik(), 24) }}</span>
                 <span>{{ $item->tanggal->format('d M Y') }}</span>
               </div>
-              <p class="small fw-semibold text-dark mb-1 line-clamp-2">{{ $item->deskripsi_kegiatan }}</p>
+              <p class="small fw-semibold text-dark mb-1 line-clamp-2">{{ $item->displayNotula() }}</p>
               @if ($item->catatan_dosen)
                 <p class="text-danger small fst-italic mb-0" style="font-size: 0.75rem;">{{ $item->catatan_dosen }}</p>
               @endif
@@ -277,7 +382,6 @@
       </div>
     </div>
 
-    <!-- Col 3: Disetujui -->
     <div class="col-12 col-md-4">
       <div class="card shadow-sm border-success-subtle h-100 bg-success-subtle/20">
         <div class="card-header bg-white py-2.5 d-flex align-items-center justify-content-between border-success-subtle">
@@ -288,10 +392,10 @@
           @forelse ($logbooks->where('status_verifikasi', 'disetujui') as $item)
             <div class="card shadow-xs border p-2.5 bg-white">
               <div class="d-flex align-items-center justify-content-between text-secondary small mb-1" style="font-size: 0.75rem;">
-                <span class="badge bg-light text-dark border">{{ implode(', ', $item->bab_progresses ?: [$item->bab_progress]) }}</span>
+                <span class="badge bg-light text-dark border">{{ Str::limit($item->displayTopik(), 24) }}</span>
                 <span>{{ $item->tanggal->format('d M Y') }}</span>
               </div>
-              <p class="small fw-semibold text-dark mb-0 line-clamp-2">{{ $item->deskripsi_kegiatan }}</p>
+              <p class="small fw-semibold text-dark mb-0 line-clamp-2">{{ $item->displayNotula() }}</p>
             </div>
           @empty
             <p class="text-secondary small text-center my-3">Kosong</p>
@@ -306,8 +410,8 @@
     @forelse ($logbooks as $item)
       <div class="list-group-item list-group-item-action d-flex align-items-center justify-content-between py-2.5 px-3">
         <div class="d-flex align-items-center gap-2.5">
-          <span class="badge bg-light text-secondary border">{{ implode(', ', $item->bab_progresses ?: [$item->bab_progress]) }}</span>
-          <span class="small fw-semibold text-dark">{{ $item->tanggal->format('d M Y') }} — {{ Str::limit($item->deskripsi_kegiatan, 80) }}</span>
+          <span class="badge bg-light text-secondary border">{{ Str::limit($item->displayTopik(), 28) }}</span>
+          <span class="small fw-semibold text-dark">{{ $item->tanggal->format('d M Y') }} — {{ Str::limit($item->displayNotula(), 80) }}</span>
         </div>
         <div>
           @if ($item->status_verifikasi === 'disetujui')
@@ -321,52 +425,36 @@
       </div>
     @empty
       <div class="list-group-item text-center py-4 text-secondary small">
-        Tidak ada data logbook.
+        Tidak ada data notula bimbingan.
       </div>
     @endforelse
   </div>
 
-  <!-- ================================================================= -->
-  <!-- MODAL: ISI LOGBOOK BARU (Untuk Mahasiswa) -->
-  <!-- ================================================================= -->
+  <!-- MODAL: CATAT NOTULA BIMBINGAN BARU (FREE TEXT) -->
   @if (auth()->user()->isMahasiswa())
     @php
       $myTa = auth()->user()->tugasAkhir();
+      $defaultTahap = match ($myTa?->fase) {
+          'ta_1' => 'ta_1',
+          'semhas' => 'semhas',
+          'sidang_akhir' => 'sidang_akhir',
+          default => 'sempro',
+      };
     @endphp
 
     <div x-show="openCreateModal" x-cloak class="modal-backdrop-custom">
-      <div class="modal-dialog modal-dialog-centered w-100 mx-3" style="max-width: 540px;" @click.away="openCreateModal = false">
+      <div class="modal-dialog modal-dialog-centered w-100 mx-3" style="max-width: 560px;" @click.away="openCreateModal = false">
         <div class="modal-content bg-white shadow-lg border-0 rounded-3" style="max-height: calc(100vh - 2rem);">
-          
           <div class="modal-header border-bottom py-3 px-4 align-items-start">
             <div class="flex-grow-1 pe-3">
-              <h5 class="modal-title fs-6 fw-bold text-dark mb-0">Catat Entri Logbook Aktivitas Baru</h5>
-              <p class="text-secondary small mb-0">Laporkan capaian pengerjaan bab tugas akhir Anda</p>
+              <h5 class="modal-title fs-6 fw-bold text-dark mb-0">Catat Notula Bimbingan Baru</h5>
+              <p class="text-secondary small mb-0">Catat ringkasan diskusi dan tindak lanjut secara bebas untuk diverifikasi dosen.</p>
             </div>
             <button type="button" class="btn-close flex-shrink-0" @click="openCreateModal = false"></button>
           </div>
 
           @if ($myTa)
-            @php
-              $defaultBabs = match ($myTa->fase) {
-                  'semhas' => ['BAB 5'],
-                  'sidang_akhir' => ['BAB 7'],
-                  default => ['BAB 1'],
-              };
-              $babOptions = [
-                  'BAB 1' => 'Pendahuluan',
-                  'BAB 2' => 'Landasan Teori',
-                  'BAB 3' => 'Analisis',
-                  'BAB 4' => 'Rancangan / Desain',
-                  'BAB 5' => 'Implementasi',
-                  'BAB 6' => 'Hasil & Pembahasan',
-                  'BAB 7' => 'Kesimpulan & Saran',
-                  'Pengujian' => '',
-                  'Lainnya' => '',
-              ];
-            @endphp
             <form action="{{ route('logbook.store') }}" method="POST" enctype="multipart/form-data"
-                  x-data="{ selectedBabs: @js(old('bab_progresses', $defaultBabs)) }"
                   style="display: flex; flex-direction: column; min-height: 0;">
               @csrf
               <input type="hidden" name="tugas_akhir_id" value="{{ $myTa->id }}">
@@ -374,68 +462,60 @@
               <div class="modal-body p-4 d-flex flex-column gap-3" style="font-size: 0.8125rem; max-height: calc(100vh - 10rem); min-height: 0; overflow-y: auto;">
                 <div class="row g-2">
                   <div class="col-12 col-sm-6">
-                    <label class="form-label fw-semibold text-secondary small mb-1">Tanggal Kegiatan</label>
-                    <input type="date" name="tanggal" value="{{ date('Y-m-d') }}" required class="form-control form-control-sm">
+                    <label class="form-label fw-semibold text-secondary small mb-1">Tanggal Bimbingan <span class="text-danger">*</span></label>
+                    <input type="date" name="tanggal" value="{{ old('tanggal', date('Y-m-d')) }}" required class="form-control form-control-sm">
                   </div>
-                </div>
-
-                <div>
-                  <label class="form-label fw-semibold text-secondary small mb-1">Fokus Bab Progres <span class="fw-normal text-secondary">(Pilih satu atau beberapa)</span></label>
-                  <p class="text-secondary mb-2" style="font-size: 0.75rem;">
-                    Anda dapat mengisi beberapa sesi bimbingan pada tahap atau bab yang sama, serta mencentang lebih dari satu bab sekaligus.
-                  </p>
-                  <div class="d-flex flex-wrap gap-1.5 mb-2">
-                    <button type="button" @click="selectedBabs = ['BAB 1', 'BAB 2', 'BAB 3']" class="btn btn-outline-secondary btn-sm py-0.5 px-2" style="font-size: 0.72rem;">
-                      Sempro (Bab 1–3)
-                    </button>
-                    <button type="button" @click="selectedBabs = ['BAB 1', 'BAB 2', 'BAB 3', 'BAB 4']" class="btn btn-outline-secondary btn-sm py-0.5 px-2" style="font-size: 0.72rem;">
-                      TA 1 (Bab 1–4)
-                    </button>
-                    <button type="button" @click="selectedBabs = ['BAB 5', 'BAB 6']" class="btn btn-outline-secondary btn-sm py-0.5 px-2" style="font-size: 0.72rem;">
-                      Semhas (Bab 5–6)
-                    </button>
-                    <button type="button" @click="selectedBabs = ['BAB 7']" class="btn btn-outline-secondary btn-sm py-0.5 px-2" style="font-size: 0.72rem;">
-                      Sidang Akhir (Bab 7)
-                    </button>
-                    <button type="button" @click="selectedBabs = []" class="btn btn-link btn-sm text-secondary py-0.5 px-2 text-decoration-none" style="font-size: 0.72rem;">
-                      Reset
-                    </button>
-                  </div>
-                  <fieldset class="border rounded p-2.5 bg-white m-0">
-                    <legend class="visually-hidden">Pilih satu atau beberapa bab progres</legend>
-                    <div class="d-flex flex-wrap gap-2">
-                      @foreach ($babOptions as $babValue => $babDesc)
-                        <label class="d-inline-flex align-items-center gap-1.5 border rounded px-2.5 py-1.5 bg-light small mb-0 cursor-pointer">
-                          <input type="checkbox" name="bab_progresses[]" value="{{ $babValue }}" x-model="selectedBabs" class="form-check-input mt-0">
-                          <span class="fw-medium text-dark">{{ $babValue }}</span>
-                          @if ($babDesc !== '')
-                            <span class="text-secondary" style="font-size: 0.72rem;">({{ $babDesc }})</span>
-                          @endif
-                        </label>
+                  <div class="col-12 col-sm-6">
+                    <label class="form-label fw-semibold text-secondary small mb-1">Tahap Seminar (Opsional)</label>
+                    <select name="tahap_seminar" class="form-select form-select-sm">
+                      <option value="">Tidak Ditentukan</option>
+                      @foreach ($tahapOptions as $tKey => $tLabel)
+                        <option value="{{ $tKey }}" @selected(old('tahap_seminar', $defaultTahap) === $tKey)>{{ $tLabel }}</option>
                       @endforeach
-                    </div>
-                  </fieldset>
+                    </select>
+                  </div>
                 </div>
 
                 <div>
-                  <label class="form-label fw-semibold text-secondary small mb-1">Deskripsi Kegiatan & Progres Naskah</label>
-                  <textarea name="deskripsi_kegiatan" rows="3" required placeholder="Jelaskan bagian subbab yang disusun atau eksperimen yang dilakukan..." class="form-control form-control-sm"></textarea>
+                  <label class="form-label fw-semibold text-secondary small mb-1">Topik / Fokus Progres <span class="text-danger">*</span></label>
+                  <input type="text" name="topik_progres" value="{{ old('topik_progres') }}" required maxlength="255"
+                         placeholder="Contoh: Review rumusan masalah dan metode penelitian"
+                         class="form-control form-control-sm">
                 </div>
 
                 <div>
-                  <label class="form-label fw-semibold text-secondary small mb-1">Kendala / Masalah yang Dihadapi (Opsional)</label>
-                  <input type="text" name="kendala" placeholder="Contoh: Overfitting model pada kelas DoS..." class="form-control form-control-sm">
+                  <label class="form-label fw-semibold text-secondary small mb-1">Notula Bimbingan <span class="text-danger">*</span></label>
+                  <textarea name="notula_bimbingan" rows="4" required
+                            placeholder="Tuliskan hasil diskusi, masukan dosen, serta keputusan bimbingan..."
+                            class="form-control form-control-sm">{{ old('notula_bimbingan') }}</textarea>
                 </div>
 
                 <div>
-                  <label class="form-label fw-semibold text-secondary small mb-1">Rencana Kerja Berikutnya</label>
-                  <input type="text" name="rencana_berikutnya" placeholder="Contoh: Menyusun confusion matrix dan evaluasi ROC-AUC..." class="form-control form-control-sm">
+                  <label class="form-label fw-semibold text-secondary small mb-1">Kendala (Opsional)</label>
+                  <input type="text" name="kendala" value="{{ old('kendala') }}" placeholder="Contoh: Data uji belum lengkap..." class="form-control form-control-sm">
                 </div>
 
                 <div>
-                  <label class="form-label fw-semibold text-secondary small mb-1">Unggah Dokumen Progres (PDF / DOCX, maks 25MB)</label>
+                  <label class="form-label fw-semibold text-secondary small mb-1">Rencana Tindak Lanjut (Opsional)</label>
+                  <input type="text" name="rencana_berikutnya" value="{{ old('rencana_berikutnya') }}" placeholder="Contoh: Menambahkan analisis perbandingan baseline..." class="form-control form-control-sm">
+                </div>
+
+                <div>
+                  <label class="form-label fw-semibold text-secondary small mb-1">Dokumen Progres (Opsional — PDF / DOCX / ZIP, maks 25MB)</label>
                   <input type="file" name="file_dokumen_mhs" accept=".pdf,.docx,.zip" class="form-control form-control-sm">
                 </div>
+
+                <details class="border rounded bg-light-subtle px-3 py-2">
+                  <summary class="small fw-semibold text-secondary cursor-pointer">Tag Bab Tambahan (Opsional)</summary>
+                  <div class="d-flex flex-wrap gap-2 pt-2">
+                    @foreach ($babOptions as $babValue => $babDesc)
+                      <label class="d-inline-flex align-items-center gap-1.5 border rounded px-2 py-1 bg-white small mb-0 cursor-pointer">
+                        <input type="checkbox" name="bab_progresses[]" value="{{ $babValue }}" class="form-check-input mt-0">
+                        <span class="fw-medium text-dark">{{ $babValue }}</span>
+                      </label>
+                    @endforeach
+                  </div>
+                </details>
               </div>
 
               <div class="modal-footer border-top py-2 px-4 d-flex justify-content-end gap-2">
@@ -448,23 +528,99 @@
               Anda belum memiliki Tugas Akhir yang terdaftar. Hubungi Koordinator TA.
             </div>
           @endif
+        </div>
+      </div>
+    </div>
 
+    <!-- MODAL: EDIT & UNGGAH ULANG DOKUMEN REVISI NOTULA -->
+    <div x-show="editModalOpen" x-cloak class="modal-backdrop-custom">
+      <div class="modal-dialog modal-dialog-centered w-100 mx-3" style="max-width: 560px;" @click.away="editModalOpen = false">
+        <div class="modal-content bg-white shadow-lg border-0 rounded-3" style="max-height: calc(100vh - 2rem);">
+          <div class="modal-header border-bottom py-3 px-4 align-items-start">
+            <div class="flex-grow-1 pe-3">
+              <h5 class="modal-title fs-6 fw-bold text-dark mb-0" x-text="editLogbook?.status_verifikasi === 'revisi' ? 'Perbaiki Notula & Unggah Revisi' : 'Edit Draf Notula Bimbingan'"></h5>
+              <p class="text-secondary small mb-0">Setelah disimpan, status notula kembali menjadi Menunggu Evaluasi untuk diverifikasi ulang dosen.</p>
+            </div>
+            <button type="button" class="btn-close flex-shrink-0" @click="editModalOpen = false"></button>
+          </div>
+
+          <template x-if="editLogbook">
+            <form :action="'/logbook/' + editLogbook.id" method="POST" enctype="multipart/form-data"
+                  style="display: flex; flex-direction: column; min-height: 0;">
+              @csrf
+              @method('PUT')
+              <div class="modal-body p-4 d-flex flex-column gap-3" style="font-size: 0.8125rem; max-height: calc(100vh - 10rem); min-height: 0; overflow-y: auto;">
+                <template x-if="editLogbook.catatan_dosen">
+                  <div class="alert alert-danger-subtle border border-danger-subtle py-2 px-3 small mb-0">
+                    <strong class="text-danger d-block mb-0.5">Catatan Revisi Dosen:</strong>
+                    <span class="text-dark" x-text="editLogbook.catatan_dosen"></span>
+                  </div>
+                </template>
+
+                <div class="row g-2">
+                  <div class="col-12 col-sm-6">
+                    <label class="form-label fw-semibold text-secondary small mb-1">Tanggal Bimbingan <span class="text-danger">*</span></label>
+                    <input type="date" name="tanggal" x-model="editLogbook.tanggal" required class="form-control form-control-sm">
+                  </div>
+                  <div class="col-12 col-sm-6">
+                    <label class="form-label fw-semibold text-secondary small mb-1">Tahap Seminar (Opsional)</label>
+                    <select name="tahap_seminar" x-model="editLogbook.tahap_seminar" class="form-select form-select-sm">
+                      <option value="">Tidak Ditentukan</option>
+                      @foreach ($tahapOptions as $tKey => $tLabel)
+                        <option value="{{ $tKey }}">{{ $tLabel }}</option>
+                      @endforeach
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="form-label fw-semibold text-secondary small mb-1">Topik / Fokus Progres <span class="text-danger">*</span></label>
+                  <input type="text" name="topik_progres" x-model="editLogbook.topik_progres" required maxlength="255" class="form-control form-control-sm">
+                </div>
+
+                <div>
+                  <label class="form-label fw-semibold text-secondary small mb-1">Notula Bimbingan <span class="text-danger">*</span></label>
+                  <textarea name="notula_bimbingan" rows="4" x-model="editLogbook.notula_bimbingan" required class="form-control form-control-sm"></textarea>
+                </div>
+
+                <div>
+                  <label class="form-label fw-semibold text-secondary small mb-1">Kendala (Opsional)</label>
+                  <input type="text" name="kendala" x-model="editLogbook.kendala" class="form-control form-control-sm">
+                </div>
+
+                <div>
+                  <label class="form-label fw-semibold text-secondary small mb-1">Rencana Tindak Lanjut (Opsional)</label>
+                  <input type="text" name="rencana_berikutnya" x-model="editLogbook.rencana_berikutnya" class="form-control form-control-sm">
+                </div>
+
+                <div>
+                  <label class="form-label fw-semibold text-secondary small mb-1">Unggah Ulang Dokumen Revisi (Opsional — PDF / DOCX / ZIP)</label>
+                  <input type="file" name="file_dokumen_mhs" accept=".pdf,.docx,.zip" class="form-control form-control-sm">
+                  <template x-if="editLogbook.file_dokumen_mhs">
+                    <span class="text-secondary small d-block mt-1">File saat ini: <strong x-text="editLogbook.file_dokumen_mhs"></strong></span>
+                  </template>
+                </div>
+              </div>
+
+              <div class="modal-footer border-top py-2 px-4 d-flex justify-content-end gap-2">
+                <button type="button" @click="editModalOpen = false" class="btn btn-outline-secondary btn-sm">Batal</button>
+                <button type="submit" class="btn btn-dark btn-sm">Kirim Ulang</button>
+              </div>
+            </form>
+          </template>
         </div>
       </div>
     </div>
   @endif
 
   @if (auth()->user()->isDosen())
-  <!-- ================================================================= -->
-  <!-- MODAL: EVALUASI & VERIFIKASI LOGBOOK (DOSEN PEMBIMBING) -->
-  <!-- ================================================================= -->
+  <!-- MODAL: EVALUASI & VERIFIKASI NOTULA (DOSEN PEMBIMBING) -->
   <div x-show="reviewDrawerOpen" x-cloak class="modal-backdrop-custom">
     <div class="modal-dialog modal-dialog-centered w-100 mx-3" style="max-width: 540px;" @click.away="reviewDrawerOpen = false">
       <div class="modal-content bg-white shadow-lg border-0 rounded-3">
-        
         <div class="modal-header border-bottom py-3 px-4">
           <div>
-            <h5 class="modal-title fs-6 fw-bold text-dark mb-0">Evaluasi & Verifikasi Logbook Mahasiswa</h5>
+            <h5 class="modal-title fs-6 fw-bold text-dark mb-0">Evaluasi &amp; Verifikasi Notula Mahasiswa</h5>
             <p class="text-secondary small mb-0">Berikan umpan balik catatan dan unggah coretan revisi dokumen</p>
           </div>
           <button type="button" class="btn-close" @click="reviewDrawerOpen = false"></button>
@@ -476,16 +632,14 @@
             @method('PATCH')
 
             <div class="modal-body p-4 d-flex flex-column gap-3" style="font-size: 0.8125rem;">
-              <!-- Info Mahasiswa & Logbook -->
               <div class="p-3 bg-light rounded border">
-                <p class="small fw-bold text-dark mb-1" x-text="(selectedLogbook.bab_progresses || [selectedLogbook.bab_progress]).join(', ') + ' (' + new Date(selectedLogbook.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) + ')'"></p>
-                <p class="text-secondary small mb-0" x-text="selectedLogbook.deskripsi_kegiatan"></p>
+                <p class="small fw-bold text-dark mb-1" x-text="(selectedLogbook.topik_progres || (selectedLogbook.bab_progresses || [selectedLogbook.bab_progress]).filter(Boolean).join(', ')) + ' (' + new Date(selectedLogbook.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) + ')'"></p>
+                <p class="text-secondary small mb-0" x-text="selectedLogbook.notula_bimbingan || selectedLogbook.deskripsi_kegiatan"></p>
                 <template x-if="selectedLogbook.kendala">
                   <p class="text-warning-emphasis small mt-1 mb-0" x-text="'Kendala: ' + selectedLogbook.kendala"></p>
                 </template>
               </div>
 
-              <!-- Form Catatan Revisi Dosen -->
               <div>
                 <label class="form-label fw-semibold text-secondary small mb-1">Catatan Evaluasi / Arahan Revisi Dosen</label>
                 <textarea name="catatan_dosen" rows="3" required x-model="selectedLogbook.catatan_dosen"
@@ -493,13 +647,11 @@
                           class="form-control form-control-sm"></textarea>
               </div>
 
-              <!-- Upload File Revisi Coretan -->
               <div>
                 <label class="form-label fw-semibold text-secondary small mb-1">Unggah Dokumen Hasil Coretan Revisi (PDF / DOCX)</label>
                 <input type="file" name="file_revisi_dosen" accept=".pdf,.docx,.zip" class="form-control form-control-sm">
               </div>
 
-              <!-- Pilihan Status Verifikasi -->
               <div>
                 <label class="form-label fw-semibold text-secondary small mb-2">Keputusan Status Verifikasi</label>
                 <div class="d-flex gap-2">
@@ -521,7 +673,6 @@
             </div>
           </form>
         </template>
-
       </div>
     </div>
   </div>

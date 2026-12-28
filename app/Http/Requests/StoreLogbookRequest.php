@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreLogbookRequest extends FormRequest
 {
@@ -16,12 +17,28 @@ class StoreLogbookRequest extends FormRequest
         return [
             'tugas_akhir_id' => ['nullable', 'exists:tugas_akhir,id'],
             'tanggal' => ['required', 'date'],
-            'bab_progresses' => ['required', 'array', 'min:1'],
-            'bab_progresses.*' => ['required', 'string', 'distinct', 'in:BAB 1,BAB 2,BAB 3,BAB 4,BAB 5,BAB 6,BAB 7,Pengujian,Lainnya'],
-            'deskripsi_kegiatan' => ['required', 'string'],
+            'topik_progres' => ['required_without:bab_progresses', 'nullable', 'string', 'max:255'],
+            'tahap_seminar' => ['nullable', 'string', Rule::in(['sempro', 'ta_1', 'semhas', 'sidang_akhir'])],
+            'bab_progresses' => ['nullable', 'array'],
+            'bab_progresses.*' => ['string', 'distinct', 'in:BAB 1,BAB 2,BAB 3,BAB 4,BAB 5,BAB 6,BAB 7,Pengujian,Lainnya'],
+            'notula_bimbingan' => ['required_without:deskripsi_kegiatan', 'nullable', 'string'],
+            'deskripsi_kegiatan' => ['required_without:notula_bimbingan', 'nullable', 'string'],
             'kendala' => ['nullable', 'string'],
             'rencana_berikutnya' => ['nullable', 'string'],
             'file_dokumen_mhs' => ['nullable', 'file', 'mimes:pdf,docx,zip', 'max:25600'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'tanggal.required' => 'Tanggal bimbingan wajib diisi.',
+            'topik_progres.required_without' => 'Topik / fokus progres bimbingan wajib diisi.',
+            'tahap_seminar.in' => 'Tahap seminar tidak valid.',
+            'notula_bimbingan.required_without' => 'Isi notula bimbingan wajib diisi.',
+            'deskripsi_kegiatan.required_without' => 'Isi notula / deskripsi kegiatan wajib diisi.',
+            'file_dokumen_mhs.mimes' => 'Format dokumen harus PDF, DOCX, atau ZIP.',
+            'file_dokumen_mhs.max' => 'Ukuran dokumen maksimal 25 MB.',
         ];
     }
 }

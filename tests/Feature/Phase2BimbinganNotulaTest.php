@@ -1,0 +1,370 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\DosenProfile;
+use App\Models\JanjiBimbingan;
+use App\Models\Logbook;
+use App\Models\MahasiswaProfile;
+use App\Models\TugasAkhir;
+use App\Models\User;
+use App\Notifications\AcademicStatusNotification;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class Phase2BimbinganNotulaTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /**
+     * @return array{0: User, 1: DosenProfile}
+     */
+    private function createDosen(string $kode): array
+    {
+        $user = User::factory()->create(['role' => 'dosen', 'name' => "Dosen {$kode}"]);
+        $profile = DosenProfile::create([
+            'user_id' => $user->id,
+            'nidn' => 'NIDN-'.$kode.'-'.$user->id,
+            'kode_dosen' => $kode,
+            'prodi' => 'S1 Sistem Informasi',
+        ]);
+
+        return [$user, $profile];
+    }
+
+    /**
+     * @return array{0: User, 1: MahasiswaProfile, 2: TugasAkhir}
+     */
+    private function createStudentWithTa(?DosenProfile $p1, ?DosenProfile $p2 = null, string $judul = 'TA Uji Fase 2'): array
+    {
+        $user = User::factory()->create(['role' => 'mahasiswa']);
+        $profile = MahasiswaProfile::create([
+            'user_id' => $user->id,
+            'nim' => '12S'.str_pad((string) $user->id, 5, '0', STR_PAD_LEFT),
+            'prodi' => 'S1 Sistem Informasi',
+            'angkatan' => 2023,
+            'is_ta' => true,
+        ]);
+        $ta = TugasAkhir::create([
+            'kode_ta' => TugasAkhir::generateKodeTa('2026/2027', 'S1 Sistem Informasi'),
+            'mahasiswa_id' => $profile->id,
+            'dosen_pembimbing_1_id' => $p1?->id,
+            'dosen_pembimbing_2_id' => $p2?->id,
+            'judul' => $judul,
+            'prodi' => 'S1 Sistem Informasi',
+            'tahun_ajaran' => '2026/2027',
+            'status' => 'sempro',
+            'fase' => 'sempro',
+        ]);
+        $ta->anggota()->attach($profile->id);
+
+        return [$user, $profile, $ta];
+    }
+
+    public function test_janji_bimbingan_hanya_menampilkan_dan_mengizinkan_pembimbing_resmi(): void
+    {
+        [, $p1] = $this->createDosen('P1X');
+        [, $p2] = $this->createDosen('P2X');
+        [, $lain] = $this->createDosen('OTH');
+        [$mhs] = $this->createStudentWithTa($p1, $p2);
+
+        $this->actingAs($mhs)
+            ->get(route('bimbingan.index'))
+            ->assertOk()
+            ->assertSee('Dosen P1X')
+            ->assertSee('Dosen P2X')
+            ->assertDontSee('value="'.$lain->id.'"', false);
+
+        // Pengajuan ke Pembimbing 1 tanpa lokasi_atau_link berhasil (opsional)
+        $this->actingAs($mhs)
+            ->post(route('bimbingan.store'), [
+                'dosen_id' => $p1->id,
+                'tanggal_waktu' => now()->addDays(2)->format('Y-m-d\TH:i'),
+                'topik_pembahasan' => 'Diskusi arsitektur awal',
+                'metode' => 'offline',
+            ])
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('janji_bimbingan', [
+            'dosen_id' => $p1->id,
+            'lokasi_atau_link' => null,
+            'status' => 'menunggu_persetujuan',
+        ]);
+
+        // Pengajuan ke dosen lain (bukan pembimbing) wajib ditolak 403
+        $this->actingAs($mhs)
+            ->post(route('bimbingan.store'), [
+                'dosen_id' => $lain->id,
+                'tanggal_waktu' => now()->addDays(3)->format('Y-m-d\TH:i'),
+                'topik_pembahasan' => 'Pengajuan tidak sah',
+                'metode' => 'offline',
+            ])
+            ->assertForbidden();
+    }
+
+    public function test_update_lokasi_ruangan_setelah_booking_baak_dan_otorisasi(): void
+    {
+        [$u1, $p1] = $this->createDosen('LK1');
+        [$uLain] = $this->createDosen('LK2');
+        [$mhs, , $ta] = $this->createStudentWithTa($p1);
+        [$mhsLain] = $this->createStudentWithTa($p1, null, 'TA Lain');
+
+        $janji = JanjiBimbingan::create([
+            'tugas_akhir_id' => $ta->id,
+            'dosen_id' => $p1->id,
+            'inisiator' => 'mahasiswa',
+            'tanggal_waktu' => now()->addDays(2),
+            'topik_pembahasan' => 'Review proposal',
+            'metode' => 'offline',
+            'lokasi_atau_link' => null,
+            'status' => 'disetujui',
+        ]);
+
+        // Mahasiswa lain & dosen lain ditolak
+        $this->actingAs($mhsLain)->patch(route('bimbingan.lokasi.update', $janji), [
+            'lokasi_atau_link' => 'GD 999',
+        ])->assertForbidden();
+
+        $this->actingAs($uLain)->patch(route('bimbingan.lokasi.update', $janji), [
+            'lokasi_atau_link' => 'GD 999',
+        ])->assertForbidden();
+
+        // Mahasiswa pemilik TA dapat memperbarui ruangan
+        $this->actingAs($mhs)->patch(route('bimbingan.lokasi.update', $janji), [
+            'metode' => 'offline',
+            'lokasi_atau_link' => 'Ruang GD 514 (Booking BAAK)',
+        ])->assertSessionHas('success');
+        $this->assertSame('Ruang GD 514 (Booking BAAK)', $janji->fresh()->lokasi_atau_link);
+
+        // Dosen pembimbing juga dapat memperbarui tautan daring
+        $this->actingAs($u1)->patch(route('bimbingan.lokasi.update', $janji), [
+            'metode' => 'online',
+            'lokasi_atau_link' => 'https://zoom.us/j/123456',
+        ])->assertSessionHas('success');
+        $this->assertSame('online', $janji->fresh()->metode);
+        $this->assertSame('https://zoom.us/j/123456', $janji->fresh()->lokasi_atau_link);
+
+        // Jika sudah selesai, lokasi tidak bisa diubah
+        $janji->update(['status' => 'selesai', 'catatan_hasil' => 'Selesai dengan catatan evaluasi memadai.']);
+        $this->actingAs($mhs)->patch(route('bimbingan.lokasi.update', $janji), [
+            'lokasi_atau_link' => 'Ruang Baru',
+        ])->assertSessionHas('error');
+    }
+
+    public function test_sla_reminder_command_menggunakan_status_menunggu_persetujuan(): void
+    {
+        Notification::fake();
+        [$dosenUser, $p1] = $this->createDosen('SLA1');
+        [, , $ta] = $this->createStudentWithTa($p1);
+
+        $janji = JanjiBimbingan::create([
+            'tugas_akhir_id' => $ta->id,
+            'dosen_id' => $p1->id,
+            'inisiator' => 'mahasiswa',
+            'tanggal_waktu' => now()->addDay(),
+            'topik_pembahasan' => 'Menunggu lebih dari 7 hari',
+            'metode' => 'offline',
+            'status' => 'menunggu_persetujuan',
+        ]);
+        JanjiBimbingan::whereKey($janji->id)->update(['created_at' => now()->subDays(10)]);
+
+        $this->artisan('academic:send-sla-reminders')->assertSuccessful();
+
+        Notification::assertSentTo(
+            $dosenUser,
+            AcademicStatusNotification::class,
+            fn (AcademicStatusNotification $n) => str_contains($n->toDatabase($dosenUser)['title'], 'Janji bimbingan')
+        );
+    }
+
+    public function test_notula_free_text_tanpa_wajib_bab_dan_terhitung_di_dashboard(): void
+    {
+        [, $p1] = $this->createDosen('NT1');
+        [$mhs, , $ta] = $this->createStudentWithTa($p1);
+
+        $this->actingAs($mhs)->post(route('logbook.store'), [
+            'tanggal' => now()->toDateString(),
+            'topik_progres' => 'Revisi latar belakang dan tujuan penelitian',
+            'tahap_seminar' => 'sempro',
+            'notula_bimbingan' => 'Dosen meminta penajaman rumusan masalah dan studi literatur terbaru.',
+            'rencana_berikutnya' => 'Lengkapi 5 referensi jurnal IEEE.',
+        ])->assertSessionHas('success');
+
+        $log = Logbook::where('tugas_akhir_id', $ta->id)->firstOrFail();
+        $this->assertNull($log->bab_progress);
+        $this->assertSame('sempro', $log->tahap_seminar);
+        $this->assertSame('Revisi latar belakang dan tujuan penelitian', $log->topik_progres);
+
+        // Filter per tahap seminar
+        $this->actingAs($mhs)->get(route('logbook.index', ['tahap' => 'sempro']))
+            ->assertOk()
+            ->assertSee('Revisi latar belakang dan tujuan penelitian');
+        $this->actingAs($mhs)->get(route('logbook.index', ['tahap' => 'semhas']))
+            ->assertOk()
+            ->assertDontSee('Revisi latar belakang dan tujuan penelitian');
+
+        // Terhitung di stepper Dashboard
+        $dash = $this->actingAs($mhs)->get(route('dashboard'))->assertOk();
+        $stages = $dash->viewData('formalStages');
+        $this->assertSame(1, $stages['sempro']['logbook_total']);
+    }
+
+    public function test_loop_revisi_edit_unggah_ulang_kembali_pending_hingga_disetujui(): void
+    {
+        Storage::fake('public');
+        [$dosenUser, $p1] = $this->createDosen('REV1');
+        [$mhs, , $ta] = $this->createStudentWithTa($p1);
+        [$mhsLain] = $this->createStudentWithTa($p1, null, 'TA Kelompok Lain');
+
+        $this->actingAs($mhs)->post(route('logbook.store'), [
+            'tanggal' => '2026-12-10',
+            'topik_progres' => 'Draf Metodologi',
+            'tahap_seminar' => 'sempro',
+            'notula_bimbingan' => 'Isi awal belum lengkap.',
+            'file_dokumen_mhs' => UploadedFile::fake()->create('draf-v1.pdf', 100, 'application/pdf'),
+        ])->assertSessionHas('success');
+
+        $log = Logbook::where('tugas_akhir_id', $ta->id)->firstOrFail();
+
+        // Dosen tandai perlu revisi
+        $this->actingAs($dosenUser)->patch(route('logbook.review', $log), [
+            'status_verifikasi' => 'revisi',
+            'catatan_dosen' => 'Tambahkan diagram alur eksperimen.',
+        ])->assertSessionHas('success');
+        $this->assertSame('revisi', $log->fresh()->status_verifikasi);
+
+        // Mahasiswa lain ditolak edit (403)
+        $this->actingAs($mhsLain)->put(route('logbook.update', $log), [
+            'tanggal' => '2026-12-11',
+            'topik_progres' => 'Percobaan IDOR',
+            'notula_bimbingan' => 'Tidak sah',
+        ])->assertForbidden();
+
+        // Mahasiswa pemilik edit & unggah ulang revisi -> kembali ke pending
+        $this->actingAs($mhs)->put(route('logbook.update', $log), [
+            'tanggal' => '2026-12-11',
+            'topik_progres' => 'Draf Metodologi v2',
+            'tahap_seminar' => 'sempro',
+            'notula_bimbingan' => 'Sudah ditambahkan diagram alur eksperimen sesuai arahan.',
+            'file_dokumen_mhs' => UploadedFile::fake()->create('draf-v2.pdf', 150, 'application/pdf'),
+        ])->assertRedirect(route('logbook.index'))->assertSessionHas('success');
+
+        $log->refresh();
+        $this->assertSame('pending', $log->status_verifikasi);
+        $this->assertSame('Draf Metodologi v2', $log->topik_progres);
+        $this->assertNotNull($log->file_dokumen_mhs);
+
+        // Dosen setujui -> entri terkunci, mahasiswa tidak dapat edit lagi
+        $this->actingAs($dosenUser)->patch(route('logbook.review', $log), [
+            'status_verifikasi' => 'disetujui',
+            'catatan_dosen' => 'Sudah lengkap dan disetujui.',
+        ])->assertSessionHas('success');
+
+        $this->actingAs($mhs)->put(route('logbook.update', $log), [
+            'tanggal' => '2026-12-12',
+            'topik_progres' => 'Ubah setelah ACC',
+            'notula_bimbingan' => 'Harusnya ditolak',
+        ])->assertForbidden();
+    }
+
+    public function test_from_appointment_membuat_draf_notula_yang_dapat_diedit_mahasiswa(): void
+    {
+        [, $p1] = $this->createDosen('DRF1');
+        [$mhs, , $ta] = $this->createStudentWithTa($p1);
+
+        $janji = JanjiBimbingan::create([
+            'tugas_akhir_id' => $ta->id,
+            'dosen_id' => $p1->id,
+            'inisiator' => 'mahasiswa',
+            'tanggal_waktu' => '2026-12-15 10:00:00',
+            'topik_pembahasan' => 'Evaluasi Rancangan Sistem',
+            'metode' => 'offline',
+            'status' => 'selesai',
+            'catatan_hasil' => 'Lanjutkan ke implementasi prototipe halaman utama.',
+        ]);
+
+        $this->actingAs($mhs)
+            ->post(route('logbook.from-appointment', $janji))
+            ->assertRedirect(route('logbook.index'))
+            ->assertSessionHas('edit_logbook_id');
+
+        $draft = $janji->logbooks()->firstOrFail();
+        $this->assertSame('Evaluasi Rancangan Sistem', $draft->topik_progres);
+        $this->assertSame('Lanjutkan ke implementasi prototipe halaman utama.', $draft->notula_bimbingan);
+        $this->assertTrue($draft->canBeEditedByStudent());
+
+        // Mahasiswa dapat melengkapi draf tersebut sebelum diverifikasi
+        $this->actingAs($mhs)->put(route('logbook.update', $draft), [
+            'tanggal' => '2026-12-15',
+            'topik_progres' => 'Evaluasi Rancangan Sistem (Lengkap)',
+            'tahap_seminar' => 'ta_1',
+            'notula_bimbingan' => 'Notula lengkap hasil bimbingan evaluasi rancangan sistem.',
+        ])->assertRedirect(route('logbook.index'))->assertSessionHas('success');
+
+        $this->assertSame('ta_1', $draft->fresh()->tahap_seminar);
+    }
+
+    public function test_export_notula_hanya_memuat_disetujui_dan_anti_idor(): void
+    {
+        [$dosenUser, $p1] = $this->createDosen('EXP1');
+        [$dosenLain] = $this->createDosen('EXP2');
+        [$mhs, $profile, $ta] = $this->createStudentWithTa($p1, null, 'Sistem Prediksi Akademik');
+        [$mhsLain, , $taLain] = $this->createStudentWithTa($p1, null, 'TA Kelompok Berbeda');
+        $taStaff = User::factory()->create(['role' => 'teaching_assistant']);
+
+        Logbook::create([
+            'tugas_akhir_id' => $ta->id,
+            'tanggal' => '2026-12-01',
+            'topik_progres' => 'Notula Sempro Approved',
+            'tahap_seminar' => 'sempro',
+            'deskripsi_kegiatan' => 'Isi Sempro ACC',
+            'notula_bimbingan' => 'Isi Sempro ACC',
+            'status_verifikasi' => 'disetujui',
+            'verified_by_dosen_id' => $p1->id,
+        ]);
+        Logbook::create([
+            'tugas_akhir_id' => $ta->id,
+            'tanggal' => '2026-12-02',
+            'topik_progres' => 'Notula Sempro Pending',
+            'tahap_seminar' => 'sempro',
+            'deskripsi_kegiatan' => 'Tidak boleh tampil',
+            'notula_bimbingan' => 'Tidak boleh tampil',
+            'status_verifikasi' => 'pending',
+        ]);
+        Logbook::create([
+            'tugas_akhir_id' => $ta->id,
+            'tanggal' => '2026-12-03',
+            'topik_progres' => 'Notula Semhas Approved',
+            'tahap_seminar' => 'semhas',
+            'deskripsi_kegiatan' => 'Isi Semhas ACC',
+            'notula_bimbingan' => 'Isi Semhas ACC',
+            'status_verifikasi' => 'disetujui',
+            'verified_by_dosen_id' => $p1->id,
+        ]);
+
+        // Ekspor filter sempro: hanya memuat Notula Sempro Approved
+        $this->actingAs($mhs)->get(route('logbook.export', ['tahap' => 'sempro']))
+            ->assertOk()
+            ->assertSee('Sistem Prediksi Akademik')
+            ->assertSee($profile->nim)
+            ->assertSee('Dosen EXP1')
+            ->assertSee('Isi Sempro ACC')
+            ->assertDontSee('Tidak boleh tampil')
+            ->assertDontSee('Isi Semhas ACC');
+
+        // Dosen pembimbing dapat mengekspor semua tahap
+        $this->actingAs($dosenUser)->get(route('logbook.export', ['tugas_akhir_id' => $ta->id]))
+            ->assertOk()
+            ->assertSee('Isi Sempro ACC')
+            ->assertSee('Isi Semhas ACC');
+
+        // Anti-IDOR & RBAC
+        $this->actingAs($mhs)->get(route('logbook.export', ['tugas_akhir_id' => $taLain->id]))->assertForbidden();
+        $this->actingAs($dosenLain)->get(route('logbook.export', ['tugas_akhir_id' => $ta->id]))->assertForbidden();
+        $this->actingAs($taStaff)->get(route('logbook.export'))->assertForbidden();
+        $this->assertNotNull($mhsLain);
+    }
+}

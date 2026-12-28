@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreJanjiBimbinganRequest;
+use App\Http\Requests\UpdateJanjiBimbinganLokasiRequest;
 use App\Models\DosenProfile;
 use App\Models\JanjiBimbingan;
 use App\Models\TugasAkhir;
@@ -49,18 +50,23 @@ class JanjiBimbinganController extends Controller
 
         $janjiList = $query->latest('tanggal_waktu')->paginate(15)->withQueryString();
 
-        // Get active lecturers for booking dropdown
-        $dosenList = DosenProfile::with('user')->get();
-
-        // Get user's active tugas akhir for modal
+        // Arah pengajuan Mahasiswa -> Dosen Pembimbing:
+        // Dropdown mahasiswa HANYA menampilkan Pembimbing 1 & Pembimbing 2 miliknya.
         $myTugasAkhir = null;
         $bimbinganTaList = collect();
+        $dosenList = collect();
+
         if ($user->isMahasiswa()) {
             $myTugasAkhir = $user->tugasAkhir();
             if ($myTugasAkhir) {
-                $myTugasAkhir->loadMissing('anggota.user');
+                $myTugasAkhir->loadMissing(['anggota.user', 'pembimbing1.user', 'pembimbing2.user']);
+                $dosenList = collect([
+                    $myTugasAkhir->pembimbing1,
+                    $myTugasAkhir->pembimbing2,
+                ])->filter()->unique('id')->values();
             }
         } elseif ($user->isDosen() && $user->dosenProfile) {
+            $dosenList = collect([$user->dosenProfile->loadMissing('user')]);
             $bimbinganTaList = $user->dosenProfile->tugasAkhirBimbingan()
                 ->with(['mahasiswa.user', 'anggota.user'])
                 ->get();
@@ -92,6 +98,16 @@ class JanjiBimbinganController extends Controller
             if (empty($validated['dosen_id'])) {
                 abort(422, 'Dosen pembimbing wajib dipilih.');
             }
+
+            $allowedDosenIds = array_values(array_filter([
+                $tugasAkhir->dosen_pembimbing_1_id ? (int) $tugasAkhir->dosen_pembimbing_1_id : null,
+                $tugasAkhir->dosen_pembimbing_2_id ? (int) $tugasAkhir->dosen_pembimbing_2_id : null,
+            ]));
+
+            if (! in_array((int) $validated['dosen_id'], $allowedDosenIds, true)) {
+                abort(403, 'Akses ditolak: Anda hanya dapat mengajukan janji bimbingan kepada Dosen Pembimbing 1 atau Pembimbing 2 Anda.');
+            }
+
             $validated['tugas_akhir_id'] = $tugasAkhir->id;
             $validated['inisiator'] = 'mahasiswa';
         } else {
@@ -118,6 +134,51 @@ class JanjiBimbinganController extends Controller
 
         return redirect()->back()
             ->with('success', 'Jadwal janji bimbingan berhasil diajukan dan dikirimkan!');
+    }
+
+    /**
+     * Memperbarui lokasi ruangan / tautan meeting (mis. setelah booking ruangan via Staf BAAK di luar sistem).
+     */
+    public function updateLokasi(UpdateJanjiBimbinganLokasiRequest $request, JanjiBimbingan $janjiBimbingan): RedirectResponse
+    {
+        $user = $request->user() ?? Auth::user();
+        $janjiBimbingan->loadMissing('tugasAkhir');
+
+        $isAuthorized = false;
+        if ($user && $user->isMahasiswa()) {
+            $ta = $user->tugasAkhir();
+            $isAuthorized = $ta !== null
+                && (int) $ta->id === (int) $janjiBimbingan->tugas_akhir_id
+                && $ta->isAnggota($user);
+        } elseif ($user && $user->isDosen()) {
+            $isAuthorized = $user->dosenProfile !== null
+                && (int) $user->dosenProfile->id === (int) $janjiBimbingan->dosen_id;
+        }
+
+        if (! $isAuthorized) {
+            abort(403, 'Akses ditolak: Anda tidak berwenang memperbarui lokasi janji bimbingan ini.');
+        }
+
+        if (! in_array($janjiBimbingan->status, ['menunggu_persetujuan', 'disetujui'], true)) {
+            return redirect()->back()
+                ->with('error', 'Lokasi tidak dapat diubah untuk janji bimbingan yang sudah selesai atau ditolak.');
+        }
+
+        $validated = $request->validated();
+
+        DB::transaction(function () use ($janjiBimbingan, $validated) {
+            $data = [
+                'lokasi_atau_link' => trim((string) $validated['lokasi_atau_link']),
+            ];
+            if (! empty($validated['metode'])) {
+                $data['metode'] = $validated['metode'];
+            }
+
+            $janjiBimbingan->update($data);
+        });
+
+        return redirect()->back()
+            ->with('success', 'Lokasi ruangan / tautan janji bimbingan berhasil diperbarui.');
     }
 
     public function updateStatus(Request $request, JanjiBimbingan $janjiBimbingan): RedirectResponse

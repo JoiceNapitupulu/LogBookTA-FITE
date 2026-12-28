@@ -49,15 +49,18 @@ Route::middleware('auth')->group(function () {
 
     // Modul pelaksanaan TA
     Route::group([], function () {
-        // Logbook Aktivitas & Progres
+        // Logbook Aktivitas & Progres (Notula Bimbingan)
         Route::get('/logbook', [LogbookController::class, 'index'])->name('logbook.index');
+        Route::get('/logbook/export', [LogbookController::class, 'export'])->name('logbook.export');
         Route::post('/logbook', [LogbookController::class, 'store'])->name('logbook.store');
+        Route::put('/logbook/{logbook}', [LogbookController::class, 'update'])->name('logbook.update');
         Route::post('/logbook/from-appointment/{janjiBimbingan}', [LogbookController::class, 'fromAppointment'])->name('logbook.from-appointment');
         Route::patch('/logbook/{logbook}/review', [LogbookController::class, 'updateReview'])->name('logbook.review');
 
         // Modul Janji Bimbingan Dua Arah
         Route::get('/bimbingan', [JanjiBimbinganController::class, 'index'])->name('bimbingan.index');
         Route::post('/bimbingan', [JanjiBimbinganController::class, 'store'])->name('bimbingan.store');
+        Route::patch('/bimbingan/{janjiBimbingan}/lokasi', [JanjiBimbinganController::class, 'updateLokasi'])->name('bimbingan.lokasi.update');
         Route::patch('/bimbingan/{janjiBimbingan}/status', [JanjiBimbinganController::class, 'updateStatus'])->name('bimbingan.status');
 
         // Modul Topik & Proposal Tugas Akhir

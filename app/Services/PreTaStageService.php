@@ -133,6 +133,10 @@ class PreTaStageService
             $previousCompleted = ($status === 'selesai');
 
             $stageLogs = $logbooks->filter(function ($log) use ($cfg): bool {
+                if (! empty($log->tahap_seminar)) {
+                    return $log->tahap_seminar === $cfg['fase_key'];
+                }
+
                 $babs = is_array($log->bab_progresses) && $log->bab_progresses !== []
                     ? $log->bab_progresses
                     : array_filter([$log->bab_progress]);

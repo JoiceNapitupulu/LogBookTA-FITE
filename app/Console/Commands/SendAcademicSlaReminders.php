@@ -38,7 +38,7 @@ class SendAcademicSlaReminders extends Command
             });
 
         JanjiBimbingan::with(['dosen.user', 'tugasAkhir.mahasiswa.user', 'tugasAkhir.anggota.user'])
-            ->whereIn('status', ['diajukan', 'menunggu'])->where('created_at', '<=', now()->subDays(7))->get()
+            ->whereIn('status', ['menunggu_persetujuan'])->where('created_at', '<=', now()->subDays(7))->get()
             ->each(function (JanjiBimbingan $janji): void {
                 $this->notifyOnce(collect([$janji->dosen?->user])->filter(), 'sla-janji-'.$janji->id, 'Janji bimbingan menunggu respons', 'Janji bimbingan belum direspons selama lebih dari 7 hari.', route('bimbingan.index'));
             });

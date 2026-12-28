@@ -7,11 +7,17 @@
 <div x-data="{ 
   openModal: false,
   completeModalOpen: false,
+  lokasiModalOpen: false,
   selectedJanji: null,
+  lokasiJanji: null,
   metode: 'offline',
   openComplete(item) {
     this.selectedJanji = item;
     this.completeModalOpen = true;
+  },
+  openLokasi(item) {
+    this.lokasiJanji = { ...item };
+    this.lokasiModalOpen = true;
   }
 }">
 
@@ -27,10 +33,17 @@
     </div>
 
     <div>
-      <button @click="openModal = true" class="btn btn-dark btn-sm">
-        <i class="bi bi-plus-lg"></i>
-        <span>Ajukan Janji</span>
-      </button>
+      @if (auth()->user()->isMahasiswa() && $myTugasAkhir && $dosenList->isNotEmpty())
+        <button @click="openModal = true" class="btn btn-dark btn-sm">
+          <i class="bi bi-plus-lg"></i>
+          <span>Ajukan Janji</span>
+        </button>
+      @elseif (auth()->user()->isDosen())
+        <button @click="openModal = true" class="btn btn-dark btn-sm">
+          <i class="bi bi-plus-lg"></i>
+          <span>Buat Jadwal</span>
+        </button>
+      @endif
     </div>
   </div>
 
@@ -76,9 +89,25 @@
                       Dosen: <strong class="text-dark">{{ $item->dosen->user->name ?? '-' }}</strong>
                     </p>
 
-                    <div class="d-inline-flex align-items-center gap-1.5 px-2.5 py-1 rounded bg-light border text-secondary small">
-                      <i class="bi {{ $item->metode === 'offline' ? 'bi-geo-alt' : 'bi-camera-video' }}"></i>
-                      <span>{{ $item->metode === 'offline' ? 'Tatap Muka:' : 'Daring:' }} {{ $item->lokasi_atau_link ?? '-' }}</span>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                      <div class="d-inline-flex align-items-center gap-1.5 px-2.5 py-1 rounded bg-light border text-secondary small">
+                        <i class="bi {{ $item->metode === 'offline' ? 'bi-geo-alt' : 'bi-camera-video' }}"></i>
+                        <span>{{ $item->metode === 'offline' ? 'Ruangan:' : 'Tautan:' }} {{ $item->lokasi_atau_link ?: 'Belum ditentukan (booking BAAK)' }}</span>
+                      </div>
+                      @php
+                        $pendingLokasiPayload = [
+                            'id' => $item->id,
+                            'metode' => $item->metode,
+                            'lokasi_atau_link' => $item->lokasi_atau_link ?? '',
+                            'topik_pembahasan' => $item->topik_pembahasan,
+                        ];
+                      @endphp
+                      <button type="button"
+                              @click='openLokasi(@json($pendingLokasiPayload))'
+                              class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
+                        <i class="bi bi-geo-alt"></i>
+                        <span>Lokasi</span>
+                      </button>
                     </div>
                   </div>
 
@@ -178,7 +207,23 @@
               </td>
               <td class="px-3 py-3 text-secondary">
                 <span class="badge bg-light text-dark border mb-1">{{ ucfirst($janji->metode) }}</span>
-                <span class="d-block small text-dark">{{ $janji->lokasi_atau_link ?? '-' }}</span>
+                <span class="d-block small text-dark">{{ $janji->lokasi_atau_link ?: 'Belum ditentukan' }}</span>
+                @if (in_array($janji->status, ['menunggu_persetujuan', 'disetujui'], true))
+                  @php
+                    $rowLokasiPayload = [
+                        'id' => $janji->id,
+                        'metode' => $janji->metode,
+                        'lokasi_atau_link' => $janji->lokasi_atau_link ?? '',
+                        'topik_pembahasan' => $janji->topik_pembahasan,
+                    ];
+                  @endphp
+                  <button type="button"
+                          @click='openLokasi(@json($rowLokasiPayload))'
+                          class="btn btn-link btn-sm p-0 text-decoration-none mt-0.5"
+                          style="font-size: 0.75rem; height: auto;">
+                    <i class="bi bi-pencil me-1"></i>Atur Lokasi
+                  </button>
+                @endif
               </td>
               <td class="px-3 py-3 text-nowrap">
                 @if ($janji->status === 'disetujui')
@@ -209,7 +254,7 @@
                   <form action="{{ route('logbook.from-appointment', $janji) }}" method="POST" class="d-inline">
                     @csrf
                     <button type="submit" class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1">
-                      <i class="bi bi-journal-plus"></i><span>Buat Logbook</span>
+                      <i class="bi bi-journal-plus"></i><span>Buat Notula</span>
                     </button>
                   </form>
                 @elseif ($janji->status === 'selesai')
@@ -276,12 +321,27 @@
               <input type="hidden" name="dosen_id" value="{{ auth()->user()->dosenProfile->id }}">
             @else
               <div class="mb-3">
-                <label class="form-label small fw-semibold text-dark mb-1">Dosen Pembimbing</label>
+                <label class="form-label small fw-semibold text-dark mb-1">Dosen Pembimbing <span class="text-danger">*</span></label>
                 <select name="dosen_id" required class="form-select form-select-sm">
-                  @foreach ($dosenList as $dosen)
-                    <option value="{{ $dosen->id }}">{{ $dosen->user->name }} ({{ $dosen->kode_dosen }})</option>
-                  @endforeach
+                  @forelse ($dosenList as $dosen)
+                    @php
+                      $peranPembimbing = '';
+                      if ($myTugasAkhir) {
+                          if ((int) $dosen->id === (int) $myTugasAkhir->dosen_pembimbing_1_id) {
+                              $peranPembimbing = 'Pembimbing 1';
+                          } elseif ((int) $dosen->id === (int) $myTugasAkhir->dosen_pembimbing_2_id) {
+                              $peranPembimbing = 'Pembimbing 2';
+                          }
+                      }
+                    @endphp
+                    <option value="{{ $dosen->id }}">
+                      {{ $dosen->user->name ?? '-' }} ({{ $dosen->kode_dosen }}){{ $peranPembimbing ? ' — ' . $peranPembimbing : '' }}
+                    </option>
+                  @empty
+                    <option value="" disabled>Pembimbing belum ditetapkan</option>
+                  @endforelse
                 </select>
+                <div class="form-text small">Janji hanya dapat diajukan kepada Dosen Pembimbing 1 atau Pembimbing 2 kelompok Anda.</div>
               </div>
             @endif
 
@@ -304,10 +364,10 @@
                 </select>
               </div>
               <div class="col-6">
-                <label class="form-label small fw-semibold text-dark mb-1" x-text="metode === 'offline' ? 'Lokasi Ruangan' : 'Tautan Meeting'"></label>
+                <label class="form-label small fw-semibold text-dark mb-1" x-text="metode === 'offline' ? 'Lokasi Ruangan (Opsional)' : 'Tautan Meeting (Opsional)'"></label>
                 <input type="text"
                        name="lokasi_atau_link"
-                       :placeholder="metode === 'offline' ? 'Contoh: Ruang GD 512' : 'Contoh: https://zoom.us/j/...'"
+                       :placeholder="metode === 'offline' ? 'Diisi setelah booking BAAK' : 'https://zoom.us/j/...'"
                        class="form-control form-control-sm">
               </div>
             </div>
@@ -376,6 +436,55 @@
           </form>
         </template>
 
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. MODAL: ATUR / PERBARUI LOKASI RUANGAN (PASCA BOOKING BAAK) -->
+  <div x-show="lokasiModalOpen" x-cloak class="modal-backdrop-custom">
+    <div class="modal-dialog modal-dialog-centered w-100 p-3" style="max-width: 460px;" @click.away="lokasiModalOpen = false">
+      <div class="modal-content bg-white border-0 shadow-lg rounded-3">
+        <div class="modal-header border-bottom py-3 px-4 gap-3">
+          <div>
+            <h2 class="modal-title h6 fw-bold text-dark mb-0">Perbarui Lokasi Bimbingan</h2>
+            <p class="text-secondary small mb-0">Isi ruangan setelah di-booking melalui Staf BAAK Fakultas atau tautan daring.</p>
+          </div>
+          <button type="button" class="btn-close flex-shrink-0 ms-auto" @click="lokasiModalOpen = false"></button>
+        </div>
+
+        <template x-if="lokasiJanji">
+          <form :action="'/bimbingan/' + lokasiJanji.id + '/lokasi'" method="POST">
+            @csrf
+            @method('PATCH')
+            <div class="modal-body p-4 d-flex flex-column gap-3">
+              <div>
+                <label class="form-label small fw-semibold text-dark mb-1">Topik Bimbingan</label>
+                <div class="px-3 py-2 bg-light border rounded small text-dark" x-text="lokasiJanji.topik_pembahasan"></div>
+              </div>
+              <div>
+                <label class="form-label small fw-semibold text-dark mb-1">Metode</label>
+                <select name="metode" x-model="lokasiJanji.metode" class="form-select form-select-sm">
+                  <option value="offline">Tatap Muka (Offline)</option>
+                  <option value="online">Daring (Online)</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label small fw-semibold text-dark mb-1" x-text="lokasiJanji.metode === 'offline' ? 'Lokasi Ruangan *' : 'Tautan Meeting *'"></label>
+                <input type="text"
+                       name="lokasi_atau_link"
+                       x-model="lokasiJanji.lokasi_atau_link"
+                       required
+                       maxlength="255"
+                       :placeholder="lokasiJanji.metode === 'offline' ? 'Contoh: Ruang GD 514' : 'Contoh: https://zoom.us/j/...'"
+                       class="form-control form-control-sm">
+              </div>
+            </div>
+            <div class="modal-footer border-top py-2.5 px-4 d-flex justify-content-end gap-2">
+              <button type="button" @click="lokasiModalOpen = false" class="btn btn-outline-secondary btn-sm">Batal</button>
+              <button type="submit" class="btn btn-dark btn-sm">Simpan</button>
+            </div>
+          </form>
+        </template>
       </div>
     </div>
   </div>
