@@ -27,28 +27,25 @@
   }">
 
   @php
+    $authUser = auth()->user();
     $roleLabel = 'Pengguna';
-    $navRole = 'guest';
+    $navRole = null;
 
-    if (auth()->check()) {
-        $authUser = auth()->user();
-
-        if ($authUser->isKoordinator()) {
-            $roleLabel = 'Koordinator TA';
-            $navRole = 'koordinator';
-        } elseif ($authUser->isDosen()) {
-            $roleLabel = 'Dosen Pembimbing';
-            $navRole = 'dosen';
-        } elseif ($authUser->isBaak()) {
-            $roleLabel = 'BAAK';
-            $navRole = 'baak';
-        } elseif ($authUser->isTA()) {
-            $roleLabel = 'Teaching Assistant';
-            $navRole = 'ta';
-        } elseif ($authUser->isMahasiswa()) {
-            $roleLabel = 'Mahasiswa';
-            $navRole = 'mahasiswa';
-        }
+    if ($authUser->isKoordinator()) {
+        $roleLabel = 'Koordinator TA';
+        $navRole = 'koordinator';
+    } elseif ($authUser->isDosen()) {
+        $roleLabel = 'Dosen Pembimbing';
+        $navRole = 'dosen';
+    } elseif ($authUser->isBaak()) {
+        $roleLabel = 'BAAK';
+        $navRole = 'baak';
+    } elseif ($authUser->isTA()) {
+        $roleLabel = 'Teaching Assistant';
+        $navRole = 'ta';
+    } elseif ($authUser->isMahasiswa()) {
+        $roleLabel = 'Mahasiswa';
+        $navRole = 'mahasiswa';
     }
   @endphp
 

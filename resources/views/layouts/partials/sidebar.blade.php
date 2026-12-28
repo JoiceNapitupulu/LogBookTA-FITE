@@ -33,45 +33,39 @@
 
       <!-- Navigation Items per Role dengan Pill Putih Aktif & Badge Counter Antrean -->
       <nav class="px-3 py-2">
-        @include('layouts.partials.nav.' . $navRole)
+        @if ($navRole)
+          @include('layouts.partials.nav.' . $navRole)
+        @endif
       </nav>
     </div>
 
     <!-- Sidebar Footer: Kartu Akun Pengguna -->
     <div class="px-3 pb-3 pt-2 flex-shrink-0">
-      @auth
-        <div class="gh-sidebar-section-label px-1 mb-1.5">Akun</div>
-        <div class="gh-account-card">
-          <div class="rounded-circle bg-dark text-white d-inline-flex align-items-center justify-content-center fw-bold flex-shrink-0 lh-1"
-               style="width: 34px; height: 34px; font-size: 11.5px;">
-            {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
-          </div>
-          <div class="min-w-0 flex-grow-1 lh-sm">
-            <div class="fw-semibold text-dark text-truncate" style="font-size: 12.5px;" title="{{ auth()->user()->name }}">
-              {{ auth()->user()->name }}
-            </div>
-            <div class="text-secondary text-truncate" style="font-size: 11px;">
-              {{ $roleLabel }}
-            </div>
-          </div>
-          <form action="{{ route('logout') }}" method="POST" class="d-inline-flex mb-0 flex-shrink-0">
-            @csrf
-            <button type="submit"
-                    class="btn btn-sm btn-outline-danger d-inline-flex align-items-center justify-content-center p-0 rounded-2"
-                    title="Keluar dari akun"
-                    aria-label="Keluar dari akun"
-                    style="width: 30px; height: 30px;">
-              <i class="bi bi-box-arrow-right" style="font-size: 0.85rem;"></i>
-            </button>
-          </form>
+      <div class="gh-sidebar-section-label px-1 mb-1.5">Akun</div>
+      <div class="gh-account-card">
+        <div class="rounded-circle bg-dark text-white d-inline-flex align-items-center justify-content-center fw-bold flex-shrink-0 lh-1"
+             style="width: 34px; height: 34px; font-size: 11.5px;">
+          {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
         </div>
-      @else
-        <div class="text-center py-1">
-          <span class="text-secondary d-block" style="font-size: 11px;">
-            LogBookTA &middot; FITE IT Del
-          </span>
+        <div class="min-w-0 flex-grow-1 lh-sm">
+          <div class="fw-semibold text-dark text-truncate" style="font-size: 12.5px;" title="{{ auth()->user()->name }}">
+            {{ auth()->user()->name }}
+          </div>
+          <div class="text-secondary text-truncate" style="font-size: 11px;">
+            {{ $roleLabel }}
+          </div>
         </div>
-      @endauth
+        <form action="{{ route('logout') }}" method="POST" class="d-inline-flex mb-0 flex-shrink-0">
+          @csrf
+          <button type="submit"
+                  class="btn btn-sm btn-outline-danger d-inline-flex align-items-center justify-content-center p-0 rounded-2"
+                  title="Keluar dari akun"
+                  aria-label="Keluar dari akun"
+                  style="width: 30px; height: 30px;">
+            <i class="bi bi-box-arrow-right" style="font-size: 0.85rem;"></i>
+          </button>
+        </form>
+      </div>
     </div>
   </div>
 </aside>

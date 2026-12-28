@@ -72,28 +72,21 @@
     </div>
 
     <!-- User Block Topbar (Compact, only shown when sidebar collapsed) -->
-    @auth
-      <div x-show="!sidebarOpen" x-cloak>
-        <div class="d-flex align-items-center gap-2 border-start ps-3" style="border-color: #e9ecef !important;">
-          <div class="rounded-circle bg-dark text-white d-inline-flex align-items-center justify-content-center fw-bold flex-shrink-0 lh-1"
-               title="{{ auth()->user()->name }} ({{ $roleLabel }})"
-               style="width: 32px; height: 32px; font-size: 11px;">
-            {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
-          </div>
-          <form action="{{ route('logout') }}" method="POST" class="d-inline-flex align-items-center mb-0">
-            @csrf
-            <button type="submit" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center justify-content-center p-0 rounded-2" title="Keluar dari akun" style="width: 32px; height: 32px;">
-              <i class="bi bi-box-arrow-right fs-6"></i>
-            </button>
-          </form>
+    <div x-show="!sidebarOpen" x-cloak>
+      <div class="d-flex align-items-center gap-2 border-start ps-3" style="border-color: #e9ecef !important;">
+        <div class="rounded-circle bg-dark text-white d-inline-flex align-items-center justify-content-center fw-bold flex-shrink-0 lh-1"
+             title="{{ auth()->user()->name }} ({{ $roleLabel }})"
+             style="width: 32px; height: 32px; font-size: 11px;">
+          {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
         </div>
+        <form action="{{ route('logout') }}" method="POST" class="d-inline-flex align-items-center mb-0">
+          @csrf
+          <button type="submit" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center justify-content-center p-0 rounded-2" title="Keluar dari akun" style="width: 32px; height: 32px;">
+            <i class="bi bi-box-arrow-right fs-6"></i>
+          </button>
+        </form>
       </div>
-    @else
-      <a href="{{ route('login') }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
-        <i class="bi bi-box-arrow-in-right"></i>
-        <span>Masuk Akun</span>
-      </a>
-    @endauth
+    </div>
 
   </div>
 
