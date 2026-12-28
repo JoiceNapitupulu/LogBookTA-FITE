@@ -1,0 +1,91 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\DosenProfile;
+use App\Models\User;
+use App\Notifications\AcademicStatusNotification;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class NotificationDropdownTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function createDosen(string $kode, string $nidn): User
+    {
+        $user = User::factory()->create(['role' => 'dosen']);
+        DosenProfile::create([
+            'user_id' => $user->id,
+            'nidn' => $nidn,
+            'kode_dosen' => $kode,
+            'prodi' => 'S1 Sistem Informasi',
+            'is_koordinator_ta' => false,
+        ]);
+
+        return $user;
+    }
+
+    public function test_topbar_shows_empty_state_when_user_has_no_notifications(): void
+    {
+        $this->withoutVite();
+        $user = $this->createDosen('N01', '0177000101');
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Belum ada notifikasi')
+            ->assertDontSee('Tandai semua dibaca');
+    }
+
+    public function test_unread_notifications_display_and_can_be_marked_read(): void
+    {
+        $this->withoutVite();
+        $user = $this->createDosen('N02', '0177000102');
+
+        $user->notify(new AcademicStatusNotification(
+            'Janji bimbingan baru',
+            'Mahasiswa mengajukan jadwal bimbingan.',
+            '/bimbingan'
+        ));
+
+        $notification = $user->notifications()->firstOrFail();
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Janji bimbingan baru')
+            ->assertSee('Mahasiswa mengajukan jadwal bimbingan.')
+            ->assertSee('Tandai semua dibaca')
+            ->assertSee('1 baru');
+
+        $this->actingAs($user)
+            ->post(route('notifications.read', $notification->id))
+            ->assertRedirect('/bimbingan');
+
+        $this->assertNotNull($notification->fresh()->read_at);
+        $this->assertSame(0, $user->fresh()->unreadNotifications()->count());
+    }
+
+    public function test_mark_all_as_read_and_prevent_other_users_reading_foreign_notification(): void
+    {
+        $owner = $this->createDosen('N03', '0177000103');
+        $other = $this->createDosen('N04', '0177000104');
+
+        $owner->notify(new AcademicStatusNotification('Notif 1', 'Pesan 1', '/dashboard'));
+        $owner->notify(new AcademicStatusNotification('Notif 2', 'Pesan 2', '/logbook'));
+
+        $firstId = $owner->notifications()->firstOrFail()->id;
+
+        $this->actingAs($other)
+            ->post(route('notifications.read', $firstId))
+            ->assertNotFound();
+
+        $this->actingAs($owner)
+            ->from(route('dashboard'))
+            ->post(route('notifications.read-all'))
+            ->assertRedirect(route('dashboard'));
+
+        $this->assertSame(0, $owner->fresh()->unreadNotifications()->count());
+    }
+}

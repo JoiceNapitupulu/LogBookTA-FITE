@@ -12,6 +12,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\JanjiBimbinganController;
 use App\Http\Controllers\KoordinatorController;
 use App\Http\Controllers\LogbookController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PembimbingInvitationController;
 use App\Http\Controllers\PreTaController;
 use App\Http\Controllers\ProposalTaController;
@@ -33,6 +34,10 @@ Route::get('/demo-login/{role}', [AuthController::class, 'demoLogin'])->name('de
 // Authenticated Routes
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    // Notifikasi In-App
+    Route::post('/notifikasi/{id}/baca', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+    Route::post('/notifikasi/baca-semua', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
 
     // Dashboard (Boleh diakses semua role)
     Route::get('/', [DashboardController::class, 'index'])->name('workspace');

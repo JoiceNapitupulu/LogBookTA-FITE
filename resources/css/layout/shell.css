@@ -231,6 +231,129 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
   gap: 1.75rem !important;
 }
 
+/* Notification Bell & Dropdown Panel */
+.gh-notif-badge {
+  position: absolute;
+  top: -2px;
+  right: -3px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background-color: #2563eb;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gh-notif-panel {
+  position: absolute;
+  right: 0;
+  margin-top: 8px;
+  width: 360px;
+  max-width: calc(100vw - 24px);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.06);
+  overflow: hidden;
+}
+
+.gh-notif-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+.gh-notif-mark-all {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #2563eb;
+  white-space: nowrap;
+}
+
+.gh-notif-mark-all:hover {
+  color: #1d4ed8;
+}
+
+.gh-notif-list {
+  max-height: 360px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.gh-notif-item {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 12px 16px;
+  border: 0;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.05);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.gh-notif-list form:last-child .gh-notif-item {
+  border-bottom: 0;
+}
+
+.gh-notif-item.is-unread {
+  background: rgba(239, 246, 255, 0.72);
+}
+
+.gh-notif-item:hover {
+  background: rgba(241, 245, 249, 0.92);
+}
+
+.gh-notif-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 0.92rem;
+}
+
+.gh-notif-icon.is-info { background: #e0f2fe; color: #0369a1; }
+.gh-notif-icon.is-warning { background: #fef3c7; color: #b45309; }
+.gh-notif-icon.is-success { background: #dcfce7; color: #15803d; }
+.gh-notif-icon.is-primary { background: #e0e7ff; color: #4338ca; }
+.gh-notif-icon.is-neutral { background: #f1f5f9; color: #475569; }
+
+.gh-notif-msg {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: #475569;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  margin-top: 2px;
+}
+
+.gh-notif-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background-color: #2563eb;
+  flex-shrink: 0;
+  margin-top: 6px;
+}
+
 @media print {
   * {
     backdrop-filter: none !important;

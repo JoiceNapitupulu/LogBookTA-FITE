@@ -1956,6 +1956,37 @@ class DatabaseSeeder extends Seeder
                 'is_ta' => false,
             ]
         );
+
+        // Contoh notifikasi in-app (idempoten: hanya dibuat jika user belum punya notifikasi)
+        $notifKoorSi = User::where('email', 'dosen1@del.ac.id')->first();
+        if ($notifKoorSi && $notifKoorSi->notifications()->count() === 0) {
+            $notifKoorSi->notify(new \App\Notifications\AcademicStatusNotification(
+                'Pengajuan janji bimbingan baru',
+                'Samuel Siahaan dkk mengajukan bimbingan pada 31 Dec 2026 pukul 10:00 WIB.',
+                route('bimbingan.index')
+            ));
+            $notifKoorSi->notify(new \App\Notifications\AcademicStatusNotification(
+                'Proposal topik menunggu tinjauan',
+                'Ada proposal topik baru pada ruang Tugas Akhir (TA) 2026/2027.',
+                route('koordinator.batch-ta.seleksi.index', $batch2627)
+            ));
+            $notifKoorSi->notifications()->oldest()->first()?->markAsRead();
+        }
+
+        $notifMhsTa = User::where('email', 'mhs.ta@students.del.ac.id')->first();
+        if ($notifMhsTa && $notifMhsTa->notifications()->count() === 0) {
+            $notifMhsTa->notify(new \App\Notifications\AcademicStatusNotification(
+                'Catatan logbook diperbarui',
+                'Dosen pembimbing telah meninjau entri notula bimbingan Anda.',
+                route('logbook.index')
+            ));
+            $notifMhsTa->notify(new \App\Notifications\AcademicStatusNotification(
+                'Jadwal seminar telah diterbitkan',
+                'Silakan periksa jadwal dan ruangan Seminar & Ujian TA Anda.',
+                route('ujian.index')
+            ));
+            $notifMhsTa->notifications()->oldest()->first()?->markAsRead();
+        }
     }
 
     private function ensureSampleProposalPdf(string $path, string $title): string

@@ -2,14 +2,10 @@
 
 namespace App\Notifications;
 
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 
-class AcademicStatusNotification extends Notification implements ShouldQueue
+class AcademicStatusNotification extends Notification
 {
-    use Queueable;
-
     public function __construct(
         public string $title,
         public string $message,
@@ -24,6 +20,7 @@ class AcademicStatusNotification extends Notification implements ShouldQueue
         return ['database'];
     }
 
+    /** @return array<string, string> */
     public function toDatabase(object $notifiable): array
     {
         return [
