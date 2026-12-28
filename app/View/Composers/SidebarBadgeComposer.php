@@ -1,0 +1,127 @@
+<?php
+
+namespace App\View\Composers;
+
+use App\Models\JanjiBimbingan;
+use App\Models\Logbook;
+use App\Models\PembimbingInvitation;
+use App\Models\ProposalKandidatDosen;
+use App\Models\ProposalTa;
+use App\Models\TugasAkhir;
+use App\Models\TugasAkhirChangeRequest;
+use App\Models\UjianTa;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
+
+class SidebarBadgeComposer
+{
+    public function compose(View $view): void
+    {
+        $badges = [
+            'batch' => 0,
+            'logbook' => 0,
+            'bimbingan' => 0,
+            'ujian' => 0,
+            'arsip' => 0,
+        ];
+
+        $user = Auth::user();
+        if (! $user) {
+            $view->with('sidebarBadges', $badges);
+
+            return;
+        }
+
+        if ($user->isDosen() && $user->dosenProfile) {
+            $dosenId = (int) $user->dosenProfile->id;
+
+            $badges['logbook'] = Logbook::query()
+                ->where('status_verifikasi', 'pending')
+                ->whereHas('tugasAkhir', function ($q) use ($dosenId): void {
+                    $q->aktif()->where(function ($sub) use ($dosenId): void {
+                        $sub->where('dosen_pembimbing_1_id', $dosenId)
+                            ->orWhere('dosen_pembimbing_2_id', $dosenId);
+                    });
+                })
+                ->count();
+
+            $badges['bimbingan'] = JanjiBimbingan::query()
+                ->where('dosen_id', $dosenId)
+                ->where('status', 'menunggu_persetujuan')
+                ->count();
+
+            $badges['ujian'] = UjianTa::query()
+                ->where(function ($outer) use ($dosenId): void {
+                    $outer->where(function ($approval) use ($dosenId): void {
+                        $approval->where('status_persetujuan_pembimbing', 'menunggu_verifikasi')
+                            ->whereHas('tugasAkhir', function ($q) use ($dosenId): void {
+                                $q->where('dosen_pembimbing_1_id', $dosenId)
+                                    ->orWhere('dosen_pembimbing_2_id', $dosenId);
+                            });
+                    })->orWhere(function ($rev) use ($dosenId): void {
+                        $rev->where('is_hasil_terkunci', false)
+                            ->whereIn('status_revisi', ['menunggu_revisi', 'menunggu_verifikasi_revisi'])
+                            ->where(function ($file): void {
+                                $file->whereNotNull('file_revisi_mahasiswa')
+                                    ->orWhereNotNull('link_revisi_mahasiswa');
+                            })
+                            ->where(function ($party) use ($dosenId): void {
+                                $party->where(function ($p1) use ($dosenId): void {
+                                    $p1->where('dosen_penguji_1_id', $dosenId)
+                                        ->where('acc_revisi_penguji_1', 'menunggu');
+                                })->orWhere(function ($p2) use ($dosenId): void {
+                                    $p2->where('dosen_penguji_2_id', $dosenId)
+                                        ->where('acc_revisi_penguji_2', 'menunggu');
+                                })->orWhere(function ($pb) use ($dosenId): void {
+                                    $pb->where('acc_revisi_pembimbing', 'menunggu')
+                                        ->whereHas('tugasAkhir', function ($q) use ($dosenId): void {
+                                            $q->where('dosen_pembimbing_1_id', $dosenId)
+                                                ->orWhere('dosen_pembimbing_2_id', $dosenId);
+                                        });
+                                });
+                            });
+                    });
+                })
+                ->count();
+
+            $pendingInvitations = PembimbingInvitation::query()
+                ->where('invited_dosen_id', $dosenId)
+                ->where('status', 'menunggu')
+                ->count();
+
+            $pendingProposals = ProposalKandidatDosen::query()
+                ->where('dosen_id', $dosenId)
+                ->where('status', ProposalKandidatDosen::STATUS_MENUNGGU)
+                ->whereHas('proposal', fn ($q) => $q->where('status', ProposalTa::STATUS_DIAJUKAN))
+                ->count();
+
+            $pendingChanges = $user->isKoordinator()
+                ? TugasAkhirChangeRequest::query()->where('status', 'menunggu')->count()
+                : 0;
+
+            $badges['batch'] = $pendingInvitations + $pendingProposals + $pendingChanges;
+        } elseif ($user->isBaak()) {
+            $badges['ujian'] = UjianTa::query()
+                ->where('status_persetujuan_pembimbing', 'diizinkan')
+                ->whereNotNull('dosen_penguji_1_id')
+                ->whereNotNull('dosen_penguji_2_id')
+                ->where(function ($q): void {
+                    $q->whereNull('tanggal_ujian')
+                        ->orWhereNull('ruangan')
+                        ->orWhere('cetak_h2_status', 'diminta');
+                })
+                ->count();
+        } elseif ($user->isTA()) {
+            $badges['arsip'] = TugasAkhir::query()
+                ->eligiblePerpustakaanClear()
+                ->whereDoesntHave('arsip')
+                ->where(function ($q): void {
+                    $q->where('is_perpustakaan_clear', false)
+                        ->orWhereNull('perpustakaan_clear_at');
+                })
+                ->count();
+        }
+
+        $view->with('sidebarBadges', $badges);
+    }
+}

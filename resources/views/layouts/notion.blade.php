@@ -46,30 +46,46 @@
       letter-spacing: -0.015em;
     }
 
-    /* GitHub Light Mode inline collapsible sidebar (Acme soft surface) */
+    /* Modern soft-canvas collapsible sidebar with white active pill */
+    .gh-shell-bg {
+      background-color: #f4f5f8;
+    }
+
+    .gh-main-panel {
+      background-color: #ffffff;
+      transition: border-radius 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    @media (min-width: 768px) {
+      .gh-main-panel.has-sidebar {
+        border-top-left-radius: 16px;
+        border-bottom-left-radius: 16px;
+        box-shadow: -1px 0 0 rgba(15, 23, 42, 0.05);
+      }
+    }
+
     .gh-sidebar {
-      width: 256px;
+      width: 260px;
       height: 100vh;
       min-height: 100vh;
       max-height: 100vh;
-      background-color: #fbfbfc;
-      border-right: 1px solid #e5e7eb;
+      background-color: #f4f5f8;
+      border-right: none;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       flex-shrink: 0;
       overflow: hidden;
-      transition: width 0.2s ease, border-color 0.2s ease;
+      transition: width 0.2s ease;
     }
 
     .gh-sidebar.is-collapsed {
       width: 0;
-      border-right-color: transparent;
     }
 
     .gh-sidebar-inner {
-      width: 256px;
-      min-width: 256px;
+      width: 260px;
+      min-width: 260px;
       height: 100%;
       display: flex;
       flex-direction: column;
@@ -79,7 +95,7 @@
     .gh-icon-btn {
       width: 32px;
       height: 32px;
-      border-radius: 6px;
+      border-radius: 8px;
       border: 1px solid #d0d7de;
       background-color: #ffffff;
       color: #57606a;
@@ -99,10 +115,10 @@
     .gh-close-btn {
       width: 32px;
       height: 32px;
-      border-radius: 6px;
+      border-radius: 8px;
       border: 1px solid transparent;
-      background-color: #f6f8fa;
-      color: #57606a;
+      background-color: transparent;
+      color: #6b7280;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -111,58 +127,85 @@
     }
 
     .gh-close-btn:hover {
-      background-color: #eaeef2;
-      color: #1f2328;
+      background-color: rgba(255, 255, 255, 0.75);
+      color: #111827;
     }
 
     .gh-nav-divider {
-      border-top: 1px solid #e5e7eb;
-      margin: 10px 8px;
+      border-top: 1px solid #e6e8ef;
+      margin: 12px 10px;
+    }
+
+    .gh-sidebar-section-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #6b7280;
+      padding: 0 14px;
+      margin-bottom: 6px;
+      letter-spacing: 0.01em;
     }
 
     .nav-link-academic {
       position: relative;
-      color: #1f2328;
-      border-radius: 6px;
-      padding: 7px 12px;
-      font-size: 0.875rem;
-      font-weight: 400;
+      color: #374151;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.855rem;
+      font-weight: 500;
       display: flex;
       align-items: center;
       gap: 10px;
-      transition: background-color 0.12s ease, color 0.12s ease;
+      transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
       text-decoration: none;
     }
 
     .nav-link-academic i {
-      color: #656d76;
-      font-size: 0.95rem;
+      color: #6b7280;
+      font-size: 0.96rem;
+      flex-shrink: 0;
     }
 
     .nav-link-academic:hover {
-      background-color: #f6f8fa;
-      color: #1f2328;
+      background-color: rgba(255, 255, 255, 0.65);
+      color: #111827;
     }
 
     .nav-link-academic.active {
-      background-color: #eff1f3;
-      color: #1f2328;
+      background-color: #ffffff;
+      color: #111827;
       font-weight: 600;
-    }
-
-    .nav-link-academic.active::before {
-      content: "";
-      position: absolute;
-      left: -8px;
-      top: 6px;
-      bottom: 6px;
-      width: 4px;
-      border-radius: 999px;
-      background-color: #0969da;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.04);
     }
 
     .nav-link-academic.active i {
-      color: #1f2328;
+      color: #111827;
+    }
+
+    .gh-nav-badge {
+      margin-left: auto;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background-color: #111827;
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .gh-account-card {
+      background-color: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
     }
 
     /* Modal Backdrop for Alpine.js without Bootstrap !important display conflict */
@@ -1052,18 +1095,38 @@
     </div>
   @endif
 
-  <div class="d-flex h-100" style="height: 100vh; overflow: hidden;">
+  <div class="d-flex h-100 gh-shell-bg" style="height: 100vh; overflow: hidden;">
     <!-- ================================================================= -->
-    <!-- GITHUB LIGHT-MODE INLINE COLLAPSIBLE SIDEBAR (NO OVERLAY)         -->
+    <!-- SOFT-CANVAS COLLAPSIBLE SIDEBAR (WHITE ACTIVE PILL)              -->
     <!-- ================================================================= -->
     <aside class="gh-sidebar select-none"
            :class="{ 'is-collapsed': !sidebarOpen }"
            aria-label="Navigasi Utama">
       <div class="gh-sidebar-inner">
+        @php
+          $sbBadges = $sidebarBadges ?? ['batch' => 0, 'logbook' => 0, 'bimbingan' => 0, 'ujian' => 0, 'arsip' => 0];
+          $fmtBadge = fn (int $n): string => $n > 99 ? '99+' : (string) $n;
+          $roleLabel = 'Pengguna';
+          if (auth()->check()) {
+              $authUser = auth()->user();
+              if ($authUser->isKoordinator()) {
+                  $roleLabel = 'Koordinator TA';
+              } elseif ($authUser->isDosen()) {
+                  $roleLabel = 'Dosen Pembimbing';
+              } elseif ($authUser->isBaak()) {
+                  $roleLabel = 'BAAK';
+              } elseif ($authUser->isTA()) {
+                  $roleLabel = 'Teaching Assistant';
+              } elseif ($authUser->isMahasiswa()) {
+                  $roleLabel = 'Mahasiswa';
+              }
+          }
+        @endphp
+
         <!-- Top Section -->
         <div class="overflow-y-auto flex-grow-1">
-          <!-- Sidebar Header: Logo Del & Tombol Close (X) ala GitHub -->
-          <div class="px-3 d-flex align-items-center justify-content-between border-bottom" style="height: 56px; border-color: #e5e7eb !important;">
+          <!-- Sidebar Header: Logo Del & Tombol Collapse Sidebar -->
+          <div class="px-3 d-flex align-items-center justify-content-between" style="height: 60px;">
             <a href="{{ route('dashboard') }}" class="d-flex align-items-center gap-2 text-decoration-none min-w-0">
               <img src="{{ asset('images/logo-del.png') }}" alt="Logo Institut Teknologi Del" class="flex-shrink-0 object-contain" style="width: 28px; height: 28px;">
               <div style="min-width: 0;">
@@ -1077,12 +1140,13 @@
                     class="gh-close-btn"
                     title="Tutup menu"
                     aria-label="Tutup menu">
-              <i class="bi bi-x-lg" style="font-size: 0.8rem;"></i>
+              <i class="bi bi-layout-sidebar-inset" style="font-size: 0.95rem;"></i>
             </button>
           </div>
 
-          <!-- Navigation Items ala GitHub Light Mode -->
-          <nav class="px-3 py-3">
+          <!-- Navigation Items dengan Pill Putih Aktif & Badge Counter Antrean -->
+          <nav class="px-3 py-2">
+            <div class="gh-sidebar-section-label">Menu Utama</div>
             <div class="d-flex flex-column gap-1">
               <a href="{{ route('dashboard') }}"
                  class="nav-link-academic {{ request()->routeIs('dashboard') || request()->routeIs('workspace') ? 'active' : '' }}"
@@ -1098,6 +1162,9 @@
                      title="Ruang & Periode TA">
                     <i class="bi bi-collection text-center" style="width: 18px;"></i>
                     <span class="text-truncate">Ruang &amp; Periode TA</span>
+                    @if (($sbBadges['batch'] ?? 0) > 0)
+                      <span class="gh-nav-badge">{{ $fmtBadge((int) $sbBadges['batch']) }}</span>
+                    @endif
                   </a>
 
                   <a href="{{ route('logbook.index') }}"
@@ -1105,6 +1172,9 @@
                      title="Logbook Bimbingan">
                     <i class="bi bi-journal-text text-center" style="width: 18px;"></i>
                     <span class="text-truncate">Logbook Bimbingan</span>
+                    @if (($sbBadges['logbook'] ?? 0) > 0)
+                      <span class="gh-nav-badge">{{ $fmtBadge((int) $sbBadges['logbook']) }}</span>
+                    @endif
                   </a>
 
                   <a href="{{ route('bimbingan.index') }}"
@@ -1112,6 +1182,9 @@
                      title="Janji Bimbingan">
                     <i class="bi bi-calendar-check text-center" style="width: 18px;"></i>
                     <span class="text-truncate">Janji Bimbingan</span>
+                    @if (($sbBadges['bimbingan'] ?? 0) > 0)
+                      <span class="gh-nav-badge">{{ $fmtBadge((int) $sbBadges['bimbingan']) }}</span>
+                    @endif
                   </a>
                 @endif
 
@@ -1123,15 +1196,16 @@
                    title="{{ $ujianMenuLabel }}">
                   <i class="bi bi-mortarboard text-center" style="width: 18px;"></i>
                   <span class="text-truncate">{{ $ujianMenuLabel }}</span>
+                  @if (($sbBadges['ujian'] ?? 0) > 0)
+                    <span class="gh-nav-badge">{{ $fmtBadge((int) $sbBadges['ujian']) }}</span>
+                  @endif
                 </a>
               @endif
             </div>
 
             @if (auth()->check() && auth()->user()->isKoordinator())
               <div class="gh-nav-divider"></div>
-              <div class="px-2 mb-1 text-secondary fw-semibold" style="font-size: 11px;">
-                Kelola Koordinator TA
-              </div>
+              <div class="gh-sidebar-section-label">Kelola Koordinator</div>
               <div class="d-flex flex-column gap-1">
                 <a href="{{ route('koordinator.rekap-proposal') }}"
                    class="nav-link-academic {{ request()->routeIs('koordinator.rekap-proposal') ? 'active' : '' }}"
@@ -1143,23 +1217,56 @@
             @endif
 
             <div class="gh-nav-divider"></div>
-
+            <div class="gh-sidebar-section-label">Repositori</div>
             <div class="d-flex flex-column gap-1">
               <a href="{{ route('arsip.index') }}"
                  class="nav-link-academic {{ request()->routeIs('arsip.*') ? 'active' : '' }}"
                  title="Pustaka Arsip TA">
                 <i class="bi bi-archive text-center" style="width: 18px;"></i>
                 <span class="text-truncate">Pustaka Arsip TA</span>
+                @if (($sbBadges['arsip'] ?? 0) > 0)
+                  <span class="gh-nav-badge">{{ $fmtBadge((int) $sbBadges['arsip']) }}</span>
+                @endif
               </a>
             </div>
           </nav>
         </div>
 
-        <!-- Sidebar Footer -->
-        <div class="px-3 py-2.5 border-top text-center flex-shrink-0" style="border-color: #e5e7eb !important; background-color: #f6f8fa;">
-          <span class="text-secondary d-block" style="font-size: 11px;">
-            LogBookTA &middot; FITE IT Del
-          </span>
+        <!-- Sidebar Footer: Kartu Akun Pengguna -->
+        <div class="px-3 pb-3 pt-2 flex-shrink-0">
+          @auth
+            <div class="gh-sidebar-section-label px-1 mb-1.5">Akun</div>
+            <div class="gh-account-card">
+              <div class="rounded-circle bg-dark text-white d-inline-flex align-items-center justify-content-center fw-bold flex-shrink-0 lh-1"
+                   style="width: 34px; height: 34px; font-size: 11.5px;">
+                {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
+              </div>
+              <div class="min-w-0 flex-grow-1 lh-sm">
+                <div class="fw-semibold text-dark text-truncate" style="font-size: 12.5px;" title="{{ auth()->user()->name }}">
+                  {{ auth()->user()->name }}
+                </div>
+                <div class="text-secondary text-truncate" style="font-size: 11px;">
+                  {{ $roleLabel }}
+                </div>
+              </div>
+              <form action="{{ route('logout') }}" method="POST" class="d-inline-flex mb-0 flex-shrink-0">
+                @csrf
+                <button type="submit"
+                        class="btn btn-sm btn-outline-danger d-inline-flex align-items-center justify-content-center p-0 rounded-2"
+                        title="Keluar dari akun"
+                        aria-label="Keluar dari akun"
+                        style="width: 30px; height: 30px;">
+                  <i class="bi bi-box-arrow-right" style="font-size: 0.85rem;"></i>
+                </button>
+              </form>
+            </div>
+          @else
+            <div class="text-center py-1">
+              <span class="text-secondary d-block" style="font-size: 11px;">
+                LogBookTA &middot; FITE IT Del
+              </span>
+            </div>
+          @endauth
         </div>
       </div>
     </aside>
@@ -1167,7 +1274,9 @@
     <!-- ================================================================= -->
     <!-- MAIN CONTENT & TOP HEADER                                         -->
     <!-- ================================================================= -->
-    <div class="flex-grow-1 d-flex flex-column h-100 overflow-hidden bg-white" style="min-width: 0;">
+    <div class="flex-grow-1 d-flex flex-column h-100 overflow-hidden gh-main-panel"
+         :class="{ 'has-sidebar': sidebarOpen }"
+         style="min-width: 0;">
       
       <!-- Top Header 56px -->
       <header class="bg-white border-bottom px-3 px-md-4 d-flex align-items-center justify-content-between flex-shrink-0" style="height: 56px; border-color: #f1f5f9 !important;">
@@ -1238,28 +1347,17 @@
             </div>
           </div>
 
-          <!-- User Block & Logout Topbar (Single Centered Flex Row) -->
+          <!-- User Block Topbar (Compact, only shown when sidebar collapsed) -->
           @auth
-            <div class="d-flex align-items-center gap-2 border-start ps-3" style="border-color: #e9ecef !important;">
-              <!-- 1. Nama Lengkap (Single Line, Truncate on Small Screen) -->
-              <span class="fw-semibold text-dark text-truncate d-none d-sm-inline lh-1" style="font-size: 13px; max-width: 220px;" title="{{ auth()->user()->name }}">
-                {{ auth()->user()->name }}
-              </span>
-
-              <!-- 2. Badge Role (Aligned Middle, No Manual Margin) -->
-              <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle align-middle text-uppercase px-2 py-1" style="font-size: 10px; font-weight: 600;">
-                {{ str_replace('_', ' ', auth()->user()->role) }}
-              </span>
-
-              <!-- 3. Avatar Inisial (Fixed 32x32 Circle) -->
-              <div class="rounded-circle bg-dark text-white d-inline-flex align-items-center justify-content-center fw-bold shrink-0 lh-1" style="width: 32px; height: 32px; font-size: 11px;">
+            <div x-show="!sidebarOpen" x-cloak class="d-flex align-items-center gap-2 border-start ps-3" style="border-color: #e9ecef !important;">
+              <div class="rounded-circle bg-dark text-white d-inline-flex align-items-center justify-content-center fw-bold flex-shrink-0 lh-1"
+                   title="{{ auth()->user()->name }} ({{ $roleLabel }})"
+                   style="width: 32px; height: 32px; font-size: 11px;">
                 {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
               </div>
-
-              <!-- 4. Tombol Logout (Fixed 32x32 Square) -->
               <form action="{{ route('logout') }}" method="POST" class="d-inline-flex align-items-center mb-0">
                 @csrf
-                <button type="submit" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center justify-content-center p-0 rounded" title="Keluar dari akun" style="width: 32px; height: 32px;">
+                <button type="submit" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center justify-content-center p-0 rounded-2" title="Keluar dari akun" style="width: 32px; height: 32px;">
                   <i class="bi bi-box-arrow-right fs-6"></i>
                 </button>
               </form>
