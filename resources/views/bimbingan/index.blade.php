@@ -1,4 +1,4 @@
-@extends('layouts.notion')
+@extends('layouts.app')
 
 @section('title', 'Janji Bimbingan')
 @section('breadcrumb', 'Janji Bimbingan')

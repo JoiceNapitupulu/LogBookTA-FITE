@@ -1,4 +1,4 @@
-@extends('layouts.notion')
+@extends('layouts.app')
 
 @section('title', 'Buat Tugas Akhir (TA) Baru')
 @section('breadcrumb', 'Daftar TA / New TA')

@@ -1,0 +1,242 @@
+[x-cloak] { display: none !important; }
+
+html, body {
+  height: 100%;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  background-color: #eef2f9;
+  color: #111827;
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
+  text-rendering: optimizeLegibility;
+}
+
+.text-secondary {
+  color: #475569 !important;
+}
+
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
+  color: #111827;
+  letter-spacing: -0.015em;
+}
+
+/* Liquid Glass Light Academic Shell & Mesh Backdrop */
+.gh-shell-bg {
+  background:
+    radial-gradient(circle at 8% 12%, rgba(191, 219, 254, 0.58) 0%, rgba(191, 219, 254, 0) 46%),
+    radial-gradient(circle at 92% 10%, rgba(221, 214, 254, 0.52) 0%, rgba(221, 214, 254, 0) 44%),
+    radial-gradient(circle at 80% 90%, rgba(167, 243, 208, 0.44) 0%, rgba(167, 243, 208, 0) 46%),
+    radial-gradient(circle at 18% 86%, rgba(254, 240, 199, 0.40) 0%, rgba(254, 240, 199, 0) 42%),
+    linear-gradient(135deg, #f1f5fb 0%, #f5f3fa 50%, #eef6f4 100%);
+}
+
+.gh-main-panel {
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  transition: border-radius 0.2s ease, box-shadow 0.2s ease;
+}
+
+@media (min-width: 768px) {
+  .gh-main-panel.has-sidebar {
+    border-top-left-radius: 20px;
+    border-bottom-left-radius: 20px;
+    box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.85), -10px 0 32px rgba(15, 23, 42, 0.045);
+  }
+}
+
+.gh-glass-header {
+  background: rgba(255, 255, 255, 0.56) !important;
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.78) !important;
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04);
+}
+
+.gh-sidebar {
+  width: 260px;
+  height: 100vh;
+  min-height: 100vh;
+  max-height: 100vh;
+  background: rgba(255, 255, 255, 0.46);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-right: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex-shrink: 0;
+  overflow: hidden;
+  transition: width 0.2s ease;
+}
+
+.gh-sidebar.is-collapsed {
+  width: 0;
+}
+
+.gh-sidebar-inner {
+  width: 260px;
+  min-width: 260px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.gh-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #475569;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 2px 8px rgba(15, 23, 42, 0.06);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  cursor: pointer;
+}
+
+.gh-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.92);
+  color: #111827;
+}
+
+.gh-close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: #64748b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  cursor: pointer;
+}
+
+.gh-close-btn:hover {
+  background: rgba(255, 255, 255, 0.72);
+  color: #111827;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.gh-nav-divider {
+  border-top: 1px solid rgba(15, 23, 42, 0.07);
+  margin: 12px 10px;
+}
+
+.gh-sidebar-section-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  padding: 0 14px;
+  margin-bottom: 6px;
+  letter-spacing: 0.01em;
+}
+
+.nav-link-academic {
+  position: relative;
+  color: #334155;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 0.855rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+  text-decoration: none;
+}
+
+.nav-link-academic i {
+  color: #64748b;
+  font-size: 0.96rem;
+  flex-shrink: 0;
+}
+
+.nav-link-academic:hover {
+  background: rgba(255, 255, 255, 0.56);
+  color: #0f172a;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.nav-link-academic.active {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.78) 100%);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  color: #0f172a;
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 4px 14px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.85);
+}
+
+.nav-link-academic.active i {
+  color: #0f172a;
+}
+
+.gh-nav-badge {
+  margin-left: auto;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #1f2937 0%, #0f172a 100%);
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 6px rgba(15, 23, 42, 0.18);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.gh-account-card {
+  background: rgba(255, 255, 255, 0.66);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 4px 14px rgba(15, 23, 42, 0.05);
+  border-radius: 14px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.main-workspace-canvas {
+  padding: 1.5rem 1.25rem 2.5rem;
+}
+
+@media (min-width: 768px) {
+  .main-workspace-canvas {
+    padding: 1.75rem 2.5rem 3rem;
+  }
+}
+
+.main-workspace-canvas > .d-flex.flex-column.gap-4,
+.main-workspace-canvas > .d-flex.flex-column.gap-3 {
+  gap: 1.75rem !important;
+}
+
+@media print {
+  * {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .gh-shell-bg {
+    background: #ffffff !important;
+  }
+}

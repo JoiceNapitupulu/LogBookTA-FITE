@@ -1,4 +1,4 @@
-@extends('layouts.notion')
+@extends('layouts.app')
 
 @section('title', 'Perubahan Judul Tugas Akhir')
 @section('breadcrumb', 'Tugas Akhir / Permohonan Ganti Judul')

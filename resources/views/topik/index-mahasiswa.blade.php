@@ -1,4 +1,4 @@
-@extends('layouts.notion')
+@extends('layouts.app')
 
 @section('title', ($hasTugasAkhir ?? false) ? 'Informasi Topik TA' : 'Katalog Topik & Proposal TA')
 @section('breadcrumb', 'Topik & Proposal')

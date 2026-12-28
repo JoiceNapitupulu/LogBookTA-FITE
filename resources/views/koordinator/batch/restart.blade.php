@@ -1,4 +1,4 @@
-@extends('layouts.notion')
+@extends('layouts.app')
 
 @section('title', 'Batch 2 / Tolak Formal')
 @section('breadcrumb', 'Koordinator TA / Batch 2')

@@ -1,4 +1,4 @@
-@extends('layouts.notion')
+@extends('layouts.app')
 
 @section('title', 'Detail Kelompok TA - ' . $batchTa->nama)
 @section('breadcrumb', 'Daftar TA / ' . $batchTa->nama . ' / Detail Kelompok TA')

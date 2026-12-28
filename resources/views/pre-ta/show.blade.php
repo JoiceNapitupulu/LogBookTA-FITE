@@ -1,4 +1,4 @@
-@extends('layouts.notion')
+@extends('layouts.app')
 
 @section('title', $stage['full_title'] . ' - Pre-TA')
 @section('breadcrumb', 'Dashboard / ' . $stage['title'])
