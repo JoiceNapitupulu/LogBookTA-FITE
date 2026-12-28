@@ -772,6 +772,8 @@
     .exam-cal-month-strip {
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      width: 100%;
       gap: 6px;
       overflow-x: auto;
       background-color: #fbfbfc;
@@ -785,7 +787,8 @@
       justify-content: center;
       gap: 5px;
       height: 30px;
-      padding: 0 14px;
+      min-width: 48px;
+      padding: 0 12px;
       border-radius: 999px;
       border: 1px solid transparent;
       background-color: transparent;
