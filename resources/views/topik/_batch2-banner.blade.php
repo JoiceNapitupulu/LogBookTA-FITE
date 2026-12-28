@@ -1,38 +1,43 @@
-{{-- Banner status Batch 2 untuk mahasiswa TA (di-include dari topik/index-mahasiswa) --}}
+{{-- Banner status Carry-Over / Batch 2 untuk mahasiswa TA (di-include dari topik/index-mahasiswa) --}}
 @php
     $batch2User = auth()->user();
     $batch2Gagal = $batch2User?->tugasAkhirGagal();
     $batch2Aktif = $batch2User?->tugasAkhir();
-    $batch2ProposalDitolak = $proposalBatch2Ditolak ?? null;
 @endphp
 
-@if ((($batch2Gagal || $batch2ProposalDitolak) && ! $batch2Aktif) && ($kesempatanPengajuanTersedia ?? true))
-  <div class="alert alert-warning small d-flex flex-column gap-1 mb-3" role="alert">
+@if (($batch2Gagal && ! $batch2Aktif) && ($kesempatanPengajuanTersedia ?? true))
+  <div class="alert alert-warning small d-flex flex-column gap-1 mb-0" role="alert">
     <div class="fw-semibold">
-      <i class="bi bi-arrow-repeat"></i> Batch 2: Anda mengulang dari pilih topik
+      <i class="bi bi-arrow-repeat"></i>
+      @if ($batch2Gagal->isMengulang())
+        Carry-Over Lintas Tahun Ajaran: Anda mengulang dari pengajuan topik
+      @else
+        Batch 2: Anda mengulang dari pilih topik
+      @endif
     </div>
     <div>
-      @if ($batch2Gagal)
-        TA Batch 1 ("{{ $batch2Gagal->judul }}") ditolak formal pada
-        {{ $batch2Gagal->batch_restart_at?->format('d M Y') ?? '-' }}.
-      @else
-        Proposal Topik "{{ $batch2ProposalDitolak->judul_proposal }}" ditolak dosen pemilik topik.
+      TA sebelumnya
+      @if ($batch2Gagal->kode_ta)
+        (<strong>{{ $batch2Gagal->kode_ta }}</strong>)
       @endif
-      Pilih topik, ajukan Proposal Topik, lalu tunggu review dosen pembimbing.
-      Riwayat Batch 1 tetap tersimpan.
+      "{{ $batch2Gagal->judul }}"
+      ditandai {{ $batch2Gagal->isMengulang() ? 'mengulang' : 'ditolak formal' }} pada
+      {{ $batch2Gagal->batch_restart_at?->format('d M Y') ?? '-' }}.
+      Seluruh riwayat sebelumnya tetap tersimpan.
     </div>
-    @if ($batch2Gagal?->batch_restart_catatan || $batch2ProposalDitolak?->catatan_review)
+    @if ($batch2Gagal->batch_restart_catatan)
       <div class="text-secondary">
-        Catatan review: {{ $batch2Gagal?->batch_restart_catatan ?? $batch2ProposalDitolak?->catatan_review }}
+        Catatan Koordinator: {{ $batch2Gagal->batch_restart_catatan }}
       </div>
     @endif
   </div>
-@elseif (! ($kesempatanPengajuanTersedia ?? true))
-  <div class="alert alert-secondary small mb-3" role="alert">
-    Batch 2 sudah digunakan. Hubungi Koordinator TA untuk tindak lanjut.
+@elseif ($batch2Aktif && $batch2Aktif->previous_tugas_akhir_id)
+  <div class="alert alert-info small mb-0" role="alert">
+    <i class="bi bi-link-45deg"></i>
+    TA aktif <strong>{{ $batch2Aktif->kode_ta ?? '-' }}</strong> merupakan lanjutan (Carry-Over) dari riwayat periode sebelumnya.
   </div>
 @elseif ($batch2Aktif && (int) $batch2Aktif->attempt > 1)
-  <div class="alert alert-info small mb-3" role="alert">
+  <div class="alert alert-info small mb-0" role="alert">
     <i class="bi bi-flag"></i>
     Batch pengajuan: <strong>Batch {{ $batch2Aktif->attempt }}</strong> (attempt {{ $batch2Aktif->attempt }}).
   </div>

@@ -8,6 +8,9 @@
     activeTab: '{{ ($hasTugasAkhir ?? false) ? 'topik_saya' : 'topik' }}',
     selectedTopik: null,
     submitModalOpen: false,
+    mandiriModalOpen: false,
+    extraModalOpen: false,
+    selectedExtraBatchId: null,
     teammates: @js($enrolledTeammatesPayload ?? []),
     teammateSearch: '',
     selectedAnggotaIds: @js(collect(old('anggota_ids', []))->map(fn ($id) => (int) $id)->values()->all()),
@@ -62,6 +65,38 @@
 
     <!-- BANNER STATUS BATCH 2 -->
     @include('topik._batch2-banner')
+
+    <!-- BANNER RONDE EXTRA (FIFO - 1 JAM) -->
+    @if (!($hasTugasAkhir ?? false) && isset($rondeExtraBatches) && $rondeExtraBatches->isNotEmpty())
+        @foreach ($rondeExtraBatches as $extraBatch)
+            @php
+                $extraQuotas = $rondeExtraQuotas[$extraBatch->id] ?? collect();
+            @endphp
+            <div class="alert alert-warning border-warning-subtle d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-0" role="alert">
+                <div class="small">
+                    <div class="fw-bold text-dark d-flex align-items-center gap-1.5 mb-0.5">
+                        <i class="bi bi-lightning-charge-fill text-warning"></i>
+                        <span>Ronde Extra (Gel. 4 FIFO) Sedang Dibuka — {{ $extraBatch->nama }}</span>
+                    </div>
+                    <p class="text-secondary mb-0">
+                        Pilih langsung dosen pembimbing yang masih memiliki sisa kuota (siapa cepat dia dapat).
+                        @if ($extraBatch->ronde_selesai_at)
+                            Batas waktu: <strong>{{ $extraBatch->ronde_selesai_at->format('d M Y, H:i') }}</strong>.
+                        @endif
+                    </p>
+                </div>
+                @if ($extraQuotas->isNotEmpty())
+                    <button type="button"
+                            @click="selectedExtraBatchId = {{ $extraBatch->id }}; extraModalOpen = true"
+                            class="btn btn-dark btn-sm flex-shrink-0">
+                        Pilih Dosen
+                    </button>
+                @else
+                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Kuota Penuh</span>
+                @endif
+            </div>
+        @endforeach
+    @endif
 
     <!-- HEADER HALAMAN -->
     <div class="d-flex flex-column flex-md-row md:align-items-center justify-content-between gap-3 pb-3 border-bottom">
@@ -245,6 +280,15 @@
                                 Reset
                             </a>
                         @endif
+
+                        @if (!($hasTugasAkhir ?? false) && !($hasAcceptedProposal ?? false) && isset($enrolledBatches) && $enrolledBatches->isNotEmpty())
+                            <button type="button"
+                                    @click="mandiriModalOpen = true"
+                                    class="btn btn-outline-dark btn-sm text-nowrap">
+                                <i class="bi bi-plus-lg"></i>
+                                <span>Topik Sendiri</span>
+                            </button>
+                        @endif
                     </div>
                 </form>
             </div>
@@ -331,6 +375,8 @@
                                             batch_nama: @js($topik->batchTa->nama ?? ''),
                                             judul_topik: @js($topik->judul_topik),
                                             prodi: @js($topik->prodi),
+                                            owner_dosen_id: {{ (int) ($topik->dosen_id ?: ($topik->dosens->first()?->id ?? 0)) }},
+                                            owner_dosen_name: @js($topik->dosen?->user?->name ?? ($topik->dosens->first()?->user?->name ?? '-')),
                                             dosens: @js($topikDosens->all())
                                         })"
                                         class="btn btn-dark btn-sm text-nowrap">
@@ -388,11 +434,34 @@
                                     <p class="fw-bold text-dark mb-1">{{ $proposal->judul_proposal }}</p>
 
                                     <span class="text-secondary small d-block">
-                                        Topik:
-                                        <span class="fw-medium text-dark">
-                                            {{ $proposal->topik->judul_topik ?? '-' }}
-                                        </span>
+                                        @if ($proposal->isRondeExtra())
+                                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle me-1">Ronde Extra FIFO</span>
+                                        @elseif ($proposal->isTopikMandiri())
+                                            <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle me-1">Topik Mandiri</span>
+                                        @else
+                                            Topik:
+                                            <span class="fw-medium text-dark">
+                                                {{ $proposal->topik->judul_topik ?? '-' }}
+                                            </span>
+                                        @endif
                                     </span>
+
+                                    @if ($proposal->kandidatDosen && $proposal->kandidatDosen->isNotEmpty())
+                                        <div class="d-flex flex-wrap gap-1 mt-1.5">
+                                            @foreach ($proposal->kandidatDosen as $kand)
+                                                @php
+                                                    $kClass = match ($kand->status) {
+                                                        'diterima' => 'bg-success-subtle text-success border border-success-subtle',
+                                                        'ditolak' => 'bg-danger-subtle text-danger border border-danger-subtle',
+                                                        default => 'bg-light text-dark border',
+                                                    };
+                                                @endphp
+                                                <span class="badge {{ $kClass }} fw-normal" style="font-size: 0.68rem;">
+                                                    #{{ $kand->urutan }} {{ $kand->dosen?->user?->name ?? '-' }}
+                                                </span>
+                                            @endforeach
+                                        </div>
+                                    @endif
 
                                     @if ($proposal->ringkasan)
                                         <p class="text-secondary small mt-1 mb-0 fst-italic text-truncate" style="max-width: 320px;">
@@ -566,6 +635,37 @@
                                     @enderror
                                 </div>
 
+                                <!-- 3 KANDIDAT DOSEN PEMBIMBING (KANDIDAT 1 TERKUNCI) -->
+                                <div class="p-3 rounded bg-light border d-flex flex-column gap-2">
+                                    <span class="text-dark fw-semibold small">Urutan 3 Kandidat Dosen Pembimbing</span>
+                                    <div>
+                                        <label class="form-label small text-secondary mb-0.5">Kandidat #1 (Terkunci - Pemilik Topik)</label>
+                                        <input type="text" class="form-control form-control-sm bg-white" :value="selectedTopik.owner_dosen_name" disabled>
+                                    </div>
+                                    <div>
+                                        <label class="form-label small text-dark mb-0.5">Kandidat #2 <span class="text-danger">*</span></label>
+                                        <select name="kandidat_2_id" class="form-select form-select-sm" required>
+                                            <option value="">Pilih Kandidat #2...</option>
+                                            @foreach (($allDosenList ?? collect()) as $dosenOpt)
+                                                <option value="{{ $dosenOpt->id }}" :disabled="Number({{ $dosenOpt->id }}) === Number(selectedTopik.owner_dosen_id)">
+                                                    {{ $dosenOpt->user->name ?? '-' }} ({{ $dosenOpt->kode_dosen ?? '-' }})
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="form-label small text-dark mb-0.5">Kandidat #3 <span class="text-danger">*</span></label>
+                                        <select name="kandidat_3_id" class="form-select form-select-sm" required>
+                                            <option value="">Pilih Kandidat #3...</option>
+                                            @foreach (($allDosenList ?? collect()) as $dosenOpt)
+                                                <option value="{{ $dosenOpt->id }}" :disabled="Number({{ $dosenOpt->id }}) === Number(selectedTopik.owner_dosen_id)">
+                                                    {{ $dosenOpt->user->name ?? '-' }} ({{ $dosenOpt->kode_dosen ?? '-' }})
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                </div>
+
                                 <!-- ANGGOTA KELOMPOK (PENCARIAN NAMA / NIM — KHUSUS ENROLLED) -->
                                 <div>
                                     <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
@@ -720,6 +820,115 @@
                 </div>
             </div>
         </div>
+
+        <!-- MODAL PROPOSAL TOPIK BUATAN SENDIRI (MANDIRI) -->
+        @if (isset($enrolledBatches) && $enrolledBatches->isNotEmpty())
+            @php $defaultMandiriBatch = $enrolledBatches->first(); @endphp
+            <div x-show="mandiriModalOpen" x-cloak class="modal-backdrop-custom">
+                <div class="modal-dialog modal-dialog-centered w-100 mx-3"
+                     style="max-width: 560px;"
+                     @click.away="mandiriModalOpen = false">
+                    <div class="modal-content bg-white shadow-lg border-0 rounded-3">
+                        <div class="modal-header border-bottom py-3 px-4">
+                            <div>
+                                <h5 class="modal-title fs-6 fw-bold text-dark mb-0">Ajukan Topik Buatan Sendiri</h5>
+                                <p class="text-secondary small mb-0">Ruang: <strong>{{ $defaultMandiriBatch->nama }}</strong>. Pilih 3 kandidat dosen berurutan.</p>
+                            </div>
+                            <button type="button" class="btn-close" @click="mandiriModalOpen = false"></button>
+                        </div>
+                        <form action="{{ route('proposal.store-mandiri', $defaultMandiriBatch) }}" method="POST" enctype="multipart/form-data">
+                            @csrf
+                            <div class="modal-body p-4 d-flex flex-column gap-3" style="font-size: 0.8125rem; max-height: 70vh; overflow-y: auto;">
+                                <div>
+                                    <label class="form-label fw-semibold text-dark small mb-1">Judul Proposal Mandiri <span class="text-danger">*</span></label>
+                                    <input type="text" name="judul_proposal" required maxlength="255" placeholder="Masukkan judul topik usulan Anda..." class="form-control form-control-sm">
+                                </div>
+                                <div>
+                                    <label class="form-label fw-semibold text-dark small mb-1">Ringkasan / Rumusan Masalah</label>
+                                    <textarea name="ringkasan" rows="3" placeholder="Ringkasan latar belakang dan metodologi..." class="form-control form-control-sm"></textarea>
+                                </div>
+                                <div class="p-3 rounded bg-light border d-flex flex-column gap-2">
+                                    <span class="text-dark fw-semibold small">Pilih 3 Kandidat Dosen Pembimbing (Berurutan)</span>
+                                    @for ($k = 1; $k <= 3; $k++)
+                                        <div>
+                                            <label class="form-label small text-dark mb-0.5">Kandidat #{{ $k }} <span class="text-danger">*</span></label>
+                                            <select name="kandidat_dosen_ids[]" class="form-select form-select-sm" required>
+                                                <option value="">Pilih Kandidat #{{ $k }}...</option>
+                                                @foreach (($allDosenList ?? collect()) as $dosenOpt)
+                                                    <option value="{{ $dosenOpt->id }}">{{ $dosenOpt->user->name ?? '-' }} ({{ $dosenOpt->kode_dosen ?? '-' }})</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                    @endfor
+                                </div>
+                                <div>
+                                    <label class="form-label fw-semibold text-dark small mb-1">Dokumen Proposal (PDF / DOCX) <span class="text-danger">*</span></label>
+                                    <input type="file" name="file_proposal" accept=".pdf,.docx" required class="form-control form-control-sm">
+                                </div>
+                            </div>
+                            <div class="modal-footer d-flex justify-content-end gap-2">
+                                <button type="button" @click="mandiriModalOpen = false" class="btn btn-outline-secondary btn-sm">Batal</button>
+                                <button type="submit" class="btn btn-dark btn-sm">Kirim</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        @endif
+
+        <!-- MODAL RONDE EXTRA (FIFO - 1 JAM) -->
+        @if (isset($rondeExtraBatches) && $rondeExtraBatches->isNotEmpty())
+            @foreach ($rondeExtraBatches as $extraBatch)
+                @php $extraQuotas = $rondeExtraQuotas[$extraBatch->id] ?? collect(); @endphp
+                <div x-show="extraModalOpen && selectedExtraBatchId === {{ $extraBatch->id }}" x-cloak class="modal-backdrop-custom">
+                    <div class="modal-dialog modal-dialog-centered w-100 mx-3"
+                         style="max-width: 540px;"
+                         @click.away="extraModalOpen = false">
+                        <div class="modal-content bg-white shadow-lg border-0 rounded-3">
+                            <div class="modal-header border-bottom py-3 px-4">
+                                <div>
+                                    <h5 class="modal-title fs-6 fw-bold text-dark mb-0">Ronde Extra (Gel. 4 FIFO)</h5>
+                                    <p class="text-secondary small mb-0">{{ $extraBatch->nama }} — siapa cepat dia dapat sesuai sisa kuota.</p>
+                                </div>
+                                <button type="button" class="btn-close" @click="extraModalOpen = false"></button>
+                            </div>
+                            <form action="{{ route('proposal.ronde-extra.store', $extraBatch) }}" method="POST" enctype="multipart/form-data">
+                                @csrf
+                                <div class="modal-body p-4 d-flex flex-column gap-3" style="font-size: 0.8125rem;">
+                                    <div>
+                                        <label class="form-label fw-semibold text-dark small mb-1">Dosen Pembimbing (Sisa Kuota &gt; 0) <span class="text-danger">*</span></label>
+                                        <select name="dosen_id" class="form-select form-select-sm" required>
+                                            <option value="">Pilih dosen...</option>
+                                            @foreach ($extraQuotas as $qItem)
+                                                <option value="{{ $qItem->dosen_id }}">
+                                                    {{ $qItem->dosen?->user?->name ?? '-' }} — Sisa kuota: {{ $qItem->sisa_kuota }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="form-label fw-semibold text-dark small mb-1">Judul Proposal <span class="text-danger">*</span></label>
+                                        <input type="text" name="judul_proposal" required maxlength="255" class="form-control form-control-sm">
+                                    </div>
+                                    <div>
+                                        <label class="form-label fw-semibold text-dark small mb-1">Ringkasan</label>
+                                        <textarea name="ringkasan" rows="2" class="form-control form-control-sm"></textarea>
+                                    </div>
+                                    <div>
+                                        <label class="form-label fw-semibold text-dark small mb-1">Dokumen Proposal (PDF / DOCX) <span class="text-danger">*</span></label>
+                                        <input type="file" name="file_proposal" accept=".pdf,.docx" required class="form-control form-control-sm">
+                                    </div>
+                                </div>
+                                <div class="modal-footer d-flex justify-content-end gap-2">
+                                    <button type="button" @click="extraModalOpen = false" class="btn btn-outline-secondary btn-sm">Batal</button>
+                                    <button type="submit" class="btn btn-dark btn-sm">Ambil</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        @endif
     @endif
 
 </div>

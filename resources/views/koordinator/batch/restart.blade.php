@@ -46,17 +46,22 @@
       <table class="table table-hover align-middle mb-0" style="font-size: 0.8125rem;">
         <thead class="table-light">
           <tr>
-            <th class="py-2.5 px-3">Batch</th>
+            <th class="py-2.5 px-3">Batch &amp; Kode TA</th>
             <th class="py-2.5 px-3">Judul</th>
             <th class="py-2.5 px-3">Kelompok</th>
             <th class="py-2.5 px-3">Fase</th>
-            <th class="py-2.5 px-3" style="min-width: 320px;">Tolak formal</th>
+            <th class="py-2.5 px-3" style="min-width: 340px;">Tandai Mengulang / Tolak Formal</th>
           </tr>
         </thead>
         <tbody>
           @forelse ($kandidat as $ta)
             <tr>
-              <td class="px-3 py-3 text-nowrap">{{ $ta->batchTa?->nama ?? '-' }}</td>
+              <td class="px-3 py-3 text-nowrap">
+                <span class="d-block">{{ $ta->batchTa?->nama ?? '-' }}</span>
+                @if ($ta->kode_ta)
+                  <code class="small text-secondary">{{ $ta->kode_ta }}</code>
+                @endif
+              </td>
               <td class="px-3 py-3" style="max-width: 260px;">
                 <span class="fw-medium text-dark">{{ $ta->judul }}</span>
               </td>
@@ -74,23 +79,27 @@
                 @endphp
                 @if ($canRestart)
                   <form method="POST"
-                        action="{{ route('koordinator.batch2.store', $ta) }}"
-                        onsubmit="return confirm('Tolak formal TA ini dan mulai Batch 2? Riwayat Batch 1 tetap tersimpan.')"
-                        class="d-flex gap-2">
+                        action="{{ route('koordinator.carry-over.store', $ta) }}"
+                        onsubmit="return confirm('Tandai TA ini mengulang (Carry-Over)? Riwayat tahun ajaran ini tetap utuh.')"
+                        class="d-flex flex-column gap-2">
                     @csrf
                     <input type="text"
                            name="catatan"
                            class="form-control form-control-sm"
-                           placeholder="Alasan penolakan formal"
+                           placeholder="Alasan mengulang / carry-over"
                            maxlength="1000"
                            required>
-                    <div class="w-100 d-flex flex-column gap-1">
-                      <span class="small text-secondary">Anggota yang melanjutkan ke Batch 2</span>
+                    <div class="d-flex flex-wrap gap-2">
                       @foreach ($ta->anggotaKelompok as $member)
-                        <label class="small"><input type="checkbox" name="anggota_lanjut[]" value="{{ $member->id }}" checked> {{ $member->mahasiswa?->user?->name ?? 'Mahasiswa' }}</label>
+                        <label class="small mb-0"><input type="checkbox" name="anggota_lanjut[]" value="{{ $member->id }}" checked> {{ $member->mahasiswa?->user?->name ?? 'Mahasiswa' }}</label>
                       @endforeach
                     </div>
-                    <button type="submit" class="btn btn-sm btn-outline-danger text-nowrap">Tolak formal</button>
+                    <div class="d-flex gap-2">
+                      <button type="submit" class="btn btn-sm btn-outline-primary text-nowrap">Carry-Over</button>
+                      <button type="submit"
+                              formaction="{{ route('koordinator.batch2.store', $ta) }}"
+                              class="btn btn-sm btn-outline-danger text-nowrap">Tolak Formal</button>
+                    </div>
                   </form>
                 @else
                   <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle d-inline-flex align-items-center gap-1">
@@ -113,8 +122,8 @@
   <!-- Riwayat audit -->
   <div class="card shadow-sm border-light-subtle">
     <div class="card-header bg-white py-3">
-      <h2 class="h6 fw-bold text-dark mb-0">Riwayat gagal Batch 1 (audit)</h2>
-      <p class="text-secondary small mb-0">Data Batch 1 tidak dihapus; tercatat di sini sebagai riwayat.</p>
+      <h2 class="h6 fw-bold text-dark mb-0">Riwayat Carry-Over &amp; Gagal Batch 1 (Audit)</h2>
+      <p class="text-secondary small mb-0">Seluruh data riwayat lama tidak dihapus dan tercatat di sini secara read-only.</p>
     </div>
     <div class="table-responsive">
       <table class="table table-hover align-middle mb-0" style="font-size: 0.8125rem;">
@@ -130,8 +139,23 @@
         <tbody>
           @forelse ($riwayat as $ta)
             <tr>
-              <td class="px-3 py-3 text-nowrap">{{ $ta->batchTa?->nama ?? '-' }}</td>
-              <td class="px-3 py-3" style="max-width: 260px;">{{ $ta->judul }}</td>
+              <td class="px-3 py-3 text-nowrap">
+                <span class="d-block">{{ $ta->batchTa?->nama ?? '-' }}</span>
+                @if ($ta->kode_ta)
+                  <code class="small text-secondary">{{ $ta->kode_ta }}</code>
+                @endif
+                <span class="badge {{ $ta->isMengulang() ? 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle' }} mt-1">
+                  {{ $ta->isMengulang() ? 'Mengulang' : 'Gagal Batch 1' }}
+                </span>
+              </td>
+              <td class="px-3 py-3" style="max-width: 260px;">
+                <span class="d-block">{{ $ta->judul }}</span>
+                @if ($ta->carryOverChildren && $ta->carryOverChildren->isNotEmpty())
+                  <span class="small text-success d-block mt-1">
+                    Lanjut: {{ $ta->carryOverChildren->pluck('kode_ta')->filter()->join(', ') }}
+                  </span>
+                @endif
+              </td>
               <td class="px-3 py-3">
                 {{ $ta->anggota->map(fn ($a) => $a->user->name ?? '-')->join(', ') ?: ($ta->mahasiswa?->user?->name ?? '-') }}
               </td>

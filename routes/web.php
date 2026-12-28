@@ -12,6 +12,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\JanjiBimbinganController;
 use App\Http\Controllers\KoordinatorController;
 use App\Http\Controllers\LogbookController;
+use App\Http\Controllers\PembimbingInvitationController;
 use App\Http\Controllers\PreTaController;
 use App\Http\Controllers\ProposalTaController;
 use App\Http\Controllers\TopikTaController;
@@ -62,6 +63,8 @@ Route::middleware('auth')->group(function () {
         // Modul Topik & Proposal Tugas Akhir
         Route::get('/topik', [TopikTaController::class, 'index'])->name('topik.index');
         Route::post('/topik/{topik}/proposal', [ProposalTaController::class, 'store'])->name('proposal.store');
+        Route::post('/batch/{batchTa}/proposal-mandiri', [ProposalTaController::class, 'storeMandiri'])->name('proposal.store-mandiri');
+        Route::post('/batch/{batchTa}/ronde-extra', [ProposalTaController::class, 'storeRondeExtra'])->name('proposal.ronde-extra.store');
 
         // Aksi Pengelolaan Topik & Keputusan Proposal oleh Dosen (termasuk Koordinator sebagai Dospem)
         Route::get('/dosen/proposal-masuk', [TopikTaController::class, 'inboxDosen'])->name('dosen.proposal.index');
@@ -69,6 +72,8 @@ Route::middleware('auth')->group(function () {
         Route::put('/topik/{topik}', [TopikTaController::class, 'update'])->name('topik.update');
         Route::delete('/topik/{topik}', [TopikTaController::class, 'destroy'])->name('topik.destroy');
         Route::patch('/proposal/{proposal}/keputusan', [ProposalTaController::class, 'keputusan'])->name('proposal.keputusan');
+        Route::post('/tugas-akhir/{tugasAkhir}/invite-pembimbing-2', [PembimbingInvitationController::class, 'store'])->name('pembimbing-invitations.store');
+        Route::patch('/pembimbing-invitations/{invitation}/respond', [PembimbingInvitationController::class, 'respond'])->name('pembimbing-invitations.respond');
 
         // Alur Pendaftaran & Manajemen Ujian TA
         Route::get('/ujian', [UjianController::class, 'index'])->name('ujian.index');
@@ -100,10 +105,16 @@ Route::middleware('auth')->group(function () {
             Route::get('/{batchTa}/edit', [BatchTaController::class, 'edit'])->name('edit');
             Route::put('/{batchTa}', [BatchTaController::class, 'update'])->name('update');
             Route::patch('/{batchTa}/status', [BatchTaController::class, 'updateStatus'])->name('update-status');
+            Route::put('/{batchTa}/quotas', [BatchTaController::class, 'updateQuotas'])->name('quotas.update');
+            Route::patch('/{batchTa}/ronde', [BatchTaController::class, 'updateRonde'])->name('ronde.update');
             Route::post('/{batchTa}/regenerate-key', [BatchTaController::class, 'regenerateKey'])->name('regenerate-key');
             Route::delete('/{batchTa}', [BatchTaController::class, 'destroy'])->name('destroy');
 
             Route::patch('/{batchTa}/ujian/{ujian}/verifikasi', [BatchUjianController::class, 'verifikasi'])->name('ujian.verifikasi');
+
+            // Impor CSV Topik TA per Ruang TA
+            Route::get('/{batchTa}/topik/import-template', [BatchTopikController::class, 'downloadImportTemplate'])->name('topik.import-template');
+            Route::post('/{batchTa}/topik/import', [BatchTopikController::class, 'importCsv'])->name('topik.import');
 
             // Sub-modul Kelola Topik & Dospem per Ruang TA (Aksi Tulis — Khusus Koordinator Pengelola)
             Route::scopeBindings()->group(function () {
@@ -115,9 +126,10 @@ Route::middleware('auth')->group(function () {
             });
         });
 
-        // === F8: Batch 2 Restart ===
+        // === F8: Batch 2 Restart & Carry-Over Lintas Tahun Ajaran ===
         Route::get('/koordinator/batch-2-restart', [BatchRestartController::class, 'index'])->name('koordinator.batch2.index');
         Route::post('/koordinator/batch-2-restart/{tugasAkhir}', [BatchRestartController::class, 'store'])->name('koordinator.batch2.store');
+        Route::post('/koordinator/carry-over/{tugasAkhir}', [BatchRestartController::class, 'carryOver'])->name('koordinator.carry-over.store');
     });
 
     // Tampilan Ruang & Periode TA (GET Read-Only untuk seluruh Dosen Pembimbing & Full untuk Koordinator pengelola)

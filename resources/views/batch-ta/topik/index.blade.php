@@ -27,6 +27,7 @@
         activeTab: 'topik',
         createModal: {{ $hasCreateErrors ? 'true' : 'false' }},
         editModal: {{ $hasEditErrors ? 'true' : 'false' }},
+        importModal: false,
         dosenSearchCreate: '',
         dosenSearchEdit: '',
         createDosenIds: @js($hasCreateErrors ? $oldDosenIds : []),
@@ -85,10 +86,16 @@
     @if ($canManage)
       @slot('contextActions')
         <button type="button"
+                @click="importModal = true"
+                class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1.5">
+          <i class="bi bi-upload"></i>
+          <span>Impor CSV</span>
+        </button>
+        <button type="button"
                 @click="createModal = true"
                 class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
           <i class="bi bi-plus-lg"></i>
-          <span>Tambah Topik</span>
+          <span>Tambah</span>
         </button>
       @endslot
     @endif
@@ -613,6 +620,46 @@
               <i class="bi bi-check2"></i>
               <span>Simpan</span>
             </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <!-- MODAL IMPOR CSV TOPIK TA -->
+  <div x-show="importModal"
+       x-cloak
+       class="position-fixed top-0 start-0 w-100 h-100"
+       style="background: rgba(15, 23, 42, 0.55); z-index: 1055;"
+       @keydown.escape.window="importModal = false">
+    <div class="w-100 h-100 d-flex align-items-center justify-content-center p-3" @click.self="importModal = false">
+      <div class="bg-white rounded-3 shadow-lg w-100 d-flex flex-column overflow-hidden" style="max-width: 520px;">
+        <div class="d-flex align-items-start justify-content-between p-3 p-md-4 border-bottom">
+          <div>
+            <h2 class="h6 fw-bold text-dark mb-1">Impor Daftar Topik TA (CSV)</h2>
+            <p class="text-secondary small mb-0">Unggah CSV berisi topik dan 1-2 dosen calon pembimbing untuk ruang <strong>{{ $batchTa->nama }}</strong>.</p>
+          </div>
+          <button type="button" class="btn-close flex-shrink-0" aria-label="Tutup" @click="importModal = false"></button>
+        </div>
+        <form method="POST" action="{{ route('koordinator.batch-ta.topik.import', $batchTa) }}" enctype="multipart/form-data">
+          @csrf
+          <div class="p-3 p-md-4 d-flex flex-column gap-3">
+            <div class="p-2.5 rounded bg-light border small text-secondary">
+              <strong class="text-dark d-block mb-1">Format kolom header CSV:</strong>
+              <code>judul_topik,deskripsi,prodi,kuota,kode_dosen_1,kode_dosen_2</code>
+              <div class="mt-2">
+                <a href="{{ route('koordinator.batch-ta.topik.import-template', $batchTa) }}" class="text-primary text-decoration-none fw-semibold">
+                  <i class="bi bi-download me-1"></i>Unduh Template CSV
+                </a>
+              </div>
+            </div>
+            <div>
+              <label for="file_csv" class="form-label small fw-semibold text-dark mb-1">File CSV <span class="text-danger">*</span></label>
+              <input id="file_csv" type="file" name="file_csv" accept=".csv,text/csv" required class="form-control form-control-sm">
+            </div>
+          </div>
+          <div class="d-flex align-items-center justify-content-end gap-2 p-3 border-top bg-light">
+            <button type="button" class="btn btn-sm btn-outline-secondary" @click="importModal = false">Batal</button>
+            <button type="submit" class="btn btn-sm btn-dark">Impor</button>
           </div>
         </form>
       </div>

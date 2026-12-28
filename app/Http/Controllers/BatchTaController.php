@@ -3,8 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreBatchTaRequest;
+use App\Http\Requests\UpdateBatchQuotaRequest;
+use App\Http\Requests\UpdateBatchRondeRequest;
 use App\Http\Requests\UpdateBatchTaRequest;
+use App\Models\BatchDosenQuota;
 use App\Models\BatchTa;
+use App\Models\DosenProfile;
 use App\Models\ProposalTa;
 use App\Models\TopikTa;
 use App\Models\TugasAkhir;
@@ -251,6 +255,14 @@ class BatchTaController extends Controller
             ->whereHas('tugasAkhir', fn ($q) => $q->aktif()->forBatch($batchTa))
             ->count();
 
+        $dosenList = DosenProfile::with('user')
+            ->orderBy('kode_dosen')
+            ->get();
+
+        $dosenQuotas = Schema::hasTable('batch_dosen_quotas')
+            ? $batchTa->dosenQuotas()->get()->keyBy('dosen_id')
+            : collect();
+
         return view('batch-ta.show', compact(
             'batchTa',
             'tugasAkhirList',
@@ -258,7 +270,9 @@ class BatchTaController extends Controller
             'enrolledCount',
             'enrolledStudents',
             'enrolledSummary',
-            'pendingUjianCount'
+            'pendingUjianCount',
+            'dosenList',
+            'dosenQuotas'
         ));
     }
 
@@ -320,6 +334,100 @@ class BatchTaController extends Controller
         return redirect()
             ->back()
             ->with('success', $message);
+    }
+
+    /**
+     * Memperbarui kuota bimbingan dosen khusus untuk ruang / tahun ajaran ini.
+     */
+    public function updateQuotas(UpdateBatchQuotaRequest $request, BatchTa $batchTa): RedirectResponse
+    {
+        $this->authorizeManager($batchTa);
+        $quotas = $request->validated()['quotas'];
+
+        DB::transaction(function () use ($batchTa, $quotas) {
+            foreach ($quotas as $dosenId => $kuotaMaksRaw) {
+                if ($kuotaMaksRaw === null || $kuotaMaksRaw === '') {
+                    continue;
+                }
+
+                $dosenId = (int) $dosenId;
+                $kuotaMaks = max(0, (int) $kuotaMaksRaw);
+
+                $existing = BatchDosenQuota::where('batch_ta_id', $batchTa->id)
+                    ->where('dosen_id', $dosenId)
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($existing) {
+                    $terpakai = max(0, $existing->kuota_maks - $existing->sisa_kuota);
+                    $existing->update([
+                        'kuota_maks' => $kuotaMaks,
+                        'sisa_kuota' => max(0, $kuotaMaks - $terpakai),
+                    ]);
+                } else {
+                    $terpakai = TugasAkhir::aktif()
+                        ->forBatch($batchTa)
+                        ->where(function ($q) use ($dosenId) {
+                            $q->where('dosen_pembimbing_1_id', $dosenId)
+                                ->orWhere('dosen_pembimbing_2_id', $dosenId);
+                        })
+                        ->count();
+
+                    BatchDosenQuota::create([
+                        'batch_ta_id' => $batchTa->id,
+                        'dosen_id' => $dosenId,
+                        'kuota_maks' => $kuotaMaks,
+                        'sisa_kuota' => max(0, $kuotaMaks - $terpakai),
+                    ]);
+                }
+            }
+        });
+
+        return back()->with('success', "Kuota bimbingan dosen untuk ruang {$batchTa->nama} berhasil diperbarui.");
+    }
+
+    /**
+     * Mengatur ronde seleksi aktif (Ronde 1-3 @ 1 hari, Ronde Extra FIFO @ 1 jam, atau Ditutup).
+     */
+    public function updateRonde(UpdateBatchRondeRequest $request, BatchTa $batchTa): RedirectResponse
+    {
+        $this->authorizeManager($batchTa);
+        $validated = $request->validated();
+        $targetRonde = (string) $validated['ronde_aktif'];
+
+        $updated = DB::transaction(function () use ($batchTa, $validated, $targetRonde) {
+            $locked = BatchTa::whereKey($batchTa->id)->lockForUpdate()->firstOrFail();
+
+            if ($targetRonde === BatchTa::RONDE_DITUTUP) {
+                $locked->update([
+                    'ronde_aktif' => BatchTa::RONDE_DITUTUP,
+                    'ronde_mulai_at' => null,
+                    'ronde_selesai_at' => null,
+                ]);
+
+                return $locked;
+            }
+
+            $defaultHours = $targetRonde === BatchTa::RONDE_EXTRA ? 1 : 24;
+            $durationHours = isset($validated['durasi_jam']) ? (int) $validated['durasi_jam'] : $defaultHours;
+
+            $mulai = ! empty($validated['ronde_mulai_at'])
+                ? \Illuminate\Support\Carbon::parse($validated['ronde_mulai_at'])
+                : now();
+            $selesai = ! empty($validated['ronde_selesai_at'])
+                ? \Illuminate\Support\Carbon::parse($validated['ronde_selesai_at'])
+                : $mulai->copy()->addHours($durationHours);
+
+            $locked->update([
+                'ronde_aktif' => $targetRonde,
+                'ronde_mulai_at' => $mulai,
+                'ronde_selesai_at' => $selesai,
+            ]);
+
+            return $locked;
+        });
+
+        return back()->with('success', "Status ronde seleksi diperbarui menjadi: {$updated->rondeLabel()}.");
     }
 
     /**

@@ -9,8 +9,8 @@ use App\Models\ProposalTa;
 class PreTaStageService
 {
     /**
-     * Menentukan attempt proposal berikutnya setelah kegagalan formal atau
-     * penolakan Proposal Topik. Riwayat Batch 1 tetap tersimpan.
+     * Menentukan attempt proposal berikutnya hanya berdasarkan kegagalan formal (gagal_batch_1).
+     * Penolakan Proposal Topik tidak pernah menaikkan attempt atau memblokir mahasiswa.
      *
      * @param iterable<int> $mahasiswaIds
      */
@@ -27,13 +27,7 @@ class PreTaStageService
             ->when($batchTaId !== null, fn ($query) => $query->where('batch_ta_id', $batchTaId))
             ->max('attempt');
 
-        $ditolakTopik = ProposalTa::query()
-            ->melibatkan($ids)
-            ->ditolak()
-            ->when($batchTaId !== null, fn ($query) => $query->where('batch_ta_id', $batchTaId))
-            ->max('attempt');
-
-        return max(1, (int) $gagalFormal + 1, (int) $ditolakTopik + 1);
+        return max(1, (int) $gagalFormal + 1);
     }
 
     /**

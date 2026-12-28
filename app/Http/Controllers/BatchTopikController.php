@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ImportBatchTopikRequest;
 use App\Http\Requests\StoreBatchTopikRequest;
 use App\Http\Requests\UpdateBatchTopikRequest;
 use App\Models\BatchTa;
@@ -13,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class BatchTopikController extends Controller
 {
@@ -303,6 +305,196 @@ class BatchTopikController extends Controller
         }
 
         return $pivotData;
+    }
+
+    /**
+     * Unduh template CSV impor daftar topik TA beserta 1-2 dosen pembimbing.
+     */
+    public function downloadImportTemplate(BatchTa $batchTa): StreamedResponse
+    {
+        $this->authorizeManagerReadOnlyCheck($batchTa);
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="template-impor-topik-ta.csv"',
+        ];
+
+        return response()->stream(function () {
+            $handle = fopen('php://output', 'w');
+            fputcsv($handle, ['judul_topik', 'deskripsi', 'prodi', 'kuota', 'kode_dosen_1', 'kode_dosen_2']);
+            fputcsv($handle, [
+                'Deteksi Anomali Jaringan Berbasis Deep Learning',
+                'Penelitian analisis pola trafik jaringan kampus',
+                'S1 Sistem Informasi',
+                '3',
+                'DS001',
+                'DS002',
+            ]);
+            fclose($handle);
+        }, 200, $headers);
+    }
+
+    /**
+     * Impor daftar Topik TA (CSV) beserta assignment 1-2 dosen calon pembimbing secara atomik.
+     */
+    public function importCsv(ImportBatchTopikRequest $request, BatchTa $batchTa): RedirectResponse
+    {
+        $this->authorizeManager($batchTa);
+
+        $path = $request->file('file_csv')->getRealPath();
+        $rawContent = $path ? file_get_contents($path) : false;
+
+        if ($rawContent === false || trim($rawContent) === '') {
+            return back()->with('error', 'File CSV kosong atau tidak dapat dibaca.');
+        }
+
+        // Hapus UTF-8 BOM jika ada.
+        $rawContent = preg_replace('/^\xEF\xBB\xBF/', '', $rawContent) ?? $rawContent;
+        $lines = preg_split("/\r\n|\n|\r/", trim($rawContent)) ?: [];
+        if (count($lines) < 2) {
+            return back()->with('error', 'File CSV harus memiliki baris header dan minimal 1 baris data topik.');
+        }
+
+        // Deteksi delimiter koma atau titik koma dari baris header.
+        $delimiter = substr_count($lines[0], ';') > substr_count($lines[0], ',') ? ';' : ',';
+        $header = array_map(
+            fn ($col) => strtolower(trim((string) $col)),
+            str_getcsv($lines[0], $delimiter)
+        );
+
+        $idxJudul = $this->findColumnIndex($header, ['judul_topik', 'judul']);
+        $idxDeskripsi = $this->findColumnIndex($header, ['deskripsi', 'keterangan']);
+        $idxProdi = $this->findColumnIndex($header, ['prodi', 'program_studi']);
+        $idxKuota = $this->findColumnIndex($header, ['kuota']);
+        $idxDosen1 = $this->findColumnIndex($header, ['kode_dosen_1', 'dosen_1', 'dospem_1']);
+        $idxDosen2 = $this->findColumnIndex($header, ['kode_dosen_2', 'dosen_2', 'dospem_2']);
+
+        if ($idxJudul === null || $idxDosen1 === null) {
+            return back()->with('error', 'Header CSV wajib memuat kolom judul_topik dan kode_dosen_1.');
+        }
+
+        // Indeks lookup dosen berdasarkan kode_dosen, nidn, dan email user.
+        $allDosens = DosenProfile::with('user:id,email')->get();
+        $dosenLookup = [];
+        foreach ($allDosens as $d) {
+            if ($d->kode_dosen) {
+                $dosenLookup[strtolower(trim($d->kode_dosen))] = $d;
+            }
+            if ($d->nidn) {
+                $dosenLookup[strtolower(trim($d->nidn))] = $d;
+            }
+            if ($d->user?->email) {
+                $dosenLookup[strtolower(trim($d->user->email))] = $d;
+            }
+        }
+
+        $defaultProdi = $request->user()?->dosenProfile?->prodi ?? 'S1 Sistem Informasi';
+        $parsedRows = [];
+        $errors = [];
+
+        for ($i = 1; $i < count($lines); $i++) {
+            if (trim($lines[$i]) === '') {
+                continue;
+            }
+
+            $rowNum = $i + 1;
+            $cols = str_getcsv($lines[$i], $delimiter);
+
+            $judul = trim((string) ($cols[$idxJudul] ?? ''));
+            $deskripsi = $idxDeskripsi !== null ? trim((string) ($cols[$idxDeskripsi] ?? '')) : null;
+            $prodi = ($idxProdi !== null && trim((string) ($cols[$idxProdi] ?? '')) !== '')
+                ? trim((string) $cols[$idxProdi])
+                : $defaultProdi;
+            $kuotaRaw = $idxKuota !== null ? trim((string) ($cols[$idxKuota] ?? '')) : '';
+            $kuota = ($kuotaRaw !== '' && is_numeric($kuotaRaw) && (int) $kuotaRaw > 0) ? (int) $kuotaRaw : 99;
+
+            $keyDosen1 = strtolower(trim((string) ($cols[$idxDosen1] ?? '')));
+            $keyDosen2 = $idxDosen2 !== null ? strtolower(trim((string) ($cols[$idxDosen2] ?? ''))) : '';
+
+            if ($judul === '') {
+                $errors[] = "Baris {$rowNum}: judul_topik wajib diisi.";
+                continue;
+            }
+
+            if ($keyDosen1 === '' || ! isset($dosenLookup[$keyDosen1])) {
+                $errors[] = "Baris {$rowNum}: kode_dosen_1 '{$keyDosen1}' tidak ditemukan.";
+                continue;
+            }
+
+            $dosenIds = [$dosenLookup[$keyDosen1]->id];
+
+            if ($keyDosen2 !== '') {
+                if (! isset($dosenLookup[$keyDosen2])) {
+                    $errors[] = "Baris {$rowNum}: kode_dosen_2 '{$keyDosen2}' tidak ditemukan.";
+                    continue;
+                }
+                if ($dosenLookup[$keyDosen2]->id === $dosenIds[0]) {
+                    $errors[] = "Baris {$rowNum}: kode_dosen_2 tidak boleh sama dengan kode_dosen_1.";
+                    continue;
+                }
+                $dosenIds[] = $dosenLookup[$keyDosen2]->id;
+            }
+
+            $parsedRows[] = [
+                'judul_topik' => $judul,
+                'deskripsi' => $deskripsi !== '' ? $deskripsi : null,
+                'prodi' => $prodi,
+                'kuota' => $kuota,
+                'dosen_ids' => $dosenIds,
+            ];
+        }
+
+        if ($errors !== []) {
+            return back()->with('error', 'Impor CSV dibatalkan karena terdapat kesalahan: '.implode(' ', array_slice($errors, 0, 5)));
+        }
+
+        if ($parsedRows === []) {
+            return back()->with('error', 'Tidak ada baris topik valid yang dapat diimpor dari file CSV.');
+        }
+
+        DB::transaction(function () use ($parsedRows, $batchTa) {
+            foreach ($parsedRows as $row) {
+                $topik = TopikTa::create([
+                    'batch_ta_id' => $batchTa->id,
+                    'dosen_id' => $row['dosen_ids'][0],
+                    'judul_topik' => $row['judul_topik'],
+                    'deskripsi' => $row['deskripsi'],
+                    'prodi' => $row['prodi'],
+                    'kuota' => $row['kuota'],
+                    'status' => 'dipublikasikan',
+                ]);
+
+                $topik->dosens()->sync($this->buildPivotData($row['dosen_ids']));
+            }
+        });
+
+        $count = count($parsedRows);
+
+        return redirect()
+            ->route('koordinator.batch-ta.topik.index', $batchTa)
+            ->with('success', "Berhasil mengimpor {$count} topik TA beserta calon dosen pembimbing ke ruang {$batchTa->nama}.");
+    }
+
+    /**
+     * @param  array<int, string>  $header
+     * @param  array<int, string>  $candidates
+     */
+    private function findColumnIndex(array $header, array $candidates): ?int
+    {
+        foreach ($candidates as $candidate) {
+            $pos = array_search($candidate, $header, true);
+            if ($pos !== false) {
+                return (int) $pos;
+            }
+        }
+
+        return null;
+    }
+
+    private function authorizeManagerReadOnlyCheck(BatchTa $batchTa): void
+    {
+        $batchTa->loadMissing('creator');
+        abort_unless($batchTa->isManagedBy(Auth::user()), 403, $batchTa->readOnlyMessage());
     }
 
     /**

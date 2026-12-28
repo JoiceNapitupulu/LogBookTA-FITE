@@ -68,7 +68,7 @@ class Batch2ProposalFlowTest extends TestCase
         ]);
     }
 
-    public function test_penolakan_proposal_topik_membuka_alur_batch_2_dan_persetujuan_membuat_tugas_akhir(): void
+    public function test_penolakan_proposal_topik_tidak_menaikkan_attempt_dan_boleh_ajukan_ulang(): void
     {
         [$dosenUser, $dosen] = $this->createDosen();
         $batch = $this->createBatch($dosenUser);
@@ -79,7 +79,7 @@ class Batch2ProposalFlowTest extends TestCase
 
         $this->actingAs($student)
             ->post(route('proposal.store', $topik), [
-                'judul_proposal' => 'Proposal Topik Batch 1',
+                'judul_proposal' => 'Proposal Topik Awal',
                 'file_proposal' => $this->fakeProposalPdf(),
             ])
             ->assertSessionHas('success');
@@ -98,24 +98,26 @@ class Batch2ProposalFlowTest extends TestCase
         $this->actingAs($student)
             ->get(route('topik.index'))
             ->assertOk()
-            ->assertSee('Batch 2: Anda mengulang dari pilih topik')
-            ->assertSee('Topik belum sesuai ruang lingkup.');
+            ->assertDontSee('Batch 2: Anda mengulang dari pilih topik');
 
         $this->actingAs($student)
             ->get(route('pre-ta.show', 'sempro'))
-            ->assertRedirect(route('topik.index'))
+            ->assertRedirect(route('dashboard'))
             ->assertSessionHas('info');
 
+        // Mahasiswa dapat mengajukan ulang tanpa penalti, tetap di attempt 1.
         $this->actingAs($student)
             ->post(route('proposal.store', $topik), [
-                'judul_proposal' => 'Proposal Topik Batch 2',
+                'judul_proposal' => 'Proposal Topik Revisi',
                 'file_proposal' => $this->fakeProposalPdf(),
             ])
             ->assertSessionHas('success');
 
         $proposal2 = ProposalTa::where('mahasiswa_id', $profile->id)
-            ->where('attempt', 2)
+            ->where('judul_proposal', 'Proposal Topik Revisi')
             ->firstOrFail();
+
+        $this->assertSame(1, (int) $proposal2->attempt);
 
         $this->actingAs($dosenUser)
             ->patch(route('proposal.keputusan', $proposal2), ['keputusan' => 'diterima'])
@@ -125,7 +127,7 @@ class Batch2ProposalFlowTest extends TestCase
             'mahasiswa_id' => $profile->id,
             'proposal_ta_id' => $proposal2->id,
             'batch_ta_id' => $batch->id,
-            'attempt' => 2,
+            'attempt' => 1,
             'fase' => 'pre_ta',
         ]);
     }

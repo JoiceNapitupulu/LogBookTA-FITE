@@ -25,7 +25,44 @@
     $selectedBatchId = $selectedBatchId ?? null;
     $selectedStatus = $selectedStatus ?? '';
     $availableBatches = $availableBatches ?? collect();
+    $pendingPembimbingInvitations = $pendingPembimbingInvitations ?? collect();
   @endphp
+
+  @if ($pendingPembimbingInvitations->isNotEmpty())
+    <div class="card shadow-sm border-primary-subtle bg-white">
+      <div class="card-header bg-white py-3">
+        <h2 class="h6 fw-bold text-dark mb-0">Undangan Pembimbing 2 ({{ $pendingPembimbingInvitations->count() }})</h2>
+        <p class="text-secondary small mb-0">Konfirmasi undangan dari Pembimbing 1 untuk mendampingi kelompok TA.</p>
+      </div>
+      <div class="list-group list-group-flush">
+        @foreach ($pendingPembimbingInvitations as $inv)
+          <div class="list-group-item px-3 py-3 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+            <div class="small">
+              <p class="fw-semibold text-dark mb-0.5">{{ $inv->tugasAkhir->judul ?? '-' }}</p>
+              <span class="text-secondary">Diundang oleh <strong class="text-dark">{{ $inv->invitedBy?->user?->name ?? '-' }}</strong></span>
+              @if ($inv->catatan)
+                <span class="d-block text-secondary fst-italic mt-0.5">"{{ $inv->catatan }}"</span>
+              @endif
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+              <form method="POST" action="{{ route('pembimbing-invitations.respond', $inv) }}" class="m-0">
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="keputusan" value="diterima">
+                <button type="submit" class="btn btn-dark btn-sm">Terima</button>
+              </form>
+              <form method="POST" action="{{ route('pembimbing-invitations.respond', $inv) }}" class="m-0">
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="keputusan" value="ditolak">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Tolak</button>
+              </form>
+            </div>
+          </div>
+        @endforeach
+      </div>
+    </div>
+  @endif
   <div class="row g-3">
     <div class="col-6 col-md-3">
       <div class="card shadow-sm border-light-subtle h-100 p-3 bg-white">
@@ -148,8 +185,17 @@
                 @endif
               </td>
               <td class="px-3 py-2.5" style="min-width: 200px; max-width: 280px;">
-                <span class="fw-semibold text-dark d-block">{{ Str::limit($proposal->topik->judul_topik ?? '-', 65) }}</span>
+                <span class="fw-semibold text-dark d-block">{{ $proposal->isTopikMandiri() ? 'Topik Mandiri (Usulan Mahasiswa)' : Str::limit($proposal->topik->judul_topik ?? '-', 65) }}</span>
                 <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
+                  @if ($proposal->isTopikMandiri())
+                    <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle" style="font-size: 0.68rem;">Mandiri</span>
+                  @endif
+                  @php
+                    $myKandidat = isset($dosenProfile) && $dosenProfile ? $proposal->kandidatUntukDosen($dosenProfile->id) : null;
+                  @endphp
+                  @if ($myKandidat)
+                    <span class="badge bg-light text-dark border" style="font-size: 0.68rem;">Kandidat #{{ $myKandidat->urutan }}</span>
+                  @endif
                   @if ($proposal->batchTa ?? $proposal->topik?->batchTa)
                     <span class="badge bg-light text-dark border fw-normal" style="font-size: 0.68rem;">
                       {{ ($proposal->batchTa ?? $proposal->topik->batchTa)->nama }}

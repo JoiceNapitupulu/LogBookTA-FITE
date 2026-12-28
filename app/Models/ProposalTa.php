@@ -7,12 +7,19 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ProposalTa extends Model
 {
     use HasFactory;
 
     public const DOKUMEN_PROPOSAL_TOPIK = 'proposal_topik';
+
+    public const SUMBER_DOSEN = 'dosen';
+
+    public const SUMBER_MANDIRI = 'mandiri';
+
+    public const SUMBER_RONDE_EXTRA = 'ronde_extra';
 
     public const STATUS_DIAJUKAN = 'diajukan';
 
@@ -34,6 +41,7 @@ class ProposalTa extends Model
     protected $fillable = [
         'batch_ta_id',
         'topik_ta_id',
+        'sumber_topik',
         'mahasiswa_id',
         'judul_proposal',
         'ringkasan',
@@ -101,6 +109,43 @@ class ProposalTa extends Model
             'proposal_ta_id',
             'mahasiswa_id'
         )->withPivot('peran')->withTimestamps();
+    }
+
+    /**
+     * Daftar 3 kandidat dosen pembimbing berurutan (1..3) untuk mekanisme ronde.
+     */
+    public function kandidatDosen(): HasMany
+    {
+        return $this->hasMany(ProposalKandidatDosen::class, 'proposal_ta_id')
+            ->orderBy('urutan');
+    }
+
+    public function isTopikMandiri(): bool
+    {
+        return $this->sumber_topik === self::SUMBER_MANDIRI || $this->topik_ta_id === null;
+    }
+
+    public function isRondeExtra(): bool
+    {
+        return $this->sumber_topik === self::SUMBER_RONDE_EXTRA;
+    }
+
+    public function kandidatUntukUrutan(int $urutan): ?ProposalKandidatDosen
+    {
+        if ($this->relationLoaded('kandidatDosen')) {
+            return $this->kandidatDosen->firstWhere('urutan', $urutan);
+        }
+
+        return $this->kandidatDosen()->where('urutan', $urutan)->first();
+    }
+
+    public function kandidatUntukDosen(int $dosenId): ?ProposalKandidatDosen
+    {
+        if ($this->relationLoaded('kandidatDosen')) {
+            return $this->kandidatDosen->firstWhere('dosen_id', $dosenId);
+        }
+
+        return $this->kandidatDosen()->where('dosen_id', $dosenId)->first();
     }
 
     /**

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\BatchTa;
+use App\Models\DosenProfile;
 use App\Models\MahasiswaProfile;
 use App\Models\ProposalTa;
 use App\Models\TugasAkhir;
@@ -191,6 +192,9 @@ class BatchMonitoringController extends Controller
             'anggota.user',
             'pembimbing1.user',
             'pembimbing2.user',
+            'previousTugasAkhir.batchTa',
+            'carryOverChildren.batchTa',
+            'pembimbingInvitations.invitedDosen.user',
             'ujianTa' => fn ($q) => $q->with(['penguji1.user', 'penguji2.user'])->orderByDesc('id'),
         ];
 
@@ -291,11 +295,32 @@ class BatchMonitoringController extends Controller
             'revisi' => $tugasAkhir->logbooks->where('status_verifikasi', 'revisi')->count(),
         ];
 
+        $isPembimbing1 = $dosenProfileId !== null && (int) $tugasAkhir->dosen_pembimbing_1_id === (int) $dosenProfileId;
+        $availableCoSupervisors = collect();
+        if ($isPembimbing1 && $tugasAkhir->dosen_pembimbing_2_id === null) {
+            $batchQuotas = $tugasAkhir->batch_ta_id
+                ? $batchTa->dosenQuotas()->get()->keyBy('dosen_id')
+                : collect();
+
+            $availableCoSupervisors = DosenProfile::with('user')
+                ->where('id', '!=', $tugasAkhir->dosen_pembimbing_1_id)
+                ->orderBy('kode_dosen')
+                ->get()
+                ->map(function (DosenProfile $d) use ($batchQuotas) {
+                    $quota = $batchQuotas->get($d->id);
+                    $d->batch_sisa_kuota = $quota?->sisa_kuota;
+
+                    return $d;
+                });
+        }
+
         return view('batch-ta.monitoring.show', compact(
             'batchTa',
             'tugasAkhir',
             'members',
             'isPembimbingKelompok',
+            'isPembimbing1',
+            'availableCoSupervisors',
             'formalStages',
             'logbookStats'
         ));

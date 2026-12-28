@@ -59,12 +59,19 @@
   <div class="card shadow-sm border-light-subtle bg-white">
     <div class="card-body p-3 p-md-4">
       <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        @if ($tugasAkhir->kode_ta)
+          <span class="badge bg-dark text-white font-monospace">{{ $tugasAkhir->kode_ta }}</span>
+        @endif
         <span class="badge bg-light text-dark border">{{ $tugasAkhir->prodi }}</span>
         <span class="badge bg-light text-dark border">TA {{ $tugasAkhir->tahun_ajaran }}</span>
-        <span class="badge {{ (int) ($tugasAkhir->attempt ?? 1) === 2 ? 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' : 'bg-light text-dark border' }}">
-          Batch {{ (int) ($tugasAkhir->attempt ?? 1) }}
-        </span>
-        @if ($tugasAkhir->status === 'selesai')
+        @if ($tugasAkhir->previousTugasAkhir)
+          <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">
+            Carry-Over dari {{ $tugasAkhir->previousTugasAkhir->kode_ta ?? ('TA #' . $tugasAkhir->previousTugasAkhir->id) }}
+          </span>
+        @endif
+        @if ($tugasAkhir->isMengulang())
+          <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Mengulang (Read-Only)</span>
+        @elseif ($tugasAkhir->status === 'selesai')
           <span class="badge bg-success-subtle text-success border border-success-subtle">
             Selesai
           </span>
@@ -106,6 +113,63 @@
           <p class="fw-semibold text-dark small mb-0">{{ $tugasAkhir->pembimbing2->user->name ?? '-' }}</p>
         </div>
       </div>
+
+      @if (($isPembimbing1 ?? false) && $tugasAkhir->dosen_pembimbing_2_id === null && ! $tugasAkhir->isMengulang() && ! $tugasAkhir->isGagalBatch1())
+        <div class="mt-3 pt-3 border-top">
+          <span class="text-secondary text-uppercase fw-semibold d-block mb-2" style="font-size: 11px; letter-spacing: 0.4px;">
+            Undang Dosen Pembimbing 2 (Opsional)
+          </span>
+          @php
+            $latestInvite = $tugasAkhir->pembimbingInvitations?->sortByDesc('id')->first();
+          @endphp
+          @if ($latestInvite && $latestInvite->isMenunggu())
+            <div class="alert alert-info py-2 px-3 small mb-2 d-flex align-items-center gap-2">
+              <i class="bi bi-hourglass-split"></i>
+              <span>Menunggu konfirmasi dari <strong>{{ $latestInvite->invitedDosen?->user?->name ?? 'Dosen' }}</strong>.</span>
+            </div>
+          @endif
+          <form method="POST" action="{{ route('pembimbing-invitations.store', $tugasAkhir) }}" class="row g-2 align-items-end">
+            @csrf
+            <div class="col-12 col-md-5">
+              <select name="invited_dosen_id" class="form-select form-select-sm" required>
+                <option value="">Pilih calon Pembimbing 2...</option>
+                @foreach (($availableCoSupervisors ?? collect()) as $coDosen)
+                  <option value="{{ $coDosen->id }}" @disabled($coDosen->batch_sisa_kuota !== null && $coDosen->batch_sisa_kuota < 1)>
+                    {{ $coDosen->user->name ?? '-' }} ({{ $coDosen->kode_dosen ?? '-' }})
+                    @if ($coDosen->batch_sisa_kuota !== null)
+                      — Sisa kuota: {{ $coDosen->batch_sisa_kuota }}
+                    @endif
+                  </option>
+                @endforeach
+              </select>
+            </div>
+            <div class="col-12 col-md-5">
+              <input type="text" name="catatan" class="form-control form-control-sm" placeholder="Catatan undangan (opsional)" maxlength="500">
+            </div>
+            <div class="col-12 col-md-2">
+              <button type="submit" class="btn btn-dark btn-sm w-100">Undang</button>
+            </div>
+          </form>
+        </div>
+      @endif
+
+      @if ($batchTa->isManagedBy(auth()->user()) && in_array($tugasAkhir->fase, ['pre_ta', 'sempro', 'ta_1', 'semhas', 'sidang_akhir'], true))
+        <div class="mt-3 pt-3 border-top">
+          <form method="POST"
+                action="{{ route('koordinator.carry-over.store', $tugasAkhir) }}"
+                onsubmit="return confirm('Tandai kelompok ini mengulang lintas tahun ajaran (Carry-Over)? Seluruh riwayat tetap tersimpan.')"
+                class="row g-2 align-items-end">
+            @csrf
+            <div class="col-12 col-md-8">
+              <label for="carry_over_catatan" class="form-label small fw-semibold text-dark mb-1">Carry-Over Lintas Tahun Ajaran</label>
+              <input id="carry_over_catatan" type="text" name="catatan" class="form-control form-control-sm" placeholder="Alasan menandai TA mengulang ke Tahun Ajaran berikutnya..." maxlength="1000" required>
+            </div>
+            <div class="col-12 col-md-4 d-flex justify-content-md-end">
+              <button type="submit" class="btn btn-outline-danger btn-sm">Carry-Over</button>
+            </div>
+          </form>
+        </div>
+      @endif
     </div>
   </div>
 

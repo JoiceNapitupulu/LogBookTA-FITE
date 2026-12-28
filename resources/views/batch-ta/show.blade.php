@@ -137,6 +137,166 @@
     </div>
   </div>
 
+  <!-- Bagian 0B: Manajemen 4 Ronde Seleksi (Ronde 1-3 + Ronde Extra FIFO) -->
+  <div class="ecourse-section-card">
+    <div class="px-3 px-md-4 py-3 d-flex align-items-center justify-content-between gap-2">
+      <div class="d-flex align-items-center gap-2.5 min-w-0">
+        <button
+          type="button"
+          class="ecourse-section-toggle js-section-toggle"
+          data-target="section-ronde"
+          aria-expanded="true"
+          aria-controls="section-ronde"
+          aria-label="Toggle Manajemen Ronde">
+          <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="d-flex flex-wrap align-items-center gap-2 min-w-0">
+          <h2 class="h6 fw-bold text-dark mb-0">Manajemen 4 Ronde Seleksi</h2>
+          <span class="badge {{ $batchTa->ronde_aktif === 'extra' ? 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' : ($batchTa->activeCandidateOrder() ? 'bg-primary-subtle text-primary border border-primary-subtle' : 'bg-light text-secondary border') }}">
+            {{ $batchTa->rondeLabel() }}
+          </span>
+        </div>
+      </div>
+      @if ($batchTa->ronde_selesai_at)
+        <span class="text-secondary small text-nowrap">
+          Batas: {{ $batchTa->ronde_selesai_at->format('d M Y, H:i') }}
+        </span>
+      @endif
+    </div>
+
+    <div id="section-ronde" class="ecourse-section-body js-ecourse-section border-top">
+      <div class="px-3 px-md-4 py-3 d-flex flex-column gap-3">
+        <p class="text-secondary small mb-0">
+          Ronde 1-3 berdurasi standar 1 hari (24 jam) per ronde untuk meninjau kandidat dosen berurutan (#1, #2, #3).
+          Ronde Extra (Gel. 4) berdurasi 1 jam dengan mekanisme FIFO (siapa cepat dia dapat) berdasarkan sisa kuota dosen.
+        </p>
+
+        @if ($canManage)
+          <form method="POST" action="{{ route('koordinator.batch-ta.ronde.update', $batchTa) }}" class="row g-2 align-items-end">
+            @csrf
+            @method('PATCH')
+            <div class="col-12 col-md-5">
+              <label for="ronde_aktif" class="form-label small fw-semibold text-dark mb-1">Pilih Ronde Aktif</label>
+              <select id="ronde_aktif" name="ronde_aktif" class="form-select form-select-sm" required>
+                <option value="1" @selected((string) $batchTa->ronde_aktif === '1')>Ronde 1 (Kandidat #1 - 24 jam)</option>
+                <option value="2" @selected((string) $batchTa->ronde_aktif === '2')>Ronde 2 (Kandidat #2 - 24 jam)</option>
+                <option value="3" @selected((string) $batchTa->ronde_aktif === '3')>Ronde 3 (Kandidat #3 - 24 jam)</option>
+                <option value="extra" @selected((string) $batchTa->ronde_aktif === 'extra')>Ronde Extra / Gel. 4 (FIFO - 1 jam)</option>
+                <option value="ditutup" @selected((string) $batchTa->ronde_aktif === 'ditutup')>Tutup Seleksi Ronde</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-3">
+              <label for="durasi_jam" class="form-label small fw-semibold text-dark mb-1">Durasi (Jam)</label>
+              <input id="durasi_jam" type="number" name="durasi_jam" min="1" max="168" class="form-control form-control-sm" placeholder="Otomatis">
+            </div>
+            <div class="col-6 col-md-4 d-flex justify-content-md-end">
+              <button type="submit" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
+                <i class="bi bi-check2"></i>
+                <span>Terapkan</span>
+              </button>
+            </div>
+          </form>
+        @endif
+      </div>
+    </div>
+  </div>
+
+  <!-- Bagian 0C: Kuota Bimbingan Dosen per Tahun Ajaran -->
+  <div class="ecourse-section-card">
+    <div class="px-3 px-md-4 py-3 d-flex align-items-center justify-content-between gap-2">
+      <div class="d-flex align-items-center gap-2.5 min-w-0">
+        <button
+          type="button"
+          class="ecourse-section-toggle js-section-toggle is-collapsed"
+          data-target="section-kuota"
+          aria-expanded="false"
+          aria-controls="section-kuota"
+          aria-label="Toggle Kuota Dosen">
+          <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="min-w-0">
+          <h2 class="h6 fw-bold text-dark mb-0">Kuota Dosen Pembimbing ({{ $batchTa->tahun_ajaran }})</h2>
+          <p class="text-secondary small mb-0">Kuota berlaku khusus pada periode ini dan tidak bercampur dengan tahun ajaran lain.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="section-kuota" class="ecourse-section-body js-ecourse-section is-collapsed border-top">
+      @if (isset($dosenList) && $dosenList->isNotEmpty())
+        <form method="POST" action="{{ route('koordinator.batch-ta.quotas.update', $batchTa) }}">
+          @csrf
+          @method('PUT')
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" style="font-size: 0.8125rem;">
+              <thead class="table-light">
+                <tr>
+                  <th class="py-2.5 px-3">Dosen</th>
+                  <th class="py-2.5 px-3">Prodi</th>
+                  <th class="py-2.5 px-3 text-center">Kuota Maks</th>
+                  <th class="py-2.5 px-3 text-center">Terpakai</th>
+                  <th class="py-2.5 px-3 text-center">Sisa Kuota</th>
+                </tr>
+              </thead>
+              <tbody>
+                @foreach ($dosenList as $dosenItem)
+                  @php
+                    $quotaRow = ($dosenQuotas ?? collect())->get($dosenItem->id);
+                    $kuotaMaks = $quotaRow?->kuota_maks;
+                    $terpakai = $quotaRow ? $quotaRow->terpakai() : 0;
+                    $sisaKuota = $quotaRow?->sisa_kuota;
+                  @endphp
+                  <tr>
+                    <td class="px-3 py-2">
+                      <span class="fw-semibold text-dark">{{ $dosenItem->user->name ?? '-' }}</span>
+                      @if ($dosenItem->kode_dosen)
+                        <span class="text-secondary small d-block font-monospace">{{ $dosenItem->kode_dosen }}</span>
+                      @endif
+                    </td>
+                    <td class="px-3 py-2 text-nowrap text-secondary">{{ $dosenItem->prodi ?? '-' }}</td>
+                    <td class="px-3 py-2 text-center" style="width: 130px;">
+                      @if ($canManage)
+                        <input type="number"
+                               name="quotas[{{ $dosenItem->id }}]"
+                               value="{{ $kuotaMaks }}"
+                               min="0"
+                               max="50"
+                               placeholder="-"
+                               class="form-control form-control-sm text-center mx-auto"
+                               style="max-width: 90px;">
+                      @else
+                        <span>{{ $kuotaMaks ?? '-' }}</span>
+                      @endif
+                    </td>
+                    <td class="px-3 py-2 text-center">{{ $quotaRow ? $terpakai : '-' }}</td>
+                    <td class="px-3 py-2 text-center">
+                      @if ($quotaRow)
+                        <span class="badge {{ $sisaKuota > 0 ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle' }}">
+                          {{ $sisaKuota }}
+                        </span>
+                      @else
+                        <span class="text-secondary">-</span>
+                      @endif
+                    </td>
+                  </tr>
+                @endforeach
+              </tbody>
+            </table>
+          </div>
+          @if ($canManage)
+            <div class="px-3 px-md-4 py-2.5 border-top bg-light d-flex justify-content-end">
+              <button type="submit" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5">
+                <i class="bi bi-check2"></i>
+                <span>Simpan</span>
+              </button>
+            </div>
+          @endif
+        </form>
+      @else
+        <div class="p-4 text-center text-secondary small">Belum ada data dosen terdaftar.</div>
+      @endif
+    </div>
+  </div>
+
   <!-- Bagian 1: Daftar Topik & Calon Dosen Pembimbing -->
   <div class="ecourse-section-card">
     <div class="px-3 px-md-4 py-3 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">

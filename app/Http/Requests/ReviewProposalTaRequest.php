@@ -11,15 +11,21 @@ class ReviewProposalTaRequest extends FormRequest
         $user = $this->user();
         $proposal = $this->route('proposal');
         $dosen = $user?->dosenProfile;
-        $topik = $proposal?->topik;
 
-        return $user?->isDosen()
-            && $dosen
-            && $topik
-            && (
-                (int) $dosen->id === (int) $topik->dosen_id
-                || $topik->dosens()->where('dosen_profiles.id', $dosen->id)->exists()
-            );
+        if (! $user?->isDosen() || ! $dosen || ! $proposal) {
+            return false;
+        }
+
+        if ($proposal->kandidatDosen()->where('dosen_id', $dosen->id)->exists()) {
+            return true;
+        }
+
+        $topik = $proposal->topik;
+
+        return $topik !== null && (
+            (int) $dosen->id === (int) $topik->dosen_id
+            || $topik->dosens()->where('dosen_profiles.id', $dosen->id)->exists()
+        );
     }
 
     public function rules(): array

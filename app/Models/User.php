@@ -83,8 +83,9 @@ class User extends Authenticatable
         }
 
         return TugasAkhir::melibatkan($this->mahasiswaProfile->id)
-            ->gagalBatch1()
+            ->whereIn('fase', ['gagal_batch_1', TugasAkhir::FASE_MENGULANG])
             ->orderByDesc('attempt')
+            ->orderByDesc('id')
             ->first();
     }
 

@@ -81,6 +81,16 @@ class DosenProfile extends Model
         return $this->hasMany(Logbook::class, 'verified_by_dosen_id');
     }
 
+    public function batchQuotas(): HasMany
+    {
+        return $this->hasMany(BatchDosenQuota::class, 'dosen_id');
+    }
+
+    public function pembimbingInvitations(): HasMany
+    {
+        return $this->hasMany(PembimbingInvitation::class, 'invited_dosen_id');
+    }
+
     /**
      * Memeriksa apakah dosen ini adalah pembimbing 1 atau 2
      * dari Tugas Akhir tertentu.

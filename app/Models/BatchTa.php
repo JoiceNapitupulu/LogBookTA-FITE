@@ -17,6 +17,16 @@ class BatchTa extends Model
 
     public const STATUS_TUTUP = 'tutup';
 
+    public const RONDE_1 = '1';
+
+    public const RONDE_2 = '2';
+
+    public const RONDE_3 = '3';
+
+    public const RONDE_EXTRA = 'extra';
+
+    public const RONDE_DITUTUP = 'ditutup';
+
     public const STATUS_LIST = [
         self::STATUS_BUKA,
         self::STATUS_TUTUP,
@@ -32,7 +42,18 @@ class BatchTa extends Model
         'status',
         'created_by',
         'min_logbook_approved',
+        'ronde_aktif',
+        'ronde_mulai_at',
+        'ronde_selesai_at',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'ronde_mulai_at' => 'datetime',
+            'ronde_selesai_at' => 'datetime',
+        ];
+    }
 
     protected static function booted(): void
     {
@@ -95,6 +116,54 @@ class BatchTa extends Model
     public function topiks(): HasMany
     {
         return $this->topikTa();
+    }
+
+    /**
+     * Kuota bimbingan dosen khusus untuk ruang / tahun ajaran ini.
+     */
+    public function dosenQuotas(): HasMany
+    {
+        return $this->hasMany(BatchDosenQuota::class, 'batch_ta_id');
+    }
+
+    /**
+     * Mengembalikan urutan kandidat (1, 2, atau 3) saat Ronde 1-3 aktif.
+     */
+    public function activeCandidateOrder(): ?int
+    {
+        if (in_array((string) $this->ronde_aktif, [self::RONDE_1, self::RONDE_2, self::RONDE_3], true)) {
+            return (int) $this->ronde_aktif;
+        }
+
+        return null;
+    }
+
+    public function isRondeWindowActive(): bool
+    {
+        if ($this->ronde_mulai_at !== null && now()->lt($this->ronde_mulai_at)) {
+            return false;
+        }
+
+        return $this->ronde_selesai_at === null || now()->lte($this->ronde_selesai_at);
+    }
+
+    public function isRondeExtraOpen(): bool
+    {
+        return $this->isBuka()
+            && $this->ronde_aktif === self::RONDE_EXTRA
+            && $this->isRondeWindowActive();
+    }
+
+    public function rondeLabel(): string
+    {
+        return match ((string) $this->ronde_aktif) {
+            self::RONDE_1 => 'Ronde 1 (Kandidat #1)',
+            self::RONDE_2 => 'Ronde 2 (Kandidat #2)',
+            self::RONDE_3 => 'Ronde 3 (Kandidat #3)',
+            self::RONDE_EXTRA => 'Ronde Extra / Gel. 4 (FIFO)',
+            self::RONDE_DITUTUP => 'Ronde Ditutup',
+            default => 'Belum Dijadwalkan',
+        };
     }
 
     /**

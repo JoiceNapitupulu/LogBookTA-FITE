@@ -14,11 +14,15 @@ class TugasAkhir extends Model
 {
     use HasFactory;
 
+    public const FASE_MENGULANG = 'mengulang';
+
     protected $table = 'tugas_akhir';
 
     protected $fillable = [
+        'kode_ta',
         'batch_ta_id',
         'proposal_ta_id',
+        'previous_tugas_akhir_id',
         'mahasiswa_id',
         'dosen_pembimbing_1_id',
         'dosen_pembimbing_2_id',
@@ -53,6 +57,21 @@ class TugasAkhir extends Model
     public function proposalTa(): BelongsTo
     {
         return $this->belongsTo(ProposalTa::class, 'proposal_ta_id');
+    }
+
+    public function previousTugasAkhir(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'previous_tugas_akhir_id');
+    }
+
+    public function carryOverChildren(): HasMany
+    {
+        return $this->hasMany(self::class, 'previous_tugas_akhir_id');
+    }
+
+    public function pembimbingInvitations(): HasMany
+    {
+        return $this->hasMany(PembimbingInvitation::class, 'tugas_akhir_id');
     }
 
     /**
@@ -205,13 +224,13 @@ class TugasAkhir extends Model
     }
 
     /**
-     * Scope TA yang masih berjalan (bukan yang gagal di Batch 1).
+     * Scope TA yang masih berjalan (bukan yang gagal di Batch 1 maupun mengulang lintas tahun).
      * Baris dengan fase NULL (data lama) tetap dianggap aktif.
      */
     public function scopeAktif(Builder $query): Builder
     {
         return $query->where(function ($q) {
-            $q->whereNull('fase')->orWhere('fase', '!=', 'gagal_batch_1');
+            $q->whereNull('fase')->orWhereNotIn('fase', ['gagal_batch_1', self::FASE_MENGULANG]);
         });
     }
 
@@ -223,8 +242,46 @@ class TugasAkhir extends Model
         return $query->where('fase', 'gagal_batch_1');
     }
 
+    public function scopeMengulang(Builder $query): Builder
+    {
+        return $query->where('fase', self::FASE_MENGULANG);
+    }
+
     public function isGagalBatch1(): bool
     {
         return $this->fase === 'gagal_batch_1';
+    }
+
+    public function isMengulang(): bool
+    {
+        return $this->fase === self::FASE_MENGULANG;
+    }
+
+    /**
+     * Membuat kode unik TA lintas tahun ajaran, mis. TA-2627-SI-001.
+     */
+    public static function generateKodeTa(string $tahunAjaran, ?string $prodi = null): string
+    {
+        $yearCode = now()->format('y').now()->addYear()->format('y');
+        if (preg_match('/\b\d{2}(\d{2})\s*[\/\-]\s*\d{2}(\d{2})\b/', $tahunAjaran, $matches)) {
+            $yearCode = $matches[1].$matches[2];
+        }
+
+        $prodiCode = match ($prodi) {
+            'S1 Informatika' => 'IF',
+            'S1 Sistem Informasi' => 'SI',
+            'S1 Teknik Elektro' => 'TE',
+            default => 'FT',
+        };
+
+        $prefix = "TA-{$yearCode}-{$prodiCode}-";
+        $seq = static::where('kode_ta', 'like', "{$prefix}%")->count() + 1;
+
+        do {
+            $candidate = $prefix.str_pad((string) $seq, 3, '0', STR_PAD_LEFT);
+            $seq++;
+        } while (static::where('kode_ta', $candidate)->exists());
+
+        return $candidate;
     }
 }
