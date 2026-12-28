@@ -11,11 +11,6 @@
     <!-- Header Ruang eCourse Sebelum Enroll -->
     <div class="d-flex flex-column gap-2 pb-3 border-bottom">
       <div class="d-flex flex-wrap align-items-center gap-2 small text-secondary">
-        <a href="{{ route('dashboard') }}" class="text-decoration-none text-secondary d-inline-flex align-items-center gap-1">
-          <i class="bi bi-arrow-left"></i>
-          <span>Dashboard</span>
-        </a>
-        <span>&middot;</span>
         <span>TA {{ $batchTa->tahun_ajaran }}</span>
         @if ($batchTa->prodi)
           <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle fw-medium" style="font-size: 11px;">{{ $batchTa->prodi }}</span>

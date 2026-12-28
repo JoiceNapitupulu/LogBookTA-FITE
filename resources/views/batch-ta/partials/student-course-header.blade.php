@@ -67,13 +67,6 @@
 
   <div class="d-flex flex-column gap-3 mb-2">
     <div class="d-flex flex-wrap align-items-center gap-2 small text-secondary">
-      @if (! request()->routeIs('dashboard', 'workspace'))
-        <a href="{{ route('dashboard') }}" class="text-decoration-none text-secondary d-inline-flex align-items-center gap-1">
-          <i class="bi bi-arrow-left"></i>
-          <span>Dashboard</span>
-        </a>
-        <span>&middot;</span>
-      @endif
       <span>TA {{ $courseBatch->tahun_ajaran }}</span>
       @if ($courseBatch->prodi)
         <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle fw-medium" style="font-size: 11px;">

@@ -48,11 +48,6 @@
   <div class="d-flex flex-column flex-md-row align-items-md-start justify-content-between gap-2">
     <div class="flex-grow-1" style="min-width: 0;">
       <div class="d-flex flex-wrap align-items-center gap-2 mb-3 small text-secondary">
-        <a href="{{ route('koordinator.batch-ta.index') }}" class="text-decoration-none text-secondary d-inline-flex align-items-center gap-1">
-          <i class="bi bi-arrow-left"></i>
-          <span>Daftar TA</span>
-        </a>
-        <span>&middot;</span>
         <span>TA {{ $batchTa->tahun_ajaran }}</span>
         @if ($batchTa->prodi)
           <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle fw-medium" style="font-size: 11px;">

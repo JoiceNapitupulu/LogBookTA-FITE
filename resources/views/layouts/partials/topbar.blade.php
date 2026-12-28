@@ -22,11 +22,47 @@
       <img src="{{ asset('images/logo-del.png') }}" alt="Logo Institut Teknologi Del" class="object-contain" style="width: 26px; height: 26px;">
     </a>
 
-    <!-- Breadcrumb Bootstrap Sederhana -->
+    <!-- Breadcrumb Bootstrap dengan Tautan Parent Aktif -->
+    @php
+      $rawBreadcrumb = trim($__env->yieldContent('breadcrumb', 'Workspace'));
+      $breadcrumbSegments = array_values(array_filter(
+          array_map('trim', explode(' / ', $rawBreadcrumb)),
+          static fn (string $seg): bool => $seg !== ''
+      ));
+      if ($breadcrumbSegments === []) {
+          $breadcrumbSegments = ['Workspace'];
+      }
+      $routeBatch = request()->route('batchTa');
+      $isBatchModel = $routeBatch instanceof \App\Models\BatchTa;
+      $resolveBreadcrumbUrl = static function (string $label) use ($isBatchModel, $routeBatch): ?string {
+          return match ($label) {
+              'Dashboard', 'Tugas Akhir' => route('dashboard'),
+              'Daftar TA', 'Koordinator TA' => route('koordinator.batch-ta.index'),
+              'Pustaka Arsip TA' => route('arsip.index'),
+              default => ($isBatchModel && $label === $routeBatch->nama)
+                  ? route('koordinator.batch-ta.show', $routeBatch)
+                  : null,
+          };
+      };
+      $lastIdx = count($breadcrumbSegments) - 1;
+    @endphp
     <nav aria-label="breadcrumb" class="min-w-0">
       <ol class="breadcrumb mb-0 text-xs flex-nowrap" style="font-size: 12.5px;">
         <li class="breadcrumb-item text-nowrap"><a href="{{ route('dashboard') }}" class="text-secondary text-decoration-none">TA FITE</a></li>
-        <li class="breadcrumb-item active text-dark fw-semibold text-truncate" aria-current="page">@yield('breadcrumb', 'Workspace')</li>
+        @foreach ($breadcrumbSegments as $idx => $segment)
+          @if ($idx < $lastIdx)
+            @php $segUrl = $resolveBreadcrumbUrl($segment); @endphp
+            <li class="breadcrumb-item text-nowrap">
+              @if ($segUrl)
+                <a href="{{ $segUrl }}" class="text-secondary text-decoration-none">{{ $segment }}</a>
+              @else
+                <span class="text-secondary">{{ $segment }}</span>
+              @endif
+            </li>
+          @else
+            <li class="breadcrumb-item active text-dark fw-semibold text-truncate" aria-current="page">{{ $segment }}</li>
+          @endif
+        @endforeach
       </ol>
     </nav>
   </div>
