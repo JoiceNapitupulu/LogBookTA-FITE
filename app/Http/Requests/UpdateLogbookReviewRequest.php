@@ -16,7 +16,14 @@ class UpdateLogbookReviewRequest extends FormRequest
         return [
             'status_verifikasi' => ['required', 'in:revisi,disetujui'],
             'catatan_dosen' => ['nullable', 'string'],
-            'file_revisi_dosen' => ['nullable', 'file', 'mimes:pdf,docx,zip', 'max:25600'],
+            'file_revisi_dosen' => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:25600'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'file_revisi_dosen.mimes' => 'Format dokumen harus PDF atau Word (DOC/DOCX).',
         ];
     }
 }

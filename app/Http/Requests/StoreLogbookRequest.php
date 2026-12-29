@@ -26,7 +26,7 @@ class StoreLogbookRequest extends FormRequest
             'deskripsi_kegiatan' => ['required_without:notula_bimbingan', 'nullable', 'string'],
             'kendala' => ['nullable', 'string'],
             'rencana_berikutnya' => ['nullable', 'string'],
-            'file_dokumen_mhs' => ['nullable', 'file', 'mimes:pdf,docx,zip', 'max:25600'],
+            'file_dokumen_mhs' => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:25600'],
         ];
     }
 
@@ -40,7 +40,7 @@ class StoreLogbookRequest extends FormRequest
             'tahap_seminar.in' => 'Tahap seminar tidak valid.',
             'notula_bimbingan.required_without' => 'Isi notula bimbingan wajib diisi.',
             'deskripsi_kegiatan.required_without' => 'Isi notula / deskripsi kegiatan wajib diisi.',
-            'file_dokumen_mhs.mimes' => 'Format dokumen harus PDF, DOCX, atau ZIP.',
+            'file_dokumen_mhs.mimes' => 'Format dokumen harus PDF atau Word (DOC/DOCX).',
             'file_dokumen_mhs.max' => 'Ukuran dokumen maksimal 25 MB.',
         ];
     }

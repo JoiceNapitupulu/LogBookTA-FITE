@@ -473,4 +473,46 @@ class Phase2BimbinganNotulaTest extends TestCase
             ->assertOk()
             ->assertSee('Pembimbing: Dosen PB1');
     }
+
+    public function test_upload_notula_hanya_menerima_pdf_atau_word_dan_label_tanpa_zip(): void
+    {
+        Storage::fake('public');
+        [, $p1] = $this->createDosen('DOC1');
+        [$mhs, , $ta] = $this->createStudentWithTa($p1);
+
+        $this->actingAs($mhs)->get(route('logbook.index'))
+            ->assertOk()
+            ->assertSee('Unggah Ulang Dokumen (Opsional — PDF / Word)')
+            ->assertDontSee('Unggah Ulang Dokumen Revisi')
+            ->assertDontSee('ZIP');
+
+        // Tolak file ZIP saat membuat notula baru
+        $this->actingAs($mhs)->post(route('logbook.store'), [
+            'tanggal' => '2026-12-23',
+            'tahap_seminar' => 'sempro',
+            'topik_progres' => 'Uji Validasi File ZIP',
+            'notula_bimbingan' => 'Mencoba unggah arsip zip.',
+            'file_dokumen_mhs' => UploadedFile::fake()->create('lampiran.zip', 50, 'application/zip'),
+        ])->assertSessionHasErrors('file_dokumen_mhs');
+
+        $log = Logbook::create([
+            'tugas_akhir_id' => $ta->id,
+            'dosen_id' => $p1->id,
+            'tanggal' => '2026-12-23',
+            'topik_progres' => 'Notula Untuk Update',
+            'tahap_seminar' => 'sempro',
+            'deskripsi_kegiatan' => 'Isi awal.',
+            'notula_bimbingan' => 'Isi awal.',
+            'status_verifikasi' => 'revisi',
+        ]);
+
+        // Tolak file ZIP saat unggah ulang revisi
+        $this->actingAs($mhs)->put(route('logbook.update', $log), [
+            'tanggal' => '2026-12-24',
+            'tahap_seminar' => 'sempro',
+            'topik_progres' => 'Notula Untuk Update',
+            'notula_bimbingan' => 'Isi perbaikan.',
+            'file_dokumen_mhs' => UploadedFile::fake()->create('revisi.zip', 50, 'application/zip'),
+        ])->assertSessionHasErrors('file_dokumen_mhs');
+    }
 }

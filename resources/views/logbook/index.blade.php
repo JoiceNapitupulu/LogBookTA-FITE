@@ -567,8 +567,8 @@
                 </div>
 
                 <div>
-                  <label class="form-label fw-semibold text-secondary small mb-1">Dokumen Progres (Opsional — PDF / DOCX / ZIP, maks 25MB)</label>
-                  <input type="file" name="file_dokumen_mhs" accept=".pdf,.docx,.zip" class="form-control form-control-sm">
+                  <label class="form-label fw-semibold text-secondary small mb-1">Dokumen Progres (Opsional — PDF / Word, maks 25MB)</label>
+                  <input type="file" name="file_dokumen_mhs" accept=".pdf,.doc,.docx" class="form-control form-control-sm">
                 </div>
 
                 <div>
@@ -670,8 +670,8 @@
                 </div>
 
                 <div>
-                  <label class="form-label fw-semibold text-secondary small mb-1">Unggah Ulang Dokumen Revisi (Opsional — PDF / DOCX / ZIP)</label>
-                  <input type="file" name="file_dokumen_mhs" accept=".pdf,.docx,.zip" class="form-control form-control-sm">
+                  <label class="form-label fw-semibold text-secondary small mb-1">Unggah Ulang Dokumen (Opsional — PDF / Word)</label>
+                  <input type="file" name="file_dokumen_mhs" accept=".pdf,.doc,.docx" class="form-control form-control-sm">
                   <template x-if="editLogbook.file_dokumen_mhs">
                     <span class="text-secondary small d-block mt-1">File saat ini: <strong x-text="editLogbook.file_dokumen_mhs"></strong></span>
                   </template>
@@ -740,8 +740,8 @@
               </div>
 
               <div>
-                <label class="form-label fw-semibold text-secondary small mb-1">Unggah Lampiran Revisi (PDF / DOCX)</label>
-                <input type="file" name="file_revisi_dosen" accept=".pdf,.docx,.zip" class="form-control form-control-sm">
+                <label class="form-label fw-semibold text-secondary small mb-1">Unggah Lampiran Revisi (PDF / Word)</label>
+                <input type="file" name="file_revisi_dosen" accept=".pdf,.doc,.docx" class="form-control form-control-sm">
               </div>
 
               <div>
