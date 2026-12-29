@@ -555,7 +555,9 @@ class TopikProposalTest extends TestCase
             ?? DosenProfile::with('user')->first();
         $this->assertNotNull($dosen);
 
-        $mhs = MahasiswaProfile::first();
+        $mhs = MahasiswaProfile::where('is_ta', true)
+            ->whereDoesntHave('anggotaTugasAkhir')
+            ->first();
         $this->assertNotNull($mhs);
 
         $batch = BatchTa::create([
@@ -645,7 +647,9 @@ class TopikProposalTest extends TestCase
             ?? DosenProfile::with('user')->first();
         $this->assertNotNull($dosen);
 
-        $mhs = MahasiswaProfile::first();
+        $mhs = MahasiswaProfile::where('is_ta', true)
+            ->whereDoesntHave('anggotaTugasAkhir')
+            ->first();
         $this->assertNotNull($mhs);
 
         $batch = BatchTa::create([

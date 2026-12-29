@@ -304,7 +304,7 @@ class DatabaseSeeder extends Seeder
                 'min_notula_ta1' => 8,
                 'min_notula_semhas' => 8,
                 'min_notula_sidang' => 8,
-                'ronde_aktif' => BatchTa::RONDE_DITUTUP,
+                'ronde_aktif' => null,
                 'ronde_mulai_at' => null,
                 'ronde_selesai_at' => null,
             ]
@@ -321,9 +321,9 @@ class DatabaseSeeder extends Seeder
                 'min_notula_ta1' => 8,
                 'min_notula_semhas' => 8,
                 'min_notula_sidang' => 8,
-                'ronde_aktif' => BatchTa::RONDE_1,
-                'ronde_mulai_at' => now()->subHours(2),
-                'ronde_selesai_at' => now()->addHours(22),
+                'ronde_aktif' => null,
+                'ronde_mulai_at' => null,
+                'ronde_selesai_at' => null,
             ]
         );
         $batch2627->fill([
@@ -331,9 +331,9 @@ class DatabaseSeeder extends Seeder
             'min_notula_ta1' => $batch2627->min_notula_ta1 ?? 8,
             'min_notula_semhas' => $batch2627->min_notula_semhas ?? 8,
             'min_notula_sidang' => $batch2627->min_notula_sidang ?? 8,
-            'ronde_aktif' => $batch2627->ronde_aktif ?? BatchTa::RONDE_1,
-            'ronde_mulai_at' => $batch2627->ronde_mulai_at ?? now()->subHours(2),
-            'ronde_selesai_at' => $batch2627->ronde_selesai_at ?? now()->addHours(22),
+            'ronde_aktif' => null,
+            'ronde_mulai_at' => null,
+            'ronde_selesai_at' => null,
         ])->save();
 
         // Kuota Dosen per Tahun Ajaran (Fase 1)
@@ -1764,7 +1764,7 @@ class DatabaseSeeder extends Seeder
             $dosen7Profile->id => ['urutan' => 3],
         ]);
 
-        // Proposal 1: Mahasiswa Willem Sinaga (Topik Dosen + 3 Kandidat)
+        // Proposal 1: Mahasiswa Willem Sinaga (Topik Dosen — mengikuti 2 calon pembimbing topik)
         $proposal2627_1 = ProposalTa::updateOrCreate(
             ['topik_ta_id' => $topik1->id, 'mahasiswa_id' => $mhsTopik2Profile->id],
             [
@@ -1784,14 +1784,17 @@ class DatabaseSeeder extends Seeder
         $proposal2627_1->anggota()->sync([
             $mhsTopik2Profile->id => ['peran' => 'ketua'],
         ]);
-        foreach ([$dosen2Profile->id => 1, $dosen8Profile->id => 2, $dosen9Profile->id => 3] as $kandidatDosenId => $urutan) {
-            ProposalKandidatDosen::updateOrCreate(
-                ['proposal_ta_id' => $proposal2627_1->id, 'urutan' => $urutan],
-                ['dosen_id' => $kandidatDosenId, 'status' => ProposalKandidatDosen::STATUS_MENUNGGU]
-            );
+        ProposalKandidatDosen::where('proposal_ta_id', $proposal2627_1->id)->delete();
+        foreach ([$dosen2Profile->id => 1, $dosen8Profile->id => 2] as $kandidatDosenId => $urutan) {
+            ProposalKandidatDosen::create([
+                'proposal_ta_id' => $proposal2627_1->id,
+                'urutan' => $urutan,
+                'dosen_id' => $kandidatDosenId,
+                'status' => ProposalKandidatDosen::STATUS_MENUNGGU,
+            ]);
         }
 
-        // Proposal 2: Mahasiswa Nia Silalahi (Topik Dosen + 3 Kandidat)
+        // Proposal 2: Mahasiswa Nia Silalahi (Topik Dosen — mengikuti 2 calon pembimbing topik)
         $proposal2627_2 = ProposalTa::updateOrCreate(
             ['topik_ta_id' => $topik3->id, 'mahasiswa_id' => $mhsTopikProfile->id],
             [
@@ -1811,14 +1814,17 @@ class DatabaseSeeder extends Seeder
         $proposal2627_2->anggota()->sync([
             $mhsTopikProfile->id => ['peran' => 'ketua'],
         ]);
-        foreach ([$dosen1Profile->id => 1, $dosen3Profile->id => 2, $dosen5Profile->id => 3] as $kandidatDosenId => $urutan) {
-            ProposalKandidatDosen::updateOrCreate(
-                ['proposal_ta_id' => $proposal2627_2->id, 'urutan' => $urutan],
-                ['dosen_id' => $kandidatDosenId, 'status' => ProposalKandidatDosen::STATUS_MENUNGGU]
-            );
+        ProposalKandidatDosen::where('proposal_ta_id', $proposal2627_2->id)->delete();
+        foreach ([$dosen1Profile->id => 1, $dosen3Profile->id => 2] as $kandidatDosenId => $urutan) {
+            ProposalKandidatDosen::create([
+                'proposal_ta_id' => $proposal2627_2->id,
+                'urutan' => $urutan,
+                'dosen_id' => $kandidatDosenId,
+                'status' => ProposalKandidatDosen::STATUS_MENUNGGU,
+            ]);
         }
 
-        // Proposal 3: Kelompok Topik Buatan Sendiri (Mandiri) + 3 Kandidat (Simulasi Ronde 1 ditolak -> lanjut Ronde 2)
+        // Proposal 3: Kelompok Topik Buatan Sendiri (Mandiri) + usulan 2 calon dosen pembimbing (sesuai Pedoman TA)
         $proposalMandiri = ProposalTa::updateOrCreate(
             [
                 'batch_ta_id' => $batch2627->id,
@@ -1841,33 +1847,23 @@ class DatabaseSeeder extends Seeder
             $mhsSi1Profile->id => ['peran' => 'ketua'],
             $mhsSi2Profile->id => ['peran' => 'anggota'],
         ]);
-        ProposalKandidatDosen::updateOrCreate(
-            ['proposal_ta_id' => $proposalMandiri->id, 'urutan' => 1],
-            [
-                'dosen_id' => $dosen5Profile->id,
-                'status' => ProposalKandidatDosen::STATUS_DITOLAK,
-                'catatan_review' => 'Kuota riset topik graf semester ini sedang penuh.',
-                'reviewed_at' => now()->subHours(5),
-            ]
-        );
-        ProposalKandidatDosen::updateOrCreate(
-            ['proposal_ta_id' => $proposalMandiri->id, 'urutan' => 2],
-            [
-                'dosen_id' => $dosen6Profile->id,
-                'status' => ProposalKandidatDosen::STATUS_MENUNGGU,
-                'catatan_review' => null,
-                'reviewed_at' => null,
-            ]
-        );
-        ProposalKandidatDosen::updateOrCreate(
-            ['proposal_ta_id' => $proposalMandiri->id, 'urutan' => 3],
-            [
-                'dosen_id' => $dosen7Profile->id,
-                'status' => ProposalKandidatDosen::STATUS_MENUNGGU,
-                'catatan_review' => null,
-                'reviewed_at' => null,
-            ]
-        );
+        ProposalKandidatDosen::where('proposal_ta_id', $proposalMandiri->id)->delete();
+        ProposalKandidatDosen::create([
+            'proposal_ta_id' => $proposalMandiri->id,
+            'urutan' => 1,
+            'dosen_id' => $dosen6Profile->id,
+            'status' => ProposalKandidatDosen::STATUS_MENUNGGU,
+            'catatan_review' => null,
+            'reviewed_at' => null,
+        ]);
+        ProposalKandidatDosen::create([
+            'proposal_ta_id' => $proposalMandiri->id,
+            'urutan' => 2,
+            'dosen_id' => $dosen3Profile->id,
+            'status' => ProposalKandidatDosen::STATUS_MENUNGGU,
+            'catatan_review' => null,
+            'reviewed_at' => null,
+        ]);
 
         // Mahasiswa TA Baru (Belum Enroll ke Ruang TA manapun — untuk demo alur enroll dari awal)
         $mhsBaruUser = User::updateOrCreate(
@@ -1945,11 +1941,16 @@ class DatabaseSeeder extends Seeder
                 'min_notula_ta1' => 8,
                 'min_notula_semhas' => 8,
                 'min_notula_sidang' => 8,
-                'ronde_aktif' => BatchTa::RONDE_1,
-                'ronde_mulai_at' => now()->subHours(2),
-                'ronde_selesai_at' => now()->addHours(22),
+                'ronde_aktif' => null,
+                'ronde_mulai_at' => null,
+                'ronde_selesai_at' => null,
             ]
         );
+        $batchIf2627->fill([
+            'ronde_aktif' => null,
+            'ronde_mulai_at' => null,
+            'ronde_selesai_at' => null,
+        ])->save();
 
         BatchDosenQuota::updateOrCreate(
             ['batch_ta_id' => $batchIf2627->id, 'dosen_id' => $koorIfProfile->id],

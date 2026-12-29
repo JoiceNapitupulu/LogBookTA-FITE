@@ -432,8 +432,8 @@ class BatchTaTest extends TestCase
         $this->assertSame(5, $ta2627->topikTa()->count());
         $this->assertSame(8, $ta2627->enrollments()->count());
 
-        // Verifikasi skenario demo Fase 1-4 tersedia
-        $this->assertSame(BatchTa::RONDE_1, $ta2627->ronde_aktif);
+        // Verifikasi skenario demo Fase 1-4 tersedia (tanpa 4 Ronde sesuai Pedoman TA)
+        $this->assertNull($ta2627->ronde_aktif);
         $this->assertDatabaseHas('proposal_ta', [
             'batch_ta_id' => $ta2627->id,
             'sumber_topik' => 'mandiri',

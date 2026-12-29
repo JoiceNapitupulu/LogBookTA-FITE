@@ -193,7 +193,7 @@ class Phase1RoundQuotaCarryOverTest extends TestCase
         $this->assertSame([$d1->id, $d2->id], $t2->dosens()->orderBy('topik_ta_dosen.urutan')->pluck('dosen_profiles.id')->all());
     }
 
-    public function test_proposal_topik_dosen_kunci_kandidat_1_dan_topik_mandiri_3_kandidat(): void
+    public function test_proposal_topik_dosen_otomatis_dan_topik_mandiri_1_sampai_2_calon_pembimbing(): void
     {
         Storage::fake('public');
         [$koorUser] = $this->createDosen('KOOR3', true);
@@ -201,56 +201,77 @@ class Phase1RoundQuotaCarryOverTest extends TestCase
         [, $d2] = $this->createDosen('D2A');
         [, $d3] = $this->createDosen('D3A');
         $batch = $this->createBatch($koorUser);
-        $topik = $this->createTopik($batch, [$d1]);
+        $topik = $this->createTopik($batch, [$d1, $d2]);
         [$mhs1] = $this->createStudent($batch);
         [$mhs2] = $this->createStudent($batch);
+        [$mhs3] = $this->createStudent($batch);
 
-        // Tamper Kandidat 1 pada topik dosen wajib ditolak validasi
-        $this->actingAs($mhs1)
-            ->post(route('proposal.store', $topik), [
-                'judul_proposal' => 'Tamper Kandidat',
-                'file_proposal' => $this->fakePdf(),
-                'kandidat_dosen_ids' => [$d2->id, $d1->id, $d3->id],
-            ])
-            ->assertSessionHasErrors('kandidat_dosen_ids');
-
-        // Submit topik dosen valid (kandidat 1 = d1 terkunci, 2 = d2, 3 = d3)
+        // Topik dosen otomatis mengikuti calon pembimbing yang ditetapkan pada topik (tanpa input kandidat)
         $this->actingAs($mhs1)
             ->post(route('proposal.store', $topik), [
                 'judul_proposal' => 'Proposal Topik Dosen Valid',
                 'file_proposal' => $this->fakePdf(),
-                'kandidat_2_id' => $d2->id,
-                'kandidat_3_id' => $d3->id,
+                'kandidat_dosen_ids' => [$d3->id], // harus diabaikan
             ])
             ->assertSessionHas('success');
 
         $propDosen = ProposalTa::where('judul_proposal', 'Proposal Topik Dosen Valid')->firstOrFail();
         $this->assertSame(
-            [$d1->id, $d2->id, $d3->id],
+            [$d1->id, $d2->id],
             $propDosen->kandidatDosen()->pluck('dosen_id')->all()
         );
 
-        // Submit topik buatan sendiri (topik_ta_id = null) wajib 3 kandidat unik
+        // Topik buatan sendiri: menolak 0, >2, atau duplikat
         $this->actingAs($mhs2)
             ->post(route('proposal.store-mandiri', $batch), [
-                'judul_proposal' => 'Topik Mandiri Kurang Kandidat',
+                'judul_proposal' => 'Topik Mandiri Tanpa Dosen',
                 'file_proposal' => $this->fakePdf(),
-                'kandidat_dosen_ids' => [$d2->id, $d2->id, $d3->id],
+                'kandidat_dosen_ids' => [],
+            ])
+            ->assertSessionHasErrors('kandidat_dosen_ids');
+
+        $this->actingAs($mhs2)
+            ->post(route('proposal.store-mandiri', $batch), [
+                'judul_proposal' => 'Topik Mandiri 3 Dosen',
+                'file_proposal' => $this->fakePdf(),
+                'kandidat_dosen_ids' => [$d1->id, $d2->id, $d3->id],
+            ])
+            ->assertSessionHasErrors('kandidat_dosen_ids');
+
+        $this->actingAs($mhs2)
+            ->post(route('proposal.store-mandiri', $batch), [
+                'judul_proposal' => 'Topik Mandiri Duplikat',
+                'file_proposal' => $this->fakePdf(),
+                'kandidat_dosen_ids' => [$d2->id, $d2->id],
             ])
             ->assertSessionHasErrors();
 
+        // Topik mandiri 1 dosen valid (via pembimbing_1_id)
         $this->actingAs($mhs2)
             ->post(route('proposal.store-mandiri', $batch), [
-                'judul_proposal' => 'Proposal Topik Mandiri Valid',
+                'judul_proposal' => 'Proposal Mandiri Satu Pembimbing',
                 'file_proposal' => $this->fakePdf(),
-                'kandidat_dosen_ids' => [$d3->id, $d1->id, $d2->id],
+                'pembimbing_1_id' => $d3->id,
             ])
             ->assertSessionHas('success');
 
-        $propMandiri = ProposalTa::where('judul_proposal', 'Proposal Topik Mandiri Valid')->firstOrFail();
-        $this->assertNull($propMandiri->topik_ta_id);
-        $this->assertSame(ProposalTa::SUMBER_MANDIRI, $propMandiri->sumber_topik);
-        $this->assertSame([$d3->id, $d1->id, $d2->id], $propMandiri->kandidatDosen()->pluck('dosen_id')->all());
+        $propMandiri1 = ProposalTa::where('judul_proposal', 'Proposal Mandiri Satu Pembimbing')->firstOrFail();
+        $this->assertNull($propMandiri1->topik_ta_id);
+        $this->assertSame(ProposalTa::SUMBER_MANDIRI, $propMandiri1->sumber_topik);
+        $this->assertSame([$d3->id], $propMandiri1->kandidatDosen()->pluck('dosen_id')->all());
+
+        // Topik mandiri 2 dosen valid (via pembimbing_1_id + pembimbing_2_id)
+        $this->actingAs($mhs3)
+            ->post(route('proposal.store-mandiri', $batch), [
+                'judul_proposal' => 'Proposal Mandiri Dua Pembimbing',
+                'file_proposal' => $this->fakePdf(),
+                'pembimbing_1_id' => $d1->id,
+                'pembimbing_2_id' => $d2->id,
+            ])
+            ->assertSessionHas('success');
+
+        $propMandiri2 = ProposalTa::where('judul_proposal', 'Proposal Mandiri Dua Pembimbing')->firstOrFail();
+        $this->assertSame([$d1->id, $d2->id], $propMandiri2->kandidatDosen()->pluck('dosen_id')->all());
     }
 
     public function test_next_proposal_attempt_tidak_pernah_naik_karena_penolakan_topik(): void
@@ -276,127 +297,98 @@ class Phase1RoundQuotaCarryOverTest extends TestCase
         $this->assertSame(1, $service->nextProposalAttempt([$mhs->id], $batch->id));
     }
 
-    public function test_mekanisme_ronde_1_sampai_3_memfilter_inbox_dan_meneruskan_keputusan(): void
+    public function test_seleksi_langsung_tanpa_ronde_dan_keputusan_pertama_mengunci_proposal(): void
     {
         Storage::fake('public');
         [$koorUser] = $this->createDosen('KOOR5', true);
         [$u1, $d1] = $this->createDosen('R51');
         [$u2, $d2] = $this->createDosen('R52');
-        [$u3, $d3] = $this->createDosen('R53');
         $batch = $this->createBatch($koorUser);
-        $batch->update([
-            'ronde_aktif' => BatchTa::RONDE_1,
-            'ronde_mulai_at' => now()->subMinute(),
-            'ronde_selesai_at' => now()->addHours(23),
+        $topik1 = $this->createTopik($batch, [$d1, $d2]);
+        $topik2 = TopikTa::create([
+            'batch_ta_id' => $batch->id,
+            'dosen_id' => $d2->id,
+            'judul_topik' => 'Topik Alternatif',
+            'prodi' => 'S1 Sistem Informasi',
+            'kuota' => 5,
+            'status' => 'dipublikasikan',
         ]);
+        $topik2->dosens()->sync([$d2->id => ['urutan' => 1]]);
 
         [$mhs] = $this->createStudent($batch);
-        $this->actingAs($mhs)->post(route('proposal.store-mandiri', $batch), [
-            'judul_proposal' => 'Proposal Uji 3 Ronde',
+        $this->actingAs($mhs)->post(route('proposal.store', $topik1), [
+            'judul_proposal' => 'Proposal Review Langsung',
             'file_proposal' => $this->fakePdf(),
-            'kandidat_dosen_ids' => [$d1->id, $d2->id, $d3->id],
         ])->assertSessionHas('success');
 
-        $prop = ProposalTa::where('judul_proposal', 'Proposal Uji 3 Ronde')->firstOrFail();
+        $prop = ProposalTa::where('judul_proposal', 'Proposal Review Langsung')->firstOrFail();
 
-        // Di Ronde 1: hanya Kandidat 1 melihat; Kandidat 2 tidak melihat & tidak bisa memutuskan
-        $this->actingAs($u1)->get(route('koordinator.batch-ta.seleksi.index', $batch))->assertOk()->assertSee('Proposal Uji 3 Ronde');
-        $this->actingAs($u2)->get(route('koordinator.batch-ta.seleksi.index', $batch))->assertOk()->assertDontSee('Proposal Uji 3 Ronde');
+        // Kedua calon pembimbing langsung melihat proposal di inbox tanpa menunggu ronde
+        $this->actingAs($u1)->get(route('koordinator.batch-ta.seleksi.index', $batch))
+            ->assertOk()
+            ->assertSee('Proposal Review Langsung')
+            ->assertDontSee('Kandidat #');
+        $this->actingAs($u2)->get(route('koordinator.batch-ta.seleksi.index', $batch))
+            ->assertOk()
+            ->assertSee('Proposal Review Langsung');
+
+        // Keputusan Tolak dari salah satu pembimbing langsung mengunci proposal sebagai ditolak
+        $this->actingAs($u1)->patch(route('proposal.keputusan', $prop), ['keputusan' => 'ditolak', 'catatan_dosen' => 'Perlu penyempurnaan'])
+            ->assertSessionHas('success');
+        $this->assertSame(ProposalTa::STATUS_DITOLAK, $prop->fresh()->status);
+
+        // Dosen kedua tidak dapat menimpa keputusan yang sudah terkunci
         $this->actingAs($u2)->patch(route('proposal.keputusan', $prop), ['keputusan' => 'diterima'])
-            ->assertSessionHas('error', 'Proposal ini bukan giliran Anda pada ronde aktif saat ini.');
+            ->assertSessionHas('error', 'Keputusan untuk proposal ini sudah dikunci dan tidak dapat diubah lagi.');
 
-        // Kandidat 1 menolak -> proposal tetap diajukan untuk Ronde 2
-        $this->actingAs($u1)->patch(route('proposal.keputusan', $prop), ['keputusan' => 'ditolak'])
-            ->assertSessionHas('success');
-        $this->assertSame(ProposalTa::STATUS_DIAJUKAN, $prop->fresh()->status);
-
-        // Koordinator aktifkan Ronde 2 -> Kandidat 2 kini melihat & menolak -> tetap diajukan
-        $this->actingAs($koorUser)->patch(route('koordinator.batch-ta.ronde.update', $batch), [
-            'ronde_aktif' => '2',
-            'durasi_jam' => 24,
+        // Mahasiswa dapat langsung memilih topik lain dan diterima (tetap attempt = 1)
+        $this->actingAs($mhs)->post(route('proposal.store', $topik2), [
+            'judul_proposal' => 'Proposal Topik Alternatif',
+            'file_proposal' => $this->fakePdf(),
         ])->assertSessionHas('success');
-        $this->actingAs($u2)->get(route('koordinator.batch-ta.seleksi.index', $batch))->assertOk()->assertSee('Proposal Uji 3 Ronde');
-        $this->actingAs($u2)->patch(route('proposal.keputusan', $prop), ['keputusan' => 'ditolak'])
-            ->assertSessionHas('success');
-        $this->assertSame(ProposalTa::STATUS_DIAJUKAN, $prop->fresh()->status);
+        $propAlt = ProposalTa::where('judul_proposal', 'Proposal Topik Alternatif')->firstOrFail();
+        $this->assertSame(1, $propAlt->attempt);
 
-        // Koordinator aktifkan Ronde 3 -> Kandidat 3 menerima -> TA terbentuk!
-        $this->actingAs($koorUser)->patch(route('koordinator.batch-ta.ronde.update', $batch), [
-            'ronde_aktif' => '3',
-            'durasi_jam' => 24,
-        ])->assertSessionHas('success');
-        $this->actingAs($u3)->get(route('koordinator.batch-ta.seleksi.index', $batch))->assertOk()->assertSee('Proposal Uji 3 Ronde');
-        $this->actingAs($u3)->patch(route('proposal.keputusan', $prop), ['keputusan' => 'diterima'])
+        $this->actingAs($u2)->patch(route('proposal.keputusan', $propAlt), ['keputusan' => 'diterima'])
             ->assertSessionHas('success');
-
-        $this->assertSame(ProposalTa::STATUS_DITERIMA, $prop->fresh()->status);
+        $this->assertSame(ProposalTa::STATUS_DITERIMA, $propAlt->fresh()->status);
         $this->assertDatabaseHas('tugas_akhir', [
-            'proposal_ta_id' => $prop->id,
-            'dosen_pembimbing_1_id' => $d3->id,
-            'dosen_pembimbing_2_id' => null,
+            'proposal_ta_id' => $propAlt->id,
+            'dosen_pembimbing_1_id' => $d2->id,
         ]);
     }
 
-    public function test_ronde_extra_fifo_menjaga_kuota_tidak_negatif_dan_cek_batas_waktu(): void
+    public function test_route_dan_ui_ronde_seleksi_serta_ronde_extra_telah_dinonaktifkan(): void
     {
-        Storage::fake('public');
         [$koorUser] = $this->createDosen('KOOR6', true);
-        [, $d1] = $this->createDosen('EX01');
+        [$u1, $d1] = $this->createDosen('EX01');
         $batch = $this->createBatch($koorUser);
-        BatchDosenQuota::create([
-            'batch_ta_id' => $batch->id,
+        $this->createTopik($batch, [$d1]);
+        [$mhs] = $this->createStudent($batch);
+
+        $this->actingAs($koorUser)->patch("/koordinator/batch-ta/{$batch->id}/ronde", [
+            'ronde_aktif' => '1',
+        ])->assertNotFound();
+
+        $this->actingAs($mhs)->post("/batch/{$batch->id}/ronde-extra", [
             'dosen_id' => $d1->id,
-            'kuota_maks' => 1,
-            'sisa_kuota' => 1,
-        ]);
+            'judul_proposal' => 'Tidak Aktif',
+        ])->assertNotFound();
 
-        [$mhs1] = $this->createStudent($batch);
-        [$mhs2] = $this->createStudent($batch);
+        $this->actingAs($koorUser)->get(route('koordinator.batch-ta.show', $batch))
+            ->assertOk()
+            ->assertDontSee('Manajemen 4 Ronde Seleksi')
+            ->assertDontSee('Ronde Extra');
 
-        // Belum dibuka -> ditolak
-        $this->actingAs($mhs1)->post(route('proposal.ronde-extra.store', $batch), [
-            'dosen_id' => $d1->id,
-            'judul_proposal' => 'FIFO Terlalu Cepat',
-            'file_proposal' => $this->fakePdf(),
-        ])->assertSessionHas('error');
+        $this->actingAs($u1)->get(route('koordinator.batch-ta.seleksi.index', $batch))
+            ->assertOk()
+            ->assertDontSee('Ronde aktif saat ini');
 
-        // Sudah kadaluarsa -> ditolak
-        $batch->update([
-            'ronde_aktif' => BatchTa::RONDE_EXTRA,
-            'ronde_mulai_at' => now()->subHours(2),
-            'ronde_selesai_at' => now()->subMinute(),
-        ]);
-        $this->actingAs($mhs1)->post(route('proposal.ronde-extra.store', $batch), [
-            'dosen_id' => $d1->id,
-            'judul_proposal' => 'FIFO Kadaluarsa',
-            'file_proposal' => $this->fakePdf(),
-        ])->assertSessionHas('error');
-
-        // Dibuka selama 1 jam -> mhs1 berhasil ambil kuota terakhir, mhs2 ditolak
-        $this->actingAs($koorUser)->patch(route('koordinator.batch-ta.ronde.update', $batch), [
-            'ronde_aktif' => 'extra',
-            'durasi_jam' => 1,
-        ])->assertSessionHas('success');
-
-        $this->actingAs($mhs1)->post(route('proposal.ronde-extra.store', $batch), [
-            'dosen_id' => $d1->id,
-            'judul_proposal' => 'FIFO Sukses',
-            'file_proposal' => $this->fakePdf(),
-        ])->assertSessionHas('success');
-
-        $this->assertSame(0, BatchDosenQuota::where('batch_ta_id', $batch->id)->where('dosen_id', $d1->id)->value('sisa_kuota'));
-        $this->assertDatabaseHas('tugas_akhir', [
-            'judul' => 'FIFO Sukses',
-            'dosen_pembimbing_1_id' => $d1->id,
-            'dosen_pembimbing_2_id' => null,
-        ]);
-
-        $this->actingAs($mhs2)->post(route('proposal.ronde-extra.store', $batch), [
-            'dosen_id' => $d1->id,
-            'judul_proposal' => 'FIFO Terlambat',
-            'file_proposal' => $this->fakePdf(),
-        ])->assertSessionHas('error');
-        $this->assertSame(0, BatchDosenQuota::where('batch_ta_id', $batch->id)->where('dosen_id', $d1->id)->value('sisa_kuota'));
+        $this->actingAs($mhs)->get(route('topik.index'))
+            ->assertOk()
+            ->assertDontSee('Urutan 3 Kandidat Dosen Pembimbing')
+            ->assertDontSee('Ronde Extra (Gel. 4 FIFO)')
+            ->assertSee('Usulan Calon Dosen Pembimbing');
     }
 
     public function test_pembimbing_2_otomatis_untuk_topik_2_dosen_dan_undangan_manual_oleh_pembimbing_1(): void

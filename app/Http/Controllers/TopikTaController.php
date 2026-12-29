@@ -156,19 +156,6 @@ class TopikTaController extends Controller
                 ? BatchTa::whereIn('id', $batchIds)->buka()->terbaru()->get()
                 : collect();
 
-            $rondeExtraBatches = $enrolledBatches
-                ->filter(fn (BatchTa $batch) => $batch->isRondeExtraOpen())
-                ->values();
-
-            $rondeExtraQuotas = [];
-            foreach ($rondeExtraBatches as $extraBatch) {
-                $rondeExtraQuotas[$extraBatch->id] = BatchDosenQuota::with('dosen.user:id,name')
-                    ->where('batch_ta_id', $extraBatch->id)
-                    ->where('sisa_kuota', '>', 0)
-                    ->orderByDesc('sisa_kuota')
-                    ->get();
-            }
-
             return view('topik.index-mahasiswa', compact(
                 'topikList',
                 'myProposals',
@@ -182,9 +169,7 @@ class TopikTaController extends Controller
                 'hasTugasAkhir',
                 'proposalBatch2Ditolak',
                 'allDosenList',
-                'enrolledBatches',
-                'rondeExtraBatches',
-                'rondeExtraQuotas'
+                'enrolledBatches'
             ));
         }
 
@@ -412,18 +397,13 @@ class TopikTaController extends Controller
     }
 
     /**
-     * Filter visibilitas proposal di inbox dosen sesuai aturan Ronde 1-3:
-     * - Saat ronde 1-3 aktif, hanya proposal yang giliran kandidatnya cocok dan belum diterima.
+     * Filter visibilitas proposal di inbox calon dosen pembimbing (blind review langsung):
      * - Proposal yang sudah diputuskan tetap terlihat sebagai riwayat.
+     * - Proposal berstatus diajukan langsung tampil selama anggota kelompok belum punya TA aktif.
      */
     private function isVisibleInDosenInbox(ProposalTa $proposal, int $dosenId): bool
     {
         if (! $proposal->isDiajukan() && ! $proposal->isTahap1Direview()) {
-            return true;
-        }
-
-        $batch = $proposal->batchTa ?? $proposal->topik?->batchTa;
-        if (! $batch || $batch->ronde_aktif === null) {
             return true;
         }
 
@@ -437,20 +417,7 @@ class TopikTaController extends Controller
             return false;
         }
 
-        $activeOrder = $batch->activeCandidateOrder();
-        if ($activeOrder === null) {
-            return false;
-        }
-
-        if ($proposal->kandidatDosen->isNotEmpty()) {
-            $kandidat = $proposal->kandidatUntukDosen($dosenId);
-
-            return $kandidat !== null
-                && (int) $kandidat->urutan === $activeOrder
-                && $kandidat->isMenunggu();
-        }
-
-        return $activeOrder === 1;
+        return true;
     }
 
     /**

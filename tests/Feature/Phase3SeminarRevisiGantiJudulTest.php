@@ -290,6 +290,7 @@ class Phase3SeminarRevisiGantiJudulTest extends TestCase
         // Input logbook/janji baru diblokir setelah lulus_final
         $this->actingAs($mhs)->post(route('logbook.store'), [
             'tanggal' => now()->toDateString(),
+            'tahap_seminar' => 'sidang_akhir',
             'topik_progres' => 'Setelah lulus',
             'notula_bimbingan' => 'Tidak boleh masuk',
         ])->assertSessionHas('error');

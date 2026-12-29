@@ -26,18 +26,6 @@
     $pendingPembimbingInvitations = $pendingPembimbingInvitations ?? collect();
   @endphp
 
-  @if ($batchTa->ronde_aktif !== null)
-    <div class="alert alert-light border d-flex flex-wrap align-items-center justify-content-between gap-2 mb-0 py-2.5 px-3 small">
-      <div class="d-flex align-items-center gap-2">
-        <i class="bi bi-clock-history text-primary"></i>
-        <span>Ronde aktif saat ini: <strong class="text-dark">{{ $batchTa->rondeLabel() }}</strong></span>
-      </div>
-      @if ($batchTa->ronde_selesai_at)
-        <span class="text-secondary">Batas waktu: {{ $batchTa->ronde_selesai_at->format('d M Y, H:i') }}</span>
-      @endif
-    </div>
-  @endif
-
   @if ($pendingPembimbingInvitations->isNotEmpty())
     <div class="card shadow-sm border-primary-subtle bg-white">
       <div class="card-header bg-white py-3">
@@ -189,12 +177,6 @@
                   @if ($proposal->isTopikMandiri())
                     <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle" style="font-size: 0.68rem;">Mandiri</span>
                   @endif
-                  @php
-                    $myKandidat = isset($dosenProfile) && $dosenProfile ? $proposal->kandidatUntukDosen($dosenProfile->id) : null;
-                  @endphp
-                  @if ($myKandidat)
-                    <span class="badge bg-light text-dark border" style="font-size: 0.68rem;">Kandidat #{{ $myKandidat->urutan }}</span>
-                  @endif
                   @if ((int) ($proposal->attempt ?? 1) === 2)
                     <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle" style="font-size: 0.68rem;">Batch 2</span>
                   @endif
@@ -263,9 +245,9 @@
   <!-- MODAL: EVALUASI / KEPUTUSAN PROPOSAL (CLEAN MINIMALIST) -->
   <div x-show="evalModalOpen" x-cloak class="modal-backdrop-custom">
     <div class="modal-dialog modal-dialog-centered w-100 mx-3" style="max-width: 500px;" @click.away="evalModalOpen = false">
-      <div class="modal-content bg-white">
+      <div class="modal-content bg-white" style="max-height: calc(100vh - 2rem); display: flex; flex-direction: column;">
 
-        <div class="modal-header d-flex align-items-start justify-content-between gap-3">
+        <div class="modal-header d-flex align-items-start justify-content-between gap-3 flex-shrink-0">
           <div>
             <h5 class="modal-title fs-6 fw-bold text-dark mb-1">Review Proposal Topik</h5>
             <p class="text-secondary small mb-0">Identitas pengaju dirahasiakan hingga proposal diterima.</p>
@@ -274,11 +256,14 @@
         </div>
 
         <template x-if="selectedProposal">
-          <form :action="'/proposal/' + selectedProposal.id + '/keputusan'" method="POST" x-data="{ decision: 'diterima' }">
+          <form :action="'/proposal/' + selectedProposal.id + '/keputusan'"
+                method="POST"
+                x-data="{ decision: 'diterima' }"
+                style="display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden;">
             @csrf
             @method('PATCH')
 
-            <div class="modal-body d-flex flex-column gap-3" style="max-height: 70vh; overflow-y: auto;">
+            <div class="modal-body d-flex flex-column gap-3" style="flex: 1 1 auto; min-height: 0; overflow-y: auto;">
               <!-- Pengaju -->
               <div>
                 <label class="form-label">Pengaju</label>
@@ -378,7 +363,7 @@
               </div>
             </div>
 
-            <div class="modal-footer d-flex justify-content-end gap-2">
+            <div class="modal-footer d-flex justify-content-end gap-2 flex-shrink-0">
               <button type="button" @click="evalModalOpen = false" class="btn btn-outline-secondary btn-sm">Batal</button>
               <button type="submit" class="btn btn-dark btn-sm">Simpan</button>
             </div>

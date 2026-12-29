@@ -79,7 +79,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/topik', [TopikTaController::class, 'index'])->name('topik.index');
         Route::post('/topik/{topik}/proposal', [ProposalTaController::class, 'store'])->name('proposal.store');
         Route::post('/batch/{batchTa}/proposal-mandiri', [ProposalTaController::class, 'storeMandiri'])->name('proposal.store-mandiri');
-        Route::post('/batch/{batchTa}/ronde-extra', [ProposalTaController::class, 'storeRondeExtra'])->name('proposal.ronde-extra.store');
 
         // Aksi Pengelolaan Topik & Keputusan Proposal oleh Dosen (termasuk Koordinator sebagai Dospem)
         Route::get('/dosen/proposal-masuk', [TopikTaController::class, 'inboxDosen'])->name('dosen.proposal.index');
@@ -121,7 +120,6 @@ Route::middleware('auth')->group(function () {
             Route::put('/{batchTa}', [BatchTaController::class, 'update'])->name('update');
             Route::patch('/{batchTa}/status', [BatchTaController::class, 'updateStatus'])->name('update-status');
             Route::put('/{batchTa}/quotas', [BatchTaController::class, 'updateQuotas'])->name('quotas.update');
-            Route::patch('/{batchTa}/ronde', [BatchTaController::class, 'updateRonde'])->name('ronde.update');
             Route::patch('/{batchTa}/min-notula', [BatchTaController::class, 'updateMinNotula'])->name('min-notula.update');
             Route::post('/{batchTa}/regenerate-key', [BatchTaController::class, 'regenerateKey'])->name('regenerate-key');
             Route::delete('/{batchTa}', [BatchTaController::class, 'destroy'])->name('destroy');

@@ -4,7 +4,6 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Validator;
 
 class StoreProposalTaRequest extends FormRequest
 {
@@ -17,19 +16,17 @@ class StoreProposalTaRequest extends FormRequest
     {
         $topik = $this->route('topik');
 
-        // Jika form topik dosen mengirim kandidat_2_id / kandidat_3_id terpisah,
-        // susun menjadi kandidat_dosen_ids dengan dosen pemilik topik terkunci di posisi #1.
+        // Pada topik mandiri, gabungkan pembimbing_1_id (wajib) & pembimbing_2_id (opsional)
+        // menjadi array kandidat_dosen_ids sesuai Pedoman TA IT Del (1–2 dosen pembimbing).
         if (
-            $topik
+            $topik === null
             && ! $this->has('kandidat_dosen_ids')
-            && ($this->filled('kandidat_2_id') || $this->filled('kandidat_3_id'))
+            && ($this->filled('pembimbing_1_id') || $this->filled('pembimbing_2_id'))
         ) {
-            $ownerId = $topik->dosen_id ?: $topik->dosens()->orderBy('topik_ta_dosen.urutan')->value('dosen_profiles.id');
             $this->merge([
                 'kandidat_dosen_ids' => array_values(array_filter([
-                    $ownerId ? (int) $ownerId : null,
-                    $this->filled('kandidat_2_id') ? (int) $this->input('kandidat_2_id') : null,
-                    $this->filled('kandidat_3_id') ? (int) $this->input('kandidat_3_id') : null,
+                    $this->filled('pembimbing_1_id') ? (int) $this->input('pembimbing_1_id') : null,
+                    $this->filled('pembimbing_2_id') ? (int) $this->input('pembimbing_2_id') : null,
                 ], fn ($val) => $val !== null)),
             ]);
         }
@@ -51,33 +48,10 @@ class StoreProposalTaRequest extends FormRequest
             'anggota_ids' => ['nullable', 'array', 'max:2'],
             'anggota_ids.*' => ['required', 'integer', 'distinct', 'exists:mahasiswa_profiles,id'],
             'kandidat_dosen_ids' => $isMandiri
-                ? ['required', 'array', 'size:3']
-                : ['sometimes', 'array', 'size:3'],
+                ? ['required', 'array', 'min:1', 'max:2']
+                : ['nullable', 'array', 'max:2'],
             'kandidat_dosen_ids.*' => ['required', 'integer', 'distinct', 'exists:dosen_profiles,id'],
         ];
-    }
-
-    public function withValidator(Validator $validator): void
-    {
-        $validator->after(function (Validator $validator) {
-            $topik = $this->route('topik');
-            if (! $topik || ! $this->has('kandidat_dosen_ids')) {
-                return;
-            }
-
-            $kandidatIds = $this->input('kandidat_dosen_ids');
-            if (! is_array($kandidatIds) || count($kandidatIds) === 0) {
-                return;
-            }
-
-            $ownerId = $topik->dosen_id ?: $topik->dosens()->orderBy('topik_ta_dosen.urutan')->value('dosen_profiles.id');
-            if ($ownerId && (int) $kandidatIds[0] !== (int) $ownerId) {
-                $validator->errors()->add(
-                    'kandidat_dosen_ids',
-                    'Kandidat 1 wajib merupakan dosen pemilik topik dan tidak dapat diubah.'
-                );
-            }
-        });
     }
 
     public function messages(): array
@@ -87,10 +61,11 @@ class StoreProposalTaRequest extends FormRequest
             'file_proposal.required' => 'Dokumen Proposal Topik (PDF atau DOCX) wajib diunggah.',
             'file_proposal.mimes' => 'Format dokumen proposal harus berupa PDF atau DOCX.',
             'file_proposal.max' => 'Ukuran dokumen proposal maksimal 25 MB.',
-            'kandidat_dosen_ids.required' => 'Pilih 3 kandidat dosen pembimbing secara berurutan.',
-            'kandidat_dosen_ids.size' => 'Jumlah kandidat dosen pembimbing harus tepat 3 dosen berbeda.',
-            'kandidat_dosen_ids.*.distinct' => 'Setiap kandidat dosen pembimbing harus berbeda.',
-            'kandidat_dosen_ids.*.exists' => 'Dosen kandidat yang dipilih tidak ditemukan.',
+            'kandidat_dosen_ids.required' => 'Usulkan 1 hingga 2 calon dosen pembimbing.',
+            'kandidat_dosen_ids.min' => 'Usulkan minimal 1 calon dosen pembimbing utama.',
+            'kandidat_dosen_ids.max' => 'Maksimal 2 calon dosen pembimbing (1 utama dan 1 pendamping).',
+            'kandidat_dosen_ids.*.distinct' => 'Calon dosen pembimbing utama dan pendamping harus berbeda.',
+            'kandidat_dosen_ids.*.exists' => 'Calon dosen pembimbing yang dipilih tidak ditemukan.',
         ];
     }
 }

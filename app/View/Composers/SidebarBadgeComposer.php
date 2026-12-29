@@ -5,7 +5,6 @@ namespace App\View\Composers;
 use App\Models\JanjiBimbingan;
 use App\Models\Logbook;
 use App\Models\PembimbingInvitation;
-use App\Models\ProposalKandidatDosen;
 use App\Models\ProposalTa;
 use App\Models\TugasAkhir;
 use App\Models\TugasAkhirChangeRequest;
@@ -89,10 +88,15 @@ class SidebarBadgeComposer
                 ->where('status', 'menunggu')
                 ->count();
 
-            $pendingProposals = ProposalKandidatDosen::query()
-                ->where('dosen_id', $dosenId)
-                ->where('status', ProposalKandidatDosen::STATUS_MENUNGGU)
-                ->whereHas('proposal', fn ($q) => $q->where('status', ProposalTa::STATUS_DIAJUKAN))
+            $pendingProposals = ProposalTa::query()
+                ->whereIn('status', [ProposalTa::STATUS_DIAJUKAN, ProposalTa::STATUS_TAHAP1_DIREVIEW])
+                ->where(function ($q) use ($dosenId): void {
+                    $q->whereHas('kandidatDosen', fn ($k) => $k->where('dosen_id', $dosenId))
+                        ->orWhereHas('topik', function ($t) use ($dosenId): void {
+                            $t->where('dosen_id', $dosenId)
+                                ->orWhereHas('dosens', fn ($d) => $d->where('dosen_profiles.id', $dosenId));
+                        });
+                })
                 ->count();
 
             $koordinatorProdi = $user->dosenProfile?->prodi;

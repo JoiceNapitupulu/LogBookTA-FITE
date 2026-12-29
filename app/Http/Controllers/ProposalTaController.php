@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ReviewProposalTaRequest;
 use App\Http\Requests\StoreProposalTaRequest;
-use App\Http\Requests\StoreRondeExtraRequest;
 use App\Models\AnggotaTugasAkhir;
 use App\Models\BatchDosenQuota;
 use App\Models\BatchEnrollment;
@@ -26,7 +25,7 @@ class ProposalTaController extends Controller
 {
     /**
      * Mahasiswa TA mengajukan Proposal Topik berbasis topik dosen.
-     * Kandidat 1 otomatis terkunci pada dosen pemilik topik.
+     * Calon pembimbing otomatis mengikuti dosen yang ditetapkan pada topik (1–2 dosen).
      */
     public function store(StoreProposalTaRequest $request, TopikTa $topik, PreTaStageService $preTaStageService): RedirectResponse
     {
@@ -138,17 +137,15 @@ class ProposalTaController extends Controller
 
             $this->syncAnggotaProposal($proposal, $seluruhAnggotaIds);
 
-            $kandidatIds = ! empty($validated['kandidat_dosen_ids'])
-                ? array_values(array_map('intval', $validated['kandidat_dosen_ids']))
-                : $topikTerkunci->dosens
-                    ->sortBy(fn ($d) => (int) ($d->pivot->urutan ?? 99))
-                    ->pluck('id')
-                    ->map(fn ($id) => (int) $id)
-                    ->whenEmpty(fn ($col) => $topikTerkunci->dosen_id ? collect([(int) $topikTerkunci->dosen_id]) : $col)
-                    ->unique()
-                    ->take(3)
-                    ->values()
-                    ->all();
+            $kandidatIds = $topikTerkunci->dosens
+                ->sortBy(fn ($d) => (int) ($d->pivot->urutan ?? 99))
+                ->pluck('id')
+                ->map(fn ($id) => (int) $id)
+                ->whenEmpty(fn ($col) => $topikTerkunci->dosen_id ? collect([(int) $topikTerkunci->dosen_id]) : $col)
+                ->unique()
+                ->take(2)
+                ->values()
+                ->all();
 
             $this->syncKandidatDosen($proposal, $kandidatIds);
 
@@ -165,7 +162,7 @@ class ProposalTaController extends Controller
 
     /**
      * Mahasiswa TA mengajukan Proposal Topik buatan sendiri (topik_ta_id = null)
-     * dengan 3 kandidat dosen pembimbing berurutan.
+     * dengan usulan 1–2 calon dosen pembimbing (sesuai Pedoman TA IT Del).
      */
     public function storeMandiri(StoreProposalTaRequest $request, BatchTa $batchTa, PreTaStageService $preTaStageService): RedirectResponse
     {
@@ -263,124 +260,12 @@ class ProposalTaController extends Controller
         }
 
         return redirect()->route('topik.index')
-            ->with('success', 'Proposal Topik mandiri berhasil diajukan ke 3 kandidat dosen pilihan Anda.');
+            ->with('success', 'Proposal Topik mandiri berhasil diajukan dan menunggu evaluasi calon dosen pembimbing.');
     }
 
     /**
-     * Ronde Extra / Gelombang 4 (FIFO - siapa cepat dia dapat, durasi 1 jam).
-     * Wajib dibungkus DB::transaction() + lockForUpdate() agar kuota tidak pernah negatif.
-     */
-    public function storeRondeExtra(StoreRondeExtraRequest $request, BatchTa $batchTa, PreTaStageService $preTaStageService): RedirectResponse
-    {
-        $user = Auth::user();
-        if (! $user->isMahasiswaTa()) {
-            abort(403, 'Hanya mahasiswa TA aktif yang dapat mengikuti Ronde Extra.');
-        }
-
-        $mahasiswa = $user->mahasiswaProfile;
-        $validated = $request->validated();
-        $dosenId = (int) $validated['dosen_id'];
-
-        $seluruhAnggotaIds = $this->resolveGroupMemberIds($mahasiswa, $validated['anggota_ids'] ?? []);
-        if ($seluruhAnggotaIds instanceof RedirectResponse) {
-            return $seluruhAnggotaIds;
-        }
-
-        $memberCheck = $this->validateGroupMembers($seluruhAnggotaIds, (int) $batchTa->id);
-        if ($memberCheck !== null) {
-            return $memberCheck;
-        }
-
-        $error = DB::transaction(function () use ($request, $validated, $batchTa, $mahasiswa, $seluruhAnggotaIds, $dosenId, $preTaStageService) {
-            $lockedBatch = BatchTa::query()->lockForUpdate()->findOrFail($batchTa->id);
-
-            if (! $lockedBatch->isCompatibleWithProdi($mahasiswa->prodi)) {
-                return 'Anda hanya dapat mendaftar pada ruang TA sesuai program studi Anda.';
-            }
-
-            if (! $lockedBatch->isRondeExtraOpen()) {
-                return 'Ronde Extra (Gel. 4 FIFO) sedang tidak dibuka atau waktu sudah berakhir.';
-            }
-
-            MahasiswaProfile::whereIn('id', $seluruhAnggotaIds)
-                ->orderBy('id')
-                ->lockForUpdate()
-                ->get();
-
-            $enrolledMemberCount = BatchEnrollment::query()
-                ->where('batch_ta_id', $lockedBatch->id)
-                ->whereIn('mahasiswa_id', $seluruhAnggotaIds)
-                ->lockForUpdate()
-                ->count();
-            if ($enrolledMemberCount !== $seluruhAnggotaIds->count()) {
-                return 'Semua anggota kelompok harus terdaftar pada ruang TA yang sama.';
-            }
-
-            if (TugasAkhir::melibatkan($seluruhAnggotaIds)->aktif()->exists()) {
-                return 'Anda atau salah satu anggota kelompok sudah memiliki Tugas Akhir resmi.';
-            }
-
-            $quota = BatchDosenQuota::where('batch_ta_id', $lockedBatch->id)
-                ->where('dosen_id', $dosenId)
-                ->lockForUpdate()
-                ->first();
-
-            if (! $quota || $quota->sisa_kuota < 1) {
-                return 'Kuota dosen pembimbing yang dipilih sudah habis. Silakan pilih dosen lain yang masih tersedia.';
-            }
-
-            $attempt = $preTaStageService->nextProposalAttempt($seluruhAnggotaIds, $lockedBatch->id);
-
-            $filePath = $request->hasFile('file_proposal')
-                ? $request->file('file_proposal')->store('proposals', 'public')
-                : null;
-
-            $proposal = ProposalTa::create([
-                'batch_ta_id' => $lockedBatch->id,
-                'topik_ta_id' => null,
-                'sumber_topik' => ProposalTa::SUMBER_RONDE_EXTRA,
-                'mahasiswa_id' => $mahasiswa->id,
-                'attempt' => $attempt,
-                'judul_proposal' => $validated['judul_proposal'],
-                'ringkasan' => $validated['ringkasan'] ?? null,
-                'file_proposal' => $filePath,
-                'link_ecourse' => $validated['link_ecourse'] ?? null,
-                'status' => ProposalTa::STATUS_DITERIMA,
-                'reviewed_by' => $dosenId,
-                'catatan_review' => 'Ditetapkan melalui mekanisme FIFO Ronde Extra (Gel. 4).',
-                'catatan_dosen' => 'Ditetapkan melalui mekanisme FIFO Ronde Extra (Gel. 4).',
-                'tanggal_keputusan' => now(),
-            ]);
-
-            $this->syncAnggotaProposal($proposal, $seluruhAnggotaIds);
-
-            ProposalKandidatDosen::create([
-                'proposal_ta_id' => $proposal->id,
-                'dosen_id' => $dosenId,
-                'urutan' => 1,
-                'status' => ProposalKandidatDosen::STATUS_DITERIMA,
-                'catatan_review' => 'Dipilih melalui Ronde Extra (FIFO).',
-                'reviewed_at' => now(),
-            ]);
-
-            $quota->decrement('sisa_kuota');
-
-            $this->createOrUpdateTugasAkhir($proposal, $lockedBatch, $dosenId, null, $seluruhAnggotaIds);
-
-            return null;
-        });
-
-        if ($error !== null) {
-            return back()->withInput()->with('error', $error);
-        }
-
-        return redirect()->route('topik.index')
-            ->with('success', 'Berhasil memilih dosen pembimbing melalui Ronde Extra (FIFO). Tugas Akhir Anda telah aktif.');
-    }
-
-    /**
-     * Dosen kandidat pembimbing memberikan keputusan seleksi (Accept / Reject).
-     * Mendukung mekanisme 3 ronde (kandidat #1 -> #2 -> #3) dan kuota per Tahun Ajaran.
+     * Calon dosen pembimbing memberikan keputusan seleksi (Accept / Reject).
+     * Keputusan pertama langsung mengunci status proposal (single-decision blind review).
      */
     public function keputusan(ReviewProposalTaRequest $request, ProposalTa $proposal): RedirectResponse
     {
@@ -431,25 +316,7 @@ class ProposalTaController extends Controller
 
             $currentCandidate = $kandidatRows->firstWhere('dosen_id', $reviewerId);
 
-            // Verifikasi giliran ronde apabila manajemen ronde diaktifkan pada Ruang TA.
-            if ($lockedBatch && $lockedBatch->ronde_aktif !== null) {
-                $activeOrder = $lockedBatch->activeCandidateOrder();
-                if ($activeOrder === null) {
-                    return ['error' => 'Ronde seleksi dosen sedang tidak aktif.'];
-                }
-                if (! $lockedBatch->isRondeWindowActive()) {
-                    return ['error' => 'Waktu ronde seleksi aktif telah berakhir.'];
-                }
-                if ($kandidatRows->isNotEmpty()) {
-                    if (! $currentCandidate || (int) $currentCandidate->urutan !== $activeOrder || ! $currentCandidate->isMenunggu()) {
-                        return ['error' => 'Proposal ini bukan giliran Anda pada ronde aktif saat ini.'];
-                    }
-                } elseif ($activeOrder !== 1) {
-                    return ['error' => 'Proposal legacy ini hanya dapat direview pada Ronde 1.'];
-                }
-            }
-
-            // Pastikan reviewer masih terdaftar sebagai kandidat atau pemilik topik.
+            // Pastikan reviewer masih terdaftar sebagai calon pembimbing atau pemilik topik.
             if ($kandidatRows->isNotEmpty() && ! $currentCandidate) {
                 return ['error' => 'Dosen ini bukan kandidat pembimbing pada proposal tersebut.'];
             }
@@ -508,35 +375,42 @@ class ProposalTaController extends Controller
                     return ['error' => 'Salah satu anggota kelompok telah memiliki Tugas Akhir aktif.'];
                 }
 
-                // Pembimbing 2 hanya otomatis terisi jika topik dosen secara eksplisit memiliki 2 dosen pembimbing.
+                // Pembimbing 2 otomatis terisi jika topik dosen punya 2 calon pembimbing
+                // atau topik mandiri mengusulkan 2 calon pembimbing.
                 $pembimbing2Id = null;
                 $pembimbing2Quota = null;
                 $pembimbing2Profile = null;
 
+                $candidatePartnerId = null;
                 if ($lockedTopik && $lockedTopik->dosens->count() === 2) {
-                    $partnerId = $lockedTopik->dosens
+                    $candidatePartnerId = $lockedTopik->dosens
                         ->pluck('id')
                         ->map(fn ($id) => (int) $id)
                         ->first(fn ($id) => $id !== $reviewerId);
+                } elseif (! $lockedTopik && $kandidatRows->count() === 2) {
+                    $candidatePartnerId = $kandidatRows
+                        ->pluck('dosen_id')
+                        ->map(fn ($id) => (int) $id)
+                        ->first(fn ($id) => $id !== $reviewerId);
+                }
 
-                    if ($partnerId) {
-                        $partnerQuota = $batchId
-                            ? BatchDosenQuota::where('batch_ta_id', $batchId)
-                                ->where('dosen_id', $partnerId)
-                                ->lockForUpdate()
-                                ->first()
-                            : null;
-                        $partnerProfile = DosenProfile::lockForUpdate()->find($partnerId);
+                if ($candidatePartnerId) {
+                    $partnerQuota = $batchId
+                        ? BatchDosenQuota::where('batch_ta_id', $batchId)
+                            ->where('dosen_id', $candidatePartnerId)
+                            ->lockForUpdate()
+                            ->first()
+                        : null;
+                    $partnerProfile = DosenProfile::lockForUpdate()->find($candidatePartnerId);
 
-                        $partnerHasQuota = $partnerQuota !== null
-                            ? $partnerQuota->sisa_kuota > 0
-                            : ($partnerProfile && ($partnerProfile->sisa_kuota_bimbingan === null || $partnerProfile->sisa_kuota_bimbingan > 0));
+                    $partnerHasQuota = $partnerQuota !== null
+                        ? $partnerQuota->sisa_kuota > 0
+                        : ($partnerProfile && ($partnerProfile->sisa_kuota_bimbingan === null || $partnerProfile->sisa_kuota_bimbingan > 0));
 
-                        if ($partnerHasQuota) {
-                            $pembimbing2Id = $partnerId;
-                            $pembimbing2Quota = $partnerQuota;
-                            $pembimbing2Profile = $partnerProfile;
-                        }
+                    if ($partnerHasQuota) {
+                        $pembimbing2Id = $candidatePartnerId;
+                        $pembimbing2Quota = $partnerQuota;
+                        $pembimbing2Profile = $partnerProfile;
                     }
                 }
 
@@ -575,28 +449,13 @@ class ProposalTaController extends Controller
                 return ['outcome' => 'diterima'];
             }
 
-            // Keputusan REJECT:
+            // Keputusan REJECT: langsung kunci proposal sehingga mahasiswa bisa langsung memilih topik lain.
             if ($currentCandidate) {
                 $currentCandidate->update([
                     'status' => ProposalKandidatDosen::STATUS_DITOLAK,
                     'catatan_review' => $catatan,
                     'reviewed_at' => now(),
                 ]);
-
-                $hasNextCandidate = $kandidatRows->contains(
-                    fn ($row) => $row->id !== $currentCandidate->id
-                        && $row->isMenunggu()
-                        && (int) $row->urutan > (int) $currentCandidate->urutan
-                );
-
-                if ($hasNextCandidate) {
-                    $locked->update([
-                        'catatan_dosen' => $catatan,
-                        'catatan_review' => $catatan,
-                    ]);
-
-                    return ['outcome' => 'lanjut_ronde'];
-                }
             }
 
             $locked->update([
@@ -628,17 +487,10 @@ class ProposalTaController extends Controller
                 route('topik.index')
             )));
             $msg = "Proposal mahasiswa {$mahasiswa->user->name} berhasil DITERIMA. Pembimbing resmi telah ditetapkan.";
-        } elseif ($outcome === 'lanjut_ronde') {
-            $recipients->each(fn ($recipient) => $recipient->notify(new AcademicStatusNotification(
-                'Proposal TA diteruskan ke kandidat berikutnya',
-                "Proposal TA {$proposal->judul_proposal} ditolak kandidat saat ini dan akan diteruskan ke ronde berikutnya.",
-                route('topik.index')
-            )));
-            $msg = 'Proposal ditolak pada giliran Anda dan akan diteruskan ke kandidat dosen berikutnya.';
         } else {
             $recipients->each(fn ($recipient) => $recipient->notify(new AcademicStatusNotification(
                 'Proposal TA ditolak',
-                "Proposal TA {$proposal->judul_proposal} ditolak oleh seluruh kandidat. Anda dapat mengajukan ulang tanpa penalti.",
+                "Proposal TA {$proposal->judul_proposal} ditolak. Anda dapat memilih topik lain dan mengajukan ulang tanpa penalti.",
                 route('topik.index')
             )));
             $msg = "Proposal mahasiswa {$mahasiswa->user->name} dinyatakan DITOLAK.";

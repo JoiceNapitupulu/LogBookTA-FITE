@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreBatchTaRequest;
 use App\Http\Requests\UpdateBatchMinNotulaRequest;
 use App\Http\Requests\UpdateBatchQuotaRequest;
-use App\Http\Requests\UpdateBatchRondeRequest;
 use App\Http\Requests\UpdateBatchTaRequest;
 use App\Models\BatchDosenQuota;
 use App\Models\BatchTa;
@@ -410,50 +409,6 @@ class BatchTaController extends Controller
         });
 
         return back()->with('success', "Kuota bimbingan dosen untuk ruang {$batchTa->nama} berhasil diperbarui.");
-    }
-
-    /**
-     * Mengatur ronde seleksi aktif (Ronde 1-3 @ 1 hari, Ronde Extra FIFO @ 1 jam, atau Ditutup).
-     */
-    public function updateRonde(UpdateBatchRondeRequest $request, BatchTa $batchTa): RedirectResponse
-    {
-        $this->authorizeManager($batchTa);
-        $validated = $request->validated();
-        $targetRonde = (string) $validated['ronde_aktif'];
-
-        $updated = DB::transaction(function () use ($batchTa, $validated, $targetRonde) {
-            $locked = BatchTa::whereKey($batchTa->id)->lockForUpdate()->firstOrFail();
-
-            if ($targetRonde === BatchTa::RONDE_DITUTUP) {
-                $locked->update([
-                    'ronde_aktif' => BatchTa::RONDE_DITUTUP,
-                    'ronde_mulai_at' => null,
-                    'ronde_selesai_at' => null,
-                ]);
-
-                return $locked;
-            }
-
-            $defaultHours = $targetRonde === BatchTa::RONDE_EXTRA ? 1 : 24;
-            $durationHours = isset($validated['durasi_jam']) ? (int) $validated['durasi_jam'] : $defaultHours;
-
-            $mulai = ! empty($validated['ronde_mulai_at'])
-                ? \Illuminate\Support\Carbon::parse($validated['ronde_mulai_at'])
-                : now();
-            $selesai = ! empty($validated['ronde_selesai_at'])
-                ? \Illuminate\Support\Carbon::parse($validated['ronde_selesai_at'])
-                : $mulai->copy()->addHours($durationHours);
-
-            $locked->update([
-                'ronde_aktif' => $targetRonde,
-                'ronde_mulai_at' => $mulai,
-                'ronde_selesai_at' => $selesai,
-            ]);
-
-            return $locked;
-        });
-
-        return back()->with('success', "Status ronde seleksi diperbarui menjadi: {$updated->rondeLabel()}.");
     }
 
     /**
