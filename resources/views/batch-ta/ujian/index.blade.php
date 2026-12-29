@@ -261,7 +261,7 @@
                 <td class="px-3 py-2.5 text-nowrap">
                   <div class="d-flex flex-column align-items-start gap-1">
                     @if ($item->file_persyaratan)
-                      <a href="{{ asset('storage/' . $item->file_persyaratan) }}" target="_blank" class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1 py-0.5 px-2">
+                      <a href="{{ route('ujian.berkas', [$item, 'naskah']) }}" target="_blank" class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1 py-0.5 px-2">
                         <i class="bi bi-file-earmark-arrow-down text-primary"></i>
                         <span>Naskah Utama</span>
                       </a>
@@ -273,7 +273,7 @@
                       </a>
                     @endif
                     @if ($item->file_bukti_plagiarisme)
-                      <a href="{{ asset('storage/' . $item->file_bukti_plagiarisme) }}" target="_blank" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1 py-0.5 px-2">
+                      <a href="{{ route('ujian.berkas', [$item, 'plagiarisme']) }}" target="_blank" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1 py-0.5 px-2">
                         <i class="bi bi-shield-check"></i>
                         <span>Bukti Similarity</span>
                       </a>

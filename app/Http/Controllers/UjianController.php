@@ -16,7 +16,9 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 class UjianController extends Controller
 {
@@ -634,6 +636,63 @@ class UjianController extends Controller
         }
 
         return redirect()->back()->with('success', 'Persetujuan revisi Anda tercatat. Menunggu persetujuan pihak penguji/pembimbing lainnya.');
+    }
+
+    public function berkas(Request $request, UjianTa $ujian, string $type): Response
+    {
+        $user = $request->user() ?? Auth::user();
+        $ujian->loadMissing(['tugasAkhir.anggota', 'tugasAkhir.mahasiswa']);
+        $ta = $ujian->tugasAkhir;
+
+        $allowed = false;
+        if ($user) {
+            if ($user->isMahasiswa()) {
+                $allowed = $ta !== null && $ta->isAnggota($user);
+            } elseif ($user->isDosen()) {
+                $dosenId = (int) ($user->dosenProfile?->id ?? 0);
+                $isPembimbing = $ta !== null && $user->isPembimbingOf($ta);
+                $isPenguji = $dosenId > 0
+                    && ($dosenId === (int) $ujian->dosen_penguji_1_id || $dosenId === (int) $ujian->dosen_penguji_2_id);
+                $isKoorProdi = $user->isKoordinator()
+                    && (! $user->dosenProfile?->prodi || ($ta !== null && $user->dosenProfile->prodi === $ta->prodi));
+
+                $allowed = $isPembimbing || $isPenguji || $isKoorProdi;
+            } elseif ($user->isBaak() || $user->isTA()) {
+                $allowed = true;
+            }
+        }
+
+        if (! $allowed) {
+            abort(403, 'Akses ditolak: Anda tidak berwenang mengakses berkas ujian ini.');
+        }
+
+        $path = match ($type) {
+            'naskah' => $ujian->file_persyaratan,
+            'plagiarisme' => $ujian->file_bukti_plagiarisme,
+            'revisi' => $ujian->file_revisi_mahasiswa,
+            default => null,
+        };
+
+        if (! is_string($path) || trim($path) === '') {
+            abort(404, 'Berkas ujian tidak ditemukan.');
+        }
+
+        $disk = null;
+        if (Storage::disk('public')->exists($path)) {
+            $disk = 'public';
+        } elseif (Storage::disk('local')->exists($path)) {
+            $disk = 'local';
+        }
+
+        if ($disk === null) {
+            abort(404, 'File berkas tidak ditemukan di penyimpanan.');
+        }
+
+        $filename = basename($path);
+
+        return Storage::disk($disk)->response($path, $filename, [
+            'Content-Disposition' => 'inline; filename="'.$filename.'"',
+        ]);
     }
 
 }

@@ -11,6 +11,7 @@ use App\Models\UjianTa;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class BatchUjianVerificationTest extends TestCase
@@ -497,5 +498,62 @@ class BatchUjianVerificationTest extends TestCase
                 ])
                 ->assertForbidden();
         }
+    }
+
+    public function test_ujian_berkas_endpoint_serves_inline_with_proper_rbac(): void
+    {
+        Storage::fake('public');
+
+        [$koorSi] = $this->createDosen('Koordinator SI', 'KSI', '0199006501', true);
+        [$pembimbingUser, $pembimbingProfile] = $this->createDosen('Dosen Pembimbing', 'DPB', '0199006502', false);
+        [$pengujiUser, $pengujiProfile] = $this->createDosen('Dosen Penguji', 'DPJ', '0199006503', false);
+
+        $koorIf = User::factory()->create(['name' => 'Koordinator IF', 'role' => 'dosen']);
+        DosenProfile::create([
+            'user_id' => $koorIf->id,
+            'nidn' => '0199006504',
+            'kode_dosen' => 'KIF',
+            'prodi' => 'S1 Informatika',
+            'is_koordinator_ta' => true,
+            'is_kaprodi' => false,
+        ]);
+
+        $baak = User::factory()->create(['role' => 'baak']);
+
+        $batch = BatchTa::create([
+            'nama' => 'Ruang TA Berkas',
+            'tahun_ajaran' => '2026/2027',
+            'prodi' => 'S1 Sistem Informasi',
+            'enroll_key' => 'TA2627-BRK1',
+            'created_by' => $koorSi->id,
+        ]);
+
+        [$mhsUser, , $ujian] = $this->createStudentTaInBatch($batch, $pembimbingProfile, 'Mhs Pemilik', '12S23150', 'Judul Berkas');
+        [$mhsLain] = $this->createStudentTaInBatch($batch, $pembimbingProfile, 'Mhs Lain', '12S23151', 'Judul Lain');
+
+        $pdfPath = 'uploads/persyaratan/naskah-uji.pdf';
+        Storage::disk('public')->put($pdfPath, '%PDF-1.4 sample content');
+        $ujian->update([
+            'file_persyaratan' => $pdfPath,
+            'dosen_penguji_1_id' => $pengujiProfile->id,
+        ]);
+
+        $url = route('ujian.berkas', [$ujian, 'naskah']);
+
+        // Halaman /ujian merender tautan endpoint terautentikasi (bukan /storage/...)
+        $this->actingAs($mhsUser)
+            ->get(route('ujian.index'))
+            ->assertOk()
+            ->assertSee($url, false);
+
+        // Mahasiswa pemilik, Pembimbing, Penguji, Koordinator seprodi, dan BAAK dapat mengakses (200 inline)
+        foreach ([$mhsUser, $pembimbingUser, $pengujiUser, $koorSi, $baak] as $authorized) {
+            $resp = $this->actingAs($authorized)->get($url)->assertOk();
+            $this->assertStringContainsString('inline', (string) $resp->headers->get('Content-Disposition'));
+        }
+
+        // Mahasiswa lain dan Koordinator prodi lain ditolak (403)
+        $this->actingAs($mhsLain)->get($url)->assertForbidden();
+        $this->actingAs($koorIf)->get($url)->assertForbidden();
     }
 }

@@ -193,7 +193,7 @@
               <div class="pt-2 border-top d-flex flex-wrap align-items-center gap-2">
                 <span class="text-secondary fw-semibold me-1">Berkas Terkirim:</span>
                 @if ($latestUjian->file_persyaratan)
-                  <a href="{{ asset('storage/' . $latestUjian->file_persyaratan) }}" target="_blank" class="btn btn-outline-dark btn-sm py-0.5 px-2">
+                  <a href="{{ route('ujian.berkas', [$latestUjian, 'naskah']) }}" target="_blank" class="btn btn-outline-dark btn-sm py-0.5 px-2">
                     <i class="bi bi-file-earmark-pdf text-danger me-1"></i>Naskah Utama
                   </a>
                 @endif
@@ -203,7 +203,7 @@
                   </a>
                 @endif
                 @if ($latestUjian->file_bukti_plagiarisme)
-                  <a href="{{ asset('storage/' . $latestUjian->file_bukti_plagiarisme) }}" target="_blank" class="btn btn-outline-secondary btn-sm py-0.5 px-2">
+                  <a href="{{ route('ujian.berkas', [$latestUjian, 'plagiarisme']) }}" target="_blank" class="btn btn-outline-secondary btn-sm py-0.5 px-2">
                     <i class="bi bi-shield-check me-1"></i>Bukti Similarity / AI
                   </a>
                 @endif
@@ -254,7 +254,7 @@
                 <div class="d-flex flex-wrap align-items-center gap-2 small">
                   <span class="fw-semibold text-dark">Perbaikan telah dikirim dan menunggu persetujuan Dosen Penguji.</span>
                   @if ($latestUjian->file_revisi_mahasiswa)
-                    <a href="{{ asset('storage/' . $latestUjian->file_revisi_mahasiswa) }}" target="_blank" class="btn btn-outline-dark btn-sm py-0.5 px-2">
+                    <a href="{{ route('ujian.berkas', [$latestUjian, 'revisi']) }}" target="_blank" class="btn btn-outline-dark btn-sm py-0.5 px-2">
                       <i class="bi bi-file-earmark-arrow-down me-1"></i>Lihat Berkas
                     </a>
                   @endif

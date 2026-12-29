@@ -91,6 +91,9 @@ Route::middleware('auth')->group(function () {
 
         // Alur Pendaftaran & Manajemen Ujian TA
         Route::get('/ujian', [UjianController::class, 'index'])->name('ujian.index');
+        Route::get('/ujian/{ujian}/berkas/{type}', [UjianController::class, 'berkas'])
+            ->whereIn('type', ['naskah', 'plagiarisme', 'revisi'])
+            ->name('ujian.berkas');
         Route::post('/ujian', [UjianController::class, 'store'])->name('ujian.store');
         Route::patch('/ujian/{ujian}/verifikasi', [UjianController::class, 'verifikasiDokumen'])->name('ujian.verifikasi');
         Route::patch('/ujian/{ujian}/jadwal', [UjianController::class, 'tetapkanJadwal'])->name('ujian.jadwal');

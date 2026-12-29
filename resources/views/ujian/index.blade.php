@@ -297,7 +297,7 @@
                 <div class="mt-3 pt-2 border-top d-flex flex-wrap align-items-center gap-2 small">
                   <span class="text-secondary fw-semibold">Berkas Terkirim:</span>
                   @if ($ujianItem->file_persyaratan)
-                    <a href="{{ asset('storage/' . $ujianItem->file_persyaratan) }}" target="_blank" class="btn btn-outline-dark btn-sm py-0.5 px-2">
+                    <a href="{{ route('ujian.berkas', [$ujianItem, 'naskah']) }}" target="_blank" class="btn btn-outline-dark btn-sm py-0.5 px-2">
                       <i class="bi bi-file-earmark-pdf text-danger me-1"></i>Naskah Utama
                     </a>
                   @endif
@@ -307,7 +307,7 @@
                     </a>
                   @endif
                   @if ($ujianItem->file_bukti_plagiarisme)
-                    <a href="{{ asset('storage/' . $ujianItem->file_bukti_plagiarisme) }}" target="_blank" class="btn btn-outline-secondary btn-sm py-0.5 px-2">
+                    <a href="{{ route('ujian.berkas', [$ujianItem, 'plagiarisme']) }}" target="_blank" class="btn btn-outline-secondary btn-sm py-0.5 px-2">
                       <i class="bi bi-shield-check me-1"></i>Bukti Similarity / AI
                     </a>
                   @endif
@@ -436,7 +436,7 @@
             <div class="d-flex flex-wrap align-items-center gap-2 small">
               <span class="text-dark fw-medium">Berkas perbaikan telah dikirim dan menunggu persetujuan 3 pihak (Penguji 1, Penguji 2, Pembimbing).</span>
               @if ($myUjian->file_revisi_mahasiswa)
-                <a href="{{ asset('storage/' . $myUjian->file_revisi_mahasiswa) }}" target="_blank" class="btn btn-outline-dark btn-sm py-0.5 px-2">
+                <a href="{{ route('ujian.berkas', [$myUjian, 'revisi']) }}" target="_blank" class="btn btn-outline-dark btn-sm py-0.5 px-2">
                   <i class="bi bi-file-earmark-arrow-down me-1"></i>Lihat Berkas
                 </a>
               @endif
@@ -683,7 +683,7 @@
                   <td class="px-3 py-3 text-nowrap">
                     <div class="d-flex flex-column align-items-start gap-1">
                       @if ($item->file_persyaratan)
-                        <a href="{{ asset('storage/' . $item->file_persyaratan) }}" target="_blank" class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1 py-0.5 px-2">
+                        <a href="{{ route('ujian.berkas', [$item, 'naskah']) }}" target="_blank" class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1 py-0.5 px-2">
                           <i class="bi bi-file-earmark-arrow-down text-primary"></i>
                           <span>Naskah Utama</span>
                         </a>
@@ -695,7 +695,7 @@
                         </a>
                       @endif
                       @if ($item->file_bukti_plagiarisme)
-                        <a href="{{ asset('storage/' . $item->file_bukti_plagiarisme) }}" target="_blank" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1 py-0.5 px-2">
+                        <a href="{{ route('ujian.berkas', [$item, 'plagiarisme']) }}" target="_blank" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1 py-0.5 px-2">
                           <i class="bi bi-shield-check"></i>
                           <span>Bukti Similarity</span>
                         </a>
@@ -1098,7 +1098,7 @@
                       && $item->status_revisi === 'menunggu_revisi'
                       && ($item->file_revisi_mahasiswa || $item->link_revisi_mahasiswa))
                       @if ($item->file_revisi_mahasiswa)
-                        <a href="{{ asset('storage/' . $item->file_revisi_mahasiswa) }}" target="_blank" class="btn btn-outline-secondary btn-sm">
+                        <a href="{{ route('ujian.berkas', [$item, 'revisi']) }}" target="_blank" class="btn btn-outline-secondary btn-sm">
                           <i class="bi bi-file-earmark-arrow-down"></i>Revisi
                         </a>
                       @endif
@@ -1176,7 +1176,7 @@
                 <span class="fw-semibold text-dark small">Artefak &amp; Berkas Form Siap Maju</span>
                 <div class="d-flex flex-wrap align-items-center gap-2">
                   <template x-if="selectedUjian?.file_persyaratan">
-                    <a :href="'/storage/' + selectedUjian.file_persyaratan" target="_blank" rel="noopener noreferrer" class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1">
+                    <a :href="'/ujian/' + selectedUjian.id + '/berkas/naskah'" target="_blank" rel="noopener noreferrer" class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1">
                       <i class="bi bi-file-earmark-pdf text-danger"></i>
                       <span>Naskah Utama</span>
                     </a>
@@ -1188,7 +1188,7 @@
                     </a>
                   </template>
                   <template x-if="selectedUjian?.file_bukti_plagiarisme">
-                    <a :href="'/storage/' + selectedUjian.file_bukti_plagiarisme" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
+                    <a :href="'/ujian/' + selectedUjian.id + '/berkas/plagiarisme'" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
                       <i class="bi bi-shield-check"></i>
                       <span>Bukti Similarity</span>
                     </a>
