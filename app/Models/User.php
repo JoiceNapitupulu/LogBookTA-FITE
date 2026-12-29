@@ -176,12 +176,17 @@ class User extends Authenticatable
     }
 
     /**
-     * URL foto profil jika sudah diunggah.
+     * URL foto profil (read-only, mendukung URL eksternal CIS maupun path lokal).
      */
     public function avatarUrl(): ?string
     {
-        if (! filled($this->avatar_path)) {
+        $path = trim((string) $this->avatar_path);
+        if ($path === '') {
             return null;
+        }
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return $path;
         }
 
         return route('profile.avatar', [

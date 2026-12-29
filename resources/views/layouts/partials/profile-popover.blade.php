@@ -25,25 +25,6 @@
       @else
         <div class="gh-profile-avatar-fallback">{{ $profileUser->initials() }}</div>
       @endif
-
-      <form action="{{ route('profile.avatar.update') }}"
-            method="POST"
-            enctype="multipart/form-data"
-            class="mb-0">
-        @csrf
-        <input id="gh-avatar-file-input"
-               type="file"
-               name="avatar"
-               accept="image/png,image/jpeg,image/webp"
-               class="d-none"
-               onchange="this.form.submit()">
-        <label for="gh-avatar-file-input"
-               class="gh-profile-avatar-btn"
-               title="Ganti foto profil"
-               aria-label="Ganti foto profil">
-          <i class="bi bi-camera"></i>
-        </label>
-      </form>
     </div>
 
     <div class="fw-bold text-dark lh-sm mt-2 px-2" style="font-size: 0.95rem;">
@@ -52,16 +33,6 @@
     <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle fw-semibold mt-1" style="font-size: 0.7rem;">
       {{ $roleLabel }}
     </span>
-
-    @if ($avatarUrl)
-      <form action="{{ route('profile.avatar.destroy') }}" method="POST" class="mt-1 mb-0">
-        @csrf
-        @method('DELETE')
-        <button type="submit" class="btn btn-link btn-sm p-0 text-danger text-decoration-none" style="font-size: 0.72rem;">
-          Hapus foto
-        </button>
-      </form>
-    @endif
   </div>
 
   <!-- Daftar Informasi Penting -->

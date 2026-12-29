@@ -6,7 +6,6 @@ use App\Models\DosenProfile;
 use App\Models\MahasiswaProfile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -14,7 +13,7 @@ class ProfilePopoverTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_mahasiswa_profile_popover_displays_key_identity_fields(): void
+    public function test_mahasiswa_profile_popover_displays_key_identity_fields_without_upload_controls(): void
     {
         $student = User::factory()->create([
             'name' => 'Joice Anastasya Napitupulu',
@@ -37,7 +36,9 @@ class ProfilePopoverTest extends TestCase
             ->assertSee('joice.ta@students.del.ac.id')
             ->assertSee('12S23015')
             ->assertSee('S1 Sistem Informasi')
-            ->assertSee('2023');
+            ->assertSee('2023')
+            ->assertDontSee('gh-avatar-file-input', false)
+            ->assertDontSee('Hapus foto');
     }
 
     public function test_dosen_koordinator_profile_popover_displays_nidn_and_prodi(): void
@@ -63,7 +64,8 @@ class ProfilePopoverTest extends TestCase
             ->assertSee('chandro@del.ac.id')
             ->assertSee('0102030405')
             ->assertSee('CHP')
-            ->assertSee('S1 Sistem Informasi');
+            ->assertSee('S1 Sistem Informasi')
+            ->assertDontSee('gh-avatar-file-input', false);
     }
 
     public function test_baak_and_ta_profile_popovers_render_email_and_unit(): void
@@ -78,7 +80,8 @@ class ProfilePopoverTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee('baak.fite@del.ac.id')
-            ->assertSee('BAAK Fakultas (FITE)');
+            ->assertSee('BAAK Fakultas (FITE)')
+            ->assertDontSee('gh-avatar-file-input', false);
 
         $assistant = User::factory()->create([
             'name' => 'Grace Panjaitan',
@@ -90,95 +93,67 @@ class ProfilePopoverTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee('grace.ta@del.ac.id')
-            ->assertSee('Teaching Assistant (FITE)');
+            ->assertSee('Teaching Assistant (FITE)')
+            ->assertDontSee('gh-avatar-file-input', false);
     }
 
-    public function test_user_can_upload_view_replace_and_delete_avatar(): void
+    public function test_avatar_is_read_only_for_local_and_external_cis_urls(): void
     {
         Storage::fake('public');
 
-        $user = User::factory()->create([
+        $localUser = User::factory()->create([
             'name' => 'Bintang Sihombing',
             'email' => 'bintang@students.del.ac.id',
             'role' => 'mahasiswa',
+            'avatar_path' => 'avatars/cis-bintang.png',
         ]);
         MahasiswaProfile::create([
-            'user_id' => $user->id,
+            'user_id' => $localUser->id,
             'nim' => '12S23099',
             'prodi' => 'S1 Sistem Informasi',
             'angkatan' => 2023,
             'is_ta' => true,
         ]);
 
-        // 1. Unggah foto pertama (PNG 1x1 valid tanpa ketergantungan ekstensi GD)
         $pngBytes = base64_decode(
             'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
         );
-        $firstFile = UploadedFile::fake()->createWithContent('avatar1.png', $pngBytes);
-        $this->actingAs($user)
-            ->from(route('dashboard'))
-            ->post(route('profile.avatar.update'), ['avatar' => $firstFile])
-            ->assertRedirect(route('dashboard'))
-            ->assertSessionHas('success');
+        Storage::disk('public')->put('avatars/cis-bintang.png', $pngBytes);
 
-        $user->refresh();
-        $firstPath = $user->avatar_path;
-        $this->assertNotNull($firstPath);
-        Storage::disk('public')->assertExists($firstPath);
-
-        // 2. Akses endpoint avatar
-        $this->actingAs($user)
-            ->get(route('profile.avatar', $user))
+        $this->actingAs($localUser)
+            ->get(route('profile.avatar', $localUser))
             ->assertOk();
 
-        // 3. Ganti foto -> file lama terhapus (JPEG 1x1 valid tanpa ketergantungan ekstensi GD)
-        $jpgBytes = base64_decode(
-            '/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA='
-        );
-        $secondFile = UploadedFile::fake()->createWithContent('avatar2.jpg', $jpgBytes);
-        $this->actingAs($user)
-            ->from(route('dashboard'))
-            ->post(route('profile.avatar.update'), ['avatar' => $secondFile])
-            ->assertRedirect(route('dashboard'))
-            ->assertSessionHas('success');
+        $cisUrl = 'https://cis.del.ac.id/photos/12S23099.jpg';
+        $cisUser = User::factory()->create([
+            'name' => 'Ruth Simanjuntak',
+            'email' => 'ruth@students.del.ac.id',
+            'role' => 'mahasiswa',
+            'avatar_path' => $cisUrl,
+        ]);
+        MahasiswaProfile::create([
+            'user_id' => $cisUser->id,
+            'nim' => '12S23098',
+            'prodi' => 'S1 Sistem Informasi',
+            'angkatan' => 2023,
+            'is_ta' => true,
+        ]);
 
-        $user->refresh();
-        $secondPath = $user->avatar_path;
-        $this->assertNotNull($secondPath);
-        $this->assertNotSame($firstPath, $secondPath);
-        Storage::disk('public')->assertMissing($firstPath);
-        Storage::disk('public')->assertExists($secondPath);
+        $this->assertSame($cisUrl, $cisUser->avatarUrl());
 
-        // 4. Hapus foto -> file & path bersih
-        $this->actingAs($user)
-            ->from(route('dashboard'))
-            ->delete(route('profile.avatar.destroy'))
-            ->assertRedirect(route('dashboard'))
-            ->assertSessionHas('success');
+        $this->actingAs($cisUser)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee($cisUrl, false)
+            ->assertDontSee('gh-avatar-file-input', false)
+            ->assertDontSee('Hapus foto');
 
-        $user->refresh();
-        $this->assertNull($user->avatar_path);
-        Storage::disk('public')->assertMissing($secondPath);
-
-        $this->actingAs($user)
-            ->get(route('profile.avatar', $user))
+        $this->actingAs($localUser)
+            ->post('/profil/avatar')
             ->assertNotFound();
-    }
 
-    public function test_avatar_upload_rejects_non_image_file(): void
-    {
-        Storage::fake('public');
-
-        $user = User::factory()->create(['role' => 'baak']);
-        $fakePdf = UploadedFile::fake()->create('dokumen.pdf', 100, 'application/pdf');
-
-        $this->actingAs($user)
-            ->from(route('dashboard'))
-            ->post(route('profile.avatar.update'), ['avatar' => $fakePdf])
-            ->assertRedirect(route('dashboard'))
-            ->assertSessionHasErrors('avatar');
-
-        $user->refresh();
-        $this->assertNull($user->avatar_path);
+        $this->actingAs($localUser)
+            ->delete('/profil/avatar')
+            ->assertNotFound();
     }
 }

@@ -40,10 +40,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/notifikasi/{id}/baca', [NotificationController::class, 'markAsRead'])->name('notifications.read');
     Route::post('/notifikasi/baca-semua', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
 
-    // Foto Profil Akun
+    // Foto Profil Akun (Read-only, mengikuti data CIS)
     Route::get('/profil/avatar/{user}', [ProfileController::class, 'showAvatar'])->name('profile.avatar');
-    Route::post('/profil/avatar', [ProfileController::class, 'updateAvatar'])->name('profile.avatar.update');
-    Route::delete('/profil/avatar', [ProfileController::class, 'destroyAvatar'])->name('profile.avatar.destroy');
 
     // Dashboard (Boleh diakses semua role)
     Route::get('/', [DashboardController::class, 'index'])->name('workspace');
