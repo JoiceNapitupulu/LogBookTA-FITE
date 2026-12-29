@@ -146,6 +146,7 @@ class ArsipController extends Controller
         }
 
         $validated = $request->validated();
+        $validated['kata_kunci'] = trim((string) ($validated['kata_kunci'] ?? ''));
 
         DB::transaction(function () use ($request, $validated, $user): void {
             $ta = TugasAkhir::query()

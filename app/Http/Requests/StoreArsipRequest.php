@@ -32,7 +32,7 @@ class StoreArsipRequest extends FormRequest
             'tahun_lulus' => ['required', 'integer', 'min:2010', 'max:2030'],
             'nama_dospem_1' => ['required', 'string', 'max:255'],
             'nama_dospem_2' => ['nullable', 'string', 'max:255'],
-            'kata_kunci' => ['required', 'string', 'max:255'],
+            'kata_kunci' => ['nullable', 'string', 'max:255'],
             'abstrak' => ['required', 'string'],
             'file_dokumen' => ['required', 'file', 'mimes:pdf', 'max:51200'],
         ];

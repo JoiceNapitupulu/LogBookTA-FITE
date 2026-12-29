@@ -361,13 +361,13 @@ label.btn.justify-content-center input[type="checkbox"] {
 }
 
 .form-select {
-  padding-right: 2.25rem;
-  background-position: right 0.75rem center;
+  padding-right: 2.25rem !important;
+  background-position: right 0.75rem center !important;
 }
 
 .form-select-sm {
-  padding-right: 2.15rem;
-  background-position: right 0.65rem center;
+  padding-right: 2.25rem !important;
+  background-position: right 0.65rem center !important;
 }
 
 .form-control::placeholder {

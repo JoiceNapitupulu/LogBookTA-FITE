@@ -131,15 +131,9 @@
               </td>
               <td class="px-3 py-2.5 text-end">
                 <form action="{{ route('arsip.perpustakaan.clear', $pendingTa) }}" method="POST"
-                      class="d-inline-flex flex-wrap align-items-center justify-content-end gap-2">
+                      class="d-inline-flex align-items-center justify-content-end">
                   @csrf
                   @method('PATCH')
-                  <input type="text"
-                         name="catatan_perpustakaan"
-                         maxlength="500"
-                         placeholder="Catatan singkat (opsional)"
-                         class="form-control form-control-sm"
-                         style="width: 210px; height: 34px; font-size: 0.78rem;">
                   <button type="submit"
                           class="btn btn-outline-success btn-sm d-inline-flex align-items-center gap-1.5 text-nowrap"
                           style="height: 34px;">
@@ -172,7 +166,7 @@
           <span class="input-group-text bg-light border-end-0 text-secondary">
             <i class="bi bi-search"></i>
           </span>
-          <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari judul, penulis, NIM, pembimbing, atau kata kunci..."
+          <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari judul, penulis, NIM, atau pembimbing..."
                  class="form-control bg-light border-start-0 ps-0" style="font-size: 0.875rem; height: 38px;">
           <button type="submit" class="btn btn-dark px-3" style="height: 38px;">Cari</button>
         </div>
@@ -224,11 +218,10 @@
       <table class="table table-hover align-middle mb-0" style="font-size: 0.8125rem;">
         <thead class="table-light">
           <tr>
-            <th class="py-2.5 px-3">Judul Naskah Skripsi</th>
+            <th class="py-2.5 px-3">Judul Naskah</th>
             <th class="py-2.5 px-3">Penulis &amp; NIM</th>
             <th class="py-2.5 px-3">Prodi &amp; Tahun</th>
             <th class="py-2.5 px-3">Dosen Pembimbing</th>
-            <th class="py-2.5 px-3">Kata Kunci</th>
             <th class="py-2.5 px-3 text-end">Aksi</th>
           </tr>
         </thead>
@@ -258,13 +251,6 @@
                   <p class="text-secondary small mb-0">{{ $item->nama_dospem_2 }}</p>
                 @endif
               </td>
-              <td class="px-3 py-3" style="max-width: 220px;">
-                <div class="d-flex flex-wrap gap-1">
-                  @foreach (array_filter(array_map('trim', explode(',', (string) $item->kata_kunci))) as $kw)
-                    <span class="badge bg-light text-secondary border">{{ $kw }}</span>
-                  @endforeach
-                </div>
-              </td>
               <td class="px-3 py-3 text-end text-nowrap">
                 <div class="d-inline-flex align-items-center gap-1.5">
                   <a href="{{ route('arsip.show', $item) }}"
@@ -284,7 +270,7 @@
             </tr>
           @empty
             <tr>
-              <td colspan="6" class="py-5 text-center">
+              <td colspan="5" class="py-5 text-center">
                 <i class="bi bi-journal-x fs-2 text-secondary d-block mb-2"></i>
                 <p class="fw-semibold text-dark mb-1">
                   {{ request()->hasAny(['q', 'prodi', 'tahun']) ? 'Tidak ada arsip yang sesuai dengan kriteria pencarian.' : 'Belum ada arsip tugas akhir.' }}
@@ -391,12 +377,6 @@
                 <input type="text" name="nama_dospem_2" x-model="dospem2" placeholder="Nama pembimbing pendamping" class="form-control form-control-sm">
                 @error('nama_dospem_2')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
               </div>
-            </div>
-
-            <div>
-              <label class="form-label fw-semibold text-secondary small mb-1">Kata Kunci (Pisahkan dengan koma)</label>
-              <input type="text" name="kata_kunci" value="{{ old('kata_kunci') }}" required placeholder="IoT, Deep Learning, Danau Toba" class="form-control form-control-sm">
-              @error('kata_kunci')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
             </div>
 
             <div>

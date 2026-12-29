@@ -43,16 +43,7 @@
           <h2 class="h6 fw-bold text-dark mb-0">Abstrak</h2>
         </div>
         <div class="card-body p-3 p-md-4">
-          <p class="text-dark mb-4" style="font-size: 0.9rem; line-height: 1.7; white-space: pre-line;">{{ $arsip->abstrak }}</p>
-
-          <div class="pt-3 border-top">
-            <div class="small fw-semibold text-secondary mb-2">Kata Kunci</div>
-            <div class="d-flex flex-wrap gap-1.5">
-              @foreach (array_filter(array_map('trim', explode(',', (string) $arsip->kata_kunci))) as $kw)
-                <span class="badge bg-light text-secondary border px-2.5 py-1.5 fw-normal">{{ $kw }}</span>
-              @endforeach
-            </div>
-          </div>
+          <p class="text-dark mb-0" style="font-size: 0.9rem; line-height: 1.7; white-space: pre-line;">{{ $arsip->abstrak }}</p>
         </div>
       </div>
     </div>
