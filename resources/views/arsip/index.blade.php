@@ -77,10 +77,6 @@
         <i class="bi bi-cloud-arrow-up"></i>
         <span>Unggah Arsip</span>
       </a>
-    @else
-      <div class="badge bg-light text-secondary border px-2.5 py-1.5 fw-normal align-self-start align-self-md-center">
-        Akses: <strong class="text-dark">Katalog Publik</strong>
-      </div>
     @endif
   </div>
 
