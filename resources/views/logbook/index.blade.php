@@ -46,6 +46,8 @@
   openCreateModal: false,
   editModalOpen: {{ $autoEditPayload ? 'true' : 'false' }},
   editLogbook: @js($autoEditPayload),
+  detailModalOpen: false,
+  detailLogbook: null,
   selectedLogbook: null,
   reviewDrawerOpen: false,
   openReview(log) {
@@ -58,6 +60,10 @@
   openEdit(log) {
     this.editLogbook = { ...log };
     this.editModalOpen = true;
+  },
+  openDetail(log) {
+    this.detailLogbook = { ...log };
+    this.detailModalOpen = true;
   }
 }">
 
@@ -197,7 +203,7 @@
             <th class="py-2.5 px-3">Dokumen</th>
             <th class="py-2.5 px-3">Catatan Dosen</th>
             <th class="py-2.5 px-3">Status</th>
-            <th class="py-2.5 px-3 text-end">Aksi</th>
+            <th class="py-2.5 px-3 text-center" style="width: 112px;">Aksi</th>
           </tr>
         </thead>
         <tbody>
@@ -216,6 +222,25 @@
                   'catatan_dosen' => $log->catatan_dosen ?? '',
                   'status_verifikasi' => $log->status_verifikasi,
                   'file_dokumen_mhs' => $log->file_dokumen_mhs ? basename($log->file_dokumen_mhs) : null,
+              ];
+              $memberNames = ($log->tugasAkhir->anggota && $log->tugasAkhir->anggota->isNotEmpty())
+                  ? $log->tugasAkhir->anggota->map(fn ($m) => $m->user?->name)->filter()->implode(', ')
+                  : ($log->tugasAkhir->mahasiswa?->user?->name ?? '-');
+              $detailPayload = [
+                  'tanggal_label' => $log->tanggal?->format('d M Y') ?? '-',
+                  'topik' => $log->displayTopik(),
+                  'tahap_label' => $log->tahapLabel(),
+                  'dosen_nama' => $log->dosen?->user?->name,
+                  'bab_list' => array_values($log->bab_progresses ?? ($log->bab_progress ? [$log->bab_progress] : [])),
+                  'notula' => $log->displayNotula(),
+                  'kendala' => $log->kendala,
+                  'rencana' => $log->rencana_berikutnya,
+                  'catatan_dosen' => $log->catatan_dosen,
+                  'verified_by' => $log->verifiedBy?->user?->name,
+                  'status' => $log->status_verifikasi,
+                  'draf_url' => $log->file_dokumen_mhs ? asset('storage/' . $log->file_dokumen_mhs) : null,
+                  'revisi_url' => $log->file_revisi_dosen ? asset('storage/' . $log->file_revisi_dosen) : null,
+                  'mahasiswa_nama' => $memberNames,
               ];
             @endphp
             <tr>
@@ -297,29 +322,51 @@
                 @endif
               </td>
 
-              <td class="px-3 py-3 text-end text-nowrap">
-                @if (auth()->user()->isDosen() && auth()->user()->isPembimbingOf($log->tugasAkhir))
-                  <div class="d-inline-flex align-items-center gap-1">
+              <td class="px-3 py-3 text-center text-nowrap">
+                <div class="d-inline-flex align-items-center justify-content-center gap-1.5">
+                  <button type="button"
+                          @click="openDetail(@js($detailPayload))"
+                          class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center justify-content-center p-0 rounded-circle"
+                          style="width: 34px; height: 34px;"
+                          title="Lihat detail notula"
+                          aria-label="Lihat detail notula">
+                    <i class="bi bi-eye"></i>
+                  </button>
+
+                  @if (auth()->user()->isDosen() && auth()->user()->isPembimbingOf($log->tugasAkhir))
                     <button @click="openReview({{ $log->toJson() }})" class="btn btn-dark btn-sm">
                       Evaluasi
                     </button>
-                    <a href="{{ route('logbook.export', ['tugas_akhir_id' => $log->tugas_akhir_id]) }}" target="_blank" class="btn btn-outline-secondary btn-sm" title="Ekspor Notula Kelompok">
+                    <a href="{{ route('logbook.export', ['tugas_akhir_id' => $log->tugas_akhir_id]) }}"
+                       target="_blank"
+                       class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center justify-content-center p-0 rounded-circle"
+                       style="width: 34px; height: 34px;"
+                       title="Ekspor Notula Kelompok"
+                       aria-label="Ekspor Notula Kelompok">
                       <i class="bi bi-printer"></i>
                     </a>
-                  </div>
-                @elseif (auth()->user()->isDosen())
-                  <span class="text-secondary small">Bukan Pembimbing</span>
-                @elseif ($log->status_verifikasi === 'revisi')
-                  <button type="button" @click='openEdit(@json($editPayload))' class="btn btn-outline-danger btn-sm">
-                    <i class="bi bi-arrow-repeat"></i> Perbaiki
-                  </button>
-                @elseif ($log->canBeEditedByStudent())
-                  <button type="button" @click='openEdit(@json($editPayload))' class="btn btn-outline-dark btn-sm">
-                    <i class="bi bi-pencil"></i> Edit
-                  </button>
-                @else
-                  <span class="badge bg-light text-secondary border">Terkunci</span>
-                @endif
+                  @elseif (auth()->user()->isDosen())
+                    <span class="text-secondary small ms-1">Bukan Pembimbing</span>
+                  @elseif ($log->status_verifikasi === 'revisi')
+                    <button type="button"
+                            @click="openEdit(@js($editPayload))"
+                            class="btn btn-outline-danger btn-sm d-inline-flex align-items-center justify-content-center p-0 rounded-circle"
+                            style="width: 34px; height: 34px;"
+                            title="Perbaiki &amp; unggah revisi"
+                            aria-label="Perbaiki &amp; unggah revisi">
+                      <i class="bi bi-pencil"></i>
+                    </button>
+                  @elseif ($log->canBeEditedByStudent())
+                    <button type="button"
+                            @click="openEdit(@js($editPayload))"
+                            class="btn btn-outline-dark btn-sm d-inline-flex align-items-center justify-content-center p-0 rounded-circle"
+                            style="width: 34px; height: 34px;"
+                            title="Edit notula"
+                            aria-label="Edit notula">
+                      <i class="bi bi-pencil"></i>
+                    </button>
+                  @endif
+                </div>
               </td>
             </tr>
           @empty
@@ -722,6 +769,120 @@
     </div>
   </div>
   @endif
+
+  <!-- MODAL: DETAIL NOTULA BIMBINGAN (READ-ONLY) -->
+  <div x-show="detailModalOpen"
+       x-cloak
+       @keydown.escape.window="detailModalOpen = false"
+       class="modal-backdrop-custom">
+    <div class="modal-dialog modal-dialog-centered w-100 mx-3" style="max-width: 580px;" @click.away="detailModalOpen = false">
+      <div class="modal-content bg-white shadow-lg border-0 rounded-3" style="max-height: calc(100vh - 2rem);">
+        <div class="modal-header border-bottom py-3 px-4 align-items-start">
+          <div class="flex-grow-1 pe-3">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+              <h5 class="modal-title fs-6 fw-bold text-dark mb-0">Detail Notula Bimbingan</h5>
+              <template x-if="detailLogbook">
+                <span>
+                  <span x-show="detailLogbook.status === 'disetujui'" class="badge bg-success-subtle text-success border border-success-subtle">Disetujui</span>
+                  <span x-show="detailLogbook.status === 'revisi'" class="badge bg-danger-subtle text-danger border border-danger-subtle">Perlu Revisi</span>
+                  <span x-show="detailLogbook.status !== 'disetujui' && detailLogbook.status !== 'revisi'" class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Menunggu Evaluasi</span>
+                </span>
+              </template>
+            </div>
+            <p class="text-secondary small mb-0" x-text="detailLogbook ? (detailLogbook.tanggal_label + (detailLogbook.tahap_label ? ' · ' + detailLogbook.tahap_label : '')) : ''"></p>
+          </div>
+          <button type="button" class="btn-close flex-shrink-0" @click="detailModalOpen = false" aria-label="Tutup"></button>
+        </div>
+
+        <template x-if="detailLogbook">
+          <div class="modal-body p-4 d-flex flex-column gap-3" style="font-size: 0.8125rem; max-height: calc(100vh - 10rem); overflow-y: auto;">
+            <div class="row g-2">
+              @if (!auth()->user()->isMahasiswa())
+                <div class="col-12">
+                  <div class="small text-secondary">Mahasiswa</div>
+                  <div class="fw-semibold text-dark" x-text="detailLogbook.mahasiswa_nama"></div>
+                </div>
+              @endif
+              <template x-if="detailLogbook.dosen_nama">
+                <div class="col-12 col-sm-6">
+                  <div class="small text-secondary">Dosen Pembimbing</div>
+                  <div class="fw-semibold text-dark" x-text="detailLogbook.dosen_nama"></div>
+                </div>
+              </template>
+              <template x-if="detailLogbook.bab_list && detailLogbook.bab_list.length">
+                <div class="col-12 col-sm-6">
+                  <div class="small text-secondary mb-1">Bab</div>
+                  <div class="d-flex flex-wrap gap-1">
+                    <template x-for="bab in detailLogbook.bab_list" :key="bab">
+                      <span class="badge bg-light text-dark border" x-text="bab"></span>
+                    </template>
+                  </div>
+                </div>
+              </template>
+            </div>
+
+            <div>
+              <div class="small text-secondary mb-0.5">Topik / Fokus Progres</div>
+              <div class="fw-semibold text-dark" x-text="detailLogbook.topik"></div>
+            </div>
+
+            <div class="p-3 bg-light rounded border">
+              <div class="small text-secondary mb-1">Notula Bimbingan</div>
+              <div class="text-dark" style="white-space: pre-line; line-height: 1.6;" x-text="detailLogbook.notula"></div>
+            </div>
+
+            <template x-if="detailLogbook.kendala">
+              <div>
+                <div class="small text-secondary mb-0.5">Kendala</div>
+                <div class="text-warning-emphasis" style="white-space: pre-line;" x-text="detailLogbook.kendala"></div>
+              </div>
+            </template>
+
+            <template x-if="detailLogbook.rencana">
+              <div>
+                <div class="small text-secondary mb-0.5">Rencana Tindak Lanjut</div>
+                <div class="text-dark" style="white-space: pre-line;" x-text="detailLogbook.rencana"></div>
+              </div>
+            </template>
+
+            <template x-if="detailLogbook.draf_url || detailLogbook.revisi_url">
+              <div>
+                <div class="small text-secondary mb-1">Dokumen</div>
+                <div class="d-flex flex-wrap gap-2">
+                  <template x-if="detailLogbook.draf_url">
+                    <a :href="detailLogbook.draf_url" target="_blank" class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1.5">
+                      <i class="bi bi-file-earmark-text text-primary"></i>
+                      <span>Draf</span>
+                    </a>
+                  </template>
+                  <template x-if="detailLogbook.revisi_url">
+                    <a :href="detailLogbook.revisi_url" target="_blank" class="btn btn-outline-danger btn-sm d-inline-flex align-items-center gap-1.5">
+                      <i class="bi bi-file-earmark-check text-danger"></i>
+                      <span>Revisi</span>
+                    </a>
+                  </template>
+                </div>
+              </div>
+            </template>
+
+            <template x-if="detailLogbook.catatan_dosen">
+              <div class="p-3 bg-light rounded border">
+                <div class="small text-secondary mb-1">Catatan Evaluasi Dosen</div>
+                <div class="text-dark fst-italic" style="white-space: pre-line;" x-text="detailLogbook.catatan_dosen"></div>
+                <template x-if="detailLogbook.verified_by">
+                  <div class="small text-secondary mt-1" x-text="'— ' + detailLogbook.verified_by"></div>
+                </template>
+              </div>
+            </template>
+          </div>
+        </template>
+
+        <div class="modal-footer border-top py-2 px-4 d-flex justify-content-end">
+          <button type="button" @click="detailModalOpen = false" class="btn btn-outline-secondary btn-sm">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
 </div>
 @endsection
