@@ -46,7 +46,6 @@
       <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle fw-medium">
         {{ $isEdit ? ($batchTa->prodi ?? auth()->user()?->dosenProfile?->prodi ?? 'FITE') : (auth()->user()?->dosenProfile?->prodi ?? 'FITE') }}
       </span>
-      <span class="text-secondary">(otomatis dari prodi Koordinator TA)</span>
     </div>
   </div>
 
