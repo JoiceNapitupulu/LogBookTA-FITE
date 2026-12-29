@@ -1038,7 +1038,11 @@ class DatabaseSeeder extends Seeder
                 'notula_bimbingan' => 'Latar belakang diperkuat dengan UU PDP No. 27/2022; rumusan masalah difokuskan pada pemetaan domain Protect dan Detect NIST CSF.',
                 'kendala' => 'Menyelaraskan regulasi PDP UU No. 27/2022 dengan kontrol spesifik NIST CSF.',
                 'rencana_berikutnya' => 'Melakukan pemetaan domain Protect dan Detect pada infrastruktur kampus.',
-                'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab1_Ruth.pdf',
+                'file_dokumen_mhs' => $this->ensureSampleProposalPdf(
+                    'uploads/logbooks/Draf_Bab1_Ruth.pdf',
+                    'Draf Logbook Bab 1 - Ruth Simanjuntak',
+                    'Perumusan masalah dan ruang lingkup privasi data (UU PDP & NIST CSF).'
+                ),
                 'catatan_dosen' => 'Latar belakang sudah fokus dan relevan. Lanjutkan studi literatur Bab 2.',
                 'file_revisi_dosen' => null,
                 'status_verifikasi' => 'disetujui',
@@ -1057,7 +1061,11 @@ class DatabaseSeeder extends Seeder
                 'notula_bimbingan' => 'Matriks perbandingan kontrol keamanan ISO 27001 dan NIST CSF v2.0 disepakati sebagai dasar kerangka evaluasi.',
                 'kendala' => 'Dokumentasi acuan maturity model NIST terbaru masih sangat minim berbahasa Indonesia.',
                 'rencana_berikutnya' => 'Menyelesaikan sintesis matriks perbandingan kontrol keamanan.',
-                'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab2_Ruth_v1.pdf',
+                'file_dokumen_mhs' => $this->ensureSampleProposalPdf(
+                    'uploads/logbooks/Draf_Bab2_Ruth_v1.pdf',
+                    'Draf Logbook Bab 2 - Ruth Simanjuntak',
+                    'Analisis komparatif ISO 27001 vs NIST CSF v2.0.'
+                ),
                 'catatan_dosen' => 'Matriks perbandingan literatur sudah kuat dan terstruktur.',
                 'file_revisi_dosen' => null,
                 'status_verifikasi' => 'disetujui',
@@ -1076,7 +1084,11 @@ class DatabaseSeeder extends Seeder
                 'notula_bimbingan' => 'Kuesioner wawancara unit TI dan rubrik penilaian tier maturitas telah diverifikasi pembimbing.',
                 'kendala' => null,
                 'rencana_berikutnya' => 'Melaksanakan asesmen lapangan dan wawancara unit TI.',
-                'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab3_4_Ruth.pdf',
+                'file_dokumen_mhs' => $this->ensureSampleProposalPdf(
+                    'uploads/logbooks/Draf_Bab3_4_Ruth.pdf',
+                    'Draf Logbook Bab 3-4 - Ruth Simanjuntak',
+                    'Perancangan instrumen evaluasi maturitas NIST CSF.'
+                ),
                 'catatan_dosen' => 'Rancangan instrumen dan metode evaluasi disetujui untuk Seminar TA 1.',
                 'file_revisi_dosen' => null,
                 'status_verifikasi' => 'disetujui',
@@ -1095,7 +1107,11 @@ class DatabaseSeeder extends Seeder
                 'notula_bimbingan' => 'Temuan gap kontrol akses dan pencatatan audit dirangkum menjadi prioritas mitigasi jangka pendek.',
                 'kendala' => null,
                 'rencana_berikutnya' => 'Menyusun rekomendasi perbaikan serta kesimpulan akhir.',
-                'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab5_6_Ruth.pdf',
+                'file_dokumen_mhs' => $this->ensureSampleProposalPdf(
+                    'uploads/logbooks/Draf_Bab5_6_Ruth.pdf',
+                    'Draf Logbook Bab 5-6 - Ruth Simanjuntak',
+                    'Pengolahan skor asesmen dan analisis gap keamanan.'
+                ),
                 'catatan_dosen' => 'Hasil dan pembahasan sudah menjawab seluruh pertanyaan penelitian.',
                 'file_revisi_dosen' => null,
                 'status_verifikasi' => 'disetujui',
@@ -1114,7 +1130,11 @@ class DatabaseSeeder extends Seeder
                 'notula_bimbingan' => 'Format daftar pustaka, lampiran kuesioner, dan kesimpulan akhir dinyatakan siap Sidang Akhir.',
                 'kendala' => null,
                 'rencana_berikutnya' => 'Mendaftar Sidang Akhir dan menyerahkan artefak final.',
-                'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab7_Ruth.pdf',
+                'file_dokumen_mhs' => $this->ensureSampleProposalPdf(
+                    'uploads/logbooks/Draf_Bab7_Ruth.pdf',
+                    'Draf Logbook Bab 7 - Ruth Simanjuntak',
+                    'Finalisasi kesimpulan dan kelengkapan naskah akhir.'
+                ),
                 'catatan_dosen' => 'Naskah final siap diujikan pada Sidang Akhir.',
                 'file_revisi_dosen' => null,
                 'status_verifikasi' => 'disetujui',
@@ -1134,7 +1154,11 @@ class DatabaseSeeder extends Seeder
                 'notula_bimbingan' => 'Target indikator SLA ditentukan mencakup response time, resolution time, dan kepuasan pengguna.',
                 'kendala' => null,
                 'rencana_berikutnya' => 'Menyusun kajian literatur BI dan pemodelan data warehouse.',
-                'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab1_Andreas.pdf',
+                'file_dokumen_mhs' => $this->ensureSampleProposalPdf(
+                    'uploads/logbooks/Draf_Bab1_Andreas.pdf',
+                    'Draf Logbook Bab 1 - Andreas Nababan',
+                    'Identifikasi kebutuhan pemantauan SLA layanan TI.'
+                ),
                 'catatan_dosen' => 'Rumusan masalah sudah jelas, lanjutkan Bab 2 dan Bab 3.',
                 'file_revisi_dosen' => null,
                 'status_verifikasi' => 'disetujui',
@@ -1153,7 +1177,11 @@ class DatabaseSeeder extends Seeder
                 'notula_bimbingan' => 'Sumber data tiket historis 2 tahun terakhir siap diekstrak ke skema star warehouse.',
                 'kendala' => null,
                 'rencana_berikutnya' => 'Melengkapi proposal formal untuk Seminar Proposal.',
-                'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab2_3_Andreas.pdf',
+                'file_dokumen_mhs' => $this->ensureSampleProposalPdf(
+                    'uploads/logbooks/Draf_Bab2_3_Andreas.pdf',
+                    'Draf Logbook Bab 2-3 - Andreas Nababan',
+                    'Kajian literatur BI dan analisis sumber data tiket layanan TI.'
+                ),
                 'catatan_dosen' => 'Analisis sumber data disetujui sebagai dasar Seminar Proposal.',
                 'file_revisi_dosen' => null,
                 'status_verifikasi' => 'disetujui',
@@ -1173,7 +1201,11 @@ class DatabaseSeeder extends Seeder
                 'notula_bimbingan' => 'Pembimbing mengarahkan agar ruang lingkup fokus pada log autentikasi dan akses layanan akademik internal IT Del.',
                 'kendala' => null,
                 'rencana_berikutnya' => 'Melanjutkan studi literatur algoritma deep learning di Bab 2.',
-                'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab1_Samuel.pdf',
+                'file_dokumen_mhs' => $this->ensureSampleProposalPdf(
+                    'uploads/logbooks/Draf_Bab1_Samuel.pdf',
+                    'Draf Logbook Bab 1 - Samuel Siahaan',
+                    'Latar belakang dan research gap deteksi anomali akses.'
+                ),
                 'catatan_dosen' => 'Latar belakang dan research gap sudah tajam. Disetujui lanjut ke Bab 2.',
                 'file_revisi_dosen' => null,
                 'status_verifikasi' => 'disetujui',
@@ -1192,7 +1224,11 @@ class DatabaseSeeder extends Seeder
                 'notula_bimbingan' => 'Minimal 15 jurnal bereputasi 5 tahun terakhir telah dirangkum dengan fokus metrik F1-Score untuk data imbalanced.',
                 'kendala' => 'Keterbatasan akses jurnal IEEE terbaru untuk tahun terbit 2024-2026.',
                 'rencana_berikutnya' => 'Melanjutkan perancangan alur diagram sistem metodologi Bab 3.',
-                'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab2_Literature_Review.pdf',
+                'file_dokumen_mhs' => $this->ensureSampleProposalPdf(
+                    'uploads/logbooks/Draf_Bab2_Literature_Review.pdf',
+                    'Draf Logbook Bab 2 - Samuel Siahaan',
+                    'Studi literatur komparasi CNN vs Transformer pada log akses.'
+                ),
                 'catatan_dosen' => 'Format sitasi IEEE telah disetujui. Silakan lanjut ke Bab 3.',
                 'file_revisi_dosen' => null,
                 'status_verifikasi' => 'disetujui',
@@ -1211,7 +1247,11 @@ class DatabaseSeeder extends Seeder
                 'notula_bimbingan' => 'Anonimisasi alamat IP dan NIM wajib dilakukan sebelum dataset dipakai pada proses pelatihan model.',
                 'kendala' => 'Ketidakseimbangan kelas anomali pada dataset log internal.',
                 'rencana_berikutnya' => 'Melakukan augmentasi teknik SMOTE dan uji coba training epoch awal.',
-                'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab3_Metodologi_v2.pdf',
+                'file_dokumen_mhs' => $this->ensureSampleProposalPdf(
+                    'uploads/logbooks/Draf_Bab3_Metodologi_v2.pdf',
+                    'Draf Logbook Bab 3 - Samuel Siahaan',
+                    'Pipeline preprocessing log dan pembagian dataset 80:20.'
+                ),
                 'catatan_dosen' => 'Desain metodologi terstruktur dengan baik. Disetujui untuk implementasi coding.',
                 'file_revisi_dosen' => null,
                 'status_verifikasi' => 'disetujui',
@@ -1230,7 +1270,11 @@ class DatabaseSeeder extends Seeder
                 'notula_bimbingan' => 'Simulasi awal berjalan lancar; 4 notula Sempro terpenuhi dan kelompok diizinkan maju Seminar Proposal.',
                 'kendala' => null,
                 'rencana_berikutnya' => 'Mengunggah bundel pendaftaran Seminar Proposal dan menyiapkan slide presentasi.',
-                'file_dokumen_mhs' => 'uploads/logbooks/Final_Proposal_Sempro_Samuel.pdf',
+                'file_dokumen_mhs' => $this->ensureSampleProposalPdf(
+                    'uploads/logbooks/Final_Proposal_Sempro_Samuel.pdf',
+                    'Final Proposal Sempro - Samuel Siahaan',
+                    'Finalisasi proposal dan simulasi dataset awal.'
+                ),
                 'catatan_dosen' => 'Siap maju Seminar Proposal. Pertahankan konsistensi eksperimen.',
                 'file_revisi_dosen' => null,
                 'status_verifikasi' => 'disetujui',
@@ -1249,9 +1293,17 @@ class DatabaseSeeder extends Seeder
                 'notula_bimbingan' => 'Pembimbing meminta penambahan rincian stratified k-fold cross-validation pada subbab 4.2 sebelum disetujui.',
                 'kendala' => 'Penyesuaian parameter arsitektur untuk data log yang tidak seimbang.',
                 'rencana_berikutnya' => 'Menyempurnakan diagram rancangan eksperimen sebelum Seminar TA 1.',
-                'file_dokumen_mhs' => 'uploads/logbooks/Draf_Bab4_Model_v3.pdf',
+                'file_dokumen_mhs' => $this->ensureSampleProposalPdf(
+                    'uploads/logbooks/Draf_Bab4_Model_v3.pdf',
+                    'Draf Logbook Bab 4 (v3) - Samuel Siahaan',
+                    'Desain eksperimen arsitektur model CNN 1D + BiLSTM.'
+                ),
                 'catatan_dosen' => 'Perjelas skenario pengujian cross-validation pada subbab 4.2.',
-                'file_revisi_dosen' => 'uploads/revisi/Coretan_Dosen_Bab4_CHP.pdf',
+                'file_revisi_dosen' => $this->ensureSampleProposalPdf(
+                    'uploads/revisi/Coretan_Dosen_Bab4_CHP.pdf',
+                    'Coretan Revisi Pembimbing - Bab 4 (CHP)',
+                    'Catatan evaluasi cross-validation subbab 4.2 dari Dosen Pembimbing.'
+                ),
                 'status_verifikasi' => 'revisi',
                 'verified_by_dosen_id' => $dosen1Profile->id,
             ]
@@ -1268,7 +1320,11 @@ class DatabaseSeeder extends Seeder
                 'notula_bimbingan' => 'Learning rate 0.001 dengan dropout 0.3 menghasilkan F1-Score awal 0.89; menunggu verifikasi hasil uji oleh pembimbing.',
                 'kendala' => 'Waktu training per fold cukup panjang pada GPU terbatas.',
                 'rencana_berikutnya' => 'Menyiapkan grafik kurva loss dan perbandingan baseline.',
-                'file_dokumen_mhs' => 'uploads/logbooks/Evaluasi_Hyperparameter_Samuel.pdf',
+                'file_dokumen_mhs' => $this->ensureSampleProposalPdf(
+                    'uploads/logbooks/Evaluasi_Hyperparameter_Samuel.pdf',
+                    'Evaluasi Hyperparameter - Samuel Siahaan',
+                    'Eksperimen awal tuning learning rate dan confusion matrix.'
+                ),
                 'catatan_dosen' => null,
                 'file_revisi_dosen' => null,
                 'status_verifikasi' => 'pending',
@@ -1321,7 +1377,10 @@ class DatabaseSeeder extends Seeder
         UjianTa::updateOrCreate(
             ['tugas_akhir_id' => $tugasAkhir->id, 'jenis_ujian' => 'seminar_proposal'],
             [
-                'file_persyaratan' => 'uploads/persyaratan/Bundel_Sempro_12S22004.zip',
+                'file_persyaratan' => $this->ensureSampleProposalPdf(
+                    'uploads/persyaratan/Bundel_Sempro_12S22004.pdf',
+                    'Naskah Seminar Proposal - Samuel Siahaan (12S22004)'
+                ),
                 'status_dokumen' => 'berkas_lengkap',
                 'status_persetujuan_pembimbing' => 'diizinkan',
                 'persetujuan_pembimbing_1' => 'diizinkan',
@@ -1346,7 +1405,10 @@ class DatabaseSeeder extends Seeder
         UjianTa::updateOrCreate(
             ['tugas_akhir_id' => $tugasAkhir->id, 'jenis_ujian' => 'seminar_ta_1'],
             [
-                'file_persyaratan' => 'uploads/persyaratan/Bundel_Seminar_TA_12S22004.zip',
+                'file_persyaratan' => $this->ensureSampleProposalPdf(
+                    'uploads/persyaratan/Bundel_Seminar_TA_12S22004.pdf',
+                    'Naskah Seminar TA 1 - Samuel Siahaan (12S22004)'
+                ),
                 'status_dokumen' => 'berkas_lengkap',
                 'status_persetujuan_pembimbing' => 'diizinkan',
                 'persetujuan_pembimbing_1' => 'diizinkan',
@@ -1370,16 +1432,19 @@ class DatabaseSeeder extends Seeder
 
         // Ujian Kelompok 2 (Ruth Simanjuntak) — Seluruh 4 tahap Lulus & Terkunci
         $ruthExams = [
-            ['jenis' => 'seminar_proposal', 'days_ago' => 85, 'file' => 'Bundel_Sempro_12S22020.zip'],
-            ['jenis' => 'seminar_ta_1', 'days_ago' => 55, 'file' => 'Bundel_TA1_12S22020.zip'],
-            ['jenis' => 'seminar_hasil', 'days_ago' => 30, 'file' => 'Bundel_Semhas_12S22020.zip'],
-            ['jenis' => 'seminar_skripsi', 'days_ago' => 12, 'file' => 'Bundel_Sidang_12S22020.zip'],
+            ['jenis' => 'seminar_proposal', 'days_ago' => 85, 'file' => 'Bundel_Sempro_12S22020.pdf', 'label' => 'Naskah Seminar Proposal - Ruth Simanjuntak (12S22020)'],
+            ['jenis' => 'seminar_ta_1', 'days_ago' => 55, 'file' => 'Bundel_TA1_12S22020.pdf', 'label' => 'Naskah Seminar TA 1 - Ruth Simanjuntak (12S22020)'],
+            ['jenis' => 'seminar_hasil', 'days_ago' => 30, 'file' => 'Bundel_Semhas_12S22020.pdf', 'label' => 'Naskah Seminar Hasil - Ruth Simanjuntak (12S22020)'],
+            ['jenis' => 'seminar_skripsi', 'days_ago' => 12, 'file' => 'Bundel_Sidang_12S22020.pdf', 'label' => 'Naskah Sidang Akhir - Ruth Simanjuntak (12S22020)'],
         ];
         foreach ($ruthExams as $rExam) {
             UjianTa::updateOrCreate(
                 ['tugas_akhir_id' => $tugasAkhir2->id, 'jenis_ujian' => $rExam['jenis']],
                 [
-                    'file_persyaratan' => 'uploads/persyaratan/' . $rExam['file'],
+                    'file_persyaratan' => $this->ensureSampleProposalPdf(
+                        'uploads/persyaratan/' . $rExam['file'],
+                        $rExam['label']
+                    ),
                     'status_dokumen' => 'berkas_lengkap',
                     'status_persetujuan_pembimbing' => 'diizinkan',
                     'persetujuan_pembimbing_1' => 'diizinkan',
@@ -1407,7 +1472,10 @@ class DatabaseSeeder extends Seeder
         UjianTa::updateOrCreate(
             ['tugas_akhir_id' => $tugasAkhir3->id, 'jenis_ujian' => 'seminar_proposal'],
             [
-                'file_persyaratan' => 'uploads/persyaratan/Bundel_Sempro_12S22031.zip',
+                'file_persyaratan' => $this->ensureSampleProposalPdf(
+                    'uploads/persyaratan/Bundel_Sempro_12S22031.pdf',
+                    'Naskah Seminar Proposal - Andreas Nababan (12S22031)'
+                ),
                 'status_dokumen' => 'menunggu_verifikasi',
                 'status_persetujuan_pembimbing' => 'menunggu_verifikasi',
                 'batch_pengajuan' => 1,
@@ -1989,11 +2057,20 @@ class DatabaseSeeder extends Seeder
         }
     }
 
-    private function ensureSampleProposalPdf(string $path, string $title): string
-    {
+    private function ensureSampleProposalPdf(
+        string $path,
+        string $title,
+        string $subtitle = 'Dokumen contoh FITE IT Del untuk pengujian lokal.'
+    ): string {
         if (! Storage::disk('public')->exists($path)) {
-            $safeTitle = str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], preg_replace('/[^\x20-\x7E]/', ' ', $title) ?? 'Proposal Topik');
-            $stream = "BT\n/F1 14 Tf\n50 760 Td\n({$safeTitle}) Tj\n0 -28 Td\n/F1 11 Tf\n(Dokumen contoh Proposal Topik FITE IT Del untuk pengujian lokal.) Tj\nET\n";
+            $sanitize = static fn (string $text): string => str_replace(
+                ['\\', '(', ')'],
+                ['\\\\', '\\(', '\\)'],
+                preg_replace('/[^\x20-\x7E]/', ' ', $text) ?? ''
+            );
+            $safeTitle = $sanitize($title !== '' ? $title : 'Dokumen Contoh');
+            $safeSubtitle = $sanitize($subtitle);
+            $stream = "BT\n/F1 14 Tf\n50 760 Td\n({$safeTitle}) Tj\n0 -28 Td\n/F1 11 Tf\n({$safeSubtitle}) Tj\nET\n";
             $objects = [
                 1 => "<< /Type /Catalog /Pages 2 0 R >>",
                 2 => "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
