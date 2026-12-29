@@ -22,6 +22,7 @@ class Logbook extends Model
     protected $fillable = [
         'tugas_akhir_id',
         'janji_bimbingan_id',
+        'dosen_id',
         'tanggal',
         'topik_progres',
         'tahap_seminar',
@@ -54,6 +55,11 @@ class Logbook extends Model
     public function janjiBimbingan(): BelongsTo
     {
         return $this->belongsTo(JanjiBimbingan::class, 'janji_bimbingan_id');
+    }
+
+    public function dosen(): BelongsTo
+    {
+        return $this->belongsTo(DosenProfile::class, 'dosen_id');
     }
 
     public function verifiedBy(): BelongsTo

@@ -12,6 +12,7 @@
       if ($draftLog && $draftLog->canBeEditedByStudent()) {
           $autoEditPayload = [
               'id' => $draftLog->id,
+              'dosen_id' => (string) ($draftLog->dosen_id ?: ($myTa?->dosen_pembimbing_1_id ?? '')),
               'tanggal' => $draftLog->tanggal?->format('Y-m-d') ?? date('Y-m-d'),
               'topik_progres' => $draftLog->displayTopik(),
               'tahap_seminar' => $draftLog->tahap_seminar ?: (($defaultTahap ?? '') ?: 'sempro'),
@@ -204,6 +205,7 @@
             @php
               $editPayload = [
                   'id' => $log->id,
+                  'dosen_id' => (string) ($log->dosen_id ?: ($myTa?->dosen_pembimbing_1_id ?? '')),
                   'tanggal' => $log->tanggal?->format('Y-m-d') ?? date('Y-m-d'),
                   'topik_progres' => $log->displayTopik(),
                   'tahap_seminar' => $log->tahap_seminar ?: (($defaultTahap ?? '') ?: 'sempro'),
@@ -222,6 +224,9 @@
                 <span class="badge bg-light text-dark border mt-0.5 fw-normal">{{ Str::limit($log->displayTopik(), 32) }}</span>
                 @if ($log->tahapLabel())
                   <span class="badge bg-primary-subtle text-primary border border-primary-subtle mt-0.5 d-inline-block">{{ $log->tahapLabel() }}</span>
+                @endif
+                @if ($log->dosen?->user)
+                  <span class="d-block small text-secondary mt-1"><i class="bi bi-person me-1"></i>{{ $log->dosen->user->name }}</span>
                 @endif
               </td>
 
@@ -477,6 +482,19 @@
                   </div>
                 </div>
 
+                @if (!empty($pembimbingOptions))
+                  <div>
+                    <label class="form-label fw-semibold text-secondary small mb-1">Dosen Pembimbing <span class="text-danger">*</span></label>
+                    <select name="dosen_id" required class="form-select form-select-sm">
+                      @foreach ($pembimbingOptions as $opt)
+                        <option value="{{ $opt['id'] }}" @selected((string) old('dosen_id', $myTa->dosen_pembimbing_1_id) === (string) $opt['id'])>
+                          {{ $opt['name'] }} ({{ $opt['label'] }})
+                        </option>
+                      @endforeach
+                    </select>
+                  </div>
+                @endif
+
                 <div>
                   <label class="form-label fw-semibold text-secondary small mb-1">Topik / Fokus Progres <span class="text-danger">*</span></label>
                   <input type="text" name="topik_progres" value="{{ old('topik_progres') }}" required maxlength="255"
@@ -572,6 +590,17 @@
                     </select>
                   </div>
                 </div>
+
+                @if (!empty($pembimbingOptions))
+                  <div>
+                    <label class="form-label fw-semibold text-secondary small mb-1">Dosen Pembimbing <span class="text-danger">*</span></label>
+                    <select name="dosen_id" x-model="editLogbook.dosen_id" required class="form-select form-select-sm">
+                      @foreach ($pembimbingOptions as $opt)
+                        <option value="{{ $opt['id'] }}">{{ $opt['name'] }} ({{ $opt['label'] }})</option>
+                      @endforeach
+                    </select>
+                  </div>
+                @endif
 
                 <div>
                   <label class="form-label fw-semibold text-secondary small mb-1">Topik / Fokus Progres <span class="text-danger">*</span></label>

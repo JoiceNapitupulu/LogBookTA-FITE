@@ -42,16 +42,32 @@ class LogbookController extends Controller
         $query = Logbook::with([
             'tugasAkhir.mahasiswa.user',
             'tugasAkhir.anggota.user',
+            'dosen.user',
             'verifiedBy.user',
         ]);
         $myTa = null;
         $bimbinganTaList = collect();
+        $pembimbingOptions = [];
 
         if ($user->isMahasiswa()) {
             $myTa = $user->tugasAkhir();
 
             if ($myTa) {
-                $myTa->loadMissing('anggota.user');
+                $myTa->loadMissing(['anggota.user', 'pembimbing1.user', 'pembimbing2.user']);
+                if ($myTa->pembimbing1) {
+                    $pembimbingOptions[] = [
+                        'id' => $myTa->pembimbing1->id,
+                        'name' => $myTa->pembimbing1->user?->name ?? 'Pembimbing 1',
+                        'label' => 'Pembimbing 1',
+                    ];
+                }
+                if ($myTa->pembimbing2) {
+                    $pembimbingOptions[] = [
+                        'id' => $myTa->pembimbing2->id,
+                        'name' => $myTa->pembimbing2->user?->name ?? 'Pembimbing 2',
+                        'label' => 'Pembimbing 2',
+                    ];
+                }
                 $query->where('tugas_akhir_id', $myTa->id);
             } else {
                 $query->whereRaw('1 = 0');
@@ -83,7 +99,7 @@ class LogbookController extends Controller
 
         $logbooks = $query->latest('tanggal')->latest('id')->paginate(15)->withQueryString();
 
-        return view('logbook.index', compact('logbooks', 'myTa', 'selectedBab', 'selectedTahap', 'bimbinganTaList'));
+        return view('logbook.index', compact('logbooks', 'myTa', 'selectedBab', 'selectedTahap', 'bimbinganTaList', 'pembimbingOptions'));
     }
 
     public function store(StoreLogbookRequest $request): RedirectResponse
@@ -111,6 +127,16 @@ class LogbookController extends Controller
             return redirect()->back()->with('error', 'Tugas Akhir sudah lulus final. Notula baru tidak dapat ditambahkan.');
         }
 
+        $allowedDosenIds = array_values(array_filter([
+            $tugasAkhir->dosen_pembimbing_1_id,
+            $tugasAkhir->dosen_pembimbing_2_id,
+        ]));
+        if ($request->filled('dosen_id') && ! in_array((int) $validated['dosen_id'], $allowedDosenIds, true)) {
+            return redirect()->back()
+                ->withErrors(['dosen_id' => 'Dosen pembimbing yang dipilih bukan pembimbing Tugas Akhir Anda.'])
+                ->withInput();
+        }
+
         $notula = trim((string) ($validated['notula_bimbingan'] ?? $validated['deskripsi_kegiatan'] ?? ''));
         $deskripsi = trim((string) ($validated['deskripsi_kegiatan'] ?? $notula));
         $babProgresses = ! empty($validated['bab_progresses']) ? array_values($validated['bab_progresses']) : null;
@@ -121,6 +147,9 @@ class LogbookController extends Controller
 
         $data = [
             'tugas_akhir_id' => $tugasAkhir->id,
+            'dosen_id' => $request->filled('dosen_id')
+                ? (int) $validated['dosen_id']
+                : $tugasAkhir->dosen_pembimbing_1_id,
             'tanggal' => $validated['tanggal'],
             'topik_progres' => $topikProgres !== '' ? $topikProgres : 'Notula Bimbingan',
             'tahap_seminar' => $validated['tahap_seminar'] ?? null,
@@ -164,6 +193,16 @@ class LogbookController extends Controller
         }
 
         $validated = $request->validated();
+        $allowedDosenIds = array_values(array_filter([
+            $ta->dosen_pembimbing_1_id,
+            $ta->dosen_pembimbing_2_id,
+        ]));
+        if ($request->filled('dosen_id') && ! in_array((int) $validated['dosen_id'], $allowedDosenIds, true)) {
+            return redirect()->back()
+                ->withErrors(['dosen_id' => 'Dosen pembimbing yang dipilih bukan pembimbing Tugas Akhir Anda.'])
+                ->withInput();
+        }
+
         $notula = trim((string) ($validated['notula_bimbingan'] ?? $validated['deskripsi_kegiatan'] ?? ''));
         $deskripsi = trim((string) ($validated['deskripsi_kegiatan'] ?? $notula));
 
@@ -176,6 +215,9 @@ class LogbookController extends Controller
             'rencana_berikutnya' => $validated['rencana_berikutnya'] ?? null,
             'status_verifikasi' => 'pending',
         ];
+        if ($request->filled('dosen_id')) {
+            $updateData['dosen_id'] = (int) $validated['dosen_id'];
+        }
 
         if (array_key_exists('bab_progresses', $validated)) {
             $babProgresses = ! empty($validated['bab_progresses']) ? array_values($validated['bab_progresses']) : null;
@@ -222,6 +264,7 @@ class LogbookController extends Controller
 
         $logbook = $janjiBimbingan->logbooks()->firstOrCreate([], [
             'tugas_akhir_id' => $ta->id,
+            'dosen_id' => $janjiBimbingan->dosen_id,
             'tanggal' => $janjiBimbingan->tanggal_waktu->toDateString(),
             'topik_progres' => $janjiBimbingan->topik_pembahasan ?: 'Hasil Bimbingan',
             'tahap_seminar' => $defaultTahap,
@@ -318,7 +361,7 @@ class LogbookController extends Controller
             'batchTa',
         ]);
 
-        $notulaQuery = Logbook::with('verifiedBy.user')
+        $notulaQuery = Logbook::with(['dosen.user', 'verifiedBy.user'])
             ->where('tugas_akhir_id', $tugasAkhir->id)
             ->where('status_verifikasi', 'disetujui');
 

@@ -158,6 +158,9 @@
               @if ($item->tahapLabel())
                 <div class="text-secondary small">{{ $item->tahapLabel() }}</div>
               @endif
+              @if ($item->dosen?->user)
+                <div class="text-secondary small">Pembimbing: {{ $item->dosen->user->name }}</div>
+              @endif
             </td>
             <td>
               <div style="white-space: pre-line;">{{ $item->displayNotula() }}</div>

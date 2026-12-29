@@ -413,5 +413,64 @@ class Phase2BimbinganNotulaTest extends TestCase
 
         $draft = $janji->logbooks()->firstOrFail();
         $this->assertStringContainsString('Konsultasi Opsional Catatan', $draft->deskripsi_kegiatan);
+        $this->assertSame($p1->id, $draft->dosen_id);
+    }
+
+    public function test_mahasiswa_memilih_dosen_pembimbing_pada_logbook_dan_tolak_dosen_luar(): void
+    {
+        [$d1User, $p1] = $this->createDosen('PB1');
+        [, $p2] = $this->createDosen('PB2');
+        [, $dosenLuar] = $this->createDosen('OUT1');
+        [$mhs, , $ta] = $this->createStudentWithTa($p1, $p2, 'TA Dua Pembimbing');
+
+        // Dosen luar ditolak
+        $this->actingAs($mhs)->post(route('logbook.store'), [
+            'tanggal' => '2026-12-21',
+            'tahap_seminar' => 'sempro',
+            'dosen_id' => $dosenLuar->id,
+            'topik_progres' => 'Coba Dosen Luar',
+            'notula_bimbingan' => 'Seharusnya ditolak.',
+        ])->assertSessionHasErrors('dosen_id');
+
+        // Pilih Pembimbing 2 berhasil
+        $this->actingAs($mhs)->post(route('logbook.store'), [
+            'tanggal' => '2026-12-21',
+            'tahap_seminar' => 'sempro',
+            'dosen_id' => $p2->id,
+            'topik_progres' => 'Diskusi dengan P2',
+            'notula_bimbingan' => 'Masukan kajian literatur dari pembimbing 2.',
+        ])->assertSessionHasNoErrors()->assertSessionHas('success');
+
+        $log = Logbook::where('tugas_akhir_id', $ta->id)->firstOrFail();
+        $this->assertSame($p2->id, $log->dosen_id);
+
+        // Nama pembimbing muncul di daftar logbook
+        $this->actingAs($mhs)->get(route('logbook.index'))
+            ->assertOk()
+            ->assertSee('Dosen PB1')
+            ->assertSee('Dosen PB2')
+            ->assertSee('Pembimbing 2');
+
+        // Ubah ke Pembimbing 1 lewat edit
+        $this->actingAs($mhs)->put(route('logbook.update', $log), [
+            'tanggal' => '2026-12-22',
+            'tahap_seminar' => 'ta_1',
+            'dosen_id' => $p1->id,
+            'topik_progres' => 'Diskusi dengan P1',
+            'notula_bimbingan' => 'Update bimbingan bersama pembimbing 1.',
+        ])->assertSessionHasNoErrors()->assertSessionHas('success');
+
+        $log->refresh();
+        $this->assertSame($p1->id, $log->dosen_id);
+
+        // Setujui lalu cek nama pembimbing tampil di halaman ekspor PDF
+        $this->actingAs($d1User)->patch(route('logbook.review', $log), [
+            'status_verifikasi' => 'disetujui',
+            'catatan_dosen' => 'Disetujui.',
+        ])->assertSessionHas('success');
+
+        $this->actingAs($mhs)->get(route('logbook.export', ['tahap' => 'ta_1']))
+            ->assertOk()
+            ->assertSee('Pembimbing: Dosen PB1');
     }
 }

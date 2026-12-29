@@ -1046,6 +1046,7 @@ class DatabaseSeeder extends Seeder
                 'catatan_dosen' => 'Latar belakang sudah fokus dan relevan. Lanjutkan studi literatur Bab 2.',
                 'file_revisi_dosen' => null,
                 'status_verifikasi' => 'disetujui',
+                'dosen_id' => $dosen2Profile->id,
                 'verified_by_dosen_id' => $dosen2Profile->id,
             ]
         );
@@ -1069,6 +1070,7 @@ class DatabaseSeeder extends Seeder
                 'catatan_dosen' => 'Matriks perbandingan literatur sudah kuat dan terstruktur.',
                 'file_revisi_dosen' => null,
                 'status_verifikasi' => 'disetujui',
+                'dosen_id' => $dosen2Profile->id,
                 'verified_by_dosen_id' => $dosen2Profile->id,
             ]
         );
@@ -1092,6 +1094,7 @@ class DatabaseSeeder extends Seeder
                 'catatan_dosen' => 'Rancangan instrumen dan metode evaluasi disetujui untuk Seminar TA 1.',
                 'file_revisi_dosen' => null,
                 'status_verifikasi' => 'disetujui',
+                'dosen_id' => $dosen2Profile->id,
                 'verified_by_dosen_id' => $dosen2Profile->id,
             ]
         );
@@ -1115,6 +1118,7 @@ class DatabaseSeeder extends Seeder
                 'catatan_dosen' => 'Hasil dan pembahasan sudah menjawab seluruh pertanyaan penelitian.',
                 'file_revisi_dosen' => null,
                 'status_verifikasi' => 'disetujui',
+                'dosen_id' => $dosen3Profile->id,
                 'verified_by_dosen_id' => $dosen3Profile->id,
             ]
         );
@@ -1138,6 +1142,7 @@ class DatabaseSeeder extends Seeder
                 'catatan_dosen' => 'Naskah final siap diujikan pada Sidang Akhir.',
                 'file_revisi_dosen' => null,
                 'status_verifikasi' => 'disetujui',
+                'dosen_id' => $dosen2Profile->id,
                 'verified_by_dosen_id' => $dosen2Profile->id,
             ]
         );
@@ -1162,6 +1167,7 @@ class DatabaseSeeder extends Seeder
                 'catatan_dosen' => 'Rumusan masalah sudah jelas, lanjutkan Bab 2 dan Bab 3.',
                 'file_revisi_dosen' => null,
                 'status_verifikasi' => 'disetujui',
+                'dosen_id' => $dosen6Profile->id,
                 'verified_by_dosen_id' => $dosen6Profile->id,
             ]
         );
@@ -1185,6 +1191,7 @@ class DatabaseSeeder extends Seeder
                 'catatan_dosen' => 'Analisis sumber data disetujui sebagai dasar Seminar Proposal.',
                 'file_revisi_dosen' => null,
                 'status_verifikasi' => 'disetujui',
+                'dosen_id' => $dosen5Profile->id,
                 'verified_by_dosen_id' => $dosen5Profile->id,
             ]
         );
@@ -1209,6 +1216,7 @@ class DatabaseSeeder extends Seeder
                 'catatan_dosen' => 'Latar belakang dan research gap sudah tajam. Disetujui lanjut ke Bab 2.',
                 'file_revisi_dosen' => null,
                 'status_verifikasi' => 'disetujui',
+                'dosen_id' => $dosen1Profile->id,
                 'verified_by_dosen_id' => $dosen1Profile->id,
             ]
         );
@@ -1232,6 +1240,7 @@ class DatabaseSeeder extends Seeder
                 'catatan_dosen' => 'Format sitasi IEEE telah disetujui. Silakan lanjut ke Bab 3.',
                 'file_revisi_dosen' => null,
                 'status_verifikasi' => 'disetujui',
+                'dosen_id' => $dosen1Profile->id,
                 'verified_by_dosen_id' => $dosen1Profile->id,
             ]
         );
@@ -1255,6 +1264,7 @@ class DatabaseSeeder extends Seeder
                 'catatan_dosen' => 'Desain metodologi terstruktur dengan baik. Disetujui untuk implementasi coding.',
                 'file_revisi_dosen' => null,
                 'status_verifikasi' => 'disetujui',
+                'dosen_id' => $dosen2Profile->id,
                 'verified_by_dosen_id' => $dosen2Profile->id,
             ]
         );
@@ -1278,6 +1288,7 @@ class DatabaseSeeder extends Seeder
                 'catatan_dosen' => 'Siap maju Seminar Proposal. Pertahankan konsistensi eksperimen.',
                 'file_revisi_dosen' => null,
                 'status_verifikasi' => 'disetujui',
+                'dosen_id' => $dosen1Profile->id,
                 'verified_by_dosen_id' => $dosen1Profile->id,
             ]
         );
@@ -1305,6 +1316,7 @@ class DatabaseSeeder extends Seeder
                     'Catatan evaluasi cross-validation subbab 4.2 dari Dosen Pembimbing.'
                 ),
                 'status_verifikasi' => 'revisi',
+                'dosen_id' => $dosen1Profile->id,
                 'verified_by_dosen_id' => $dosen1Profile->id,
             ]
         );
@@ -1328,6 +1340,7 @@ class DatabaseSeeder extends Seeder
                 'catatan_dosen' => null,
                 'file_revisi_dosen' => null,
                 'status_verifikasi' => 'pending',
+                'dosen_id' => $dosen1Profile->id,
                 'verified_by_dosen_id' => null,
             ]
         );

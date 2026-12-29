@@ -16,6 +16,7 @@ class StoreLogbookRequest extends FormRequest
     {
         return [
             'tugas_akhir_id' => ['nullable', 'exists:tugas_akhir,id'],
+            'dosen_id' => ['nullable', 'integer', 'exists:dosen_profiles,id'],
             'tanggal' => ['required', 'date'],
             'topik_progres' => ['required_without:bab_progresses', 'nullable', 'string', 'max:255'],
             'tahap_seminar' => ['required', 'string', Rule::in(['sempro', 'ta_1', 'semhas', 'sidang_akhir'])],
@@ -33,6 +34,7 @@ class StoreLogbookRequest extends FormRequest
     {
         return [
             'tanggal.required' => 'Tanggal bimbingan wajib diisi.',
+            'dosen_id.exists' => 'Dosen pembimbing tidak ditemukan.',
             'topik_progres.required_without' => 'Topik / fokus progres bimbingan wajib diisi.',
             'tahap_seminar.required' => 'Tahap seminar wajib dipilih.',
             'tahap_seminar.in' => 'Tahap seminar tidak valid.',
