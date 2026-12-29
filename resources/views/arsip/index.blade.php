@@ -222,7 +222,7 @@
             <th class="py-2.5 px-3">Penulis &amp; NIM</th>
             <th class="py-2.5 px-3">Prodi &amp; Tahun</th>
             <th class="py-2.5 px-3">Dosen Pembimbing</th>
-            <th class="py-2.5 px-3 text-end">Aksi</th>
+            <th class="py-2.5 px-3 text-center" style="width: 112px;">Aksi</th>
           </tr>
         </thead>
         <tbody>
@@ -251,19 +251,21 @@
                   <p class="text-secondary small mb-0">{{ $item->nama_dospem_2 }}</p>
                 @endif
               </td>
-              <td class="px-3 py-3 text-end text-nowrap">
-                <div class="d-inline-flex align-items-center gap-1.5">
+              <td class="px-3 py-3 text-center text-nowrap" style="width: 112px;">
+                <div class="d-inline-flex align-items-center justify-content-center gap-2">
                   <a href="{{ route('arsip.show', $item) }}"
-                     class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1.5"
-                     style="height: 34px;">
+                     class="btn btn-outline-secondary btn-sm p-0 rounded-circle"
+                     style="width: 34px; height: 34px;"
+                     title="Lihat Detail"
+                     aria-label="Lihat Detail">
                     <i class="bi bi-eye"></i>
-                    <span>Detail</span>
                   </a>
                   <a href="{{ route('arsip.download', $item) }}"
-                     class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1.5"
-                     style="height: 34px;">
+                     class="btn btn-outline-dark btn-sm p-0 rounded-circle"
+                     style="width: 34px; height: 34px;"
+                     title="Unduh PDF"
+                     aria-label="Unduh PDF">
                     <i class="bi bi-download"></i>
-                    <span>Unduh</span>
                   </a>
                 </div>
               </td>
