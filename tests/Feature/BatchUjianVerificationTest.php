@@ -176,6 +176,7 @@ class BatchUjianVerificationTest extends TestCase
             'status_persetujuan_pembimbing' => 'menunggu_verifikasi',
             'persetujuan_pembimbing_1' => 'menunggu_verifikasi',
             'persetujuan_pembimbing_2' => 'menunggu_verifikasi',
+            'status_ujian' => 'diajukan',
         ]);
 
         // 1. Pada TA 25/26 (pengelola: Samuel Indra Gunawan), Chandro melihat halaman ujian dalam mode Read-Only

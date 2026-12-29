@@ -636,7 +636,19 @@
             </thead>
             <tbody>
               @forelse ($pembimbingList as $item)
-                <tr class="{{ $item->status_persetujuan_pembimbing === 'menunggu_verifikasi' ? 'table-warning' : '' }}">
+                @php
+                  $currentDosenProfileId = auth()->user()->dosenProfile?->id;
+                  $canProcessThis = $item->canBeApprovedBySupervisor($currentDosenProfileId ? (int) $currentDosenProfileId : null);
+                  $isDualSup = $item->tugasAkhir?->dosen_pembimbing_1_id && $item->tugasAkhir?->dosen_pembimbing_2_id;
+                  $formatSupStatus = static function (?string $status): array {
+                      return match ($status) {
+                          'diizinkan' => ['label' => 'Diizinkan', 'class' => 'text-success'],
+                          'tidak_diizinkan' => ['label' => 'Ditolak', 'class' => 'text-danger'],
+                          default => ['label' => 'Menunggu', 'class' => 'text-warning-emphasis'],
+                      };
+                  };
+                @endphp
+                <tr class="{{ $canProcessThis ? 'table-warning' : '' }}">
                   <td class="px-3 py-3">
                     @if ($item->tugasAkhir->anggota && $item->tugasAkhir->anggota->isNotEmpty())
                       <div class="d-flex flex-column gap-1">
@@ -694,6 +706,17 @@
                     <span class="badge {{ $item->status_persetujuan_pembimbing === 'diizinkan' ? 'bg-success-subtle text-success' : ($item->status_persetujuan_pembimbing === 'tidak_diizinkan' ? 'bg-danger-subtle text-danger' : 'bg-warning-subtle text-warning-emphasis') }}">
                       {{ $item->status_persetujuan_pembimbing === 'diizinkan' ? 'Diizinkan Pembimbing' : ($item->status_persetujuan_pembimbing === 'tidak_diizinkan' ? 'Tidak Diizinkan' : 'Menunggu izin pembimbing') }}
                     </span>
+                    @if ($isDualSup)
+                      @php
+                        $p1Meta = $formatSupStatus($item->persetujuan_pembimbing_1);
+                        $p2Meta = $formatSupStatus($item->persetujuan_pembimbing_2);
+                      @endphp
+                      <div class="text-secondary small mt-1" style="font-size: 0.72rem;">
+                        P1: <strong class="{{ $p1Meta['class'] }}">{{ $p1Meta['label'] }}</strong>
+                        &middot;
+                        P2: <strong class="{{ $p2Meta['class'] }}">{{ $p2Meta['label'] }}</strong>
+                      </div>
+                    @endif
                     @if ($item->penguji1 && $item->penguji2)
                       <div class="text-secondary small mt-1" style="font-size: 0.72rem;">
                         Penguji: <strong class="text-dark">{{ $item->penguji1->user->name ?? '-' }}</strong>, <strong class="text-dark">{{ $item->penguji2->user->name ?? '-' }}</strong>
@@ -706,9 +729,19 @@
                     @endif
                   </td>
                   <td class="px-3 py-3 text-end text-nowrap">
-                    <button @click="openVerify({{ $item->toJson() }})" class="btn btn-dark btn-sm">
-                      Proses
-                    </button>
+                    @if ($canProcessThis)
+                      <button @click="openVerify({{ $item->toJson() }})" class="btn btn-dark btn-sm">
+                        Proses
+                      </button>
+                    @elseif ($item->status_ujian === 'lulus' || $item->is_hasil_terkunci)
+                      <span class="badge bg-light text-secondary border">Selesai</span>
+                    @elseif ($item->status_persetujuan_pembimbing === 'diizinkan')
+                      <span class="badge bg-success-subtle text-success border border-success-subtle">Sudah Disetujui</span>
+                    @elseif ($item->status_persetujuan_pembimbing === 'tidak_diizinkan')
+                      <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Ditolak</span>
+                    @else
+                      <span class="badge bg-light text-secondary border">Menunggu Pembimbing Lain</span>
+                    @endif
                   </td>
                 </tr>
               @empty

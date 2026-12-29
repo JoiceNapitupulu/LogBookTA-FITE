@@ -53,9 +53,20 @@ class SidebarBadgeComposer
                 ->where(function ($outer) use ($dosenId): void {
                     $outer->where(function ($approval) use ($dosenId): void {
                         $approval->where('status_persetujuan_pembimbing', 'menunggu_verifikasi')
-                            ->whereHas('tugasAkhir', function ($q) use ($dosenId): void {
-                                $q->where('dosen_pembimbing_1_id', $dosenId)
-                                    ->orWhere('dosen_pembimbing_2_id', $dosenId);
+                            ->where('is_hasil_terkunci', false)
+                            ->whereNotIn('status_ujian', ['terjadwal', 'lulus', 'tidak_lulus', 'revisi'])
+                            ->where(function ($sup) use ($dosenId): void {
+                                $sup->where(function ($p1) use ($dosenId): void {
+                                    $p1->where(function ($s) {
+                                        $s->whereNull('persetujuan_pembimbing_1')
+                                            ->orWhere('persetujuan_pembimbing_1', 'menunggu_verifikasi');
+                                    })->whereHas('tugasAkhir', fn ($q) => $q->where('dosen_pembimbing_1_id', $dosenId));
+                                })->orWhere(function ($p2) use ($dosenId): void {
+                                    $p2->where(function ($s) {
+                                        $s->whereNull('persetujuan_pembimbing_2')
+                                            ->orWhere('persetujuan_pembimbing_2', 'menunggu_verifikasi');
+                                    })->whereHas('tugasAkhir', fn ($q) => $q->where('dosen_pembimbing_2_id', $dosenId));
+                                });
                             });
                     })->orWhere(function ($rev) use ($dosenId): void {
                         $rev->where('is_hasil_terkunci', false)

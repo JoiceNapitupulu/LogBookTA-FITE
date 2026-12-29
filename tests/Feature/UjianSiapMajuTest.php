@@ -413,6 +413,102 @@ class UjianSiapMajuTest extends TestCase
         return $this->createDosenProfile($user);
     }
 
+    public function test_supervisor_cannot_modify_already_approved_or_locked_form_siap_maju(): void
+    {
+        [, $ta] = $this->createStudentWithTa();
+        $supervisor = $this->createLecturer();
+        $ta->update(['dosen_pembimbing_1_id' => $supervisor->id]);
+
+        $ujian = $this->createExam($ta, [
+            'status_persetujuan_pembimbing' => 'diizinkan',
+            'status_dokumen' => 'berkas_lengkap',
+            'status_ujian' => 'lulus',
+            'is_hasil_terkunci' => true,
+        ]);
+
+        // UI tidak menampilkan tombol Proses lagi, menampilkan badge Selesai
+        $this->actingAs($supervisor->user)
+            ->get(route('ujian.index'))
+            ->assertOk()
+            ->assertSee('Selesai')
+            ->assertDontSee('openVerify({', false);
+
+        // Backend menolak percobaan menolak ulang
+        $this->actingAs($supervisor->user)
+            ->patch(route('ujian.verifikasi', $ujian), [
+                'action_role' => 'pembimbing',
+                'status_persetujuan_pembimbing' => 'tidak_diizinkan',
+                'catatan_persetujuan_pembimbing' => 'Coba tolak setelah lulus',
+            ])
+            ->assertSessionHas('error');
+
+        $this->assertSame('diizinkan', $ujian->fresh()->status_persetujuan_pembimbing);
+    }
+
+    public function test_dual_supervisor_requires_both_approvals_and_locks_each_approved_supervisor(): void
+    {
+        [, $ta] = $this->createStudentWithTa();
+        $p1 = $this->createLecturer();
+        $p2 = $this->createLecturer();
+        $ta->update([
+            'dosen_pembimbing_1_id' => $p1->id,
+            'dosen_pembimbing_2_id' => $p2->id,
+        ]);
+
+        $ujian = $this->createExam($ta);
+
+        // P1 menyetujui -> status keseluruhan masih menunggu_verifikasi
+        $this->actingAs($p1->user)
+            ->patch(route('ujian.verifikasi', $ujian), [
+                'action_role' => 'pembimbing',
+                'status_persetujuan_pembimbing' => 'diizinkan',
+            ])
+            ->assertSessionHas('success');
+
+        $ujian->refresh();
+        $this->assertSame('diizinkan', $ujian->persetujuan_pembimbing_1);
+        $this->assertNull($ujian->persetujuan_pembimbing_2);
+        $this->assertSame('menunggu_verifikasi', $ujian->status_persetujuan_pembimbing);
+
+        // P1 melihat status Menunggu Pembimbing Lain & rincian P1/P2, tanpa tombol Proses
+        $this->actingAs($p1->user)
+            ->get(route('ujian.index'))
+            ->assertOk()
+            ->assertSee('Menunggu Pembimbing Lain')
+            ->assertSee('P1:')
+            ->assertSee('P2:')
+            ->assertDontSee('openVerify({', false);
+
+        // P1 tidak bisa mengubah keputusannya sendiri menjadi tidak_diizinkan
+        $this->actingAs($p1->user)
+            ->patch(route('ujian.verifikasi', $ujian), [
+                'action_role' => 'pembimbing',
+                'status_persetujuan_pembimbing' => 'tidak_diizinkan',
+                'catatan_persetujuan_pembimbing' => 'Ubah setelah ACC',
+            ])
+            ->assertSessionHas('error');
+
+        $this->assertSame('diizinkan', $ujian->fresh()->persetujuan_pembimbing_1);
+
+        // P2 masih melihat tombol Proses dan setelah ACC status menjadi diizinkan penuh
+        $this->actingAs($p2->user)
+            ->get(route('ujian.index'))
+            ->assertOk()
+            ->assertSee('openVerify({', false);
+
+        $this->actingAs($p2->user)
+            ->patch(route('ujian.verifikasi', $ujian), [
+                'action_role' => 'pembimbing',
+                'status_persetujuan_pembimbing' => 'diizinkan',
+            ])
+            ->assertSessionHas('success');
+
+        $ujian->refresh();
+        $this->assertSame('diizinkan', $ujian->persetujuan_pembimbing_2);
+        $this->assertSame('diizinkan', $ujian->status_persetujuan_pembimbing);
+        $this->assertSame('berkas_lengkap', $ujian->status_dokumen);
+    }
+
     private function createDosenProfile(User $user, bool $isCoordinator = false): DosenProfile
     {
         return DosenProfile::create([

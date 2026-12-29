@@ -292,6 +292,17 @@ class UjianController extends Controller
             }
         }
 
+        if ($processPembimbing) {
+            $canApprove = $ujian->canBeApprovedBySupervisor($dosenProfileId ? (int) $dosenProfileId : null);
+            if (! $canApprove) {
+                if ($actionRole !== 'pembimbing' && $processKoordinator && ! $request->filled('status_persetujuan_pembimbing')) {
+                    $processPembimbing = false;
+                } else {
+                    return redirect()->back()->with('error', 'Persetujuan Form Siap Maju untuk ujian ini sudah terkunci dan tidak dapat diubah lagi.');
+                }
+            }
+        }
+
         $rules = [];
         $hasExaminerInput = $request->filled('dosen_penguji_1_id') || $request->filled('dosen_penguji_2_id');
         if ($processKoordinator) {
@@ -323,8 +334,9 @@ class UjianController extends Controller
             }
         }
 
-        DB::transaction(function () use ($request, $ujian, $processKoordinator, $processPembimbing, $hasExaminerInput) {
+        $lockedError = DB::transaction(function () use ($request, $ujian, $processKoordinator, $processPembimbing, $hasExaminerInput) {
             $locked = UjianTa::whereKey($ujian->id)->lockForUpdate()->firstOrFail();
+            $locked->loadMissing('tugasAkhir');
             $updates = [];
 
             if ($processKoordinator) {
@@ -344,6 +356,11 @@ class UjianController extends Controller
             if ($processPembimbing) {
                 $ta = $locked->tugasAkhir;
                 $dosenId = (int) Auth::user()->dosenProfile?->id;
+
+                if (! $locked->canBeApprovedBySupervisor($dosenId)) {
+                    return 'Persetujuan Form Siap Maju untuk ujian ini sudah terkunci dan tidak dapat diubah lagi.';
+                }
+
                 $isDualSupervision = $ta?->dosen_pembimbing_1_id
                     && $ta?->dosen_pembimbing_2_id;
                 $field = (int) $ta?->dosen_pembimbing_1_id === $dosenId
@@ -390,7 +407,13 @@ class UjianController extends Controller
                         'dosen_penguji_2_id' => $request->dosen_penguji_2_id,
                     ]);
             }
+
+            return null;
         });
+
+        if ($lockedError !== null) {
+            return redirect()->back()->with('error', $lockedError);
+        }
 
         if ($processPembimbing && $request->status_persetujuan_pembimbing === 'tidak_diizinkan') {
             $msg = 'Form siap maju belum diizinkan. Mahasiswa dapat mengajukan ulang setelah jeda 1 minggu sesuai feedback pembimbing.';

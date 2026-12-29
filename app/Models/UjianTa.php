@@ -222,6 +222,42 @@ class UjianTa extends Model
     }
 
     /**
+     * Memeriksa apakah dosen pembimbing tertentu masih dapat memberikan keputusan
+     * Persetujuan Form Siap Maju pada ujian ini.
+     */
+    public function canBeApprovedBySupervisor(?int $dosenProfileId): bool
+    {
+        if (! $dosenProfileId || ! $this->tugasAkhir) {
+            return false;
+        }
+
+        if ($this->is_hasil_terkunci || in_array($this->status_ujian, ['terjadwal', 'lulus', 'tidak_lulus', 'revisi'], true)) {
+            return false;
+        }
+
+        if ($this->status_persetujuan_pembimbing !== 'menunggu_verifikasi') {
+            return false;
+        }
+
+        $p1Id = (int) ($this->tugasAkhir->dosen_pembimbing_1_id ?? 0);
+        $p2Id = (int) ($this->tugasAkhir->dosen_pembimbing_2_id ?? 0);
+        $isP1 = $p1Id > 0 && $p1Id === $dosenProfileId;
+        $isP2 = $p2Id > 0 && $p2Id === $dosenProfileId;
+
+        if (! $isP1 && ! $isP2) {
+            return false;
+        }
+
+        if ($p1Id > 0 && $p2Id > 0) {
+            $myStatus = $isP1 ? $this->persetujuan_pembimbing_1 : $this->persetujuan_pembimbing_2;
+
+            return $myStatus === null || $myStatus === 'menunggu_verifikasi';
+        }
+
+        return true;
+    }
+
+    /**
      * Scope untuk antrean verifikasi berkas Teaching Assistant
      */
     public function scopeMenungguVerifikasi($query)
