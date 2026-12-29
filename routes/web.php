@@ -15,6 +15,7 @@ use App\Http\Controllers\LogbookController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PembimbingInvitationController;
 use App\Http\Controllers\PreTaController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProposalTaController;
 use App\Http\Controllers\TopikTaController;
 use App\Http\Controllers\UjianController;
@@ -38,6 +39,11 @@ Route::middleware('auth')->group(function () {
     // Notifikasi In-App
     Route::post('/notifikasi/{id}/baca', [NotificationController::class, 'markAsRead'])->name('notifications.read');
     Route::post('/notifikasi/baca-semua', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
+
+    // Foto Profil Akun
+    Route::get('/profil/avatar/{user}', [ProfileController::class, 'showAvatar'])->name('profile.avatar');
+    Route::post('/profil/avatar', [ProfileController::class, 'updateAvatar'])->name('profile.avatar.update');
+    Route::delete('/profil/avatar', [ProfileController::class, 'destroyAvatar'])->name('profile.avatar.destroy');
 
     // Dashboard (Boleh diakses semua role)
     Route::get('/', [DashboardController::class, 'index'])->name('workspace');

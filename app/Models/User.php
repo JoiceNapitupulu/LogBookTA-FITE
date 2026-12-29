@@ -21,6 +21,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'avatar_path',
     ];
 
     /**
@@ -138,6 +139,55 @@ class User extends Authenticatable
     public function isBaak(): bool
     {
         return $this->role === 'baak';
+    }
+
+    /**
+     * Inisial 2 huruf kapital untuk fallback avatar (melewati gelar depan umum).
+     */
+    public function initials(): string
+    {
+        $cleanName = trim((string) $this->name);
+        if ($cleanName === '') {
+            return 'U';
+        }
+
+        $titles = ['dr', 'ir', 'prof', 'hj', 'h'];
+        $parts = preg_split('/\s+/', $cleanName) ?: [];
+        $filtered = [];
+
+        foreach ($parts as $part) {
+            $normalized = strtolower(rtrim($part, '.,'));
+            if ($filtered === [] && in_array($normalized, $titles, true)) {
+                continue;
+            }
+            $word = preg_replace('/[^a-zA-Z0-9]/u', '', $part) ?? '';
+            if ($word !== '') {
+                $filtered[] = $word;
+            }
+        }
+
+        if (count($filtered) >= 2) {
+            return strtoupper(substr($filtered[0], 0, 1).substr($filtered[1], 0, 1));
+        }
+
+        $single = $filtered[0] ?? $cleanName;
+
+        return strtoupper(substr($single, 0, 2));
+    }
+
+    /**
+     * URL foto profil jika sudah diunggah.
+     */
+    public function avatarUrl(): ?string
+    {
+        if (! filled($this->avatar_path)) {
+            return null;
+        }
+
+        return route('profile.avatar', [
+            'user' => $this->id,
+            'v' => $this->updated_at?->timestamp ?? 1,
+        ], false);
     }
 
     /**

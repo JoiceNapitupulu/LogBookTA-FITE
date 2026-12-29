@@ -43,19 +43,32 @@
     <div class="px-3 pb-3 pt-2 flex-shrink-0">
       <div class="gh-sidebar-section-label px-1 mb-1.5">Akun</div>
       <div class="gh-account-card">
-        <div class="rounded-circle bg-dark text-white d-inline-flex align-items-center justify-content-center fw-bold flex-shrink-0 lh-1"
-             style="width: 34px; height: 34px; font-size: 11.5px;">
-          {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
-        </div>
-        <div class="min-w-0 flex-grow-1 lh-sm">
-          <div class="fw-semibold text-dark text-truncate" style="font-size: 12.5px;" title="{{ auth()->user()->name }}">
-            {{ auth()->user()->name }}
+        <button type="button"
+                class="gh-account-trigger"
+                @click.stop="toggleProfilePopover('sidebar')"
+                :aria-expanded="profilePopoverOpen && profilePopoverAnchor === 'sidebar'"
+                title="Lihat profil akun">
+          @if (auth()->user()->avatarUrl())
+            <img src="{{ auth()->user()->avatarUrl() }}"
+                 alt="Foto profil {{ auth()->user()->name }}"
+                 class="rounded-circle object-fit-cover flex-shrink-0 border border-white"
+                 style="width: 34px; height: 34px;">
+          @else
+            <div class="rounded-circle bg-dark text-white d-inline-flex align-items-center justify-content-center fw-bold flex-shrink-0 lh-1"
+                 style="width: 34px; height: 34px; font-size: 11.5px;">
+              {{ auth()->user()->initials() }}
+            </div>
+          @endif
+          <div class="min-w-0 flex-grow-1 lh-sm text-start">
+            <div class="fw-semibold text-dark text-truncate" style="font-size: 12.5px;" title="{{ auth()->user()->name }}">
+              {{ auth()->user()->name }}
+            </div>
+            <div class="text-secondary text-truncate" style="font-size: 11px;">
+              {{ $roleLabel }}
+            </div>
           </div>
-          <div class="text-secondary text-truncate" style="font-size: 11px;">
-            {{ $roleLabel }}
-          </div>
-        </div>
-        <form action="{{ route('logout') }}" method="POST" class="d-inline-flex mb-0 flex-shrink-0">
+        </button>
+        <form action="{{ route('logout') }}" method="POST" class="d-inline-flex mb-0 flex-shrink-0" @click.stop>
           @csrf
           <button type="submit"
                   class="btn btn-sm btn-outline-danger d-inline-flex align-items-center justify-content-center p-0 rounded-2"

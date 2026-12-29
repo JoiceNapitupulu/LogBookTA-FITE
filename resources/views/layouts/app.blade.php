@@ -19,10 +19,22 @@
 </head>
 <body class="overflow-x-hidden" x-data="{
     notifDropdownOpen: false,
+    profilePopoverOpen: false,
+    profilePopoverAnchor: 'sidebar',
     sidebarOpen: localStorage.getItem('ta_fite_sidebar_open') !== 'false',
     toggleSidebar(state) {
       this.sidebarOpen = typeof state === 'boolean' ? state : !this.sidebarOpen;
+      this.profilePopoverOpen = false;
       localStorage.setItem('ta_fite_sidebar_open', this.sidebarOpen ? 'true' : 'false');
+    },
+    toggleProfilePopover(anchor) {
+      if (this.profilePopoverOpen && this.profilePopoverAnchor === anchor) {
+        this.profilePopoverOpen = false;
+        return;
+      }
+      this.notifDropdownOpen = false;
+      this.profilePopoverAnchor = anchor;
+      this.profilePopoverOpen = true;
     }
   }">
 
@@ -65,6 +77,8 @@
       </main>
     </div>
   </div>
+
+  @include('layouts.partials.profile-popover')
 
   <!-- Bootstrap 5.3 JS Bundle -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

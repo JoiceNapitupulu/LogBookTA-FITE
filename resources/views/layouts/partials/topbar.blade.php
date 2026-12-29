@@ -94,7 +94,7 @@
     <!-- Lonceng Notifikasi In-App -->
     <div class="position-relative" @click.away="notifDropdownOpen = false">
       <button type="button"
-              @click="notifDropdownOpen = !notifDropdownOpen"
+              @click="notifDropdownOpen = !notifDropdownOpen; if (notifDropdownOpen) profilePopoverOpen = false;"
               class="btn btn-light p-0 rounded-circle position-relative"
               style="width: 34px; height: 34px;"
               title="Notifikasi"
@@ -175,11 +175,20 @@
     <!-- User Block Topbar (Compact, only shown when sidebar collapsed) -->
     <div x-show="!sidebarOpen" x-cloak>
       <div class="d-flex align-items-center gap-2 border-start ps-3" style="border-color: #e9ecef !important;">
-        <div class="rounded-circle bg-dark text-white d-inline-flex align-items-center justify-content-center fw-bold flex-shrink-0 lh-1"
-             title="{{ auth()->user()->name }} ({{ $roleLabel }})"
-             style="width: 32px; height: 32px; font-size: 11px;">
-          {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
-        </div>
+        <button type="button"
+                @click.stop="toggleProfilePopover('topbar')"
+                :aria-expanded="profilePopoverOpen && profilePopoverAnchor === 'topbar'"
+                class="gh-topbar-avatar-btn"
+                title="Lihat profil {{ auth()->user()->name }}"
+                aria-label="Lihat profil akun">
+          @if (auth()->user()->avatarUrl())
+            <img src="{{ auth()->user()->avatarUrl() }}"
+                 alt="Foto profil {{ auth()->user()->name }}"
+                 class="rounded-circle object-fit-cover w-100 h-100">
+          @else
+            <span>{{ auth()->user()->initials() }}</span>
+          @endif
+        </button>
         <form action="{{ route('logout') }}" method="POST" class="d-inline-flex align-items-center mb-0">
           @csrf
           <button type="submit" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center justify-content-center p-0 rounded-2" title="Keluar dari akun" style="width: 32px; height: 32px;">
