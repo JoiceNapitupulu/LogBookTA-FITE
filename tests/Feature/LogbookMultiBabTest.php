@@ -37,6 +37,7 @@ class LogbookMultiBabTest extends TestCase
         $this->actingAs($user)
             ->post(route('logbook.store'), [
                 'tanggal' => '2026-11-06',
+                'tahap_seminar' => 'sempro',
                 'bab_progresses' => ['BAB 1', 'BAB 2'],
                 'deskripsi_kegiatan' => 'Multi bab activity',
             ])

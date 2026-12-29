@@ -218,10 +218,13 @@ class LogbookController extends Controller
             ? $janjiBimbingan->catatan_hasil
             : ('Draf notula dari sesi bimbingan: '.($janjiBimbingan->topik_pembahasan ?: 'Bimbingan TA'));
 
+        $defaultTahap = in_array($ta->fase, ['sempro', 'ta_1', 'semhas', 'sidang_akhir'], true) ? $ta->fase : 'sempro';
+
         $logbook = $janjiBimbingan->logbooks()->firstOrCreate([], [
             'tugas_akhir_id' => $ta->id,
             'tanggal' => $janjiBimbingan->tanggal_waktu->toDateString(),
             'topik_progres' => $janjiBimbingan->topik_pembahasan ?: 'Hasil Bimbingan',
+            'tahap_seminar' => $defaultTahap,
             'bab_progress' => 'Lainnya',
             'bab_progresses' => ['Lainnya'],
             'deskripsi_kegiatan' => $draftDeskripsi,

@@ -206,6 +206,19 @@ class Phase2BimbinganNotulaTest extends TestCase
             ->assertOk()
             ->assertDontSee('Revisi latar belakang dan tujuan penelitian');
 
+        // Tahap seminar wajib diisi & Tag Bab Tambahan dihapus, breadcrumb tidak double-escape
+        $this->actingAs($mhs)->post(route('logbook.store'), [
+            'tanggal' => now()->toDateString(),
+            'topik_progres' => 'Tanpa tahap seminar',
+            'notula_bimbingan' => 'Harus gagal validasi tahap seminar.',
+        ])->assertSessionHasErrors('tahap_seminar');
+
+        $this->actingAs($mhs)->get(route('logbook.index'))
+            ->assertOk()
+            ->assertDontSee('Tag Bab Tambahan')
+            ->assertSee('Notula &amp; Logbook', false)
+            ->assertDontSee('Notula &amp;amp; Logbook', false);
+
         // Terhitung di stepper Dashboard
         $dash = $this->actingAs($mhs)->get(route('dashboard'))->assertOk();
         $stages = $dash->viewData('formalStages');
@@ -239,6 +252,7 @@ class Phase2BimbinganNotulaTest extends TestCase
         // Mahasiswa lain ditolak edit (403)
         $this->actingAs($mhsLain)->put(route('logbook.update', $log), [
             'tanggal' => '2026-12-11',
+            'tahap_seminar' => 'sempro',
             'topik_progres' => 'Percobaan IDOR',
             'notula_bimbingan' => 'Tidak sah',
         ])->assertForbidden();
@@ -265,6 +279,7 @@ class Phase2BimbinganNotulaTest extends TestCase
 
         $this->actingAs($mhs)->put(route('logbook.update', $log), [
             'tanggal' => '2026-12-12',
+            'tahap_seminar' => 'sempro',
             'topik_progres' => 'Ubah setelah ACC',
             'notula_bimbingan' => 'Harusnya ditolak',
         ])->assertForbidden();

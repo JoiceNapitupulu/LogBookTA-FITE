@@ -17,7 +17,7 @@ class UpdateLogbookRequest extends FormRequest
         return [
             'tanggal' => ['required', 'date'],
             'topik_progres' => ['required_without:bab_progresses', 'nullable', 'string', 'max:255'],
-            'tahap_seminar' => ['nullable', 'string', Rule::in(['sempro', 'ta_1', 'semhas', 'sidang_akhir'])],
+            'tahap_seminar' => ['required', 'string', Rule::in(['sempro', 'ta_1', 'semhas', 'sidang_akhir'])],
             'bab_progresses' => ['nullable', 'array'],
             'bab_progresses.*' => ['string', 'distinct', 'in:BAB 1,BAB 2,BAB 3,BAB 4,BAB 5,BAB 6,BAB 7,Pengujian,Lainnya'],
             'notula_bimbingan' => ['required_without:deskripsi_kegiatan', 'nullable', 'string'],
@@ -33,6 +33,7 @@ class UpdateLogbookRequest extends FormRequest
         return [
             'tanggal.required' => 'Tanggal bimbingan wajib diisi.',
             'topik_progres.required_without' => 'Topik / fokus progres bimbingan wajib diisi.',
+            'tahap_seminar.required' => 'Tahap seminar wajib dipilih.',
             'tahap_seminar.in' => 'Tahap seminar tidak valid.',
             'notula_bimbingan.required_without' => 'Isi notula bimbingan wajib diisi.',
             'deskripsi_kegiatan.required_without' => 'Isi notula / deskripsi kegiatan wajib diisi.',

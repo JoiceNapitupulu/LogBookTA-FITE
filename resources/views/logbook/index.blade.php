@@ -14,7 +14,7 @@
               'id' => $draftLog->id,
               'tanggal' => $draftLog->tanggal?->format('Y-m-d') ?? date('Y-m-d'),
               'topik_progres' => $draftLog->displayTopik(),
-              'tahap_seminar' => $draftLog->tahap_seminar ?? '',
+              'tahap_seminar' => $draftLog->tahap_seminar ?: (($defaultTahap ?? '') ?: 'sempro'),
               'notula_bimbingan' => $draftLog->displayNotula(),
               'kendala' => $draftLog->kendala ?? '',
               'rencana_berikutnya' => $draftLog->rencana_berikutnya ?? '',
@@ -167,13 +167,6 @@
         @endforeach
       </select>
 
-      <select name="bab" onchange="this.form.submit()" class="form-select form-select-sm" style="width: auto; font-size: 0.8125rem;">
-        <option value="">Semua Bab</option>
-        @foreach (range(1, 7) as $babNumber)
-          <option value="BAB {{ $babNumber }}" {{ $selectedBab === 'BAB '.$babNumber ? 'selected' : '' }}>BAB {{ $babNumber }}</option>
-        @endforeach
-      </select>
-
       @if ($selectedBab)
         <a href="{{ route('logbook.index', request()->except('bab', 'page')) }}" class="btn btn-outline-secondary btn-sm text-nowrap">Semua Bab</a>
       @endif
@@ -205,7 +198,7 @@
                   'id' => $log->id,
                   'tanggal' => $log->tanggal?->format('Y-m-d') ?? date('Y-m-d'),
                   'topik_progres' => $log->displayTopik(),
-                  'tahap_seminar' => $log->tahap_seminar ?? '',
+                  'tahap_seminar' => $log->tahap_seminar ?: (($defaultTahap ?? '') ?: 'sempro'),
                   'notula_bimbingan' => $log->displayNotula(),
                   'kendala' => $log->kendala ?? '',
                   'rencana_berikutnya' => $log->rencana_berikutnya ?? '',
@@ -466,11 +459,10 @@
                     <input type="date" name="tanggal" value="{{ old('tanggal', date('Y-m-d')) }}" required class="form-control form-control-sm">
                   </div>
                   <div class="col-12 col-sm-6">
-                    <label class="form-label fw-semibold text-secondary small mb-1">Tahap Seminar (Opsional)</label>
-                    <select name="tahap_seminar" class="form-select form-select-sm">
-                      <option value="">Tidak Ditentukan</option>
+                    <label class="form-label fw-semibold text-secondary small mb-1">Tahap Seminar <span class="text-danger">*</span></label>
+                    <select name="tahap_seminar" required class="form-select form-select-sm">
                       @foreach ($tahapOptions as $tKey => $tLabel)
-                        <option value="{{ $tKey }}" @selected(old('tahap_seminar', $defaultTahap) === $tKey)>{{ $tLabel }}</option>
+                        <option value="{{ $tKey }}" @selected(old('tahap_seminar', ($defaultTahap ?? '') ?: 'sempro') === $tKey)>{{ $tLabel }}</option>
                       @endforeach
                     </select>
                   </div>
@@ -504,18 +496,6 @@
                   <label class="form-label fw-semibold text-secondary small mb-1">Dokumen Progres (Opsional — PDF / DOCX / ZIP, maks 25MB)</label>
                   <input type="file" name="file_dokumen_mhs" accept=".pdf,.docx,.zip" class="form-control form-control-sm">
                 </div>
-
-                <details class="border rounded bg-light-subtle px-3 py-2">
-                  <summary class="small fw-semibold text-secondary cursor-pointer">Tag Bab Tambahan (Opsional)</summary>
-                  <div class="d-flex flex-wrap gap-2 pt-2">
-                    @foreach ($babOptions as $babValue => $babDesc)
-                      <label class="d-inline-flex align-items-center gap-1.5 border rounded px-2 py-1 bg-white small mb-0 cursor-pointer">
-                        <input type="checkbox" name="bab_progresses[]" value="{{ $babValue }}" class="form-check-input mt-0">
-                        <span class="fw-medium text-dark">{{ $babValue }}</span>
-                      </label>
-                    @endforeach
-                  </div>
-                </details>
               </div>
 
               <div class="modal-footer border-top py-2 px-4 d-flex justify-content-end gap-2">
@@ -563,9 +543,8 @@
                     <input type="date" name="tanggal" x-model="editLogbook.tanggal" required class="form-control form-control-sm">
                   </div>
                   <div class="col-12 col-sm-6">
-                    <label class="form-label fw-semibold text-secondary small mb-1">Tahap Seminar (Opsional)</label>
-                    <select name="tahap_seminar" x-model="editLogbook.tahap_seminar" class="form-select form-select-sm">
-                      <option value="">Tidak Ditentukan</option>
+                    <label class="form-label fw-semibold text-secondary small mb-1">Tahap Seminar <span class="text-danger">*</span></label>
+                    <select name="tahap_seminar" x-model="editLogbook.tahap_seminar" required class="form-select form-select-sm">
                       @foreach ($tahapOptions as $tKey => $tLabel)
                         <option value="{{ $tKey }}">{{ $tLabel }}</option>
                       @endforeach

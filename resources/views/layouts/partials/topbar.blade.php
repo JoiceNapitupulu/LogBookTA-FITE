@@ -24,7 +24,7 @@
 
     <!-- Breadcrumb Bootstrap dengan Tautan Parent Aktif -->
     @php
-      $rawBreadcrumb = trim($__env->yieldContent('breadcrumb', 'Workspace'));
+      $rawBreadcrumb = html_entity_decode(trim($__env->yieldContent('breadcrumb', 'Workspace')), ENT_QUOTES, 'UTF-8');
       $breadcrumbSegments = array_values(array_filter(
           array_map('trim', explode(' / ', $rawBreadcrumb)),
           static fn (string $seg): bool => $seg !== ''
