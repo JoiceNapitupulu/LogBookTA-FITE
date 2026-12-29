@@ -15,6 +15,7 @@
               'tanggal' => $draftLog->tanggal?->format('Y-m-d') ?? date('Y-m-d'),
               'topik_progres' => $draftLog->displayTopik(),
               'tahap_seminar' => $draftLog->tahap_seminar ?: (($defaultTahap ?? '') ?: 'sempro'),
+              'bab_progresses' => $draftLog->bab_progresses ?? ($draftLog->bab_progress ? [$draftLog->bab_progress] : []),
               'notula_bimbingan' => $draftLog->displayNotula(),
               'kendala' => $draftLog->kendala ?? '',
               'rencana_berikutnya' => $draftLog->rencana_berikutnya ?? '',
@@ -167,6 +168,13 @@
         @endforeach
       </select>
 
+      <select name="bab" onchange="this.form.submit()" class="form-select form-select-sm" style="width: auto; font-size: 0.8125rem;">
+        <option value="">Semua Bab</option>
+        @foreach (range(1, 7) as $babNumber)
+          <option value="BAB {{ $babNumber }}" {{ $selectedBab === 'BAB '.$babNumber ? 'selected' : '' }}>BAB {{ $babNumber }}</option>
+        @endforeach
+      </select>
+
       @if ($selectedBab)
         <a href="{{ route('logbook.index', request()->except('bab', 'page')) }}" class="btn btn-outline-secondary btn-sm text-nowrap">Semua Bab</a>
       @endif
@@ -199,6 +207,7 @@
                   'tanggal' => $log->tanggal?->format('Y-m-d') ?? date('Y-m-d'),
                   'topik_progres' => $log->displayTopik(),
                   'tahap_seminar' => $log->tahap_seminar ?: (($defaultTahap ?? '') ?: 'sempro'),
+                  'bab_progresses' => $log->bab_progresses ?? ($log->bab_progress ? [$log->bab_progress] : []),
                   'notula_bimbingan' => $log->displayNotula(),
                   'kendala' => $log->kendala ?? '',
                   'rencana_berikutnya' => $log->rencana_berikutnya ?? '',
@@ -496,6 +505,18 @@
                   <label class="form-label fw-semibold text-secondary small mb-1">Dokumen Progres (Opsional — PDF / DOCX / ZIP, maks 25MB)</label>
                   <input type="file" name="file_dokumen_mhs" accept=".pdf,.docx,.zip" class="form-control form-control-sm">
                 </div>
+
+                <div>
+                  <label class="form-label fw-semibold text-secondary small mb-1.5">Bab (Opsional)</label>
+                  <div class="d-flex flex-wrap gap-2">
+                    @foreach ($babOptions as $babValue => $babDesc)
+                      <label class="d-inline-flex align-items-center gap-1.5 border rounded px-2 py-1 bg-white small mb-0 cursor-pointer">
+                        <input type="checkbox" name="bab_progresses[]" value="{{ $babValue }}" @checked(in_array($babValue, (array) old('bab_progresses', []), true)) class="form-check-input mt-0">
+                        <span class="fw-medium text-dark">{{ $babValue }}</span>
+                      </label>
+                    @endforeach
+                  </div>
+                </div>
               </div>
 
               <div class="modal-footer border-top py-2 px-4 d-flex justify-content-end gap-2">
@@ -578,6 +599,18 @@
                   <template x-if="editLogbook.file_dokumen_mhs">
                     <span class="text-secondary small d-block mt-1">File saat ini: <strong x-text="editLogbook.file_dokumen_mhs"></strong></span>
                   </template>
+                </div>
+
+                <div>
+                  <label class="form-label fw-semibold text-secondary small mb-1.5">Bab (Opsional)</label>
+                  <div class="d-flex flex-wrap gap-2">
+                    @foreach ($babOptions as $babValue => $babDesc)
+                      <label class="d-inline-flex align-items-center gap-1.5 border rounded px-2 py-1 bg-white small mb-0 cursor-pointer">
+                        <input type="checkbox" name="bab_progresses[]" value="{{ $babValue }}" x-model="editLogbook.bab_progresses" class="form-check-input mt-0">
+                        <span class="fw-medium text-dark">{{ $babValue }}</span>
+                      </label>
+                    @endforeach
+                  </div>
                 </div>
               </div>
 

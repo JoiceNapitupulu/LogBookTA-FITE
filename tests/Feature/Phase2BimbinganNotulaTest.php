@@ -215,7 +215,7 @@ class Phase2BimbinganNotulaTest extends TestCase
 
         $this->actingAs($mhs)->get(route('logbook.index'))
             ->assertOk()
-            ->assertDontSee('Tag Bab Tambahan')
+            ->assertSee('Bab (Opsional)')
             ->assertSee('Notula &amp; Logbook', false)
             ->assertDontSee('Notula &amp;amp; Logbook', false);
 
