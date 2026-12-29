@@ -57,6 +57,16 @@
     <i class="bi bi-file-earmark-check text-center" style="width: 18px;"></i>
     <span class="text-truncate">Rekap Proposal Topik</span>
   </a>
+
+  <a href="{{ route('tugas-akhir.perubahan.index') }}"
+     class="nav-link-academic {{ request()->routeIs('tugas-akhir.perubahan.*') ? 'active' : '' }}"
+     title="Permohonan Ganti Judul">
+    <i class="bi bi-pencil-square text-center" style="width: 18px;"></i>
+    <span class="text-truncate">Permohonan Ganti Judul</span>
+    @if (($sbBadges['perubahan'] ?? 0) > 0)
+      <span class="gh-nav-badge">{{ $fmtBadge((int) $sbBadges['perubahan']) }}</span>
+    @endif
+  </a>
 </div>
 
 <div class="gh-nav-divider"></div>

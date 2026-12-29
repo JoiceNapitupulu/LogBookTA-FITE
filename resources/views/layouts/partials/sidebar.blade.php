@@ -6,7 +6,7 @@
        aria-label="Navigasi Utama">
   <div class="gh-sidebar-inner">
     @php
-      $sbBadges = $sidebarBadges ?? ['batch' => 0, 'logbook' => 0, 'bimbingan' => 0, 'ujian' => 0, 'arsip' => 0];
+      $sbBadges = $sidebarBadges ?? ['batch' => 0, 'logbook' => 0, 'bimbingan' => 0, 'ujian' => 0, 'arsip' => 0, 'perubahan' => 0];
       $fmtBadge = fn (int $n): string => $n > 99 ? '99+' : (string) $n;
     @endphp
 

@@ -199,6 +199,11 @@
                             <a href="{{ route('dashboard') }}" class="btn btn-outline-dark btn-sm">
                                 <i class="bi bi-grid-1x2"></i> Dashboard
                             </a>
+                            @if (! $tugasAkhir->isLulusFinal())
+                                <a href="{{ route('tugas-akhir.perubahan.index') }}" class="btn btn-outline-dark btn-sm">
+                                    <i class="bi bi-pencil-square"></i> Ganti Judul
+                                </a>
+                            @endif
                             <a href="{{ route('logbook.index') }}" class="btn btn-dark btn-sm">
                                 <i class="bi bi-journal-text"></i> Logbook
                             </a>

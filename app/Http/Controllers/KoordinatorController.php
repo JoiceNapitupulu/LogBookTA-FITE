@@ -22,7 +22,15 @@ class KoordinatorController extends Controller
     {
         $user = $request->user();
         abort_unless($user && ($user->isMahasiswaTa() || $user->isDosen()), 403);
-        $query = \App\Models\TugasAkhirChangeRequest::with(['tugasAkhir.mahasiswa.user', 'tugasAkhir.pembimbing1.user', 'tugasAkhir.pembimbing2.user', 'pembimbingBaru.user']);
+        $query = \App\Models\TugasAkhirChangeRequest::with([
+            'tugasAkhir.mahasiswa.user',
+            'tugasAkhir.anggota.user',
+            'tugasAkhir.batchTa.creator',
+            'tugasAkhir.pembimbing1.user',
+            'tugasAkhir.pembimbing2.user',
+            'pembimbingBaru.user',
+            'koordinator',
+        ]);
         if ($user->isMahasiswaTa()) {
             $ta = $user->tugasAkhir();
             $query->where('tugas_akhir_id', $ta?->id ?? 0);

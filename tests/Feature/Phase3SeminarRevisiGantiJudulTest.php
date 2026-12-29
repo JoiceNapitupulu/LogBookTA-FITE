@@ -353,4 +353,50 @@ class Phase3SeminarRevisiGantiJudulTest extends TestCase
         $this->assertSame(2, BatchDosenQuota::where('batch_ta_id', $batch->id)->where('dosen_id', $dLama->id)->value('sisa_kuota'));
         $this->assertSame(1, BatchDosenQuota::where('batch_ta_id', $batch->id)->where('dosen_id', $dBaru->id)->value('sisa_kuota'));
     }
+
+    public function test_navigasi_dan_badge_permohonan_ganti_judul_untuk_mahasiswa_dan_koordinator(): void
+    {
+        [$koor] = $this->createDosen('KRNAV', true);
+        [, $dosen] = $this->createDosen('DSNAV');
+        $batch = BatchTa::create([
+            'nama' => 'TA Navigasi Ganti Judul',
+            'tahun_ajaran' => '2026/2027',
+            'enroll_key' => 'TA2627-NAV1',
+            'created_by' => $koor->id,
+        ]);
+        [$mhs, , $ta] = $this->createStudentTa($batch, $dosen);
+
+        // Mahasiswa melihat tab & tombol Ganti Judul di Dashboard dan /topik, serta header utuh di /tugas-akhir/perubahan
+        $this->actingAs($mhs)->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Ganti Judul')
+            ->assertSee(route('tugas-akhir.perubahan.index'), false);
+
+        $this->actingAs($mhs)->get(route('topik.index'))
+            ->assertOk()
+            ->assertSee(route('tugas-akhir.perubahan.index'), false);
+
+        $this->actingAs($mhs)->get(route('tugas-akhir.perubahan.index'))
+            ->assertOk()
+            ->assertSee('TA Navigasi Ganti Judul')
+            ->assertSee('Ajukan Pergantian Judul');
+
+        // Mahasiswa mengajukan ganti judul -> Koordinator melihat menu & badge counter
+        $this->actingAs($mhs)->post(route('tugas-akhir.perubahan.store'), [
+            'tugas_akhir_id' => $ta->id,
+            'judul_baru' => 'Judul Baru Navigasi',
+            'alasan' => 'Penyesuaian fokus penelitian.',
+        ])->assertSessionHas('success');
+
+        $this->actingAs($koor)->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Permohonan Ganti Judul')
+            ->assertSee('gh-nav-badge', false);
+
+        $this->actingAs($koor)->get(route('tugas-akhir.perubahan.index'))
+            ->assertOk()
+            ->assertSee('Judul Baru Navigasi')
+            ->assertSee('Setujui')
+            ->assertSee('Tolak');
+    }
 }

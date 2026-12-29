@@ -17,7 +17,9 @@
           request()->routeIs('topik.*') ? 'topik' : (
               request()->routeIs('logbook.*') ? 'logbook' : (
                   request()->routeIs('bimbingan.*') ? 'bimbingan' : (
-                      request()->routeIs('ujian.*') ? 'ujian' : 'ringkasan'
+                      request()->routeIs('ujian.*') ? 'ujian' : (
+                      request()->routeIs('tugas-akhir.perubahan.*') ? 'perubahan' : 'ringkasan'
+                  )
                   )
               )
           )
@@ -109,6 +111,13 @@
            class="ecourse-nav-link {{ $activeStudentTab === 'ujian' ? 'is-active' : '' }}">
           <span>Seminar &amp; Ujian TA</span>
         </a>
+
+        @if ($hasActiveTa)
+          <a href="{{ route('tugas-akhir.perubahan.index') }}"
+             class="ecourse-nav-link {{ $activeStudentTab === 'perubahan' ? 'is-active' : '' }}">
+            <span>Ganti Judul</span>
+          </a>
+        @endif
       </nav>
     </div>
   </div>

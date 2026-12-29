@@ -22,6 +22,7 @@ class SidebarBadgeComposer
             'bimbingan' => 0,
             'ujian' => 0,
             'arsip' => 0,
+            'perubahan' => 0,
         ];
 
         $user = Auth::user();
@@ -119,6 +120,7 @@ class SidebarBadgeComposer
                 : 0;
 
             $badges['batch'] = $pendingInvitations + $pendingProposals + $pendingChanges;
+            $badges['perubahan'] = $pendingChanges;
         } elseif ($user->isBaak()) {
             $badges['ujian'] = UjianTa::query()
                 ->where('status_persetujuan_pembimbing', 'diizinkan')

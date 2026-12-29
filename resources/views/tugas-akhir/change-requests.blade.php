@@ -4,68 +4,163 @@
 @section('breadcrumb', 'Tugas Akhir / Permohonan Ganti Judul')
 
 @section('content')
-<div class="container py-3">
-  <h1 class="h4 fw-bold mb-3">Permohonan Ganti Judul Tugas Akhir</h1>
-  @if (session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
-  @if (session('error'))<div class="alert alert-danger">{{ session('error') }}</div>@endif
-  @if ($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
+<div class="d-flex flex-column gap-4">
 
-  @if ($tugasAkhir && ! $tugasAkhir->isLulusFinal())
-    <div class="card mb-4"><div class="card-body">
-      <h2 class="h6 fw-bold">Ajukan Pergantian Judul</h2>
-      <p class="small text-secondary">Pergantian judul cukup disetujui oleh Koordinator TA. Judul lama tetap tersimpan sebagai histori.</p>
-      <form method="POST" action="{{ route('tugas-akhir.perubahan.store') }}" class="row g-3">
-        @csrf
-        <input type="hidden" name="tugas_akhir_id" value="{{ $tugasAkhir->id }}">
-        <div class="col-12">
-          <label class="form-label small fw-semibold">Judul Saat Ini</label>
-          <input class="form-control form-control-sm bg-light" value="{{ $tugasAkhir->judul }}" readonly>
-        </div>
-        <div class="col-12">
-          <label class="form-label small fw-semibold">Judul Baru <span class="text-danger">*</span></label>
-          <input name="judul_baru" required class="form-control form-control-sm" maxlength="255" value="{{ old('judul_baru') }}">
-        </div>
-        <div class="col-12">
-          <label class="form-label small fw-semibold">Alasan Perubahan <span class="text-danger">*</span></label>
-          <textarea name="alasan" required maxlength="1500" class="form-control form-control-sm" rows="3">{{ old('alasan') }}</textarea>
-        </div>
-        <div class="col-12"><button class="btn btn-dark btn-sm">Kirim</button></div>
-      </form>
-    </div></div>
+  @if (auth()->user()->isMahasiswa())
+    @include('batch-ta.partials.student-course-header', ['activeStudentTab' => 'perubahan'])
   @endif
 
-  <div class="d-flex flex-column gap-3">
-    @forelse ($changeRequests as $change)
-      <article class="card"><div class="card-body">
-        <div class="d-flex justify-content-between gap-3">
-          <h2 class="h6 fw-bold mb-1">
-            {{ $change->jenis_perubahan === 'pembimbing' ? 'Perubahan Pembimbing' : 'Perubahan Judul' }} &mdash; {{ $change->tugasAkhir?->judul }}
-          </h2>
-          <span class="badge text-bg-secondary">{{ str_replace('_', ' ', $change->status) }}</span>
-        </div>
-        <p class="mb-1 small">{{ $change->alasan }}</p>
-        @if ($change->judul_lama || $change->judul_baru)
-          <p class="small text-secondary mb-2">
-            Judul lama: <strong>{{ $change->judul_lama ?: '-' }}</strong> &rarr; Judul usulan: <strong>{{ $change->judul_baru ?: 'Tidak berubah' }}</strong>
-          </p>
-        @endif
-        @if ($change->pembimbingBaru)
-          <p class="small text-secondary mb-2">Pembimbing ditetapkan: <strong>{{ $change->pembimbingBaru->user?->name ?? '-' }}</strong></p>
-        @endif
-        @if ($change->status === 'menunggu_persetujuan' && auth()->user()->isKoordinator())
-          <div class="d-flex gap-2">
-            @foreach (['setuju' => 'Setujui', 'tolak' => 'Tolak'] as $value => $label)
-              <form method="POST" action="{{ route('tugas-akhir.perubahan.decide', $change) }}">
-                @csrf @method('PATCH')
-                <input type="hidden" name="keputusan" value="{{ $value }}">
-                <button class="btn btn-sm {{ $value === 'tolak' ? 'btn-outline-danger' : 'btn-outline-dark' }}">{{ $label }}</button>
-              </form>
-            @endforeach
+  <!-- Header Halaman -->
+  <div class="pb-3 border-bottom">
+    <h1 class="h4 fw-bold text-dark mb-1">Permohonan Ganti Judul Tugas Akhir</h1>
+    <p class="text-secondary small mb-0">
+      @if (auth()->user()->isMahasiswa())
+        Ajukan pergantian judul Tugas Akhir dan pantau persetujuan Koordinator TA.
+      @elseif (auth()->user()->isKoordinator())
+        Tinjau, setujui, atau tolak permohonan perubahan judul Tugas Akhir pada program studi Anda.
+      @else
+        Pantau riwayat perubahan judul dan pembimbing kelompok mahasiswa bimbingan Anda.
+      @endif
+    </p>
+  </div>
+
+  @if ($tugasAkhir && ! $tugasAkhir->isLulusFinal())
+    <div class="card shadow-sm border-light-subtle bg-white">
+      <div class="card-header bg-white py-3">
+        <h2 class="h6 fw-bold text-dark mb-0">Ajukan Pergantian Judul</h2>
+        <p class="text-secondary small mb-0">Pergantian judul cukup disetujui oleh Koordinator TA. Judul lama tetap tersimpan sebagai histori.</p>
+      </div>
+      <div class="card-body">
+        <form method="POST" action="{{ route('tugas-akhir.perubahan.store') }}" class="row g-3">
+          @csrf
+          <input type="hidden" name="tugas_akhir_id" value="{{ $tugasAkhir->id }}">
+          <div class="col-12">
+            <label class="form-label small fw-semibold text-dark">Judul Saat Ini</label>
+            <input class="form-control form-control-sm bg-light" value="{{ $tugasAkhir->judul }}" readonly>
           </div>
-        @endif
-      </div></article>
+          <div class="col-12">
+            <label class="form-label small fw-semibold text-dark">Judul Baru <span class="text-danger">*</span></label>
+            <input name="judul_baru" required class="form-control form-control-sm" maxlength="255" value="{{ old('judul_baru') }}" placeholder="Tuliskan usulan judul Tugas Akhir terbaru...">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold text-dark">Alasan Perubahan <span class="text-danger">*</span></label>
+            <textarea name="alasan" required maxlength="1500" class="form-control form-control-sm" rows="3" placeholder="Jelaskan alasan akademik perubahan judul...">{{ old('alasan') }}</textarea>
+          </div>
+          <div class="col-12 d-flex justify-content-end">
+            <button type="submit" class="btn btn-dark btn-sm">Kirim</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  @endif
+
+  <!-- Riwayat Permohonan Perubahan -->
+  <div class="d-flex flex-column gap-3">
+    <div class="d-flex align-items-center justify-content-between">
+      <h2 class="h6 fw-bold text-dark mb-0">Riwayat Permohonan Perubahan</h2>
+      <span class="badge bg-light text-secondary border">{{ $changeRequests->count() }} Data</span>
+    </div>
+
+    @forelse ($changeRequests as $change)
+      @php
+        $ta = $change->tugasAkhir;
+        $members = ($ta?->anggota && $ta->anggota->isNotEmpty())
+            ? $ta->anggota
+            : ($ta?->mahasiswa ? collect([$ta->mahasiswa]) : collect());
+        $statusMeta = match ($change->status) {
+            'disetujui' => ['label' => 'Disetujui', 'class' => 'bg-success-subtle text-success border border-success-subtle'],
+            'ditolak' => ['label' => 'Ditolak', 'class' => 'bg-danger-subtle text-danger border border-danger-subtle'],
+            default => ['label' => 'Menunggu Persetujuan', 'class' => 'bg-warning-subtle text-warning-emphasis border border-warning-subtle'],
+        };
+        $user = auth()->user();
+        $canDecide = $change->status === 'menunggu_persetujuan'
+            && $user->isKoordinator()
+            && $ta !== null
+            && ($ta->batchTa !== null
+                ? $ta->batchTa->isManagedBy($user)
+                : (! $ta->prodi || ! $user->dosenProfile?->prodi || $ta->prodi === $user->dosenProfile->prodi));
+      @endphp
+      <article class="card shadow-sm border-light-subtle bg-white">
+        <div class="card-body d-flex flex-column gap-2.5">
+          <div class="d-flex flex-wrap align-items-start justify-content-between gap-2">
+            <div>
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <h3 class="h6 fw-bold text-dark mb-0">
+                  {{ $change->jenis_perubahan === 'pembimbing' ? 'Perubahan Pembimbing' : 'Perubahan Judul' }}
+                </h3>
+                @if ($ta?->batchTa)
+                  <span class="badge bg-light text-dark border fw-normal">{{ $ta->batchTa->nama }}</span>
+                @endif
+                @if ($ta?->prodi)
+                  <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle fw-normal">{{ $ta->prodi }}</span>
+                @endif
+              </div>
+              <div class="small text-secondary">
+                @if ($members->isNotEmpty())
+                  @foreach ($members as $member)
+                    <span class="fw-medium text-dark">{{ $member->user?->name ?? '-' }}</span>
+                    <span class="font-monospace">({{ $member->nim ?? '-' }})</span>@if (! $loop->last), @endif
+                  @endforeach
+                @else
+                  <span>-</span>
+                @endif
+                &middot; {{ $change->created_at?->format('d M Y, H:i') ?? '-' }}
+              </div>
+            </div>
+            <span class="badge {{ $statusMeta['class'] }}">{{ $statusMeta['label'] }}</span>
+          </div>
+
+          @if ($change->judul_lama || $change->judul_baru)
+            <div class="p-2.5 rounded bg-light border small">
+              <div class="text-secondary mb-1">
+                <span class="fw-semibold">Judul Lama:</span> {{ $change->judul_lama ?: '-' }}
+              </div>
+              <div class="text-dark">
+                <span class="fw-semibold">Judul Usulan Baru:</span> {{ $change->judul_baru ?: 'Tidak berubah' }}
+              </div>
+            </div>
+          @endif
+
+          @if ($change->pembimbingBaru)
+            <div class="small text-secondary">
+              Pembimbing ditetapkan: <strong class="text-dark">{{ $change->pembimbingBaru->user?->name ?? '-' }}</strong>
+            </div>
+          @endif
+
+          <div class="small text-dark">
+            <span class="text-secondary fw-semibold">Alasan:</span> {{ $change->alasan }}
+          </div>
+
+          @if ($change->diputuskan_at && $change->koordinator)
+            <div class="small text-secondary">
+              Diputuskan oleh <strong class="text-dark">{{ $change->koordinator->name }}</strong> pada {{ $change->diputuskan_at->format('d M Y, H:i') }}.
+            </div>
+          @endif
+
+          @if ($canDecide)
+            <div class="d-flex flex-wrap gap-2 pt-2 border-top">
+              <form method="POST" action="{{ route('tugas-akhir.perubahan.decide', $change) }}" class="m-0">
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="keputusan" value="setuju">
+                <button type="submit" class="btn btn-sm btn-dark">Setujui</button>
+              </form>
+              <form method="POST" action="{{ route('tugas-akhir.perubahan.decide', $change) }}" class="m-0">
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="keputusan" value="tolak">
+                <button type="submit" class="btn btn-sm btn-outline-danger">Tolak</button>
+              </form>
+            </div>
+          @endif
+        </div>
+      </article>
     @empty
-      <p class="text-secondary">Belum ada riwayat permohonan perubahan.</p>
+      <div class="card shadow-sm border-light-subtle bg-white">
+        <div class="card-body py-5 text-center text-secondary small">
+          Belum ada riwayat permohonan perubahan judul.
+        </div>
+      </div>
     @endforelse
   </div>
 </div>
