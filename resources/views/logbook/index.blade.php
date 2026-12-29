@@ -268,7 +268,7 @@
 
                 @if ($log->file_revisi_dosen)
                   <a href="{{ asset('storage/' . $log->file_revisi_dosen) }}" target="_blank" class="btn btn-outline-danger btn-sm ms-1">
-                    <i class="bi bi-pencil-fill text-danger"></i> Coretan
+                    <i class="bi bi-file-earmark-check text-danger"></i> Revisi Dosen
                   </a>
                 @endif
               </td>
@@ -621,7 +621,7 @@
         <div class="modal-header border-bottom py-3 px-4">
           <div>
             <h5 class="modal-title fs-6 fw-bold text-dark mb-0">Evaluasi &amp; Verifikasi Notula Mahasiswa</h5>
-            <p class="text-secondary small mb-0">Berikan umpan balik catatan dan unggah coretan revisi dokumen</p>
+            <p class="text-secondary small mb-0">Berikan catatan evaluasi dan unggah lampiran revisi dokumen (opsional)</p>
           </div>
           <button type="button" class="btn-close" @click="reviewDrawerOpen = false"></button>
         </div>
@@ -652,7 +652,7 @@
               </div>
 
               <div>
-                <label class="form-label fw-semibold text-secondary small mb-1">Unggah Dokumen Hasil Coretan Revisi (PDF / DOCX)</label>
+                <label class="form-label fw-semibold text-secondary small mb-1">Unggah Lampiran Revisi Dosen (PDF / DOCX)</label>
                 <input type="file" name="file_revisi_dosen" accept=".pdf,.docx,.zip" class="form-control form-control-sm">
               </div>
 

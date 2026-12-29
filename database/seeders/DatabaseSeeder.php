@@ -1300,8 +1300,8 @@ class DatabaseSeeder extends Seeder
                 ),
                 'catatan_dosen' => 'Perjelas skenario pengujian cross-validation pada subbab 4.2.',
                 'file_revisi_dosen' => $this->ensureSampleProposalPdf(
-                    'uploads/revisi/Coretan_Dosen_Bab4_CHP.pdf',
-                    'Coretan Revisi Pembimbing - Bab 4 (CHP)',
+                    'uploads/revisi/Revisi_Dosen_Bab4_CHP.pdf',
+                    'Revisi Dosen Pembimbing - Bab 4 (CHP)',
                     'Catatan evaluasi cross-validation subbab 4.2 dari Dosen Pembimbing.'
                 ),
                 'status_verifikasi' => 'revisi',

@@ -166,7 +166,7 @@
   </div>
 </div>
 
-<!-- DRAWER SPLIT-VIEW: Dosen Review Progres & Coretan Mahasiswa -->
+<!-- DRAWER SPLIT-VIEW: Dosen Review Progres & Lampiran Revisi Mahasiswa -->
 <div x-show="$store.app.modals.dosenReviewDrawer" x-cloak class="fixed inset-0 z-50 overflow-hidden" style="display: none;">
   <div class="fixed inset-0 bg-[#0A0A0B]/40 backdrop-blur-xs transition-opacity" @click="$store.app.closeModal('dosenReviewDrawer')"></div>
   
@@ -238,24 +238,24 @@
           </div>
         </div>
 
-        <!-- Kolom Kanan: Form Ulasan Feedback & Upload Coretan Dosen -->
+        <!-- Kolom Kanan: Form Ulasan Feedback & Upload Lampiran Revisi Dosen -->
         <div class="p-6 space-y-4 bg-[#FFFFFF]">
           <div>
             <h4 class="text-xs font-semibold uppercase tracking-wider text-[#5D5D5F] mb-1">Berikan Komentar / Catatan Revisi Dosen</h4>
             <textarea rows="4" class="w-full text-xs p-3 bg-[#FFFFFF] border border-[#E0E0E0] rounded-md text-[#0A0A0B] focus:outline-none focus:border-[#0A0A0B]" 
-              placeholder="Tuliskan catatan perbaikan naskah atau arahan eksperimen untuk mahasiswa...">Perbaiki metodologi sampling pada subbab 4.2. Gunakan teknik SMOTE untuk menangani kelas DoS yang imbalanced. Coretan garis merah sudah saya sematkan di file revisi terlampir.</textarea>
+              placeholder="Tuliskan catatan perbaikan naskah atau arahan eksperimen untuk mahasiswa...">Perbaiki metodologi sampling pada subbab 4.2. Gunakan teknik SMOTE untuk menangani kelas DoS yang imbalanced. Catatan revisi sudah saya sematkan di file revisi terlampir.</textarea>
           </div>
 
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-[#5D5D5F] mb-1">Unggah File Revisi (Coretan / Markup Dosen)</label>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-[#5D5D5F] mb-1">Unggah File Revisi (Lampiran Revisi Dosen)</label>
             <div class="border-2 border-dashed border-[#CCCCCC] hover:border-[#0A0A0B] rounded-lg p-4 text-center bg-[#F5F5F5] cursor-pointer transition-colors">
               <svg class="mx-auto h-6 w-6 text-[#5D5D5F]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                 <polyline points="17 8 12 3 7 8"></polyline>
                 <line x1="12" y1="3" x2="12" y2="15"></line>
               </svg>
-              <p class="text-xs font-medium text-[#0A0A0B] mt-1">Unggah Coretan_Revisi_Bab4.pdf</p>
-              <p class="text-[10px] text-[#5D5D5F]">Format PDF beranotasi coretan dosen</p>
+              <p class="text-xs font-medium text-[#0A0A0B] mt-1">Unggah Revisi_Dosen_Bab4.pdf</p>
+              <p class="text-[10px] text-[#5D5D5F]">Format PDF lampiran revisi dosen</p>
             </div>
           </div>
 
@@ -278,7 +278,7 @@
           </div>
 
           <div class="pt-4 border-t border-[#E0E0E0]">
-            <button @click="$store.app.closeModal('dosenReviewDrawer'); $store.app.showToast('Feedback revisi & coretan dosen berhasil dikirimkan ke mahasiswa!')" class="w-full btn-primary text-xs py-2.5 justify-center">
+            <button @click="$store.app.closeModal('dosenReviewDrawer'); $store.app.showToast('Feedback revisi & lampiran revisi dosen berhasil dikirimkan ke mahasiswa!')" class="w-full btn-primary text-xs py-2.5 justify-center">
               Simpan & Kirimkan Feedback ke Mahasiswa
             </button>
           </div>

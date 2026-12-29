@@ -250,7 +250,7 @@
       <div class="card-header bg-white py-3 d-flex align-items-center justify-content-between">
         <div>
           <h3 class="h6 fw-bold text-dark mb-0">Daftar Mahasiswa Bimbingan Anda</h3>
-          <p class="text-secondary small mb-0">Kelola evaluasi draf naskah, revisi coretan, dan persetujuan bimbingan.</p>
+          <p class="text-secondary small mb-0">Kelola evaluasi draf naskah, lampiran revisi, dan persetujuan bimbingan.</p>
         </div>
         <a href="{{ route('logbook.index') }}" class="small fw-semibold text-primary text-decoration-none d-inline-flex align-items-center gap-1">
           <span>Tinjau Semua Logbook</span>
