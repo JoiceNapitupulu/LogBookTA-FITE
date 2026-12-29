@@ -84,7 +84,7 @@ class KoordinatorController extends Controller
 
         DB::transaction(function () use ($user, $changeRequest, $decision): void {
             $item = TugasAkhirChangeRequest::with('tugasAkhir.batchTa.creator')->lockForUpdate()->findOrFail($changeRequest->id);
-            abort_unless($item->status === 'menunggu_persetujuan', 409);
+            abort_unless(in_array($item->status, ['menunggu', 'menunggu_persetujuan'], true), 409);
             $ta = $item->tugasAkhir;
 
             if ($ta->batchTa !== null) {

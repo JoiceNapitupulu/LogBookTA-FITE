@@ -73,7 +73,7 @@
             default => ['label' => 'Menunggu Persetujuan', 'class' => 'bg-warning-subtle text-warning-emphasis border border-warning-subtle'],
         };
         $user = auth()->user();
-        $canDecide = $change->status === 'menunggu_persetujuan'
+        $canDecide = in_array($change->status, ['menunggu', 'menunggu_persetujuan'], true)
             && $user->isKoordinator()
             && $ta !== null
             && ($ta->batchTa !== null
@@ -83,7 +83,7 @@
       <article class="card shadow-sm border-light-subtle bg-white">
         <div class="card-body d-flex flex-column gap-2.5">
           <div class="d-flex flex-wrap align-items-start justify-content-between gap-2">
-            <div>
+            <div class="min-w-0 flex-grow-1">
               <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                 <h3 class="h6 fw-bold text-dark mb-0">
                   {{ $change->jenis_perubahan === 'pembimbing' ? 'Perubahan Pembimbing' : 'Perubahan Judul' }}
@@ -95,7 +95,7 @@
                   <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle fw-normal">{{ $ta->prodi }}</span>
                 @endif
               </div>
-              <div class="small text-secondary">
+              <div class="small text-secondary text-break">
                 @if ($members->isNotEmpty())
                   @foreach ($members as $member)
                     <span class="fw-medium text-dark">{{ $member->user?->name ?? '-' }}</span>
@@ -107,11 +107,11 @@
                 &middot; {{ $change->created_at?->format('d M Y, H:i') ?? '-' }}
               </div>
             </div>
-            <span class="badge {{ $statusMeta['class'] }}">{{ $statusMeta['label'] }}</span>
+            <span class="badge {{ $statusMeta['class'] }} flex-shrink-0 align-self-start">{{ $statusMeta['label'] }}</span>
           </div>
 
           @if ($change->judul_lama || $change->judul_baru)
-            <div class="p-2.5 rounded bg-light border small">
+            <div class="p-2.5 rounded bg-light border small text-break">
               <div class="text-secondary mb-1">
                 <span class="fw-semibold">Judul Lama:</span> {{ $change->judul_lama ?: '-' }}
               </div>
@@ -122,12 +122,12 @@
           @endif
 
           @if ($change->pembimbingBaru)
-            <div class="small text-secondary">
+            <div class="small text-secondary text-break">
               Pembimbing ditetapkan: <strong class="text-dark">{{ $change->pembimbingBaru->user?->name ?? '-' }}</strong>
             </div>
           @endif
 
-          <div class="small text-dark">
+          <div class="small text-dark text-break">
             <span class="text-secondary fw-semibold">Alasan:</span> {{ $change->alasan }}
           </div>
 

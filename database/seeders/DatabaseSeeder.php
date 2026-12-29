@@ -807,12 +807,12 @@ class DatabaseSeeder extends Seeder
             [
                 'tugas_akhir_id' => $taCarryNew->id,
                 'jenis_perubahan' => 'judul',
-                'status' => 'menunggu',
+                'judul_baru' => 'Penerapan Time-Series Forecasting Berbasis LSTM untuk Prediksi Kualitas Air Danau Toba',
             ],
             [
                 'judul_lama' => $taCarryNew->judul,
-                'judul_baru' => 'Penerapan Time-Series Forecasting Berbasis LSTM untuk Prediksi Kualitas Air Danau Toba',
                 'alasan' => 'Penyesuaian fokus metode setelah evaluasi lanjutan bersama Pembimbing 1.',
+                'status' => 'menunggu_persetujuan',
             ]
         );
 

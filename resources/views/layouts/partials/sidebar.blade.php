@@ -44,7 +44,7 @@
       <div class="gh-sidebar-section-label px-1 mb-1.5">Akun</div>
       <div class="gh-account-card">
         <button type="button"
-                class="gh-account-trigger"
+                class="gh-account-trigger d-flex align-items-center gap-2 min-w-0 flex-grow-1 border-0 bg-transparent p-0 text-start"
                 @click.stop="toggleProfilePopover('sidebar')"
                 :aria-expanded="profilePopoverOpen && profilePopoverAnchor === 'sidebar'"
                 title="Lihat profil akun">

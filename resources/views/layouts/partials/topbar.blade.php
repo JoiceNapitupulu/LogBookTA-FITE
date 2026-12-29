@@ -178,7 +178,7 @@
         <button type="button"
                 @click.stop="toggleProfilePopover('topbar')"
                 :aria-expanded="profilePopoverOpen && profilePopoverAnchor === 'topbar'"
-                class="gh-topbar-avatar-btn"
+                class="gh-topbar-avatar-btn d-inline-flex align-items-center justify-content-center rounded-circle border-0 p-0 bg-dark text-white fw-bold flex-shrink-0"
                 title="Lihat profil {{ auth()->user()->name }}"
                 aria-label="Lihat profil akun">
           @if (auth()->user()->avatarUrl())
