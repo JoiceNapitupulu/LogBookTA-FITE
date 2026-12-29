@@ -69,10 +69,7 @@
               <div class="card h-100 border shadow-xs bg-white">
                 <div class="card-body d-flex flex-column justify-content-between">
                   <div>
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                      <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
-                        Diajukan oleh: {{ ucfirst($item->inisiator) }}
-                      </span>
+                    <div class="d-flex align-items-center justify-content-start mb-2">
                       <span class="small fw-bold text-dark">
                         <i class="bi bi-clock me-1 text-secondary"></i>{{ $item->tanggal_waktu->format('d M Y, H:i') }} WIB
                       </span>
