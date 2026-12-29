@@ -74,9 +74,7 @@
         <span class="gh-profile-meta-icon"><i class="bi bi-person-badge"></i></span>
         <div class="min-w-0 flex-grow-1">
           <div class="gh-profile-meta-label">NIDN</div>
-          <div class="gh-profile-meta-value">
-            {{ $dsnProfile->nidn }}@if ($dsnProfile->kode_dosen) ({{ $dsnProfile->kode_dosen }})@endif
-          </div>
+          <div class="gh-profile-meta-value">{{ $dsnProfile->nidn }}</div>
         </div>
       </div>
       <div class="gh-profile-meta-row">

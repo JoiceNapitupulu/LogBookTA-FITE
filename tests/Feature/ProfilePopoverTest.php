@@ -63,7 +63,7 @@ class ProfilePopoverTest extends TestCase
             ->assertOk()
             ->assertSee('chandro@del.ac.id')
             ->assertSee('0102030405')
-            ->assertSee('CHP')
+            ->assertDontSee('(CHP)')
             ->assertSee('S1 Sistem Informasi')
             ->assertDontSee('gh-avatar-file-input', false);
     }
