@@ -39,6 +39,19 @@
             </p>
           </div>
 
+          <!-- Error / Info Alert -->
+          @if ($errors->any())
+            <div class="mb-4 p-3 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs flex items-start gap-2" role="alert">
+              <i class="bi bi-exclamation-circle-fill mt-0.5 shrink-0"></i>
+              <span>{{ $errors->first() }}</span>
+            </div>
+          @elseif (session('info'))
+            <div class="mb-4 p-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs flex items-start gap-2" role="status">
+              <i class="bi bi-info-circle-fill mt-0.5 shrink-0"></i>
+              <span>{{ session('info') }}</span>
+            </div>
+          @endif
+
           <!-- Credential Form (Username & Password Saja) -->
           <form action="{{ route('login.post') }}" method="POST" class="space-y-4">
             @csrf
@@ -46,7 +59,7 @@
             <!-- Username / NIM / Email Field -->
             <div>
               <label class="block text-xs font-bold text-[#111827] mb-1.5 font-sans">Username</label>
-              <input type="text" name="username" value="{{ old('username', 'mhs.ta@students.del.ac.id') }}" required autofocus
+              <input type="text" name="username" value="{{ old('username') }}" required autofocus
                      placeholder="Enter your username or email"
                      class="w-full px-4 py-2.5 text-xs rounded-xl border border-[#E5E7EB] bg-white text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition-all">
             </div>
@@ -60,7 +73,7 @@
                   Forgot Password?
                 </a>
               </div>
-              <input type="password" name="password" value="password123" required
+              <input type="password" name="password" required
                      placeholder="Enter your password"
                      class="w-full px-4 py-2.5 text-xs rounded-xl border border-[#E5E7EB] bg-white text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition-all">
             </div>

@@ -23,6 +23,6 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         View::composer('layouts.partials.sidebar', SidebarBadgeComposer::class);
-        View::composer('layouts.partials.topbar', TopbarNotificationComposer::class);
+        View::composer(['layouts.partials.topbar', 'layouts.partials.notifications-popover'], TopbarNotificationComposer::class);
     }
 }

@@ -78,6 +78,7 @@
     </div>
   </div>
 
+  @include('layouts.partials.notifications-popover')
   @include('layouts.partials.profile-popover')
 
   <!-- Bootstrap 5.3 JS Bundle -->

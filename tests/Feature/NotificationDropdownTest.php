@@ -115,4 +115,53 @@ class NotificationDropdownTest extends TestCase
             ->post('http://127.0.0.1:8000'.route('notifications.read', $evilNotif->id, false))
             ->assertRedirect('http://127.0.0.1:8000/dashboard');
     }
+
+    public function test_login_with_kode_dosen_and_wrong_password_shows_error_message(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'chp.test@del.ac.id',
+            'password' => bcrypt('password123'),
+            'role' => 'dosen',
+        ]);
+        DosenProfile::create([
+            'user_id' => $user->id,
+            'nidn' => '0188000101',
+            'kode_dosen' => 'CHP',
+            'prodi' => 'S1 Sistem Informasi',
+            'is_koordinator_ta' => true,
+        ]);
+
+        // Password salah -> ditolak & pesan error muncul di /login
+        $this->followingRedirects()
+            ->from(route('login'))
+            ->post(route('login.post'), [
+                'username' => 'CHP',
+                'password' => 'salah-banget',
+            ])
+            ->assertOk()
+            ->assertSee('Username atau kata sandi tidak cocok dengan data institusi FITE.')
+            ->assertDontSee('value="password123"', false);
+
+        $this->assertGuest();
+
+        // Password benar -> berhasil masuk
+        $this->post(route('login.post'), [
+            'username' => 'CHP',
+            'password' => 'password123',
+        ])->assertRedirect(route('dashboard'));
+
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_notifications_popover_renders_fixed_with_mark_all_button(): void
+    {
+        $user = $this->createDosen('N06', '0177000106');
+        $user->notify(new AcademicStatusNotification('Notif fixed', 'Pesan uji posisi.', '/dashboard'));
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('gh-notif-panel position-fixed', false)
+            ->assertSee('Tandai semua dibaca');
+    }
 }
