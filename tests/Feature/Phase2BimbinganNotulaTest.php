@@ -515,4 +515,33 @@ class Phase2BimbinganNotulaTest extends TestCase
             'file_dokumen_mhs' => UploadedFile::fake()->create('revisi.zip', 50, 'application/zip'),
         ])->assertSessionHasErrors('file_dokumen_mhs');
     }
+
+    public function test_catatan_evaluasi_dosen_opsional_dan_tanpa_garis_miring(): void
+    {
+        [$dosenUser, $p1] = $this->createDosen('EVL1');
+        [, , $ta] = $this->createStudentWithTa($p1);
+
+        $log = Logbook::create([
+            'tugas_akhir_id' => $ta->id,
+            'dosen_id' => $p1->id,
+            'tanggal' => '2026-12-25',
+            'topik_progres' => 'Evaluasi Tanpa Catatan',
+            'tahap_seminar' => 'sempro',
+            'deskripsi_kegiatan' => 'Isi bimbingan.',
+            'notula_bimbingan' => 'Isi bimbingan.',
+            'status_verifikasi' => 'pending',
+        ]);
+
+        $this->actingAs($dosenUser)->get(route('logbook.index'))
+            ->assertOk()
+            ->assertSee('Catatan Evaluasi Dosen (Opsional)')
+            ->assertDontSee('Catatan Evaluasi / Arahan Revisi Dosen');
+
+        $this->actingAs($dosenUser)->patch(route('logbook.review', $log), [
+            'status_verifikasi' => 'disetujui',
+            'catatan_dosen' => '',
+        ])->assertSessionHasNoErrors()->assertSessionHas('success');
+
+        $this->assertSame('disetujui', $log->fresh()->status_verifikasi);
+    }
 }

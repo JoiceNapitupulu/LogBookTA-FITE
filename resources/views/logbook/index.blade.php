@@ -733,8 +733,8 @@
               </div>
 
               <div>
-                <label class="form-label fw-semibold text-secondary small mb-1">Catatan Evaluasi / Arahan Revisi Dosen</label>
-                <textarea name="catatan_dosen" rows="3" required x-model="selectedLogbook.catatan_dosen"
+                <label class="form-label fw-semibold text-secondary small mb-1">Catatan Evaluasi Dosen (Opsional)</label>
+                <textarea name="catatan_dosen" rows="3" x-model="selectedLogbook.catatan_dosen"
                           placeholder="Tuliskan arahan perbaikan penulisan naskah atau pengujian model..."
                           class="form-control form-control-sm"></textarea>
               </div>
