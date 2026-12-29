@@ -202,17 +202,13 @@ class JanjiBimbinganController extends Controller
             'tanggal_waktu' => ['nullable', 'date'],
             'catatan_hasil' => [
                 'nullable',
-                'required_if:status,selesai',
                 'string',
-                'min:10',
                 'max:2000',
             ],
             'alasan_penolakan' => ['nullable', 'string', 'max:500'],
         ], [
             'status.required' => 'Status janji bimbingan wajib dipilih.',
             'status.in' => 'Status janji bimbingan tidak valid.',
-            'catatan_hasil.required_if' => 'Catatan hasil bimbingan wajib diisi ketika menandai sesi bimbingan telah selesai.',
-            'catatan_hasil.min' => 'Catatan hasil bimbingan minimal berisi 10 karakter.',
             'catatan_hasil.max' => 'Catatan hasil bimbingan maksimal berisi 2000 karakter.',
         ]);
 
@@ -226,7 +222,8 @@ class JanjiBimbinganController extends Controller
             }
 
             if ($validated['status'] === 'selesai') {
-                $data['catatan_hasil'] = $validated['catatan_hasil'];
+                $note = trim((string) ($validated['catatan_hasil'] ?? ''));
+                $data['catatan_hasil'] = $note !== '' ? $note : null;
             } elseif ($validated['status'] === 'ditolak') {
                 $data['alasan_penolakan'] = $validated['alasan_penolakan'] ?? null;
             }
@@ -254,7 +251,9 @@ class JanjiBimbinganController extends Controller
         $message = match ($validated['status']) {
             'disetujui' => 'Janji bimbingan berhasil disetujui!',
             'ditolak' => 'Janji bimbingan telah ditolak.',
-            'selesai' => 'Sesi bimbingan berhasil ditandai selesai beserta catatan hasil bimbingan!',
+            'selesai' => filled($validated['catatan_hasil'] ?? null)
+                ? 'Sesi bimbingan berhasil ditandai selesai beserta catatan hasil bimbingan.'
+                : 'Sesi bimbingan berhasil ditandai selesai.',
         };
 
         return redirect()->back()->with('success', $message);

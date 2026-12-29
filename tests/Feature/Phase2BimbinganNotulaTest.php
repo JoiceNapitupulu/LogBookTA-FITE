@@ -367,4 +367,36 @@ class Phase2BimbinganNotulaTest extends TestCase
         $this->actingAs($taStaff)->get(route('logbook.export'))->assertForbidden();
         $this->assertNotNull($mhsLain);
     }
+
+    public function test_dosen_dapat_menyelesaikan_bimbingan_tanpa_catatan_dan_mahasiswa_tetap_bisa_buat_notula(): void
+    {
+        [$dosenUser, $p1] = $this->createDosen('OPT1');
+        [$mhs, , $ta] = $this->createStudentWithTa($p1);
+
+        $janji = JanjiBimbingan::create([
+            'tugas_akhir_id' => $ta->id,
+            'dosen_id' => $p1->id,
+            'inisiator' => 'mahasiswa',
+            'tanggal_waktu' => '2026-12-20 09:00:00',
+            'topik_pembahasan' => 'Konsultasi Opsional Catatan',
+            'metode' => 'offline',
+            'status' => 'disetujui',
+        ]);
+
+        $this->actingAs($dosenUser)->patch(route('bimbingan.status', $janji), [
+            'status' => 'selesai',
+            'catatan_hasil' => '',
+        ])->assertSessionHasNoErrors()->assertSessionHas('success');
+
+        $this->assertSame('selesai', $janji->fresh()->status);
+        $this->assertNull($janji->fresh()->catatan_hasil);
+
+        $this->actingAs($mhs)
+            ->post(route('logbook.from-appointment', $janji))
+            ->assertRedirect(route('logbook.index'))
+            ->assertSessionHas('edit_logbook_id');
+
+        $draft = $janji->logbooks()->firstOrFail();
+        $this->assertStringContainsString('Konsultasi Opsional Catatan', $draft->deskripsi_kegiatan);
+    }
 }

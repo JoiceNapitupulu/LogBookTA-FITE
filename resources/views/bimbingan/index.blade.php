@@ -417,15 +417,15 @@
               <div class="p-2.5 rounded bg-light border mb-3">
                 <p class="fw-bold text-dark small mb-0.5" x-text="selectedJanji.topik_pembahasan"></p>
                 <p class="text-secondary small mb-0">
-                  Mahasiswa: <span class="fw-semibold text-dark" x-text="selectedJanji.tugas_akhir?.mahasiswa?.user?.name ?? '-'"></span>
+                  Mahasiswa: <span class="fw-semibold text-dark" x-text="selectedJanji.tugas_akhir?.anggota?.length ? selectedJanji.tugas_akhir.anggota.map(m => m.user?.name).filter(Boolean).join(', ') : (selectedJanji.tugas_akhir?.mahasiswa?.user?.name ?? '-')"></span>
                 </p>
               </div>
 
               <div class="mb-2">
                 <label class="form-label small fw-semibold text-dark">
-                  Catatan Hasil Bimbingan <span class="text-danger">*</span>
+                  Catatan Hasil Bimbingan <span class="text-secondary fw-normal">(Opsional)</span>
                 </label>
-                <textarea name="catatan_hasil" rows="4" required minlength="10" maxlength="2000"
+                <textarea name="catatan_hasil" rows="4" maxlength="2000"
                           placeholder="Tuliskan evaluasi progres, arahan revisi, atau poin tindak lanjut untuk mahasiswa..."
                           class="form-control form-control-sm"></textarea>
                 <div class="form-text small">Catatan ini akan tersimpan pada riwayat resmi bimbingan mahasiswa.</div>

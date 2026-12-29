@@ -633,6 +633,10 @@
 
             <div class="modal-body p-4 d-flex flex-column gap-3" style="font-size: 0.8125rem;">
               <div class="p-3 bg-light rounded border">
+                <p class="small text-secondary mb-1">
+                  Mahasiswa:
+                  <span class="fw-semibold text-dark" x-text="selectedLogbook.tugas_akhir?.anggota?.length ? selectedLogbook.tugas_akhir.anggota.map(m => m.user?.name).filter(Boolean).join(', ') : (selectedLogbook.tugas_akhir?.mahasiswa?.user?.name ?? '-')"></span>
+                </p>
                 <p class="small fw-bold text-dark mb-1" x-text="(selectedLogbook.topik_progres || (selectedLogbook.bab_progresses || [selectedLogbook.bab_progress]).filter(Boolean).join(', ')) + ' (' + new Date(selectedLogbook.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) + ')'"></p>
                 <p class="text-secondary small mb-0" x-text="selectedLogbook.notula_bimbingan || selectedLogbook.deskripsi_kegiatan"></p>
                 <template x-if="selectedLogbook.kendala">

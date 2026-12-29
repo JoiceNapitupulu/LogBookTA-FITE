@@ -213,14 +213,19 @@ class LogbookController extends Controller
         abort_unless($ta && $ta->isAnggota($user) && $janjiBimbingan->tugas_akhir_id === $ta->id, 403);
         abort_unless($janjiBimbingan->status === 'selesai', 422, 'Notula hanya dapat dibuat dari janji bimbingan yang selesai.');
 
+        $hasCatatan = filled($janjiBimbingan->catatan_hasil);
+        $draftDeskripsi = $hasCatatan
+            ? $janjiBimbingan->catatan_hasil
+            : ('Draf notula dari sesi bimbingan: '.($janjiBimbingan->topik_pembahasan ?: 'Bimbingan TA'));
+
         $logbook = $janjiBimbingan->logbooks()->firstOrCreate([], [
             'tugas_akhir_id' => $ta->id,
             'tanggal' => $janjiBimbingan->tanggal_waktu->toDateString(),
             'topik_progres' => $janjiBimbingan->topik_pembahasan ?: 'Hasil Bimbingan',
             'bab_progress' => 'Lainnya',
             'bab_progresses' => ['Lainnya'],
-            'deskripsi_kegiatan' => $janjiBimbingan->catatan_hasil,
-            'notula_bimbingan' => $janjiBimbingan->catatan_hasil,
+            'deskripsi_kegiatan' => $draftDeskripsi,
+            'notula_bimbingan' => $hasCatatan ? $janjiBimbingan->catatan_hasil : '',
             'status_verifikasi' => 'pending',
         ]);
 
