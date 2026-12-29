@@ -260,7 +260,7 @@
               <td class="px-3 py-3 text-nowrap">
                 @if ($log->file_dokumen_mhs)
                   <a href="{{ asset('storage/' . $log->file_dokumen_mhs) }}" target="_blank" class="btn btn-outline-dark btn-sm">
-                    <i class="bi bi-file-earmark-text text-primary"></i> Draf Mhs
+                    <i class="bi bi-file-earmark-text text-primary"></i> Draf
                   </a>
                 @else
                   <span class="text-secondary small">-</span>
@@ -268,7 +268,7 @@
 
                 @if ($log->file_revisi_dosen)
                   <a href="{{ asset('storage/' . $log->file_revisi_dosen) }}" target="_blank" class="btn btn-outline-danger btn-sm ms-1">
-                    <i class="bi bi-file-earmark-check text-danger"></i> Revisi Dosen
+                    <i class="bi bi-file-earmark-check text-danger"></i> Revisi
                   </a>
                 @endif
               </td>
@@ -652,7 +652,7 @@
               </div>
 
               <div>
-                <label class="form-label fw-semibold text-secondary small mb-1">Unggah Lampiran Revisi Dosen (PDF / DOCX)</label>
+                <label class="form-label fw-semibold text-secondary small mb-1">Unggah Lampiran Revisi (PDF / DOCX)</label>
                 <input type="file" name="file_revisi_dosen" accept=".pdf,.docx,.zip" class="form-control form-control-sm">
               </div>
 
