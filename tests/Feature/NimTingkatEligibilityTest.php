@@ -156,6 +156,8 @@ class NimTingkatEligibilityTest extends TestCase
     {
         $this->get('/login')
             ->assertOk()
+            ->assertSee('ATLAS')
+            ->assertSee('Academic Thesis Logbook')
             ->assertDontSee('Quick Demo Login')
             ->assertDontSee('/demo-login');
 

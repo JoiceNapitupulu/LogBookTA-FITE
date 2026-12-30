@@ -18,8 +18,12 @@
        x-cloak
        class="flex-shrink-0"
        style="line-height: 0;"
-       title="Dashboard TA FITE IT Del">
-      <img src="{{ asset('images/logo-del.png') }}" alt="Logo Institut Teknologi Del" class="object-contain" style="width: 26px; height: 26px;">
+       title="Dashboard ATLAS">
+      @include('partials.atlas-logo', [
+        'variant' => 'light',
+        'iconSize' => 24,
+        'showWordmark' => false,
+      ])
     </a>
 
     <!-- Breadcrumb Bootstrap dengan Tautan Parent Aktif -->
@@ -48,7 +52,7 @@
     @endphp
     <nav aria-label="breadcrumb" class="min-w-0">
       <ol class="breadcrumb mb-0 text-xs flex-nowrap" style="font-size: 12.5px;">
-        <li class="breadcrumb-item text-nowrap"><a href="{{ route('dashboard') }}" class="text-secondary text-decoration-none">TA FITE</a></li>
+        <li class="breadcrumb-item text-nowrap"><a href="{{ route('dashboard') }}" class="text-secondary text-decoration-none">ATLAS</a></li>
         @foreach ($breadcrumbSegments as $idx => $segment)
           @if ($idx < $lastIdx)
             @php $segUrl = $resolveBreadcrumbUrl($segment); @endphp

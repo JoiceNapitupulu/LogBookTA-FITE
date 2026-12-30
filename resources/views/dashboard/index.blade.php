@@ -11,11 +11,11 @@
     @include('batch-ta.partials.student-course-header', ['batchTa' => $tugasAkhir->batchTa, 'activeStudentTab' => 'ringkasan'])
   @else
     <div class="pb-3 mb-1 border-bottom">
-      <h1 class="h3 fw-bold text-dark mb-1">
-        Workspace Tugas Akhir FITE
+      <h1 class="h3 fw-bold mb-1" style="color: #1F2937; letter-spacing: 0.04em;">
+        ATLAS
       </h1>
-      <p class="text-secondary small mb-0">
-        Logbook, bimbingan, dan ujian tugas akhir FITE · Institut Teknologi Del
+      <p class="small mb-0" style="color: #5B6B7F;">
+        Academic Thesis Logbook &amp; Archive System · FITE Institut Teknologi Del
       </p>
     </div>
   @endif

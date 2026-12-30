@@ -1,6 +1,6 @@
-# LogBookTA-FITE
+# ATLAS — Academic Thesis Logbook & Archive System
 
-Sistem Manajemen dan Logbook Tugas Akhir berbasis web untuk **Fakultas Informatika dan Teknik Elektro (FITE) — Institut Teknologi Del**.
+**ATLAS** (*Academic Thesis Logbook & Archive System*, sebelumnya LogBookTA-FITE) adalah sistem manajemen, logbook, dan arsip Tugas Akhir berbasis web untuk **Fakultas Informatika dan Teknik Elektro (FITE) — Institut Teknologi Del**.
 
 > **Live Demo (Vercel):** [https://logbook-ta-fite.vercel.app](https://logbook-ta-fite.vercel.app)  
 > **REST API v1 Base URL:** `https://logbook-ta-fite.vercel.app/api/v1`  

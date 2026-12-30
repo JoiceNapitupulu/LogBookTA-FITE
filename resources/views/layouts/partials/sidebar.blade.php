@@ -12,14 +12,16 @@
 
     <!-- Top Section -->
     <div class="overflow-y-auto flex-grow-1">
-      <!-- Sidebar Header: Logo Del & Tombol Collapse Sidebar -->
+      <!-- Sidebar Header: Logo ATLAS ("Ledger") & Tombol Collapse Sidebar -->
       <div class="px-3 d-flex align-items-center justify-content-between" style="height: 60px;">
-        <a href="{{ route('dashboard') }}" class="d-flex align-items-center gap-2 text-decoration-none min-w-0">
-          <img src="{{ asset('images/logo-del.png') }}" alt="Logo Institut Teknologi Del" class="flex-shrink-0 object-contain" style="width: 28px; height: 28px;">
-          <div style="min-width: 0;">
-            <span class="d-block fw-bold text-dark lh-1 text-nowrap" style="font-size: 13.5px; letter-spacing: -0.2px;">TA FITE IT Del</span>
-            <span class="d-block text-secondary lh-1 mt-1 text-nowrap" style="font-size: 10.5px;">Workspace Akademik</span>
-          </div>
+        <a href="{{ route('dashboard') }}" class="d-flex align-items-center text-decoration-none min-w-0" title="ATLAS — Academic Thesis Logbook & Archive System">
+          @include('partials.atlas-logo', [
+            'variant' => 'light',
+            'iconSize' => 26,
+            'showWordmark' => true,
+            'showSubtitle' => false,
+            'compactSublabel' => 'FITE IT Del',
+          ])
         </a>
 
         <button type="button"

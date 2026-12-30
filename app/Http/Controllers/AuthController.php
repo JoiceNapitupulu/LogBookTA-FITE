@@ -63,7 +63,7 @@ class AuthController extends Controller
             return redirect()->intended(route('dashboard'))
                 ->with(
                     'success',
-                    'Selamat datang di Workspace Tugas Akhir FITE IT Del, ' . $authenticatedUser->name
+                    'Selamat datang di ATLAS, ' . $authenticatedUser->name
                 );
         }
 
@@ -80,6 +80,6 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('login')
-            ->with('info', 'Anda telah keluar dari Workspace FITE.');
+            ->with('info', 'Anda telah keluar dari ATLAS.');
     }
 }
