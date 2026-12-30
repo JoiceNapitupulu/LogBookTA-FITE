@@ -1,0 +1,1094 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-12-30T10:30:00.000Z" agent="LogBookTA-FITE Generator" version="24.7.0" type="device">
+  <diagram id="erd_phy" name="ERD Physical (PDM)">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2790" pageHeight="2708" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="ERD Physical Data Model (PDM) — PostgreSQL / Laravel LogBookTA-FITE" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=0;strokeColor=none;fillColor=none;fontSize=18;fontStyle=1;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="40" y="14" width="2690" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="20 Tabel Aktif (Tipe Data Fisik &amp; Nullability Eksak) | Kuning = PK | Biru = FK | Hijau = UK | Header Hijau Tua = Tabel Pivot | Putus-putus = FK ke users" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=0;strokeColor=none;fillColor=none;fontSize=11;fontStyle=0;fontColor=#475569;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="40" y="48" width="2690" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_users" value="users" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#1E293B;fontColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="140" y="192" width="310" height="208" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_users_r0" value="PK   id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FEF9C3;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#713F12;fontStyle=1;fontFamily=Helvetica;" vertex="1" parent="t_phy_users">
+          <mxGeometry x="0" y="28" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_users_r1" value="     name : VARCHAR(255) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_users">
+          <mxGeometry x="0" y="48" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_users_r2" value="UK   email : VARCHAR(255) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DCFCE7;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#14532D;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_users">
+          <mxGeometry x="0" y="68" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_users_r3" value="     email_verified_at : TIMESTAMP NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_users">
+          <mxGeometry x="0" y="88" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_users_r4" value="     password : VARCHAR(255) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_users">
+          <mxGeometry x="0" y="108" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_users_r5" value="     role : VARCHAR(30) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_users">
+          <mxGeometry x="0" y="128" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_users_r6" value="     avatar_path : VARCHAR(255) NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_users">
+          <mxGeometry x="0" y="148" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_users_r7" value="     created_at : TIMESTAMP NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_users">
+          <mxGeometry x="0" y="168" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_users_r8" value="     updated_at : TIMESTAMP NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_users">
+          <mxGeometry x="0" y="188" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_mhs" value="mahasiswa_profiles" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#1E293B;fontColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="140" y="1436" width="310" height="188" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_mhs_r0" value="PK   id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FEF9C3;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#713F12;fontStyle=1;fontFamily=Helvetica;" vertex="1" parent="t_phy_mhs">
+          <mxGeometry x="0" y="28" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_mhs_r1" value="FK   user_id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_mhs">
+          <mxGeometry x="0" y="48" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_mhs_r2" value="UK   nim : VARCHAR(20) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DCFCE7;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#14532D;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_mhs">
+          <mxGeometry x="0" y="68" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_mhs_r3" value="     prodi : VARCHAR(255) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_mhs">
+          <mxGeometry x="0" y="88" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_mhs_r4" value="     angkatan : INTEGER NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_mhs">
+          <mxGeometry x="0" y="108" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_mhs_r5" value="     is_ta : BOOLEAN NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_mhs">
+          <mxGeometry x="0" y="128" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_mhs_r6" value="     created_at : TIMESTAMP NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_mhs">
+          <mxGeometry x="0" y="148" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_mhs_r7" value="     updated_at : TIMESTAMP NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_mhs">
+          <mxGeometry x="0" y="168" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_dsn" value="dosen_profiles" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#1E293B;fontColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="1848" width="310" height="208" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_dsn_r0" value="PK   id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FEF9C3;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#713F12;fontStyle=1;fontFamily=Helvetica;" vertex="1" parent="t_phy_dsn">
+          <mxGeometry x="0" y="28" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_dsn_r1" value="FK   user_id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_dsn">
+          <mxGeometry x="0" y="48" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_dsn_r2" value="UK   nidn : VARCHAR(20) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DCFCE7;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#14532D;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_dsn">
+          <mxGeometry x="0" y="68" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_dsn_r3" value="     kode_dosen : VARCHAR(10) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_dsn">
+          <mxGeometry x="0" y="88" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_dsn_r4" value="     prodi : VARCHAR(255) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_dsn">
+          <mxGeometry x="0" y="108" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_dsn_r5" value="     is_koordinator_ta : BOOLEAN NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_dsn">
+          <mxGeometry x="0" y="128" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_dsn_r6" value="     sisa_kuota_bimbingan : INTEGER NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_dsn">
+          <mxGeometry x="0" y="148" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_dsn_r7" value="     created_at : TIMESTAMP NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_dsn">
+          <mxGeometry x="0" y="168" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_dsn_r8" value="     updated_at : TIMESTAMP NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_dsn">
+          <mxGeometry x="0" y="188" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_notif" value="notifications" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#1E293B;fontColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="140" y="1084" width="310" height="188" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_notif_r0" value="PK   id : UUID NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FEF9C3;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#713F12;fontStyle=1;fontFamily=Helvetica;" vertex="1" parent="t_phy_notif">
+          <mxGeometry x="0" y="28" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_notif_r1" value="     type : VARCHAR(255) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_notif">
+          <mxGeometry x="0" y="48" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_notif_r2" value="     notifiable_type : VARCHAR(255) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_notif">
+          <mxGeometry x="0" y="68" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_notif_r3" value="FK   notifiable_id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_notif">
+          <mxGeometry x="0" y="88" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_notif_r4" value="     data : TEXT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_notif">
+          <mxGeometry x="0" y="108" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_notif_r5" value="     read_at : TIMESTAMP NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_notif">
+          <mxGeometry x="0" y="128" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_notif_r6" value="     created_at : TIMESTAMP NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_notif">
+          <mxGeometry x="0" y="148" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_notif_r7" value="     updated_at : TIMESTAMP NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_notif">
+          <mxGeometry x="0" y="168" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_batch" value="batch_ta" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#1E293B;fontColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="660" y="192" width="330" height="328" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_batch_r0" value="PK   id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FEF9C3;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#713F12;fontStyle=1;fontFamily=Helvetica;" vertex="1" parent="t_phy_batch">
+          <mxGeometry x="0" y="28" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_batch_r1" value="     nama : VARCHAR(150) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_batch">
+          <mxGeometry x="0" y="48" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_batch_r2" value="     tahun_ajaran : VARCHAR(20) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_batch">
+          <mxGeometry x="0" y="68" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_batch_r3" value="     prodi : VARCHAR(80) NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_batch">
+          <mxGeometry x="0" y="88" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_batch_r4" value="     deskripsi : TEXT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_batch">
+          <mxGeometry x="0" y="108" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_batch_r5" value="UK   enroll_key : VARCHAR(32) NULL" style="text;strokeColor=#CBD5E1;fillColor=#DCFCE7;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#14532D;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_batch">
+          <mxGeometry x="0" y="128" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_batch_r6" value="     status : VARCHAR(20) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_batch">
+          <mxGeometry x="0" y="148" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_batch_r7" value="     min_logbook_approved : SMALLINT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_batch">
+          <mxGeometry x="0" y="168" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_batch_r8" value="     min_notula_sempro : INTEGER NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_batch">
+          <mxGeometry x="0" y="188" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_batch_r9" value="     min_notula_ta1 : INTEGER NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_batch">
+          <mxGeometry x="0" y="208" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_batch_r10" value="     min_notula_semhas : INTEGER NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_batch">
+          <mxGeometry x="0" y="228" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_batch_r11" value="     min_notula_sidang : INTEGER NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_batch">
+          <mxGeometry x="0" y="248" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_batch_r12" value="FK   created_by : BIGINT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_batch">
+          <mxGeometry x="0" y="268" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_batch_r13" value="     created_at : TIMESTAMP NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_batch">
+          <mxGeometry x="0" y="288" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_batch_r14" value="     updated_at : TIMESTAMP NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_batch">
+          <mxGeometry x="0" y="308" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_enr" value="batch_enrollments" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#0F766E;fontColor=#FFFFFF;strokeColor=#115E59;strokeWidth=1.5;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="140" y="1848" width="330" height="128" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_enr_r0" value="PK   id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FEF9C3;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#713F12;fontStyle=1;fontFamily=Helvetica;" vertex="1" parent="t_phy_enr">
+          <mxGeometry x="0" y="28" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_enr_r1" value="FK   batch_ta_id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_enr">
+          <mxGeometry x="0" y="48" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_enr_r2" value="FK   mahasiswa_id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_enr">
+          <mxGeometry x="0" y="68" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_enr_r3" value="     enrolled_at : TIMESTAMP NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_enr">
+          <mxGeometry x="0" y="88" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_enr_r4" value="UK   UK(batch_ta_id, mahasiswa_id)" style="text;strokeColor=#CBD5E1;fillColor=#F1F5F9;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#334155;fontStyle=3;fontFamily=Helvetica;" vertex="1" parent="t_phy_enr">
+          <mxGeometry x="0" y="108" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_quota" value="batch_dosen_quotas" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#0F766E;fontColor=#FFFFFF;strokeColor=#115E59;strokeWidth=1.5;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="660" y="1848" width="330" height="148" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_quota_r0" value="PK   id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FEF9C3;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#713F12;fontStyle=1;fontFamily=Helvetica;" vertex="1" parent="t_phy_quota">
+          <mxGeometry x="0" y="28" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_quota_r1" value="FK   batch_ta_id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_quota">
+          <mxGeometry x="0" y="48" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_quota_r2" value="FK   dosen_id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_quota">
+          <mxGeometry x="0" y="68" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_quota_r3" value="     kuota_maks : INTEGER NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_quota">
+          <mxGeometry x="0" y="88" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_quota_r4" value="     sisa_kuota : INTEGER NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_quota">
+          <mxGeometry x="0" y="108" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_quota_r5" value="UK   UK(batch_ta_id, dosen_id)" style="text;strokeColor=#CBD5E1;fillColor=#F1F5F9;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#334155;fontStyle=3;fontFamily=Helvetica;" vertex="1" parent="t_phy_quota">
+          <mxGeometry x="0" y="128" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_topik" value="topik_ta" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#1E293B;fontColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="660" y="1084" width="330" height="228" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_topik_r0" value="PK   id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FEF9C3;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#713F12;fontStyle=1;fontFamily=Helvetica;" vertex="1" parent="t_phy_topik">
+          <mxGeometry x="0" y="28" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_topik_r1" value="FK   batch_ta_id : BIGINT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_topik">
+          <mxGeometry x="0" y="48" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_topik_r2" value="FK   dosen_id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_topik">
+          <mxGeometry x="0" y="68" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_topik_r3" value="     judul_topik : VARCHAR(255) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_topik">
+          <mxGeometry x="0" y="88" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_topik_r4" value="     deskripsi : TEXT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_topik">
+          <mxGeometry x="0" y="108" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_topik_r5" value="     bidang : VARCHAR(100) NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_topik">
+          <mxGeometry x="0" y="128" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_topik_r6" value="     prodi : VARCHAR(100) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_topik">
+          <mxGeometry x="0" y="148" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_topik_r7" value="     kuota : INTEGER NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_topik">
+          <mxGeometry x="0" y="168" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_topik_r8" value="     status : VARCHAR(255) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_topik">
+          <mxGeometry x="0" y="188" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_topik_r9" value="     tahap1_selesai : BOOLEAN NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_topik">
+          <mxGeometry x="0" y="208" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_topik_dsn" value="topik_ta_dosen" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#0F766E;fontColor=#FFFFFF;strokeColor=#115E59;strokeWidth=1.5;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="660" y="1436" width="330" height="128" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_topik_dsn_r0" value="PK   id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FEF9C3;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#713F12;fontStyle=1;fontFamily=Helvetica;" vertex="1" parent="t_phy_topik_dsn">
+          <mxGeometry x="0" y="28" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_topik_dsn_r1" value="FK   topik_ta_id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_topik_dsn">
+          <mxGeometry x="0" y="48" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_topik_dsn_r2" value="FK   dosen_id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_topik_dsn">
+          <mxGeometry x="0" y="68" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_topik_dsn_r3" value="     urutan : SMALLINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_topik_dsn">
+          <mxGeometry x="0" y="88" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_topik_dsn_r4" value="UK   UK(topik_ta_id, dosen_id)" style="text;strokeColor=#CBD5E1;fillColor=#F1F5F9;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#334155;fontStyle=3;fontFamily=Helvetica;" vertex="1" parent="t_phy_topik_dsn">
+          <mxGeometry x="0" y="108" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_prop" value="proposal_ta" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#1E293B;fontColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="192" width="340" height="328" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_prop_r0" value="PK   id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FEF9C3;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#713F12;fontStyle=1;fontFamily=Helvetica;" vertex="1" parent="t_phy_prop">
+          <mxGeometry x="0" y="28" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_prop_r1" value="FK   batch_ta_id : BIGINT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_prop">
+          <mxGeometry x="0" y="48" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_prop_r2" value="FK   topik_ta_id : BIGINT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_prop">
+          <mxGeometry x="0" y="68" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_prop_r3" value="FK   mahasiswa_id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_prop">
+          <mxGeometry x="0" y="88" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_prop_r4" value="     attempt : INTEGER NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_prop">
+          <mxGeometry x="0" y="108" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_prop_r5" value="     sumber_topik : VARCHAR(20) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_prop">
+          <mxGeometry x="0" y="128" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_prop_r6" value="     judul_proposal : VARCHAR(255) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_prop">
+          <mxGeometry x="0" y="148" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_prop_r7" value="     ringkasan : TEXT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_prop">
+          <mxGeometry x="0" y="168" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_prop_r8" value="     file_proposal : VARCHAR(255) NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_prop">
+          <mxGeometry x="0" y="188" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_prop_r9" value="     link_ecourse : VARCHAR(500) NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_prop">
+          <mxGeometry x="0" y="208" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_prop_r10" value="     status : VARCHAR(30) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_prop">
+          <mxGeometry x="0" y="228" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_prop_r11" value="FK   reviewed_by : BIGINT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_prop">
+          <mxGeometry x="0" y="248" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_prop_r12" value="     catatan_dosen : TEXT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_prop">
+          <mxGeometry x="0" y="268" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_prop_r13" value="     catatan_review : TEXT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_prop">
+          <mxGeometry x="0" y="288" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_prop_r14" value="     tanggal_keputusan : TIMESTAMP NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_prop">
+          <mxGeometry x="0" y="308" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_aprop" value="anggota_proposal_ta" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#0F766E;fontColor=#FFFFFF;strokeColor=#115E59;strokeWidth=1.5;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="1084" width="340" height="128" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_aprop_r0" value="PK   id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FEF9C3;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#713F12;fontStyle=1;fontFamily=Helvetica;" vertex="1" parent="t_phy_aprop">
+          <mxGeometry x="0" y="28" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_aprop_r1" value="FK   proposal_ta_id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_aprop">
+          <mxGeometry x="0" y="48" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_aprop_r2" value="FK   mahasiswa_id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_aprop">
+          <mxGeometry x="0" y="68" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_aprop_r3" value="     peran : VARCHAR(30) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_aprop">
+          <mxGeometry x="0" y="88" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_aprop_r4" value="UK   UK(proposal_ta_id, mahasiswa_id)" style="text;strokeColor=#CBD5E1;fillColor=#F1F5F9;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#334155;fontStyle=3;fontFamily=Helvetica;" vertex="1" parent="t_phy_aprop">
+          <mxGeometry x="0" y="108" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_pkand" value="proposal_kandidat_dosen" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#0F766E;fontColor=#FFFFFF;strokeColor=#115E59;strokeWidth=1.5;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="1436" width="340" height="168" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_pkand_r0" value="PK   id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FEF9C3;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#713F12;fontStyle=1;fontFamily=Helvetica;" vertex="1" parent="t_phy_pkand">
+          <mxGeometry x="0" y="28" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_pkand_r1" value="FK   proposal_ta_id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_pkand">
+          <mxGeometry x="0" y="48" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_pkand_r2" value="FK   dosen_id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_pkand">
+          <mxGeometry x="0" y="68" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_pkand_r3" value="     urutan : SMALLINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_pkand">
+          <mxGeometry x="0" y="88" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_pkand_r4" value="     status : VARCHAR(20) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_pkand">
+          <mxGeometry x="0" y="108" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_pkand_r5" value="     catatan_review : TEXT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_pkand">
+          <mxGeometry x="0" y="128" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_pkand_r6" value="     reviewed_at : TIMESTAMP NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_pkand">
+          <mxGeometry x="0" y="148" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ata" value="anggota_tugas_akhir" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#0F766E;fontColor=#FFFFFF;strokeColor=#115E59;strokeWidth=1.5;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1710" y="1084" width="340" height="128" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ata_r0" value="PK   id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FEF9C3;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#713F12;fontStyle=1;fontFamily=Helvetica;" vertex="1" parent="t_phy_ata">
+          <mxGeometry x="0" y="28" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ata_r1" value="FK   tugas_akhir_id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ata">
+          <mxGeometry x="0" y="48" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ata_r2" value="FK   mahasiswa_id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ata">
+          <mxGeometry x="0" y="68" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ata_r3" value="     status_keanggotaan : VARCHAR(20) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ata">
+          <mxGeometry x="0" y="88" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ata_r4" value="UK   UK(tugas_akhir_id, mahasiswa_id)" style="text;strokeColor=#CBD5E1;fillColor=#F1F5F9;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#334155;fontStyle=3;fontFamily=Helvetica;" vertex="1" parent="t_phy_ata">
+          <mxGeometry x="0" y="108" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_inv" value="pembimbing_invitations" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#1E293B;fontColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1710" y="1436" width="340" height="228" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_inv_r0" value="PK   id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FEF9C3;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#713F12;fontStyle=1;fontFamily=Helvetica;" vertex="1" parent="t_phy_inv">
+          <mxGeometry x="0" y="28" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_inv_r1" value="FK   tugas_akhir_id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_inv">
+          <mxGeometry x="0" y="48" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_inv_r2" value="FK   invited_by_dosen_id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_inv">
+          <mxGeometry x="0" y="68" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_inv_r3" value="FK   invited_dosen_id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_inv">
+          <mxGeometry x="0" y="88" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_inv_r4" value="     status : VARCHAR(30) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_inv">
+          <mxGeometry x="0" y="108" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_inv_r5" value="     catatan : TEXT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_inv">
+          <mxGeometry x="0" y="128" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_inv_r6" value="     responded_at : TIMESTAMP NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_inv">
+          <mxGeometry x="0" y="148" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_inv_r7" value="FK   decided_by_user_id : BIGINT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_inv">
+          <mxGeometry x="0" y="168" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_inv_r8" value="     catatan_koordinator : TEXT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_inv">
+          <mxGeometry x="0" y="188" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_inv_r9" value="     decided_at : TIMESTAMP NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_inv">
+          <mxGeometry x="0" y="208" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ta" value="tugas_akhir" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#1E293B;fontColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1710" y="192" width="365" height="408" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ta_r0" value="PK   id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FEF9C3;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#713F12;fontStyle=1;fontFamily=Helvetica;" vertex="1" parent="t_phy_ta">
+          <mxGeometry x="0" y="28" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ta_r1" value="UK   kode_ta : VARCHAR(40) NULL" style="text;strokeColor=#CBD5E1;fillColor=#DCFCE7;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#14532D;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ta">
+          <mxGeometry x="0" y="48" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ta_r2" value="FK   batch_ta_id : BIGINT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ta">
+          <mxGeometry x="0" y="68" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ta_r3" value="FK   proposal_ta_id : BIGINT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ta">
+          <mxGeometry x="0" y="88" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ta_r4" value="FK   previous_tugas_akhir_id : BIGINT NULL (SELF)" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ta">
+          <mxGeometry x="0" y="108" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ta_r5" value="FK   mahasiswa_id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ta">
+          <mxGeometry x="0" y="128" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ta_r6" value="FK   dosen_pembimbing_1_id : BIGINT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ta">
+          <mxGeometry x="0" y="148" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ta_r7" value="FK   dosen_pembimbing_2_id : BIGINT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ta">
+          <mxGeometry x="0" y="168" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ta_r8" value="     judul : VARCHAR(255) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ta">
+          <mxGeometry x="0" y="188" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ta_r9" value="     abstrak : TEXT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ta">
+          <mxGeometry x="0" y="208" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ta_r10" value="     prodi : VARCHAR(255) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ta">
+          <mxGeometry x="0" y="228" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ta_r11" value="     tahun_ajaran : VARCHAR(10) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ta">
+          <mxGeometry x="0" y="248" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ta_r12" value="     status : VARCHAR(30) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ta">
+          <mxGeometry x="0" y="268" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ta_r13" value="     fase : VARCHAR(30) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ta">
+          <mxGeometry x="0" y="288" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ta_r14" value="     attempt : INTEGER NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ta">
+          <mxGeometry x="0" y="308" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ta_r15" value="     is_perpustakaan_clear : BOOLEAN NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ta">
+          <mxGeometry x="0" y="328" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ta_r16" value="     perpustakaan_clear_at : TIMESTAMP NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ta">
+          <mxGeometry x="0" y="348" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ta_r17" value="FK   perpustakaan_verified_by_user_id : BIGINT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ta">
+          <mxGeometry x="0" y="368" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ta_r18" value="     catatan_perpustakaan : TEXT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ta">
+          <mxGeometry x="0" y="388" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_chg" value="tugas_akhir_change_requests" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#1E293B;fontColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="2265" y="1084" width="365" height="248" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_chg_r0" value="PK   id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FEF9C3;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#713F12;fontStyle=1;fontFamily=Helvetica;" vertex="1" parent="t_phy_chg">
+          <mxGeometry x="0" y="28" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_chg_r1" value="FK   tugas_akhir_id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_chg">
+          <mxGeometry x="0" y="48" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_chg_r2" value="     jenis_perubahan : VARCHAR(30) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_chg">
+          <mxGeometry x="0" y="68" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_chg_r3" value="     judul_lama : VARCHAR(255) NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_chg">
+          <mxGeometry x="0" y="88" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_chg_r4" value="     judul_baru : VARCHAR(255) NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_chg">
+          <mxGeometry x="0" y="108" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_chg_r5" value="FK   dosen_pembimbing_baru_id : BIGINT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_chg">
+          <mxGeometry x="0" y="128" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_chg_r6" value="     alasan : VARCHAR(1500) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_chg">
+          <mxGeometry x="0" y="148" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_chg_r7" value="     status : VARCHAR(30) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_chg">
+          <mxGeometry x="0" y="168" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_chg_r8" value="     persetujuan_pembimbing : BOOLEAN NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_chg">
+          <mxGeometry x="0" y="188" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_chg_r9" value="FK   disetujui_koordinator_id : BIGINT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_chg">
+          <mxGeometry x="0" y="208" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_chg_r10" value="     diputuskan_at : TIMESTAMP NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_chg">
+          <mxGeometry x="0" y="228" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_janji" value="janji_bimbingan" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#1E293B;fontColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1710" y="1848" width="365" height="248" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_janji_r0" value="PK   id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FEF9C3;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#713F12;fontStyle=1;fontFamily=Helvetica;" vertex="1" parent="t_phy_janji">
+          <mxGeometry x="0" y="28" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_janji_r1" value="FK   tugas_akhir_id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_janji">
+          <mxGeometry x="0" y="48" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_janji_r2" value="FK   dosen_id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_janji">
+          <mxGeometry x="0" y="68" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_janji_r3" value="     inisiator : VARCHAR(255) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_janji">
+          <mxGeometry x="0" y="88" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_janji_r4" value="     tanggal_waktu : TIMESTAMP NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_janji">
+          <mxGeometry x="0" y="108" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_janji_r5" value="     topik_pembahasan : VARCHAR(255) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_janji">
+          <mxGeometry x="0" y="128" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_janji_r6" value="     metode : VARCHAR(255) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_janji">
+          <mxGeometry x="0" y="148" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_janji_r7" value="     lokasi_atau_link : VARCHAR(255) NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_janji">
+          <mxGeometry x="0" y="168" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_janji_r8" value="     status : VARCHAR(255) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_janji">
+          <mxGeometry x="0" y="188" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_janji_r9" value="     alasan_penolakan : TEXT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_janji">
+          <mxGeometry x="0" y="208" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_janji_r10" value="     catatan_hasil : TEXT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_janji">
+          <mxGeometry x="0" y="228" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_log" value="logbooks" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#1E293B;fontColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1710" y="2200" width="365" height="388" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_log_r0" value="PK   id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FEF9C3;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#713F12;fontStyle=1;fontFamily=Helvetica;" vertex="1" parent="t_phy_log">
+          <mxGeometry x="0" y="28" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_log_r1" value="FK   tugas_akhir_id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_log">
+          <mxGeometry x="0" y="48" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_log_r2" value="FK   janji_bimbingan_id : BIGINT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_log">
+          <mxGeometry x="0" y="68" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_log_r3" value="FK   dosen_id : BIGINT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_log">
+          <mxGeometry x="0" y="88" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_log_r4" value="     tanggal : DATE NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_log">
+          <mxGeometry x="0" y="108" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_log_r5" value="     topik_progres : VARCHAR(255) NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_log">
+          <mxGeometry x="0" y="128" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_log_r6" value="     tahap_seminar : VARCHAR(30) NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_log">
+          <mxGeometry x="0" y="148" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_log_r7" value="     bab_progress : VARCHAR(100) NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_log">
+          <mxGeometry x="0" y="168" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_log_r8" value="     bab_progresses : JSON NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_log">
+          <mxGeometry x="0" y="188" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_log_r9" value="     deskripsi_kegiatan : TEXT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_log">
+          <mxGeometry x="0" y="208" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_log_r10" value="     notula_bimbingan : TEXT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_log">
+          <mxGeometry x="0" y="228" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_log_r11" value="     kendala : TEXT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_log">
+          <mxGeometry x="0" y="248" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_log_r12" value="     rencana_berikutnya : TEXT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_log">
+          <mxGeometry x="0" y="268" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_log_r13" value="     file_dokumen_mhs : VARCHAR(255) NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_log">
+          <mxGeometry x="0" y="288" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_log_r14" value="     catatan_dosen : TEXT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_log">
+          <mxGeometry x="0" y="308" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_log_r15" value="     file_revisi_dosen : VARCHAR(255) NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_log">
+          <mxGeometry x="0" y="328" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_log_r16" value="     status_verifikasi : VARCHAR(255) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_log">
+          <mxGeometry x="0" y="348" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_log_r17" value="FK   verified_by_dosen_id : BIGINT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_log">
+          <mxGeometry x="0" y="368" width="365" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian" value="ujian_ta" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#1E293B;fontColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="2265" y="192" width="385" height="788" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r0" value="PK   id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FEF9C3;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#713F12;fontStyle=1;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="28" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r1" value="FK   tugas_akhir_id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="48" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r2" value="     jenis_ujian : VARCHAR(255) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="68" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r3" value="     batch_pengajuan : INTEGER NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="88" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r4" value="     file_persyaratan : VARCHAR(255) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="108" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r5" value="     file_bukti_plagiarisme : VARCHAR(255) NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="128" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r6" value="     file_persetujuan_naskah : VARCHAR(255) NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="148" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r7" value="     link_artefak : VARCHAR(2048) NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="168" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r8" value="     status_dokumen : VARCHAR(255) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="188" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r9" value="FK   verified_by_ta_id : BIGINT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="208" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r10" value="     catatan_verifikasi_ta : TEXT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="228" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r11" value="     status_persetujuan_pembimbing : VARCHAR(30) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="248" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r12" value="     persetujuan_pembimbing_1 : VARCHAR(30) NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="268" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r13" value="     persetujuan_pembimbing_2 : VARCHAR(30) NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="288" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r14" value="     catatan_persetujuan_pembimbing : TEXT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="308" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r15" value="     pengajuan_ulang_setelah : TIMESTAMP NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="328" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r16" value="FK   dosen_penguji_1_id : BIGINT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="348" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r17" value="FK   dosen_penguji_2_id : BIGINT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="368" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r18" value="     tanggal_ujian : DATE NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="388" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r19" value="     jam_mulai : TIME NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="408" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r20" value="     jam_selesai : TIME NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="428" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r21" value="     ruangan : VARCHAR(100) NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="448" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r22" value="     link_zoom : VARCHAR(255) NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="468" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r23" value="     status_ujian : VARCHAR(255) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="488" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r24" value="     nilai_angka : DECIMAL(5,2) NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="508" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r25" value="     nilai_huruf : VARCHAR(5) NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="528" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r26" value="     is_hasil_terkunci : BOOLEAN NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="548" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r27" value="     tingkat_revisi : VARCHAR(20) NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="568" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r28" value="     status_revisi : VARCHAR(30) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="588" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r29" value="     catatan_revisi_penguji : TEXT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="608" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r30" value="     file_revisi_mahasiswa : VARCHAR(255) NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="628" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r31" value="     link_revisi_mahasiswa : VARCHAR(255) NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="648" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r32" value="     acc_revisi_penguji_1 : VARCHAR(30) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="668" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r33" value="     acc_revisi_penguji_2 : VARCHAR(30) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="688" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r34" value="     acc_revisi_pembimbing : VARCHAR(30) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="708" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r35" value="     catatan_revisi_penguji_1 : TEXT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="728" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r36" value="     catatan_revisi_penguji_2 : TEXT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="748" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_ujian_r37" value="     catatan_revisi_pembimbing : TEXT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_ujian">
+          <mxGeometry x="0" y="768" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_arsip" value="arsip_tugas_akhir" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#1E293B;fontColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="2265" y="1436" width="385" height="308" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_arsip_r0" value="PK   id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FEF9C3;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#713F12;fontStyle=1;fontFamily=Helvetica;" vertex="1" parent="t_phy_arsip">
+          <mxGeometry x="0" y="28" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_arsip_r1" value="FK   tugas_akhir_id : BIGINT NULL (UK)" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_arsip">
+          <mxGeometry x="0" y="48" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_arsip_r2" value="     judul : VARCHAR(255) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_arsip">
+          <mxGeometry x="0" y="68" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_arsip_r3" value="     penulis : VARCHAR(255) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_arsip">
+          <mxGeometry x="0" y="88" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_arsip_r4" value="     nim : VARCHAR(20) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_arsip">
+          <mxGeometry x="0" y="108" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_arsip_r5" value="     prodi : VARCHAR(255) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_arsip">
+          <mxGeometry x="0" y="128" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_arsip_r6" value="     tahun_lulus : INTEGER NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_arsip">
+          <mxGeometry x="0" y="148" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_arsip_r7" value="     nama_dospem_1 : VARCHAR(255) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_arsip">
+          <mxGeometry x="0" y="168" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_arsip_r8" value="     nama_dospem_2 : VARCHAR(255) NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_arsip">
+          <mxGeometry x="0" y="188" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_arsip_r9" value="     abstrak : TEXT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_arsip">
+          <mxGeometry x="0" y="208" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_arsip_r10" value="     file_dokumen : VARCHAR(255) NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_arsip">
+          <mxGeometry x="0" y="228" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_arsip_r11" value="FK   uploaded_by_user_id : BIGINT NOT NULL" style="text;strokeColor=#CBD5E1;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1E3A8A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_arsip">
+          <mxGeometry x="0" y="248" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_arsip_r12" value="     perpustakaan_clear_at : TIMESTAMP NULL" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0F172A;fontStyle=0;fontFamily=Helvetica;" vertex="1" parent="t_phy_arsip">
+          <mxGeometry x="0" y="268" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_phy_arsip_r13" value="UK   UK(tugas_akhir_id)" style="text;strokeColor=#CBD5E1;fillColor=#F1F5F9;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#334155;fontStyle=3;fontFamily=Helvetica;" vertex="1" parent="t_phy_arsip">
+          <mxGeometry x="0" y="288" width="385" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd_phy_e1" value="1:N (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0369A1;strokeWidth=1.35;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#0369A1;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_topik" target="t_phy_topik_dsn">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="erd_phy_e2" value="1:N (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6D28D9;strokeWidth=1.35;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#6D28D9;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0;exitY=0.16;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_mhs" target="t_phy_enr">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="505.1" y="1466.1" />
+              <mxPoint x="505.1" y="1770.3" />
+              <mxPoint x="105.7" y="1770.3" />
+              <mxPoint x="105.7" y="1912" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e3" value="0..1:N (SET NULL)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4338CA;strokeWidth=1.35;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#4338CA;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_janji" target="t_phy_log">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="erd_phy_e4" value="1:N (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0F766E;strokeWidth=1.35;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#0F766E;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0;exitY=0.16;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_dsn" target="t_phy_pkand">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1555.1" y="1881.3" />
+              <mxPoint x="1555.1" y="1821.7" />
+              <mxPoint x="1144.9" y="1821.7" />
+              <mxPoint x="1144.9" y="1520" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e5" value="1:N (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#B45309;strokeWidth=1.35;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#B45309;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0;exitY=0.16;exitDx=0;exitDy=0;entryX=0.0;entryY=0.16;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_batch" target="t_phy_prop">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="erd_phy_e6" value="1:N (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0F766E;strokeWidth=1.35;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#0F766E;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.0;exitY=0.16;exitDx=0;exitDy=0;entryX=1.0;entryY=0.16;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_dsn" target="t_phy_quota">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1025.1" y="1881.3" />
+              <mxPoint x="1025.1" y="1871.7" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e7" value="1:N (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0F766E;strokeWidth=1.35;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#0F766E;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0;exitY=0.273;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_dsn" target="t_phy_janji">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1555.1" y="1904.9" />
+              <mxPoint x="1555.1" y="1972" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e8" value="0..1:0..1 (SET NULL)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#047857;strokeWidth=1.35;startArrow=ERzeroToOne;endArrow=ERzeroToOne;startFill=0;endFill=0;fontSize=8.5;fontColor=#047857;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0;exitY=0.16;exitDx=0;exitDy=0;entryX=0.0;entryY=0.16;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_prop" target="t_phy_ta">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1572.2" y="244.5" />
+              <mxPoint x="1572.2" y="257.3" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e9" value="1:N (SET NULL)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=6 4;strokeColor=#64748B;strokeWidth=1.1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#64748B;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0;exitY=0.16;exitDx=0;exitDy=0;entryX=0.0;entryY=0.16;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_users" target="t_phy_batch">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="505.1" y="225.3" />
+              <mxPoint x="505.1" y="244.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e10" value="1:N (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E40AF;strokeWidth=1.35;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#1E40AF;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0;exitY=0.16;exitDx=0;exitDy=0;entryX=0.0;entryY=0.16;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_ta" target="t_phy_ujian">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2110.1" y="257.3" />
+              <mxPoint x="2110.1" y="318.1" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e11" value="1:N (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E40AF;strokeWidth=1.35;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#1E40AF;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.0;exitY=0.33;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_ta" target="t_phy_ata">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1674.9" y="326.6" />
+              <mxPoint x="1674.9" y="1006.3" />
+              <mxPoint x="2110.1" y="1006.3" />
+              <mxPoint x="2110.1" y="1148" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e12" value="1:N (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#047857;strokeWidth=1.35;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#047857;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_prop" target="t_phy_aprop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1589.3" y="356" />
+              <mxPoint x="1589.3" y="1148" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e13" value="1:N (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#B45309;strokeWidth=1.35;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#B45309;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0;exitY=0.387;exitDx=0;exitDy=0;entryX=1.0;entryY=0.16;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_batch" target="t_phy_topik">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1042.2" y="318.8" />
+              <mxPoint x="1042.2" y="1120.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e14" value="1:N (morph)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=6 4;strokeColor=#64748B;strokeWidth=1.1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#64748B;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0;exitY=0.273;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_users" target="t_phy_notif">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="522.2" y="248.9" />
+              <mxPoint x="522.2" y="1178" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e15" value="1:N (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0F766E;strokeWidth=1.35;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#0F766E;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0;exitY=0.387;exitDx=0;exitDy=0;entryX=0.0;entryY=0.16;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_dsn" target="t_phy_inv">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1606.4" y="1928.4" />
+              <mxPoint x="1606.4" y="1472.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e16" value="1:N (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0F766E;strokeWidth=1.35;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#0F766E;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.0;exitY=0.387;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_dsn" target="t_phy_topik_dsn">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1059.3" y="1928.4" />
+              <mxPoint x="1059.3" y="1500" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e17" value="0..1:N (SET NULL)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0F766E;strokeWidth=1.35;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#0F766E;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_dsn" target="t_phy_log">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1623.6" y="1952" />
+              <mxPoint x="1623.6" y="2394" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e18" value="1:N (SET NULL)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#B45309;strokeWidth=1.35;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#B45309;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0;exitY=0.613;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_batch" target="t_phy_ta">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1076.4" y="393.2" />
+              <mxPoint x="1076.4" y="164.6" />
+              <mxPoint x="1623.6" y="164.6" />
+              <mxPoint x="1623.6" y="396" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e19" value="1:N (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#047857;strokeWidth=1.35;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#047857;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0;exitY=0.84;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_prop" target="t_phy_pkand">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1555.1" y="467.5" />
+              <mxPoint x="1555.1" y="1520" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e20" value="1:N (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E40AF;strokeWidth=1.35;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#1E40AF;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.0;exitY=0.67;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_ta" target="t_phy_inv">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1674.9" y="465.4" />
+              <mxPoint x="1674.9" y="1358.3" />
+              <mxPoint x="2110.1" y="1358.3" />
+              <mxPoint x="2110.1" y="1550" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e21" value="1:0..1 (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.35;startArrow=ERmandOne;endArrow=ERzeroToOne;startFill=0;endFill=0;fontSize=8.5;fontColor=#64748B;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0;exitY=0.387;exitDx=0;exitDy=0;entryX=1.0;entryY=0.33;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_users" target="t_phy_mhs">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="539.3" y="272.4" />
+              <mxPoint x="539.3" y="1498" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e22" value="1:N (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0F766E;strokeWidth=1.35;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#0F766E;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.0;exitY=0.613;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_dsn" target="t_phy_topik">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1076.4" y="1975.6" />
+              <mxPoint x="1076.4" y="1198" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e23" value="0..1:N (SET NULL)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0369A1;strokeWidth=1.35;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#0369A1;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0;exitY=0.84;exitDx=0;exitDy=0;entryX=0.0;entryY=0.387;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_topik" target="t_phy_prop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1093.6" y="1275.5" />
+              <mxPoint x="1093.6" y="318.8" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e24" value="1:N (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E40AF;strokeWidth=1.35;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#1E40AF;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0;exitY=0.33;exitDx=0;exitDy=0;entryX=0.0;entryY=0.16;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_ta" target="t_phy_chg">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2127.2" y="326.6" />
+              <mxPoint x="2127.2" y="1123.7" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e25" value="1:N (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6D28D9;strokeWidth=1.35;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#6D28D9;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_mhs" target="t_phy_aprop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="556.4" y="1530" />
+              <mxPoint x="556.4" y="1409.7" />
+              <mxPoint x="1093.6" y="1409.7" />
+              <mxPoint x="1093.6" y="1148" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e26" value="1:N (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#B45309;strokeWidth=1.35;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#B45309;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0;exitY=0.84;exitDx=0;exitDy=0;entryX=1.0;entryY=0.84;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_batch" target="t_phy_quota">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1025.1" y="467.5" />
+              <mxPoint x="1025.1" y="1972.3" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e27" value="1:N (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E40AF;strokeWidth=1.35;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#1E40AF;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_ta" target="t_phy_janji">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2144.3" y="396" />
+              <mxPoint x="2144.3" y="1972" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e28" value="0..1:N (SET NULL)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0F766E;strokeWidth=1.35;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#0F766E;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0;exitY=0.613;exitDx=0;exitDy=0;entryX=0.0;entryY=0.613;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_dsn" target="t_phy_prop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1555.1" y="1975.6" />
+              <mxPoint x="1555.1" y="1057.7" />
+              <mxPoint x="1144.9" y="1057.7" />
+              <mxPoint x="1144.9" y="393.2" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e29" value="1:0..1 (UNIQUE)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E40AF;strokeWidth=1.35;startArrow=ERmandOne;endArrow=ERzeroToOne;startFill=0;endFill=0;fontSize=8.5;fontColor=#1E40AF;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0;exitY=0.67;exitDx=0;exitDy=0;entryX=0.0;entryY=0.16;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_ta" target="t_phy_arsip">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2161.4" y="465.4" />
+              <mxPoint x="2161.4" y="1485.3" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e30" value="1:N (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6D28D9;strokeWidth=1.35;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#6D28D9;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0;exitY=0.67;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_mhs" target="t_phy_ata">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="556.4" y="1562" />
+              <mxPoint x="556.4" y="1399.4" />
+              <mxPoint x="1623.6" y="1399.4" />
+              <mxPoint x="1623.6" y="1148" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e31" value="1:N (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E40AF;strokeWidth=1.35;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#1E40AF;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0;exitY=0.84;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_ta" target="t_phy_log">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2110.1" y="534.7" />
+              <mxPoint x="2110.1" y="2394" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e32" value="1:N (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#B45309;strokeWidth=1.35;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#B45309;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.0;exitY=0.84;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_batch" target="t_phy_enr">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="556.4" y="467.5" />
+              <mxPoint x="556.4" y="1912" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e33" value="1:N (SET NULL)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0F766E;strokeWidth=1.35;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#0F766E;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0;exitY=0.727;exitDx=0;exitDy=0;entryX=0.0;entryY=0.84;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_dsn" target="t_phy_ta">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1640.7" y="1999.1" />
+              <mxPoint x="1640.7" y="534.7" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e34" value="1:N (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6D28D9;strokeWidth=1.35;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#6D28D9;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0;exitY=0.84;exitDx=0;exitDy=0;entryX=0.0;entryY=0.84;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_mhs" target="t_phy_prop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1110.7" y="1593.9" />
+              <mxPoint x="1110.7" y="467.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e35" value="0..1:N (SET NULL)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0F766E;strokeWidth=1.35;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#0F766E;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0;exitY=0.84;exitDx=0;exitDy=0;entryX=0.0;entryY=0.84;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_dsn" target="t_phy_ujian">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1657.8" y="2022.7" />
+              <mxPoint x="1657.8" y="853.9" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e36" value="1:0..1 (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.35;startArrow=ERmandOne;endArrow=ERzeroToOne;startFill=0;endFill=0;fontSize=8.5;fontColor=#64748B;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.84;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_users" target="t_phy_dsn">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="573.6" y="296" />
+              <mxPoint x="573.6" y="2022.7" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e37" value="0..1:N (SET NULL)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=6 4;strokeColor=#64748B;strokeWidth=1.1;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#64748B;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0;exitY=0.613;exitDx=0;exitDy=0;entryX=0.0;entryY=0.84;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_users" target="t_phy_inv">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="590.7" y="319.6" />
+              <mxPoint x="590.7" y="1627.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e38" value="0..1:N (SET NULL)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=6 4;strokeColor=#64748B;strokeWidth=1.1;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#64748B;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0;exitY=0.727;exitDx=0;exitDy=0;entryX=0.0;entryY=0.84;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_users" target="t_phy_chg">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="556.4" y="343.1" />
+              <mxPoint x="556.4" y="107.4" />
+              <mxPoint x="2178.6" y="107.4" />
+              <mxPoint x="2178.6" y="1292.3" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e39" value="1:N (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=6 4;strokeColor=#64748B;strokeWidth=1.1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=8.5;fontColor=#64748B;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0;exitY=0.84;exitDx=0;exitDy=0;entryX=0.0;entryY=0.84;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_users" target="t_phy_arsip">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="607.8" y="366.7" />
+              <mxPoint x="607.8" y="1694.7" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_phy_e40" value="carry_over_from (SET NULL)
+previous_tugas_akhir_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0369A1;strokeWidth=1.5;fontSize=9;fontStyle=1;fontColor=#0C4A6E;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;exitX=1;exitY=0.08;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_phy_ta" target="t_phy_ta">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2101" y="224.6" />
+              <mxPoint x="2101" y="154" />
+              <mxPoint x="1892.5" y="154" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_legend" value="Keterangan Physical Data Model (PDM):
+- PK (Kuning) = Primary Key  |  FK (Biru) = Foreign Key  |  UK (Hijau) = Unique Key
+- Baris Abu-Abu Miring = Constraint Unik Komposit / Tunggal (UNIQUE INDEX)
+- Warna garis: Biru = tugas_akhir | Hijau Tua = dosen | Ungu = mahasiswa | Cokelat = batch_ta | Abu-abu putus = users
+- Header Biru Tua = Entitas Utama  |  Header Hijau Tua = Tabel Pivot (N:M)
+- Tipe data &amp; NULL/NOT NULL disinkronkan langsung dari PostgreSQL information_schema." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1;fontSize=9.5;fontColor=#334155;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="140" y="2126" width="720" height="134" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
