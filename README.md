@@ -2,6 +2,10 @@
 
 Sistem Manajemen dan Logbook Tugas Akhir berbasis web untuk **Fakultas Informatika dan Teknik Elektro (FITE) — Institut Teknologi Del**.
 
+> **Live Demo (Vercel):** [https://logbook-ta-fite.vercel.app](https://logbook-ta-fite.vercel.app)  
+> **REST API v1 Base URL:** `https://logbook-ta-fite.vercel.app/api/v1`  
+> **Password default seluruh akun uji:** `password123` *(login mendukung Email, NIM, NIDN, atau Kode Dosen)*
+
 Aplikasi ini mengorkestrasi seluruh siklus pelaksanaan Tugas Akhir pada tiga program studi FITE (**S1 Informatika**, **S1 Sistem Informasi**, dan **S1 Teknik Elektro**) dengan konsep **Ruang eCourse per periode akademik**, isolasi data antar program studi, serta pemisahan hak akses per peran.
 
 ---
@@ -157,6 +161,7 @@ Status terakhir: **171/171 passed (1.389 assertions)**.
 
 Sistem menyediakan **REST API v1** berbasis **Laravel Sanctum (Bearer Token)** dengan total **57 endpoint** di bawah prefix `/api/v1/*` untuk kebutuhan integrasi aplikasi mobile, layanan kampus, dan frontend terpisah.
 
+- **Live Base URL (Production):** `https://logbook-ta-fite.vercel.app/api/v1`
 - **Dokumentasi Endpoint Lengkap:** [docs/api/README.md](docs/api/README.md)
 - **Postman Collection (Siap Pakai + Auto-Auth per Role):** [docs/api/LogBookTA_FITE_Postman_Collection.json](docs/api/LogBookTA_FITE_Postman_Collection.json)
 

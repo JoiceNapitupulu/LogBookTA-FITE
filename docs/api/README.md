@@ -4,6 +4,7 @@ Dokumentasi endpoint REST API berbasis JSON untuk sistem **LogBookTA-FITE** meng
 
 ## Base URL & Header Wajib
 
+- **Base URL Production (Vercel):** `https://logbook-ta-fite.vercel.app/api/v1`
 - **Base URL Lokal:** `http://127.0.0.1:8000/api/v1`
 - **Header Umum:**
   - `Accept: application/json`
