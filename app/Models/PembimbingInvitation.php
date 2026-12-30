@@ -12,6 +12,8 @@ class PembimbingInvitation extends Model
 
     public const STATUS_MENUNGGU = 'menunggu';
 
+    public const STATUS_MENUNGGU_KOORDINATOR = 'menunggu_koordinator';
+
     public const STATUS_DITERIMA = 'diterima';
 
     public const STATUS_DITOLAK = 'ditolak';
@@ -25,6 +27,9 @@ class PembimbingInvitation extends Model
         'status',
         'catatan',
         'responded_at',
+        'decided_by_user_id',
+        'catatan_koordinator',
+        'decided_at',
     ];
 
     protected function casts(): array
@@ -33,7 +38,9 @@ class PembimbingInvitation extends Model
             'tugas_akhir_id' => 'integer',
             'invited_by_dosen_id' => 'integer',
             'invited_dosen_id' => 'integer',
+            'decided_by_user_id' => 'integer',
             'responded_at' => 'datetime',
+            'decided_at' => 'datetime',
         ];
     }
 
@@ -52,9 +59,19 @@ class PembimbingInvitation extends Model
         return $this->belongsTo(DosenProfile::class, 'invited_dosen_id');
     }
 
+    public function decidedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'decided_by_user_id');
+    }
+
     public function isMenunggu(): bool
     {
         return $this->status === self::STATUS_MENUNGGU;
+    }
+
+    public function isMenungguKoordinator(): bool
+    {
+        return $this->status === self::STATUS_MENUNGGU_KOORDINATOR;
     }
 
     public function isDiterima(): bool

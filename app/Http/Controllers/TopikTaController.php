@@ -213,6 +213,7 @@ class TopikTaController extends Controller
         $availableBatches = collect();
         $pendingProposalsCount = 0;
         $pendingPembimbingInvitations = collect();
+        $pendingKoordinatorInvitations = collect();
 
         if ($dosenProfile) {
             $myTopik = TopikTa::where(function ($query) use ($dosenProfile) {
@@ -285,6 +286,24 @@ class TopikTaController extends Controller
                 ->where('status', PembimbingInvitation::STATUS_MENUNGGU)
                 ->latest()
                 ->get();
+
+            if ($user->isKoordinator()) {
+                $pendingKoordinatorInvitations = PembimbingInvitation::with([
+                    'tugasAkhir.batchTa',
+                    'tugasAkhir.anggota.user',
+                    'tugasAkhir.mahasiswa.user',
+                    'invitedBy.user',
+                    'invitedDosen.user',
+                ])
+                    ->where('status', PembimbingInvitation::STATUS_MENUNGGU_KOORDINATOR)
+                    ->whereHas('tugasAkhir', function ($q) use ($dosenProfile) {
+                        $q->aktif()->when($dosenProfile->prodi, fn ($pq) => $pq->where('prodi', $dosenProfile->prodi));
+                    })
+                    ->latest()
+                    ->get()
+                    ->filter(fn (PembimbingInvitation $inv) => ! $inv->tugasAkhir?->batchTa || $inv->tugasAkhir->batchTa->isManagedBy($user))
+                    ->values();
+            }
         }
 
         return view('topik.index-dosen', compact(
@@ -295,7 +314,8 @@ class TopikTaController extends Controller
             'availableBatches',
             'selectedBatchId',
             'selectedStatus',
-            'pendingPembimbingInvitations'
+            'pendingPembimbingInvitations',
+            'pendingKoordinatorInvitations'
         ));
     }
 
@@ -316,6 +336,7 @@ class TopikTaController extends Controller
         $incomingProposals = collect();
         $pendingProposalsCount = 0;
         $pendingPembimbingInvitations = collect();
+        $pendingKoordinatorInvitations = collect();
 
         if ($dosenProfile) {
             $myTopik = TopikTa::where('batch_ta_id', $batchTa->id)
@@ -383,6 +404,20 @@ class TopikTaController extends Controller
                 ->whereHas('tugasAkhir', fn ($q) => $q->forBatch($batchTa))
                 ->latest()
                 ->get();
+
+            if ($batchTa->isManagedBy($user)) {
+                $pendingKoordinatorInvitations = PembimbingInvitation::with([
+                    'tugasAkhir.batchTa',
+                    'tugasAkhir.anggota.user',
+                    'tugasAkhir.mahasiswa.user',
+                    'invitedBy.user',
+                    'invitedDosen.user',
+                ])
+                    ->where('status', PembimbingInvitation::STATUS_MENUNGGU_KOORDINATOR)
+                    ->whereHas('tugasAkhir', fn ($q) => $q->aktif()->forBatch($batchTa))
+                    ->latest()
+                    ->get();
+            }
         }
 
         return view('batch-ta.seleksi.index', compact(
@@ -392,7 +427,8 @@ class TopikTaController extends Controller
             'dosenProfile',
             'pendingProposalsCount',
             'selectedStatus',
-            'pendingPembimbingInvitations'
+            'pendingPembimbingInvitations',
+            'pendingKoordinatorInvitations'
         ));
     }
 

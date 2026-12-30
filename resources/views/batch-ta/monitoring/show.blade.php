@@ -114,18 +114,51 @@
         </div>
       </div>
 
+      @php
+        $latestInvite = $tugasAkhir->pembimbingInvitations?->sortByDesc('id')->first();
+      @endphp
+
+      @if ($batchTa->isManagedBy(auth()->user()) && $latestInvite && $latestInvite->isMenungguKoordinator() && $tugasAkhir->dosen_pembimbing_2_id === null)
+        <div class="mt-3 pt-3 border-top">
+          <div class="alert alert-warning-subtle border border-warning-subtle py-2.5 px-3 small mb-0 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
+            <div>
+              <strong class="text-dark d-block">Penetapan Usulan Pembimbing 2</strong>
+              <span class="text-secondary">
+                Calon Pembimbing 2 <strong>{{ $latestInvite->invitedDosen?->user?->name ?? 'Dosen' }}</strong> telah menyatakan bersedia. Menunggu penetapan Koordinator TA.
+              </span>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+              <form method="POST" action="{{ route('koordinator.pembimbing-invitations.decide', $latestInvite) }}" class="m-0">
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="keputusan" value="diterima">
+                <button type="submit" class="btn btn-dark btn-sm">Tetapkan</button>
+              </form>
+              <form method="POST" action="{{ route('koordinator.pembimbing-invitations.decide', $latestInvite) }}" class="m-0">
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="keputusan" value="ditolak">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Tolak</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      @endif
+
       @if (($isPembimbing1 ?? false) && $tugasAkhir->dosen_pembimbing_2_id === null && ! $tugasAkhir->isMengulang() && ! $tugasAkhir->isGagalBatch1())
         <div class="mt-3 pt-3 border-top">
           <span class="text-secondary text-uppercase fw-semibold d-block mb-2" style="font-size: 11px; letter-spacing: 0.4px;">
-            Undang Dosen Pembimbing 2 (Opsional)
+            Usulkan Dosen Pembimbing 2 (Opsional)
           </span>
-          @php
-            $latestInvite = $tugasAkhir->pembimbingInvitations?->sortByDesc('id')->first();
-          @endphp
           @if ($latestInvite && $latestInvite->isMenunggu())
             <div class="alert alert-info py-2 px-3 small mb-2 d-flex align-items-center gap-2">
               <i class="bi bi-hourglass-split"></i>
-              <span>Menunggu konfirmasi dari <strong>{{ $latestInvite->invitedDosen?->user?->name ?? 'Dosen' }}</strong>.</span>
+              <span>Menunggu konfirmasi kesediaan dari <strong>{{ $latestInvite->invitedDosen?->user?->name ?? 'Dosen' }}</strong>.</span>
+            </div>
+          @elseif ($latestInvite && $latestInvite->isMenungguKoordinator())
+            <div class="alert alert-warning-subtle border border-warning-subtle py-2 px-3 small mb-2 d-flex align-items-center gap-2">
+              <i class="bi bi-clock-history"></i>
+              <span>Calon Pembimbing 2 <strong>{{ $latestInvite->invitedDosen?->user?->name ?? 'Dosen' }}</strong> telah menyatakan bersedia. Menunggu penetapan Koordinator TA.</span>
             </div>
           @endif
           <form method="POST" action="{{ route('pembimbing-invitations.store', $tugasAkhir) }}" class="row g-2 align-items-end">
@@ -144,10 +177,10 @@
               </select>
             </div>
             <div class="col-12 col-md-5">
-              <input type="text" name="catatan" class="form-control form-control-sm" placeholder="Catatan undangan (opsional)" maxlength="500">
+              <input type="text" name="catatan" class="form-control form-control-sm" placeholder="Catatan usulan (opsional)" maxlength="500">
             </div>
             <div class="col-12 col-md-2">
-              <button type="submit" class="btn btn-dark btn-sm w-100">Undang</button>
+              <button type="submit" class="btn btn-dark btn-sm w-100">Usulkan</button>
             </div>
           </form>
         </div>

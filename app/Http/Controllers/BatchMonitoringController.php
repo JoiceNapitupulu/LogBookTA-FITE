@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\BatchTa;
 use App\Models\DosenProfile;
 use App\Models\MahasiswaProfile;
+use App\Models\PembimbingInvitation;
 use App\Models\ProposalTa;
 use App\Models\TugasAkhir;
 use App\Models\UjianTa;
@@ -143,6 +144,19 @@ class BatchMonitoringController extends Controller
             ->forBatch($batchTa)
             ->count();
 
+        $pendingCoSupervisorApprovals = $batchTa->isManagedBy(auth()->user())
+            ? PembimbingInvitation::with([
+                'tugasAkhir.anggota.user',
+                'tugasAkhir.mahasiswa.user',
+                'invitedBy.user',
+                'invitedDosen.user',
+            ])
+                ->where('status', PembimbingInvitation::STATUS_MENUNGGU_KOORDINATOR)
+                ->whereHas('tugasAkhir', fn ($q) => $q->aktif()->forBatch($batchTa))
+                ->latest()
+                ->get()
+            : collect();
+
         return view('batch-ta.monitoring.index', compact(
             'batchTa',
             'tugasAkhirList',
@@ -157,7 +171,8 @@ class BatchMonitoringController extends Controller
             'menungguReviewCount',
             'siapJadwalCount',
             'pendingUjianCount',
-            'gagalBatch1Count'
+            'gagalBatch1Count',
+            'pendingCoSupervisorApprovals'
         ));
     }
 

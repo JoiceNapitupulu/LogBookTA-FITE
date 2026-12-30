@@ -100,6 +100,49 @@
     </div>
   @endif
 
+  @php
+    $pendingCoSupervisorApprovals = $pendingCoSupervisorApprovals ?? collect();
+  @endphp
+  @if ($canManage && $pendingCoSupervisorApprovals->isNotEmpty())
+    <div class="card shadow-sm border-warning-subtle bg-white">
+      <div class="card-header bg-white py-3">
+        <h2 class="h6 fw-bold text-dark mb-0">Penetapan Usulan Pembimbing 2 ({{ $pendingCoSupervisorApprovals->count() }})</h2>
+        <p class="text-secondary small mb-0">Calon Pembimbing 2 telah menyatakan bersedia. Tetapkan atau tolak usulan dari Pembimbing 1.</p>
+      </div>
+      <div class="list-group list-group-flush">
+        @foreach ($pendingCoSupervisorApprovals as $inv)
+          <div class="list-group-item px-3 py-3 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+            <div class="small">
+              <p class="fw-semibold text-dark mb-0.5">{{ $inv->tugasAkhir->judul ?? '-' }}</p>
+              <span class="text-secondary">
+                Diusulkan oleh <strong class="text-dark">{{ $inv->invitedBy?->user?->name ?? '-' }}</strong>
+                &rarr; Calon Pembimbing 2: <strong class="text-dark">{{ $inv->invitedDosen?->user?->name ?? '-' }}</strong>
+                <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle ms-1">Bersedia</span>
+              </span>
+              @if ($inv->catatan)
+                <span class="d-block text-secondary fst-italic mt-0.5">"{{ $inv->catatan }}"</span>
+              @endif
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+              <form method="POST" action="{{ route('koordinator.pembimbing-invitations.decide', $inv) }}" class="m-0">
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="keputusan" value="diterima">
+                <button type="submit" class="btn btn-dark btn-sm">Tetapkan</button>
+              </form>
+              <form method="POST" action="{{ route('koordinator.pembimbing-invitations.decide', $inv) }}" class="m-0">
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="keputusan" value="ditolak">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Tolak</button>
+              </form>
+            </div>
+          </div>
+        @endforeach
+      </div>
+    </div>
+  @endif
+
   <!-- Tabel Rekapitulasi Kelompok Tugas Akhir Aktif (Scoped ke $batchTa) -->
   <div class="card shadow-sm border-light-subtle bg-white">
     <div class="card-header bg-white py-3">

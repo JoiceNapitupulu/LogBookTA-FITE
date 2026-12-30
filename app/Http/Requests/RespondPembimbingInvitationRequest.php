@@ -23,7 +23,7 @@ class RespondPembimbingInvitationRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'keputusan.required' => 'Keputusan undangan wajib dipilih.',
+            'keputusan.required' => 'Keputusan usulan wajib dipilih.',
             'keputusan.in' => 'Keputusan harus berupa diterima atau ditolak.',
         ];
     }

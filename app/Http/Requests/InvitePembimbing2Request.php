@@ -22,7 +22,7 @@ class InvitePembimbing2Request extends FormRequest
     public function messages(): array
     {
         return [
-            'invited_dosen_id.required' => 'Pilih dosen yang akan diundang sebagai Pembimbing 2.',
+            'invited_dosen_id.required' => 'Pilih dosen yang akan diusulkan sebagai Pembimbing 2.',
             'invited_dosen_id.exists' => 'Dosen yang dipilih tidak ditemukan.',
         ];
     }

@@ -454,13 +454,87 @@ class Phase1RoundQuotaCarryOverTest extends TestCase
             'keputusan' => 'diterima',
         ])->assertForbidden();
 
-        // d3 menerima -> P2 terisi & kuota d3 berkurang
+        // d3 menyatakan bersedia -> status menunggu_koordinator, P2 BELUM terisi & kuota BELUM berkurang
         $sisaSebelum = BatchDosenQuota::where('batch_ta_id', $batch->id)->where('dosen_id', $d3->id)->value('sisa_kuota');
         $this->actingAs($u3)->patch(route('pembimbing-invitations.respond', $invite), [
             'keputusan' => 'diterima',
         ])->assertSessionHas('success');
+        $this->assertSame(PembimbingInvitation::STATUS_MENUNGGU_KOORDINATOR, $invite->fresh()->status);
+        $this->assertNull($taSingle->fresh()->dosen_pembimbing_2_id);
+        $this->assertSame($sisaSebelum, BatchDosenQuota::where('batch_ta_id', $batch->id)->where('dosen_id', $d3->id)->value('sisa_kuota'));
+
+        // Dosen biasa & Koordinator prodi lain ditolak menetapkan (403)
+        $this->actingAs($u1)->patch(route('koordinator.pembimbing-invitations.decide', $invite), [
+            'keputusan' => 'diterima',
+        ])->assertForbidden();
+
+        $koorIf = User::factory()->create(['role' => 'dosen']);
+        DosenProfile::create([
+            'user_id' => $koorIf->id,
+            'nidn' => '0199990099',
+            'kode_dosen' => 'KIF9',
+            'prodi' => 'S1 Informatika',
+            'is_koordinator_ta' => true,
+            'is_kaprodi' => false,
+        ]);
+        $this->actingAs($koorIf)->patch(route('koordinator.pembimbing-invitations.decide', $invite), [
+            'keputusan' => 'diterima',
+        ])->assertForbidden();
+
+        // Halaman monitoring Koordinator menampilkan antrean penetapan
+        $this->actingAs($koorUser)->get(route('koordinator.batch-ta.monitoring.index', $batch))
+            ->assertOk()
+            ->assertSee('Penetapan Usulan Pembimbing 2')
+            ->assertSee('Tetapkan');
+
+        // Jika kuota habis saat hendak ditetapkan -> ditolak dengan session error
+        BatchDosenQuota::where('batch_ta_id', $batch->id)->where('dosen_id', $d3->id)->update(['sisa_kuota' => 0]);
+        $this->actingAs($koorUser)->patch(route('koordinator.pembimbing-invitations.decide', $invite), [
+            'keputusan' => 'diterima',
+        ])->assertSessionHas('error');
+        $this->assertNull($taSingle->fresh()->dosen_pembimbing_2_id);
+        $this->assertSame(PembimbingInvitation::STATUS_MENUNGGU_KOORDINATOR, $invite->fresh()->status);
+
+        // Kembalikan kuota -> Koordinator menetapkan -> P2 terisi & kuota berkurang 1
+        BatchDosenQuota::where('batch_ta_id', $batch->id)->where('dosen_id', $d3->id)->update(['sisa_kuota' => $sisaSebelum]);
+        $this->actingAs($koorUser)->patch(route('koordinator.pembimbing-invitations.decide', $invite), [
+            'keputusan' => 'diterima',
+            'catatan_koordinator' => 'Disetujui sesuai beban bimbingan.',
+        ])->assertSessionHas('success');
+        $this->assertSame(PembimbingInvitation::STATUS_DITERIMA, $invite->fresh()->status);
+        $this->assertSame($koorUser->id, $invite->fresh()->decided_by_user_id);
+        $this->assertNotNull($invite->fresh()->decided_at);
         $this->assertSame($d3->id, $taSingle->fresh()->dosen_pembimbing_2_id);
         $this->assertSame($sisaSebelum - 1, BatchDosenQuota::where('batch_ta_id', $batch->id)->where('dosen_id', $d3->id)->value('sisa_kuota'));
+
+        // Uji skenario penolakan oleh Koordinator: P2 tetap kosong & kuota utuh
+        $topikTolak = $this->createTopik($batch, [$d1]);
+        [$mhs3] = $this->createStudent($batch);
+        $this->actingAs($mhs3)->post(route('proposal.store', $topikTolak), [
+            'judul_proposal' => 'TA Usulan P2 Ditolak Koor',
+            'file_proposal' => $this->fakePdf(),
+        ])->assertSessionHas('success');
+        $pTolak = ProposalTa::where('judul_proposal', 'TA Usulan P2 Ditolak Koor')->firstOrFail();
+        $this->actingAs($u1)->patch(route('proposal.keputusan', $pTolak), ['keputusan' => 'diterima'])->assertSessionHas('success');
+        $taTolak = TugasAkhir::where('proposal_ta_id', $pTolak->id)->firstOrFail();
+
+        $this->actingAs($u1)->post(route('pembimbing-invitations.store', $taTolak), [
+            'invited_dosen_id' => $d2->id,
+        ])->assertSessionHas('success');
+        $inviteTolak = PembimbingInvitation::where('tugas_akhir_id', $taTolak->id)->firstOrFail();
+        $sisaD2 = BatchDosenQuota::where('batch_ta_id', $batch->id)->where('dosen_id', $d2->id)->value('sisa_kuota');
+
+        $this->actingAs($u2)->patch(route('pembimbing-invitations.respond', $inviteTolak), [
+            'keputusan' => 'diterima',
+        ])->assertSessionHas('success');
+        $this->actingAs($koorUser)->patch(route('koordinator.pembimbing-invitations.decide', $inviteTolak), [
+            'keputusan' => 'ditolak',
+            'catatan_koordinator' => 'Beban bimbingan sedang padat.',
+        ])->assertSessionHas('success');
+
+        $this->assertSame(PembimbingInvitation::STATUS_DITOLAK, $inviteTolak->fresh()->status);
+        $this->assertNull($taTolak->fresh()->dosen_pembimbing_2_id);
+        $this->assertSame($sisaD2, BatchDosenQuota::where('batch_ta_id', $batch->id)->where('dosen_id', $d2->id)->value('sisa_kuota'));
     }
 
     public function test_carry_over_lintas_tahun_ajaran_menjaga_riwayat_dan_menautkan_previous_ta(): void

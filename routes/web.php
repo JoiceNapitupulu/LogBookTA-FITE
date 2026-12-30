@@ -110,6 +110,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware(['ensure.staff', 'role:koordinator'])->group(function () {
         Route::get('/koordinator', [KoordinatorController::class, 'index'])->name('koordinator.index');
         Route::patch('/koordinator/perubahan-ta/{changeRequest}', [KoordinatorController::class, 'decideChangeRequest'])->name('koordinator.perubahan-ta.decide');
+        Route::patch('/koordinator/pembimbing-invitations/{invitation}/decide', [PembimbingInvitationController::class, 'decideByKoordinator'])->name('koordinator.pembimbing-invitations.decide');
         // Pengelolaan Publikasi Topik & Rekapitulasi Proposal Lolos
         Route::patch('/topik/{topik}/publikasi', [TopikTaController::class, 'togglePublikasi'])->name('topik.publikasi');
         Route::patch('/topik/{topik}/tahap1', [TopikTaController::class, 'tandaiTahap1'])->name('topik.tahap1');

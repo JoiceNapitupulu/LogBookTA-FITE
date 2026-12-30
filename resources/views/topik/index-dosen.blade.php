@@ -26,20 +26,21 @@
     $selectedStatus = $selectedStatus ?? '';
     $availableBatches = $availableBatches ?? collect();
     $pendingPembimbingInvitations = $pendingPembimbingInvitations ?? collect();
+    $pendingKoordinatorInvitations = $pendingKoordinatorInvitations ?? collect();
   @endphp
 
   @if ($pendingPembimbingInvitations->isNotEmpty())
     <div class="card shadow-sm border-primary-subtle bg-white">
       <div class="card-header bg-white py-3">
-        <h2 class="h6 fw-bold text-dark mb-0">Undangan Pembimbing 2 ({{ $pendingPembimbingInvitations->count() }})</h2>
-        <p class="text-secondary small mb-0">Konfirmasi undangan dari Pembimbing 1 untuk mendampingi kelompok TA.</p>
+        <h2 class="h6 fw-bold text-dark mb-0">Usulan Pembimbing 2 ({{ $pendingPembimbingInvitations->count() }})</h2>
+        <p class="text-secondary small mb-0">Konfirmasi kesediaan atas usulan dari Pembimbing 1 sebelum ditetapkan Koordinator TA.</p>
       </div>
       <div class="list-group list-group-flush">
         @foreach ($pendingPembimbingInvitations as $inv)
           <div class="list-group-item px-3 py-3 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
             <div class="small">
               <p class="fw-semibold text-dark mb-0.5">{{ $inv->tugasAkhir->judul ?? '-' }}</p>
-              <span class="text-secondary">Diundang oleh <strong class="text-dark">{{ $inv->invitedBy?->user?->name ?? '-' }}</strong></span>
+              <span class="text-secondary">Diusulkan oleh <strong class="text-dark">{{ $inv->invitedBy?->user?->name ?? '-' }}</strong></span>
               @if ($inv->catatan)
                 <span class="d-block text-secondary fst-italic mt-0.5">"{{ $inv->catatan }}"</span>
               @endif
@@ -49,9 +50,49 @@
                 @csrf
                 @method('PATCH')
                 <input type="hidden" name="keputusan" value="diterima">
-                <button type="submit" class="btn btn-dark btn-sm">Terima</button>
+                <button type="submit" class="btn btn-dark btn-sm">Bersedia</button>
               </form>
               <form method="POST" action="{{ route('pembimbing-invitations.respond', $inv) }}" class="m-0">
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="keputusan" value="ditolak">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Tolak</button>
+              </form>
+            </div>
+          </div>
+        @endforeach
+      </div>
+    </div>
+  @endif
+
+  @if ($pendingKoordinatorInvitations->isNotEmpty())
+    <div class="card shadow-sm border-warning-subtle bg-white">
+      <div class="card-header bg-white py-3">
+        <h2 class="h6 fw-bold text-dark mb-0">Penetapan Usulan Pembimbing 2 ({{ $pendingKoordinatorInvitations->count() }})</h2>
+        <p class="text-secondary small mb-0">Calon Pembimbing 2 telah menyatakan bersedia. Tetapkan atau tolak usulan dari Pembimbing 1.</p>
+      </div>
+      <div class="list-group list-group-flush">
+        @foreach ($pendingKoordinatorInvitations as $inv)
+          <div class="list-group-item px-3 py-3 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+            <div class="small">
+              <p class="fw-semibold text-dark mb-0.5">{{ $inv->tugasAkhir->judul ?? '-' }}</p>
+              <span class="text-secondary">
+                Diusulkan oleh <strong class="text-dark">{{ $inv->invitedBy?->user?->name ?? '-' }}</strong>
+                &rarr; Calon Pembimbing 2: <strong class="text-dark">{{ $inv->invitedDosen?->user?->name ?? '-' }}</strong>
+                <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle ms-1">Bersedia</span>
+              </span>
+              @if ($inv->catatan)
+                <span class="d-block text-secondary fst-italic mt-0.5">"{{ $inv->catatan }}"</span>
+              @endif
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+              <form method="POST" action="{{ route('koordinator.pembimbing-invitations.decide', $inv) }}" class="m-0">
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="keputusan" value="diterima">
+                <button type="submit" class="btn btn-dark btn-sm">Tetapkan</button>
+              </form>
+              <form method="POST" action="{{ route('koordinator.pembimbing-invitations.decide', $inv) }}" class="m-0">
                 @csrf
                 @method('PATCH')
                 <input type="hidden" name="keputusan" value="ditolak">
