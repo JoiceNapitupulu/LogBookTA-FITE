@@ -544,4 +544,72 @@ class Phase2BimbinganNotulaTest extends TestCase
 
         $this->assertSame('disetujui', $log->fresh()->status_verifikasi);
     }
+
+    public function test_aksi_evaluasi_dan_cetak_baris_konsisten_dengan_status_notula(): void
+    {
+        [$dosenUser, $p1] = $this->createDosen('ACT1');
+        [, , $ta] = $this->createStudentWithTa($p1);
+
+        $pendingLog = Logbook::create([
+            'tugas_akhir_id' => $ta->id,
+            'dosen_id' => $p1->id,
+            'tanggal' => '2026-12-26',
+            'topik_progres' => 'Notula Menunggu Evaluasi',
+            'tahap_seminar' => 'sempro',
+            'deskripsi_kegiatan' => 'Isi menunggu.',
+            'notula_bimbingan' => 'Isi menunggu.',
+            'status_verifikasi' => 'pending',
+        ]);
+
+        $revisiLog = Logbook::create([
+            'tugas_akhir_id' => $ta->id,
+            'dosen_id' => $p1->id,
+            'tanggal' => '2026-12-27',
+            'topik_progres' => 'Notula Perlu Revisi',
+            'tahap_seminar' => 'sempro',
+            'deskripsi_kegiatan' => 'Isi revisi.',
+            'notula_bimbingan' => 'Isi revisi.',
+            'status_verifikasi' => 'revisi',
+            'verified_by_dosen_id' => $p1->id,
+        ]);
+
+        $approvedLog = Logbook::create([
+            'tugas_akhir_id' => $ta->id,
+            'dosen_id' => $p1->id,
+            'tanggal' => '2026-12-28',
+            'topik_progres' => 'Notula Disetujui',
+            'tahap_seminar' => 'sempro',
+            'deskripsi_kegiatan' => 'Isi disetujui.',
+            'notula_bimbingan' => 'Isi disetujui.',
+            'status_verifikasi' => 'disetujui',
+            'verified_by_dosen_id' => $p1->id,
+        ]);
+
+        $response = $this->actingAs($dosenUser)->get(route('logbook.index'))
+            ->assertOk()
+            ->assertDontSee('Ekspor Notula Kelompok');
+
+        // Hanya 1 baris (status pending) yang memiliki tombol evaluasi (openReview)
+        $this->assertSame(1, substr_count($response->getContent(), '@click="openReview('));
+
+        // Guard backend menolak evaluasi ulang pada status disetujui atau revisi
+        $this->actingAs($dosenUser)->patch(route('logbook.review', $approvedLog), [
+            'status_verifikasi' => 'revisi',
+            'catatan_dosen' => 'Coba ubah yang sudah disetujui.',
+        ])->assertSessionHas('error');
+        $this->assertSame('disetujui', $approvedLog->fresh()->status_verifikasi);
+
+        $this->actingAs($dosenUser)->patch(route('logbook.review', $revisiLog), [
+            'status_verifikasi' => 'disetujui',
+            'catatan_dosen' => 'Coba setujui sebelum mahasiswa kirim ulang.',
+        ])->assertSessionHas('error');
+        $this->assertSame('revisi', $revisiLog->fresh()->status_verifikasi);
+
+        // Status pending tetap bisa dievaluasi
+        $this->actingAs($dosenUser)->patch(route('logbook.review', $pendingLog), [
+            'status_verifikasi' => 'disetujui',
+            'catatan_dosen' => 'OK.',
+        ])->assertSessionHas('success');
+        $this->assertSame('disetujui', $pendingLog->fresh()->status_verifikasi);
+    }
 }

@@ -334,17 +334,11 @@
                   </button>
 
                   @if (auth()->user()->isDosen() && auth()->user()->isPembimbingOf($log->tugasAkhir))
-                    <button @click="openReview({{ $log->toJson() }})" class="btn btn-dark btn-sm">
-                      Evaluasi
-                    </button>
-                    <a href="{{ route('logbook.export', ['tugas_akhir_id' => $log->tugas_akhir_id]) }}"
-                       target="_blank"
-                       class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center justify-content-center p-0 rounded-circle"
-                       style="width: 34px; height: 34px;"
-                       title="Ekspor Notula Kelompok"
-                       aria-label="Ekspor Notula Kelompok">
-                      <i class="bi bi-printer"></i>
-                    </a>
+                    @if ($log->status_verifikasi === 'pending')
+                      <button @click="openReview({{ $log->toJson() }})" class="btn btn-dark btn-sm">
+                        Evaluasi
+                      </button>
+                    @endif
                   @elseif (auth()->user()->isDosen())
                     <span class="text-secondary small ms-1">Bukan Pembimbing</span>
                   @elseif ($log->status_verifikasi === 'revisi')

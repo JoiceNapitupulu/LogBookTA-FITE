@@ -292,6 +292,10 @@ class LogbookController extends Controller
             abort(403, 'Akses ditolak: Anda bukan dosen pembimbing untuk tugas akhir mahasiswa ini.');
         }
 
+        if ($logbook->status_verifikasi !== 'pending') {
+            return redirect()->back()->with('error', 'Notula ini sudah dievaluasi dan menunggu tindak lanjut sebelum dapat dievaluasi kembali.');
+        }
+
         $validated = $request->validated();
 
         if ($request->hasFile('file_revisi_dosen')) {
