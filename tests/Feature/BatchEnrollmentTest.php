@@ -19,7 +19,7 @@ class BatchEnrollmentTest extends TestCase
 
         MahasiswaProfile::create([
             'user_id' => $user->id,
-            'nim' => '11S26001',
+            'nim' => '11S23001',
             'prodi' => 'S1 Informatika',
             'angkatan' => 2023,
             'is_ta' => $isTa,

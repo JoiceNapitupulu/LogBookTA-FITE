@@ -60,12 +60,18 @@
           <div class="gh-profile-meta-value">{{ $mhsProfile->prodi }}</div>
         </div>
       </div>
-      @if ($mhsProfile->angkatan)
+      @php
+        $resolvedAngkatan = $mhsProfile->resolvedAngkatan();
+        $tingkatLabel = $mhsProfile->tingkatLabel();
+      @endphp
+      @if ($resolvedAngkatan)
         <div class="gh-profile-meta-row">
           <span class="gh-profile-meta-icon"><i class="bi bi-calendar3"></i></span>
           <div class="min-w-0 flex-grow-1">
             <div class="gh-profile-meta-label">Angkatan</div>
-            <div class="gh-profile-meta-value">{{ $mhsProfile->angkatan }}</div>
+            <div class="gh-profile-meta-value">
+              {{ $resolvedAngkatan }}@if ($tingkatLabel) ({{ $tingkatLabel }})@endif
+            </div>
           </div>
         </div>
       @endif

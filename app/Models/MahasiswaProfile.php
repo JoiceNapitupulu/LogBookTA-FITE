@@ -14,6 +14,14 @@ class MahasiswaProfile extends Model
 {
     use HasFactory;
 
+    public const NIM_PRODI_MAP = [
+        '11S' => 'S1 Informatika',
+        '12S' => 'S1 Sistem Informasi',
+        '13S' => 'S1 Teknik Elektro',
+    ];
+
+    public const MIN_TINGKAT_TA = 4;
+
     protected $table = 'mahasiswa_profiles';
 
     protected $fillable = [
@@ -30,6 +38,173 @@ class MahasiswaProfile extends Model
             'is_ta' => 'boolean',
             'angkatan' => 'integer',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $profile): void {
+            if (! empty($profile->nim)) {
+                $profile->nim = strtoupper(trim((string) $profile->nim));
+            }
+
+            $parsed = self::parseNim($profile->nim);
+            if ($parsed === null) {
+                return;
+            }
+
+            $profile->angkatan = $parsed['angkatan'];
+
+            if (blank($profile->prodi)) {
+                $profile->prodi = $parsed['prodi'];
+            }
+
+            $tingkat = self::resolveTingkatFromAngkatan(
+                $parsed['angkatan'],
+                self::resolveAcademicStartYear($profile->prodi ?: $parsed['prodi'])
+            );
+
+            if ($tingkat !== null && $tingkat < self::MIN_TINGKAT_TA) {
+                $profile->is_ta = false;
+            } elseif ($tingkat !== null && $tingkat >= self::MIN_TINGKAT_TA && $profile->is_ta === null) {
+                $profile->is_ta = true;
+            }
+        });
+    }
+
+    /**
+     * Parse format NIM FITE IT Del ({11|12|13}S{YY}{NNN}).
+     *
+     * @return array{prefix: string, prodi: string, angkatan: int, nomor_urut: string}|null
+     */
+    public static function parseNim(?string $nim): ?array
+    {
+        $normalized = strtoupper(trim((string) $nim));
+        if (! preg_match('/^(11S|12S|13S)(\d{2})(\d{3})$/', $normalized, $matches)) {
+            return null;
+        }
+
+        $prefix = $matches[1];
+
+        return [
+            'prefix' => $prefix,
+            'prodi' => self::NIM_PRODI_MAP[$prefix],
+            'angkatan' => 2000 + (int) $matches[2],
+            'nomor_urut' => $matches[3],
+        ];
+    }
+
+    public static function parseProdiFromNim(?string $nim): ?string
+    {
+        return self::parseNim($nim)['prodi'] ?? null;
+    }
+
+    public static function parseAngkatanFromNim(?string $nim): ?int
+    {
+        return self::parseNim($nim)['angkatan'] ?? null;
+    }
+
+    public static function resolveAcademicStartYear(?string $prodi = null): int
+    {
+        try {
+            $batch = null;
+
+            if (! blank($prodi)) {
+                $batch = BatchTa::buka()
+                    ->where('prodi', $prodi)
+                    ->orderByDesc('tahun_ajaran')
+                    ->orderByDesc('id')
+                    ->first();
+            }
+
+            if (! $batch) {
+                $batch = BatchTa::buka()
+                    ->orderByDesc('tahun_ajaran')
+                    ->orderByDesc('id')
+                    ->first();
+            }
+
+            if (! $batch) {
+                $batch = BatchTa::query()
+                    ->orderByDesc('tahun_ajaran')
+                    ->orderByDesc('id')
+                    ->first();
+            }
+
+            if ($batch && preg_match('/^(\d{4})/', (string) $batch->tahun_ajaran, $matches)) {
+                return (int) $matches[1];
+            }
+        } catch (\Throwable) {
+            // Fallback ke tahun akademik berjalan jika tabel batch_ta belum tersedia.
+        }
+
+        return now()->month >= 8 ? now()->year : now()->year - 1;
+    }
+
+    public static function resolveTingkatFromAngkatan(?int $angkatan, ?int $academicStartYear = null): ?int
+    {
+        if ($angkatan === null) {
+            return null;
+        }
+
+        $startYear = $academicStartYear ?? self::resolveAcademicStartYear();
+        $raw = $startYear - $angkatan + 1;
+
+        return max(1, min(4, $raw));
+    }
+
+    public static function parseTingkatFromNim(?string $nim, ?int $academicStartYear = null): ?int
+    {
+        $parsed = self::parseNim($nim);
+        if ($parsed === null) {
+            return null;
+        }
+
+        $startYear = $academicStartYear ?? self::resolveAcademicStartYear($parsed['prodi']);
+
+        return self::resolveTingkatFromAngkatan($parsed['angkatan'], $startYear);
+    }
+
+    public function resolvedAngkatan(): ?int
+    {
+        return self::parseAngkatanFromNim($this->nim) ?? ($this->angkatan ? (int) $this->angkatan : null);
+    }
+
+    public function resolvedProdi(): ?string
+    {
+        return self::parseProdiFromNim($this->nim) ?? $this->prodi;
+    }
+
+    public function tingkat(?int $academicStartYear = null): ?int
+    {
+        $angkatan = $this->resolvedAngkatan();
+        if ($angkatan === null) {
+            return null;
+        }
+
+        $startYear = $academicStartYear ?? self::resolveAcademicStartYear($this->resolvedProdi());
+
+        return self::resolveTingkatFromAngkatan($angkatan, $startYear);
+    }
+
+    public function tingkatLabel(?int $academicStartYear = null): ?string
+    {
+        $tingkat = $this->tingkat($academicStartYear);
+
+        return $tingkat !== null ? 'Tingkat '.$tingkat : null;
+    }
+
+    public function isEligibleTa(?int $academicStartYear = null): bool
+    {
+        if (! $this->is_ta) {
+            return false;
+        }
+
+        $tingkat = $this->tingkat($academicStartYear);
+        if ($tingkat !== null) {
+            return $tingkat >= self::MIN_TINGKAT_TA;
+        }
+
+        return (bool) $this->is_ta;
     }
 
     public function user(): BelongsTo

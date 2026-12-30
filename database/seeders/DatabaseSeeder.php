@@ -1870,7 +1870,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'mhs.baru@students.del.ac.id'],
             [
                 'name' => 'Bintang Sihombing',
-                'password' => Hash::make('password'),
+                'password' => $defaultPassword,
                 'role' => 'mahasiswa',
             ]
         );
@@ -2012,7 +2012,7 @@ class DatabaseSeeder extends Seeder
         MahasiswaProfile::updateOrCreate(
             ['user_id' => $mhsTeUser->id],
             [
-                'nim' => '14S23001',
+                'nim' => '13S23001',
                 'prodi' => 'S1 Teknik Elektro',
                 'angkatan' => 2023,
                 'is_ta' => true,

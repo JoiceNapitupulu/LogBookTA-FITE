@@ -463,7 +463,7 @@ class TopikProposalTest extends TestCase
         ]);
         $ketuaProfile = MahasiswaProfile::create([
             'user_id' => $ketuaUser->id,
-            'nim' => '12S'.random_int(10000, 99999),
+            'nim' => '12S23'.random_int(100, 999),
             'prodi' => 'S1 Informatika',
             'angkatan' => 2023,
             'is_ta' => true,
@@ -474,7 +474,7 @@ class TopikProposalTest extends TestCase
         ]);
         $anggota2Profile = MahasiswaProfile::create([
             'user_id' => $anggota2User->id,
-            'nim' => '12S'.random_int(10000, 99999),
+            'nim' => '12S23'.random_int(100, 999),
             'prodi' => 'S1 Informatika',
             'angkatan' => 2023,
             'is_ta' => true,
@@ -706,7 +706,7 @@ class TopikProposalTest extends TestCase
         $mhsUser = User::factory()->create(['role' => 'mahasiswa']);
         $mhs = MahasiswaProfile::create([
             'user_id' => $mhsUser->id,
-            'nim' => '12S'.random_int(10000, 99999),
+            'nim' => '12S23'.random_int(100, 999),
             'prodi' => 'S1 Informatika',
             'angkatan' => 2023,
             'is_ta' => true,
@@ -780,7 +780,7 @@ class TopikProposalTest extends TestCase
 
         $ketua = MahasiswaProfile::create([
             'user_id' => User::factory()->create(['role' => 'mahasiswa'])->id,
-            'nim' => '12S'.random_int(10000, 99999),
+            'nim' => '12S23'.random_int(100, 999),
             'prodi' => 'S1 Sistem Informasi',
             'angkatan' => 2023,
             'is_ta' => true,
@@ -788,7 +788,7 @@ class TopikProposalTest extends TestCase
 
         $anggota2 = MahasiswaProfile::create([
             'user_id' => User::factory()->create(['role' => 'mahasiswa'])->id,
-            'nim' => '12S'.random_int(10000, 99999),
+            'nim' => '12S23'.random_int(100, 999),
             'prodi' => 'S1 Sistem Informasi',
             'angkatan' => 2023,
             'is_ta' => true,
@@ -796,7 +796,7 @@ class TopikProposalTest extends TestCase
 
         $anggota3 = MahasiswaProfile::create([
             'user_id' => User::factory()->create(['role' => 'mahasiswa'])->id,
-            'nim' => '12S'.random_int(10000, 99999),
+            'nim' => '12S23'.random_int(100, 999),
             'prodi' => 'S1 Sistem Informasi',
             'angkatan' => 2023,
             'is_ta' => true,
@@ -906,14 +906,14 @@ class TopikProposalTest extends TestCase
 
         $mhs1 = MahasiswaProfile::create([
             'user_id' => User::factory()->create(['role' => 'mahasiswa'])->id,
-            'nim' => '11S'.random_int(10000, 99999),
+            'nim' => '11S23'.random_int(100, 999),
             'prodi' => $batch->prodi,
             'angkatan' => 2023,
             'is_ta' => true,
         ]);
         $mhs2 = MahasiswaProfile::create([
             'user_id' => User::factory()->create(['role' => 'mahasiswa'])->id,
-            'nim' => '11S'.random_int(10000, 99999),
+            'nim' => '11S23'.random_int(100, 999),
             'prodi' => $batch->prodi,
             'angkatan' => 2023,
             'is_ta' => true,
@@ -967,7 +967,7 @@ class TopikProposalTest extends TestCase
 
         $mhs3 = MahasiswaProfile::create([
             'user_id' => User::factory()->create(['role' => 'mahasiswa'])->id,
-            'nim' => '11S'.random_int(10000, 99999),
+            'nim' => '11S23'.random_int(100, 999),
             'prodi' => $batch->prodi,
             'angkatan' => 2023,
             'is_ta' => true,
@@ -1017,7 +1017,7 @@ class TopikProposalTest extends TestCase
 
         $mhs = MahasiswaProfile::create([
             'user_id' => User::factory()->create(['role' => 'mahasiswa'])->id,
-            'nim' => '11S'.random_int(10000, 99999),
+            'nim' => '11S23'.random_int(100, 999),
             'prodi' => 'S1 Informatika',
             'angkatan' => 2023,
             'is_ta' => true,
@@ -1273,7 +1273,7 @@ class TopikProposalTest extends TestCase
         $mhsUser = User::factory()->create(['role' => 'mahasiswa']);
         $mhsProfile = MahasiswaProfile::create([
             'user_id' => $mhsUser->id,
-            'nim' => '12S'.random_int(10000, 99999),
+            'nim' => '12S23'.random_int(100, 999),
             'prodi' => 'S1 Sistem Informasi',
             'angkatan' => 2023,
             'is_ta' => true,
@@ -1315,7 +1315,7 @@ class TopikProposalTest extends TestCase
         $mhsUser = User::factory()->create(['role' => 'mahasiswa']);
         $mhsProfile = MahasiswaProfile::create([
             'user_id' => $mhsUser->id,
-            'nim' => '12S'.random_int(10000, 99999),
+            'nim' => '12S23'.random_int(100, 999),
             'prodi' => 'S1 Sistem Informasi',
             'angkatan' => 2023,
             'is_ta' => true,

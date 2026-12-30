@@ -209,7 +209,7 @@ class Phase4ArsipPerpustakaanTest extends TestCase
             'tugas_akhir_id' => null,
             'judul' => 'Optimasi Jaringan Sensor Elektro',
             'penulis' => 'Budi Siregar',
-            'nim' => '14S20002',
+            'nim' => '13S20002',
             'prodi' => 'S1 Teknik Elektro',
             'tahun_lulus' => 2024,
             'nama_dospem_1' => 'Dr. Pembimbing Dua',
@@ -234,7 +234,7 @@ class Phase4ArsipPerpustakaanTest extends TestCase
         $legacyFlagStudent = User::factory()->create(['role' => 'mahasiswa']);
         MahasiswaProfile::create([
             'user_id' => $legacyFlagStudent->id,
-            'nim' => '12S24001',
+            'nim' => '11S24001',
             'prodi' => 'S1 Informatika',
             'angkatan' => 2024,
             'is_ta' => false,

@@ -16,7 +16,7 @@ class PreTaShellTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function createStudent(string $nim = '11S26010', bool $isTa = true): User
+    private function createStudent(string $nim = '11S23010', bool $isTa = true): User
     {
         $user = User::factory()->create(['role' => 'mahasiswa']);
 
@@ -74,7 +74,7 @@ class PreTaShellTest extends TestCase
 
     public function test_mahasiswa_ta_accepted_melihat_navbar_kelola_progres_dan_4_card_tahap_formal(): void
     {
-        $student = $this->createStudent('11S26011', true);
+        $student = $this->createStudent('11S23011', true);
         $dosen = $this->createLecturer('0101010101');
         $this->createActiveTa($student, $dosen);
 
@@ -111,7 +111,7 @@ class PreTaShellTest extends TestCase
 
     public function test_status_4_card_mengikuti_data_ujian_aktual_dari_database(): void
     {
-        $student = $this->createStudent('11S26012', true);
+        $student = $this->createStudent('11S23012', true);
         $dosen = $this->createLecturer('0101010102');
         $ta = $this->createActiveTa($student, $dosen);
 
@@ -147,7 +147,7 @@ class PreTaShellTest extends TestCase
 
     public function test_keempat_tahap_hanya_selesai_setelah_persetujuan_dosen_pembimbing(): void
     {
-        $student = $this->createStudent('11S26017', true);
+        $student = $this->createStudent('11S23017', true);
         $supervisor = $this->createLecturer('0101010107');
         $ta = $this->createActiveTa($student, $supervisor);
 
@@ -201,7 +201,7 @@ class PreTaShellTest extends TestCase
 
     public function test_mahasiswa_ta_belum_punya_tugas_akhir_melihat_fase_enroll_bukan_4_card_pre_ta(): void
     {
-        $student = $this->createStudent('11S26013', true);
+        $student = $this->createStudent('11S23013', true);
 
         BatchTa::create([
             'nama' => 'TA 2026/2027 Terbuka',
@@ -220,7 +220,7 @@ class PreTaShellTest extends TestCase
 
     public function test_klik_card_membuka_halaman_detail_tiap_tahap_dan_terhubung_ke_modul_existing(): void
     {
-        $student = $this->createStudent('11S26014', true);
+        $student = $this->createStudent('11S23014', true);
         $dosen = $this->createLecturer('0101010104');
         $this->createActiveTa($student, $dosen);
 
@@ -239,7 +239,7 @@ class PreTaShellTest extends TestCase
 
     public function test_akses_detail_pre_ta_memblokir_dosen_dan_mahasiswa_belum_accepted(): void
     {
-        $unacceptedStudent = $this->createStudent('11S26016', true);
+        $unacceptedStudent = $this->createStudent('11S23016', true);
         $dosen = $this->createLecturer('0101010105');
 
         $this->actingAs($unacceptedStudent)
@@ -256,7 +256,7 @@ class PreTaShellTest extends TestCase
     {
         \Illuminate\Support\Facades\Storage::fake('public');
 
-        $student = $this->createStudent('11S26018', true);
+        $student = $this->createStudent('11S23018', true);
         $dosen = $this->createLecturer('0101010109');
         $ta = $this->createActiveTa($student, $dosen);
         for ($i = 1; $i <= 8; $i++) {

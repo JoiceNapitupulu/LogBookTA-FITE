@@ -45,7 +45,7 @@ class BatchTaTest extends TestCase
 
         MahasiswaProfile::create([
             'user_id' => $user->id,
-            'nim' => '11S260'.$nimSuffix,
+            'nim' => '11S230'.$nimSuffix,
             'prodi' => 'S1 Informatika',
             'angkatan' => 2023,
             'is_ta' => $isTa,

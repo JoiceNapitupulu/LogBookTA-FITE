@@ -23,7 +23,7 @@
   <!-- ================================================================= -->
   <!-- KONDISI 2: MAHASISWA TA AKTIF -->
   <!-- ================================================================= -->
-  @if ($user->isMahasiswa() && $mahasiswaProfile && $mahasiswaProfile->is_ta)
+  @if ($user->isMahasiswaTa() && $mahasiswaProfile)
 
     <!-- Header Card Judul TA -->
     @if ($tugasAkhir)
@@ -119,8 +119,23 @@
           </div>
           <div>
             <h2 class="h6 fw-bold text-dark mb-1">Akses Ruang Tugas Akhir Belum Dibuka</h2>
+            @if ($mahasiswaProfile)
+              @php
+                $nonTaAngkatan = $mahasiswaProfile->resolvedAngkatan();
+                $nonTaTingkat = $mahasiswaProfile->tingkatLabel();
+              @endphp
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <span class="badge bg-light text-dark border">NIM: {{ $mahasiswaProfile->nim }}</span>
+                @if ($nonTaAngkatan)
+                  <span class="badge bg-light text-dark border">Angkatan {{ $nonTaAngkatan }}</span>
+                @endif
+                @if ($nonTaTingkat)
+                  <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">{{ $nonTaTingkat }}</span>
+                @endif
+              </div>
+            @endif
             <p class="text-secondary small mb-0">
-              Akun Anda belum terdaftar sebagai peserta Tugas Akhir aktif (khusus mahasiswa tingkat akhir yang telah memenuhi prasyarat TA). Daftar ruang TA yang sedang dibuka hanya ditampilkan untuk mahasiswa TA pada program studi yang sesuai.
+              Akun Anda belum terdaftar sebagai peserta Tugas Akhir aktif (khusus mahasiswa Tingkat 4 yang telah memenuhi prasyarat TA). Daftar ruang TA yang sedang dibuka hanya ditampilkan untuk mahasiswa TA pada program studi yang sesuai.
             </p>
           </div>
         </div>

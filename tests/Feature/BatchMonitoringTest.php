@@ -106,9 +106,9 @@ class BatchMonitoringTest extends TestCase
         [$koorUser] = $this->createKoordinator();
         [, $dosen] = $this->createDosenBiasa('DSP', '10');
 
-        [, $mhsA] = $this->createMahasiswaTa('Mahasiswa Batch A', '11S26011');
-        [, $mhsB] = $this->createMahasiswaTa('Mahasiswa Batch B', '11S26012');
-        [, $mhsLegacy] = $this->createMahasiswaTa('Mahasiswa Arsip 2526', '11S25001');
+        [, $mhsA] = $this->createMahasiswaTa('Mahasiswa Batch A', '11S23011');
+        [, $mhsB] = $this->createMahasiswaTa('Mahasiswa Batch B', '11S23012');
+        [, $mhsLegacy] = $this->createMahasiswaTa('Mahasiswa Arsip 2526', '11S22001');
 
         $batchA = $this->createBatch($koorUser, 'Ruang TA Alpha', '2026/2027', 'TA2627-ALP1');
         $batchB = $this->createBatch($koorUser, 'Ruang TA Beta', '2026/2027', 'TA2627-BET1');
@@ -180,12 +180,12 @@ class BatchMonitoringTest extends TestCase
         [$koorUser] = $this->createKoordinator();
         [, $dosen] = $this->createDosenBiasa('DSC', '20');
 
-        [, $mhsBelumEntry] = $this->createMahasiswaTa('Mhs Belum Entry A', '11S26021');
-        [, $mhsKetuaMenunggu] = $this->createMahasiswaTa('Mhs Ketua Menunggu A', '11S26022');
-        [, $mhsAnggotaMenunggu] = $this->createMahasiswaTa('Mhs Anggota Menunggu A', '11S26023');
-        [, $mhsAktif] = $this->createMahasiswaTa('Mhs Sudah Aktif A', '11S26024');
-        [, $mhsBatchB] = $this->createMahasiswaTa('Mhs Enrolled Batch B', '11S26025');
-        [, $mhsUnenrolled] = $this->createMahasiswaTa('Mhs Belum Enroll Manapun', '11S26026');
+        [, $mhsBelumEntry] = $this->createMahasiswaTa('Mhs Belum Entry A', '11S23021');
+        [, $mhsKetuaMenunggu] = $this->createMahasiswaTa('Mhs Ketua Menunggu A', '11S23022');
+        [, $mhsAnggotaMenunggu] = $this->createMahasiswaTa('Mhs Anggota Menunggu A', '11S23023');
+        [, $mhsAktif] = $this->createMahasiswaTa('Mhs Sudah Aktif A', '11S23024');
+        [, $mhsBatchB] = $this->createMahasiswaTa('Mhs Enrolled Batch B', '11S23025');
+        [, $mhsUnenrolled] = $this->createMahasiswaTa('Mhs Belum Enroll Manapun', '11S23026');
 
         $batchA = $this->createBatch($koorUser, 'Ruang Batch A', '2026/2027', 'TA2627-CLA1');
         $batchB = $this->createBatch($koorUser, 'Ruang Batch B', '2026/2027', 'TA2627-CLB1');
@@ -268,8 +268,8 @@ class BatchMonitoringTest extends TestCase
         [$koorUser] = $this->createKoordinator();
         [, $dosen] = $this->createDosenBiasa('DSF', '30');
 
-        [, $mhsIf] = $this->createMahasiswaTa('Budi Informatika', '11S26031', 'S1 Informatika');
-        [, $mhsSi] = $this->createMahasiswaTa('Sari Sistem Informasi', '12S26032', 'S1 Sistem Informasi');
+        [, $mhsIf] = $this->createMahasiswaTa('Budi Informatika', '11S23031', 'S1 Informatika');
+        [, $mhsSi] = $this->createMahasiswaTa('Sari Sistem Informasi', '12S23032', 'S1 Sistem Informasi');
 
         $batch = $this->createBatch($koorUser, 'Ruang Filter', '2026/2027', 'TA2627-FLT1');
 
@@ -313,7 +313,7 @@ class BatchMonitoringTest extends TestCase
     {
         [$koorUser] = $this->createKoordinator();
         [$dosenUser] = $this->createDosenBiasa('DSU', '40');
-        [$mhsUser] = $this->createMahasiswaTa('Mhs Unauthorized', '11S26041');
+        [$mhsUser] = $this->createMahasiswaTa('Mhs Unauthorized', '11S23041');
         $baakUser = User::factory()->create(['role' => 'baak']);
         $taUser = User::factory()->create(['role' => 'teaching_assistant']);
 
@@ -337,8 +337,8 @@ class BatchMonitoringTest extends TestCase
         $this->withoutVite();
         [$koorUser] = $this->createKoordinator();
         [, $dosen] = $this->createDosenBiasa('DSR', '50');
-        [, $mhsA] = $this->createMahasiswaTa('Kandidat Batch A', '11S26051');
-        [, $mhsB] = $this->createMahasiswaTa('Kandidat Batch B', '11S26052');
+        [, $mhsA] = $this->createMahasiswaTa('Kandidat Batch A', '11S23051');
+        [, $mhsB] = $this->createMahasiswaTa('Kandidat Batch B', '11S23052');
 
         $batchA = $this->createBatch($koorUser, 'Ruang Batch2 A', '2026/2027', 'TA2627-B2A1');
         $batchB = $this->createBatch($koorUser, 'Ruang Batch2 B', '2026/2027', 'TA2627-B2B1');
@@ -387,8 +387,8 @@ class BatchMonitoringTest extends TestCase
         [$koorUser, $koorDosen] = $this->createKoordinator();
         [$dosenLainUser, $dosenLain] = $this->createDosenBiasa('DLN', '70');
 
-        [, $mhsBimbingan] = $this->createMahasiswaTa('Mhs Bimbingan Koor', '12S26071', 'S1 Sistem Informasi');
-        [, $mhsBukanBimbingan] = $this->createMahasiswaTa('Mhs Bimbingan Lain', '12S26072', 'S1 Sistem Informasi');
+        [, $mhsBimbingan] = $this->createMahasiswaTa('Mhs Bimbingan Koor', '12S23071', 'S1 Sistem Informasi');
+        [, $mhsBukanBimbingan] = $this->createMahasiswaTa('Mhs Bimbingan Lain', '12S23072', 'S1 Sistem Informasi');
 
         $batchA = $this->createBatch($koorUser, 'Ruang Detail A', '2026/2027', 'TA2627-DET1');
         $batchB = $this->createBatch($koorUser, 'Ruang Detail B', '2026/2027', 'TA2627-DET2');

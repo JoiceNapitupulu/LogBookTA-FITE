@@ -531,7 +531,7 @@ class ProposalTaController extends Controller
         }
 
         foreach ($anggotaProfiles as $anggota) {
-            if (! $anggota->is_ta) {
+            if (! $anggota->isEligibleTa()) {
                 return back()->withInput()->with('error', 'Semua anggota kelompok harus mahasiswa TA.');
             }
 
