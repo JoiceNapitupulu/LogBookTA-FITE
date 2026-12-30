@@ -16,7 +16,7 @@
       <!-- ========================================================= -->
       <!-- LEFT COLUMN: AUTHENTICATION FORM (USERNAME & PASSWORD)    -->
       <!-- ========================================================= -->
-      <div class="p-8 sm:p-10 lg:p-12 flex flex-col justify-between">
+      <div class="p-8 sm:p-10 lg:p-12 flex flex-col justify-center">
         <div>
           <!-- Logo Institut Teknologi Del Resmi -->
           <div class="flex items-center gap-3 mb-6">
@@ -90,48 +90,6 @@
             Don't have an account? 
             <a href="javascript:void(0)" onclick="alert('Pendaftaran akun mahasiswa dilakukan otomatis oleh Koordinator TA FITE.')" class="font-bold text-[#0A0A0B] underline hover:opacity-80">
               Create an Account
-            </a>
-          </div>
-        </div>
-
-        <!-- Demo Accounts Collapsible Drawer for Testing (6 Roles) -->
-        <div x-data="{ openDemo: false }" class="mt-8 pt-4 border-t border-[#F3F4F6]">
-          <button @click="openDemo = !openDemo" type="button" class="w-full flex items-center justify-between text-[11px] font-mono-code text-gray-500 hover:text-black py-1">
-            <span class="flex items-center gap-1.5 font-bold">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              Quick Demo Login (7 Akun Demo)
-            </span>
-            <span x-text="openDemo ? '▲ Hide' : '▼ Show'"></span>
-          </button>
-
-          <div x-show="openDemo" x-cloak class="mt-2.5 grid grid-cols-2 gap-1.5 text-left text-[11px]">
-            <a href="{{ route('demo.login', 'mahasiswa_baru') }}" class="p-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 transition-colors">
-              <span class="font-bold text-black block">1. Mhs Belum Enroll</span>
-              <span class="text-gray-500 text-[10px] truncate block">Bintang Sihombing</span>
-            </a>
-            <a href="{{ route('demo.login', 'mahasiswa_enrolled') }}" class="p-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 transition-colors">
-              <span class="font-bold text-black block">2. Mhs Enrolled (Belum Proposal)</span>
-              <span class="text-gray-500 text-[10px] truncate block">Clara Hutagalung</span>
-            </a>
-            <a href="{{ route('demo.login', 'mahasiswa_topik') }}" class="p-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 transition-colors">
-              <span class="font-bold text-black block">3. Mhs Sudah Ajukan Proposal</span>
-              <span class="text-gray-500 text-[10px] truncate block">Nia Silalahi</span>
-            </a>
-            <a href="{{ route('demo.login', 'dosen') }}" class="p-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 transition-colors">
-              <span class="font-bold text-black block">4. Dosen (Koord)</span>
-              <span class="text-gray-500 text-[10px] truncate block">Chandro Pardede</span>
-            </a>
-            <a href="{{ route('demo.login', 'dosen2') }}" class="p-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 transition-colors">
-              <span class="font-bold text-black block">5. Dosen 2</span>
-              <span class="text-gray-500 text-[10px] truncate block">Humasak Simanjuntak</span>
-            </a>
-            <a href="{{ route('demo.login', 'ta') }}" class="p-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 transition-colors">
-              <span class="font-bold text-black block">6. Teaching Asst</span>
-              <span class="text-gray-500 text-[10px] truncate block">Grace Panjaitan</span>
-            </a>
-            <a href="{{ route('demo.login', 'baak') }}" class="p-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 transition-colors">
-              <span class="font-bold text-black block">7. BAAK IT Del</span>
-              <span class="text-gray-500 text-[10px] truncate block">Staf BAAK</span>
             </a>
           </div>
         </div>

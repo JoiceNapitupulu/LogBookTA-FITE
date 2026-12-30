@@ -35,18 +35,18 @@ class AuthController extends Controller
         // 1. Cek langsung via Email
         $user = User::where('email', $loginInput)->first();
 
-        // 2. Jika bukan email, cek via NIM Mahasiswa
+        // 2. Jika bukan email, cek via NIM Mahasiswa (case-insensitive)
         if (! $user) {
-            $mhs = MahasiswaProfile::where('nim', $loginInput)->first();
+            $mhs = MahasiswaProfile::whereRaw('UPPER(nim) = ?', [strtoupper($loginInput)])->first();
 
             if ($mhs) {
                 $user = $mhs->user;
             }
         }
 
-        // 3. Jika bukan, cek via NIDN atau Kode Dosen
+        // 3. Jika bukan, cek via NIDN atau Kode Dosen (case-insensitive)
         if (! $user) {
-            $dosen = DosenProfile::where('kode_dosen', $loginInput)
+            $dosen = DosenProfile::whereRaw('UPPER(kode_dosen) = ?', [strtoupper($loginInput)])
                 ->orWhere('nidn', $loginInput)
                 ->first();
 
@@ -70,42 +70,6 @@ class AuthController extends Controller
         return back()->withErrors([
             'username' => 'Username atau kata sandi tidak cocok dengan data institusi FITE.',
         ])->onlyInput('username');
-    }
-
-    /**
-     * Demo login helper for presentation and testing.
-     */
-    public function demoLogin(string $role): RedirectResponse
-    {
-        $emailMap = [
-            'mahasiswa_baru' => 'mhs.baru@students.del.ac.id',
-            'mahasiswa_enrolled' => 'mhs.enrolled@students.del.ac.id',
-            'mahasiswa_ta' => 'mhs.ta@students.del.ac.id',
-            'mahasiswa_topik' => 'mhs.topik@students.del.ac.id',
-            'dosen' => 'dosen1@del.ac.id',
-            'dosen2' => 'dosen2@del.ac.id',
-            'dosen3' => 'dosen3@del.ac.id',
-            'ta' => 'ta@del.ac.id',
-            'baak' => 'baak@del.ac.id',
-        ];
-
-        if (! isset($emailMap[$role])) {
-            return redirect()->route('login')
-                ->withErrors(['username' => 'Demo role tidak tersedia.']);
-        }
-
-        $email = $emailMap[$role];
-        $user = User::where('email', $email)->first();
-
-        if ($user) {
-            Auth::login($user);
-            request()->session()->regenerate();
-
-            return redirect()->route('dashboard')
-                ->with('success', 'Beralih peran ke: ' . $user->name . ' (' . strtoupper($user->role) . ')');
-        }
-
-        return redirect()->route('login');
     }
 
     public function logout(Request $request): RedirectResponse

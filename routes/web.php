@@ -30,7 +30,6 @@ use Illuminate\Support\Facades\Route;
 // Authentication Routes
 Route::get('/login', [AuthController::class, 'login'])->name('login');
 Route::post('/login', [AuthController::class, 'authenticate'])->name('login.post');
-Route::get('/demo-login/{role}', [AuthController::class, 'demoLogin'])->name('demo.login');
 
 // Authenticated Routes
 Route::middleware('auth')->group(function () {
