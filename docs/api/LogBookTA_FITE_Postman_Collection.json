@@ -1,0 +1,1309 @@
+{
+  "info": {
+    "name": "LogBookTA-FITE REST API v1",
+    "description": "Koleksi Postman v2.1 siap pakai untuk seluruh endpoint REST API v1 LogBookTA-FITE. Setiap request sudah dilengkapi Pre-request Auto-Auth sesuai role masing-masing sehingga dapat langsung diklik Send tanpa perlu ganti body, URL, atau login manual.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000", "type": "string" },
+    { "key": "token", "value": "", "type": "string" },
+    { "key": "token_koordinator", "value": "", "type": "string" },
+    { "key": "token_dosen2", "value": "", "type": "string" },
+    { "key": "token_dosen10", "value": "", "type": "string" },
+    { "key": "token_mhs_baru", "value": "", "type": "string" },
+    { "key": "token_mhs_ta", "value": "", "type": "string" },
+    { "key": "token_mhs_tk3", "value": "", "type": "string" },
+    { "key": "token_ta", "value": "", "type": "string" },
+    { "key": "token_baak", "value": "", "type": "string" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{token}}", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "1. Auth & Profil",
+      "item": [
+        {
+          "name": "Login - Koordinator TA (CHP)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.data && body.data.token) {",
+                  "    pm.collectionVariables.set('token', body.data.token);",
+                  "    pm.collectionVariables.set('token_koordinator', body.data.token);",
+                  "  }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"dosen1@del.ac.id\",\n  \"password\": \"password123\",\n  \"device_name\": \"postman\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Login - Mahasiswa Baru (12s23035 - Tingkat 4)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.data && body.data.token) {",
+                  "    pm.collectionVariables.set('token', body.data.token);",
+                  "    pm.collectionVariables.set('token_mhs_baru', body.data.token);",
+                  "  }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"12s23035\",\n  \"password\": \"password123\",\n  \"device_name\": \"postman\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Login - Mahasiswa TA Aktif (12s22004)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.data && body.data.token) {",
+                  "    pm.collectionVariables.set('token', body.data.token);",
+                  "    pm.collectionVariables.set('token_mhs_ta', body.data.token);",
+                  "  }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"12s22004\",\n  \"password\": \"password123\",\n  \"device_name\": \"postman\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Login - Mahasiswa Tingkat 3 (11s24010 - Non-TA)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.data && body.data.token) {",
+                  "    pm.collectionVariables.set('token', body.data.token);",
+                  "    pm.collectionVariables.set('token_mhs_tk3', body.data.token);",
+                  "  }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"11s24010\",\n  \"password\": \"password123\",\n  \"device_name\": \"postman\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Login - Teaching Assistant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.data && body.data.token) {",
+                  "    pm.collectionVariables.set('token', body.data.token);",
+                  "    pm.collectionVariables.set('token_ta', body.data.token);",
+                  "  }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"ta@del.ac.id\",\n  \"password\": \"password123\",\n  \"device_name\": \"postman\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Login - BAAK",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.data && body.data.token) {",
+                  "    pm.collectionVariables.set('token', body.data.token);",
+                  "    pm.collectionVariables.set('token_baak', body.data.token);",
+                  "  }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"baak@del.ac.id\",\n  \"password\": \"password123\",\n  \"device_name\": \"postman\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Get Me (Auto-login Koordinator jika kosong)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const existing = pm.collectionVariables.get('token');",
+                  "if (!existing) {",
+                  "  const baseUrl = pm.collectionVariables.get('base_url');",
+                  "  pm.sendRequest({",
+                  "    url: baseUrl + '/api/v1/auth/login',",
+                  "    method: 'POST',",
+                  "    header: { 'Accept': 'application/json', 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ username: 'dosen1@del.ac.id', password: 'password123', device_name: 'postman-auto' }) }",
+                  "  }, function (err, res) {",
+                  "    if (!err && res.code === 200) {",
+                  "      const t = res.json().data.token;",
+                  "      pm.collectionVariables.set('token', t);",
+                  "      pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "    }",
+                  "  });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/auth/me"
+          }
+        },
+        {
+          "name": "Logout (Hanya hapus token aktif)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('token', '');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Notifikasi",
+      "item": [
+        {
+          "name": "List Notifikasi (Koordinator)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const existing = pm.collectionVariables.get('token_koordinator');",
+                  "if (!existing) {",
+                  "  pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('base_url') + '/api/v1/auth/login',",
+                  "    method: 'POST',",
+                  "    header: { 'Accept': 'application/json', 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ username: 'dosen1@del.ac.id', password: 'password123', device_name: 'postman-koordinator' }) }",
+                  "  }, function (err, res) {",
+                  "    if (!err && res.code === 200) {",
+                  "      const t = res.json().data.token;",
+                  "      pm.collectionVariables.set('token_koordinator', t);",
+                  "      pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "    }",
+                  "  });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_koordinator}}", "type": "string" }] },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/notifications"
+          }
+        },
+        {
+          "name": "Tandai Semua Dibaca (Koordinator)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const existing = pm.collectionVariables.get('token_koordinator');",
+                  "if (!existing) {",
+                  "  pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('base_url') + '/api/v1/auth/login',",
+                  "    method: 'POST',",
+                  "    header: { 'Accept': 'application/json', 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ username: 'dosen1@del.ac.id', password: 'password123', device_name: 'postman-koordinator' }) }",
+                  "  }, function (err, res) {",
+                  "    if (!err && res.code === 200) {",
+                  "      const t = res.json().data.token;",
+                  "      pm.collectionVariables.set('token_koordinator', t);",
+                  "      pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "    }",
+                  "  });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_koordinator}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/notifications/read-all"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Ruang TA & Enrollment",
+      "item": [
+        {
+          "name": "List Ruang TA (Koordinator)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const existing = pm.collectionVariables.get('token_koordinator');",
+                  "if (!existing) {",
+                  "  pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('base_url') + '/api/v1/auth/login',",
+                  "    method: 'POST',",
+                  "    header: { 'Accept': 'application/json', 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ username: 'dosen1@del.ac.id', password: 'password123', device_name: 'postman-koordinator' }) }",
+                  "  }, function (err, res) {",
+                  "    if (!err && res.code === 200) {",
+                  "      const t = res.json().data.token;",
+                  "      pm.collectionVariables.set('token_koordinator', t);",
+                  "      pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "    }",
+                  "  });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_koordinator}}", "type": "string" }] },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/batches"
+          }
+        },
+        {
+          "name": "Buat Ruang TA (Koordinator - Auto Key Unik)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const existing = pm.collectionVariables.get('token_koordinator');",
+                  "if (!existing) {",
+                  "  pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('base_url') + '/api/v1/auth/login',",
+                  "    method: 'POST',",
+                  "    header: { 'Accept': 'application/json', 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ username: 'dosen1@del.ac.id', password: 'password123', device_name: 'postman-koordinator' }) }",
+                  "  }, function (err, res) {",
+                  "    if (!err && res.code === 200) {",
+                  "      const t = res.json().data.token;",
+                  "      pm.collectionVariables.set('token_koordinator', t);",
+                  "      pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "    }",
+                  "  });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_koordinator}}", "type": "string" }] },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Tugas Akhir Uji {{$randomInt}}\",\n  \"tahun_ajaran\": \"2028/2029\",\n  \"deskripsi\": \"Ruang TA S1 Sistem Informasi\",\n  \"enroll_key\": \"TA28{{$randomInt}}\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/batches"
+          }
+        },
+        {
+          "name": "Enroll Ruang TA (Mahasiswa TA - 12s23035)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const existing = pm.collectionVariables.get('token_mhs_baru');",
+                  "if (!existing) {",
+                  "  pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('base_url') + '/api/v1/auth/login',",
+                  "    method: 'POST',",
+                  "    header: { 'Accept': 'application/json', 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ username: '12s23035', password: 'password123', device_name: 'postman-mhs-baru' }) }",
+                  "  }, function (err, res) {",
+                  "    if (!err && res.code === 200) {",
+                  "      const t = res.json().data.token;",
+                  "      pm.collectionVariables.set('token_mhs_baru', t);",
+                  "      pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "    }",
+                  "  });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_mhs_baru}}", "type": "string" }] },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enroll_key\": \"TA2627-FITE\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/batches/2/enroll"
+          }
+        },
+        {
+          "name": "Test Blokir Enroll Tingkat 3 (11s24010 - Ekspektasi 403)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const existing = pm.collectionVariables.get('token_mhs_tk3');",
+                  "if (!existing) {",
+                  "  pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('base_url') + '/api/v1/auth/login',",
+                  "    method: 'POST',",
+                  "    header: { 'Accept': 'application/json', 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ username: '11s24010', password: 'password123', device_name: 'postman-mhs-tk3' }) }",
+                  "  }, function (err, res) {",
+                  "    if (!err && res.code === 200) {",
+                  "      const t = res.json().data.token;",
+                  "      pm.collectionVariables.set('token_mhs_tk3', t);",
+                  "      pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "    }",
+                  "  });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_mhs_tk3}}", "type": "string" }] },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enroll_key\": \"TA2627-IF01\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/batches/3/enroll"
+          }
+        },
+        {
+          "name": "Atur Kuota Dosen (Koordinator)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const existing = pm.collectionVariables.get('token_koordinator');",
+                  "if (!existing) {",
+                  "  pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('base_url') + '/api/v1/auth/login',",
+                  "    method: 'POST',",
+                  "    header: { 'Accept': 'application/json', 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ username: 'dosen1@del.ac.id', password: 'password123', device_name: 'postman-koordinator' }) }",
+                  "  }, function (err, res) {",
+                  "    if (!err && res.code === 200) {",
+                  "      const t = res.json().data.token;",
+                  "      pm.collectionVariables.set('token_koordinator', t);",
+                  "      pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "    }",
+                  "  });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_koordinator}}", "type": "string" }] },
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quotas\": {\n    \"1\": 5,\n    \"2\": 5\n  }\n}"
+            },
+            "url": "{{base_url}}/api/v1/batches/2/quotas"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Topik TA",
+      "item": [
+        {
+          "name": "List Topik dalam Ruang TA (Koordinator)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const existing = pm.collectionVariables.get('token_koordinator');",
+                  "if (!existing) {",
+                  "  pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('base_url') + '/api/v1/auth/login',",
+                  "    method: 'POST',",
+                  "    header: { 'Accept': 'application/json', 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ username: 'dosen1@del.ac.id', password: 'password123', device_name: 'postman-koordinator' }) }",
+                  "  }, function (err, res) {",
+                  "    if (!err && res.code === 200) {",
+                  "      const t = res.json().data.token;",
+                  "      pm.collectionVariables.set('token_koordinator', t);",
+                  "      pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "    }",
+                  "  });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_koordinator}}", "type": "string" }] },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/batches/2/topics"
+          }
+        },
+        {
+          "name": "Tambah Topik TA (Koordinator - Auto Judul Unik)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const existing = pm.collectionVariables.get('token_koordinator');",
+                  "if (!existing) {",
+                  "  pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('base_url') + '/api/v1/auth/login',",
+                  "    method: 'POST',",
+                  "    header: { 'Accept': 'application/json', 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ username: 'dosen1@del.ac.id', password: 'password123', device_name: 'postman-koordinator' }) }",
+                  "  }, function (err, res) {",
+                  "    if (!err && res.code === 200) {",
+                  "      const t = res.json().data.token;",
+                  "      pm.collectionVariables.set('token_koordinator', t);",
+                  "      pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "    }",
+                  "  });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_koordinator}}", "type": "string" }] },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"judul_topik\": \"Analisis Sentimen Layanan Akademik {{$randomInt}}\",\n  \"deskripsi\": \"Topik NLP berbahasa Indonesia\",\n  \"bidang\": \"Machine Learning\",\n  \"kuota\": 2,\n  \"status\": \"dipublikasikan\",\n  \"dosen_ids\": [1, 2]\n}"
+            },
+            "url": "{{base_url}}/api/v1/batches/2/topics"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Proposal Topik & Flow H (P2)",
+      "item": [
+        {
+          "name": "List Proposal (Blind Review - dosen2)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const existing = pm.collectionVariables.get('token_dosen2');",
+                  "if (!existing) {",
+                  "  pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('base_url') + '/api/v1/auth/login',",
+                  "    method: 'POST',",
+                  "    header: { 'Accept': 'application/json', 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ username: 'dosen2@del.ac.id', password: 'password123', device_name: 'postman-dosen2' }) }",
+                  "  }, function (err, res) {",
+                  "    if (!err && res.code === 200) {",
+                  "      const t = res.json().data.token;",
+                  "      pm.collectionVariables.set('token_dosen2', t);",
+                  "      pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "    }",
+                  "  });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_dosen2}}", "type": "string" }] },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/proposals"
+          }
+        },
+        {
+          "name": "Keputusan Proposal #4 (Calon Dospem - dosen2)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const existing = pm.collectionVariables.get('token_dosen2');",
+                  "if (!existing) {",
+                  "  pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('base_url') + '/api/v1/auth/login',",
+                  "    method: 'POST',",
+                  "    header: { 'Accept': 'application/json', 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ username: 'dosen2@del.ac.id', password: 'password123', device_name: 'postman-dosen2' }) }",
+                  "  }, function (err, res) {",
+                  "    if (!err && res.code === 200) {",
+                  "      const t = res.json().data.token;",
+                  "      pm.collectionVariables.set('token_dosen2', t);",
+                  "      pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "    }",
+                  "  });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_dosen2}}", "type": "string" }] },
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"keputusan\": \"diterima\",\n  \"catatan_review\": \"Metodologi jelas dan sesuai bidang.\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/proposals/4/decision"
+          }
+        },
+        {
+          "name": "List Usulan P2 (Calon P2 - dosen10)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const existing = pm.collectionVariables.get('token_dosen10');",
+                  "if (!existing) {",
+                  "  pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('base_url') + '/api/v1/auth/login',",
+                  "    method: 'POST',",
+                  "    header: { 'Accept': 'application/json', 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ username: 'dosen10@del.ac.id', password: 'password123', device_name: 'postman-dosen10' }) }",
+                  "  }, function (err, res) {",
+                  "    if (!err && res.code === 200) {",
+                  "      const t = res.json().data.token;",
+                  "      pm.collectionVariables.set('token_dosen10', t);",
+                  "      pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "    }",
+                  "  });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_dosen10}}", "type": "string" }] },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/pembimbing-invitations"
+          }
+        },
+        {
+          "name": "Flow H Tahap 2 - Respons Calon P2 (dosen10)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const existing = pm.collectionVariables.get('token_dosen10');",
+                  "if (!existing) {",
+                  "  pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('base_url') + '/api/v1/auth/login',",
+                  "    method: 'POST',",
+                  "    header: { 'Accept': 'application/json', 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ username: 'dosen10@del.ac.id', password: 'password123', device_name: 'postman-dosen10' }) }",
+                  "  }, function (err, res) {",
+                  "    if (!err && res.code === 200) {",
+                  "      const t = res.json().data.token;",
+                  "      pm.collectionVariables.set('token_dosen10', t);",
+                  "      pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "    }",
+                  "  });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_dosen10}}", "type": "string" }] },
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"keputusan\": \"diterima\",\n  \"catatan\": \"Bersedia menjadi Pembimbing 2.\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/pembimbing-invitations/1/respond"
+          }
+        },
+        {
+          "name": "Flow H Tahap 3 - Penetapan Koordinator",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const existing = pm.collectionVariables.get('token_koordinator');",
+                  "if (!existing) {",
+                  "  pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('base_url') + '/api/v1/auth/login',",
+                  "    method: 'POST',",
+                  "    header: { 'Accept': 'application/json', 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ username: 'dosen1@del.ac.id', password: 'password123', device_name: 'postman-koordinator' }) }",
+                  "  }, function (err, res) {",
+                  "    if (!err && res.code === 200) {",
+                  "      const t = res.json().data.token;",
+                  "      pm.collectionVariables.set('token_koordinator', t);",
+                  "      pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "    }",
+                  "  });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_koordinator}}", "type": "string" }] },
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"keputusan\": \"diterima\",\n  \"catatan_koordinator\": \"Kuota tersedia, ditetapkan resmi.\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/pembimbing-invitations/1/decide"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Tugas Akhir & Ganti Judul",
+      "item": [
+        {
+          "name": "List Tugas Akhir (Mahasiswa TA)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const existing = pm.collectionVariables.get('token_mhs_ta');",
+                  "if (!existing) {",
+                  "  pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('base_url') + '/api/v1/auth/login',",
+                  "    method: 'POST',",
+                  "    header: { 'Accept': 'application/json', 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ username: '12s22004', password: 'password123', device_name: 'postman-mhs-ta' }) }",
+                  "  }, function (err, res) {",
+                  "    if (!err && res.code === 200) {",
+                  "      const t = res.json().data.token;",
+                  "      pm.collectionVariables.set('token_mhs_ta', t);",
+                  "      pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "    }",
+                  "  });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_mhs_ta}}", "type": "string" }] },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/tugas-akhir"
+          }
+        },
+        {
+          "name": "Detail TA #1 + 4 Tahap (Mahasiswa TA)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const existing = pm.collectionVariables.get('token_mhs_ta');",
+                  "if (!existing) {",
+                  "  pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('base_url') + '/api/v1/auth/login',",
+                  "    method: 'POST',",
+                  "    header: { 'Accept': 'application/json', 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ username: '12s22004', password: 'password123', device_name: 'postman-mhs-ta' }) }",
+                  "  }, function (err, res) {",
+                  "    if (!err && res.code === 200) {",
+                  "      const t = res.json().data.token;",
+                  "      pm.collectionVariables.set('token_mhs_ta', t);",
+                  "      pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "    }",
+                  "  });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_mhs_ta}}", "type": "string" }] },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/tugas-akhir/1"
+          }
+        },
+        {
+          "name": "Ajukan Ganti Judul (Mahasiswa TA)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const existing = pm.collectionVariables.get('token_mhs_ta');",
+                  "if (!existing) {",
+                  "  pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('base_url') + '/api/v1/auth/login',",
+                  "    method: 'POST',",
+                  "    header: { 'Accept': 'application/json', 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ username: '12s22004', password: 'password123', device_name: 'postman-mhs-ta' }) }",
+                  "  }, function (err, res) {",
+                  "    if (!err && res.code === 200) {",
+                  "      const t = res.json().data.token;",
+                  "      pm.collectionVariables.set('token_mhs_ta', t);",
+                  "      pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "    }",
+                  "  });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_mhs_ta}}", "type": "string" }] },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tugas_akhir_id\": 1,\n  \"judul_baru\": \"Judul Baru yang Lebih Spesifik {{$randomInt}}\",\n  \"alasan\": \"Penyesuaian ruang lingkup penelitian.\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/change-requests"
+          }
+        },
+        {
+          "name": "Keputusan Ganti Judul #1 (Koordinator)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const existing = pm.collectionVariables.get('token_koordinator');",
+                  "if (!existing) {",
+                  "  pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('base_url') + '/api/v1/auth/login',",
+                  "    method: 'POST',",
+                  "    header: { 'Accept': 'application/json', 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ username: 'dosen1@del.ac.id', password: 'password123', device_name: 'postman-koordinator' }) }",
+                  "  }, function (err, res) {",
+                  "    if (!err && res.code === 200) {",
+                  "      const t = res.json().data.token;",
+                  "      pm.collectionVariables.set('token_koordinator', t);",
+                  "      pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "    }",
+                  "  });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_koordinator}}", "type": "string" }] },
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"keputusan\": \"setuju\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/change-requests/1/decide"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Janji Bimbingan & Logbook",
+      "item": [
+        {
+          "name": "List Janji Bimbingan (Mahasiswa TA)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const existing = pm.collectionVariables.get('token_mhs_ta');",
+                  "if (!existing) {",
+                  "  pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('base_url') + '/api/v1/auth/login',",
+                  "    method: 'POST',",
+                  "    header: { 'Accept': 'application/json', 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ username: '12s22004', password: 'password123', device_name: 'postman-mhs-ta' }) }",
+                  "  }, function (err, res) {",
+                  "    if (!err && res.code === 200) {",
+                  "      const t = res.json().data.token;",
+                  "      pm.collectionVariables.set('token_mhs_ta', t);",
+                  "      pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "    }",
+                  "  });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_mhs_ta}}", "type": "string" }] },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/appointments"
+          }
+        },
+        {
+          "name": "Ajukan Janji Bimbingan (Mahasiswa TA)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const existing = pm.collectionVariables.get('token_mhs_ta');",
+                  "if (!existing) {",
+                  "  pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('base_url') + '/api/v1/auth/login',",
+                  "    method: 'POST',",
+                  "    header: { 'Accept': 'application/json', 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ username: '12s22004', password: 'password123', device_name: 'postman-mhs-ta' }) }",
+                  "  }, function (err, res) {",
+                  "    if (!err && res.code === 200) {",
+                  "      const t = res.json().data.token;",
+                  "      pm.collectionVariables.set('token_mhs_ta', t);",
+                  "      pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "    }",
+                  "  });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_mhs_ta}}", "type": "string" }] },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dosen_id\": 1,\n  \"tanggal_waktu\": \"2027-01-10 10:00:00\",\n  \"topik_pembahasan\": \"Diskusi metodologi Bab 3\",\n  \"metode\": \"offline\",\n  \"lokasi_atau_link\": \"Ruang 721\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/appointments"
+          }
+        },
+        {
+          "name": "List Notula Logbook (Mahasiswa TA)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const existing = pm.collectionVariables.get('token_mhs_ta');",
+                  "if (!existing) {",
+                  "  pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('base_url') + '/api/v1/auth/login',",
+                  "    method: 'POST',",
+                  "    header: { 'Accept': 'application/json', 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ username: '12s22004', password: 'password123', device_name: 'postman-mhs-ta' }) }",
+                  "  }, function (err, res) {",
+                  "    if (!err && res.code === 200) {",
+                  "      const t = res.json().data.token;",
+                  "      pm.collectionVariables.set('token_mhs_ta', t);",
+                  "      pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "    }",
+                  "  });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_mhs_ta}}", "type": "string" }] },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/logbooks"
+          }
+        },
+        {
+          "name": "Evaluasi Notula #13 (Dospem - dosen1)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const existing = pm.collectionVariables.get('token_koordinator');",
+                  "if (!existing) {",
+                  "  pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('base_url') + '/api/v1/auth/login',",
+                  "    method: 'POST',",
+                  "    header: { 'Accept': 'application/json', 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ username: 'dosen1@del.ac.id', password: 'password123', device_name: 'postman-koordinator' }) }",
+                  "  }, function (err, res) {",
+                  "    if (!err && res.code === 200) {",
+                  "      const t = res.json().data.token;",
+                  "      pm.collectionVariables.set('token_koordinator', t);",
+                  "      pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "    }",
+                  "  });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_koordinator}}", "type": "string" }] },
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status_verifikasi\": \"disetujui\",\n  \"catatan_dosen\": \"Progres sudah sesuai target.\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/logbooks/13/review"
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Seminar & Sidang TA",
+      "item": [
+        {
+          "name": "List Ujian (BAAK)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const existing = pm.collectionVariables.get('token_baak');",
+                  "if (!existing) {",
+                  "  pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('base_url') + '/api/v1/auth/login',",
+                  "    method: 'POST',",
+                  "    header: { 'Accept': 'application/json', 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ username: 'baak@del.ac.id', password: 'password123', device_name: 'postman-baak' }) }",
+                  "  }, function (err, res) {",
+                  "    if (!err && res.code === 200) {",
+                  "      const t = res.json().data.token;",
+                  "      pm.collectionVariables.set('token_baak', t);",
+                  "      pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "    }",
+                  "  });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_baak}}", "type": "string" }] },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/exams"
+          }
+        },
+        {
+          "name": "Plot Jadwal & Ruangan #2 (BAAK)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const existing = pm.collectionVariables.get('token_baak');",
+                  "if (!existing) {",
+                  "  pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('base_url') + '/api/v1/auth/login',",
+                  "    method: 'POST',",
+                  "    header: { 'Accept': 'application/json', 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ username: 'baak@del.ac.id', password: 'password123', device_name: 'postman-baak' }) }",
+                  "  }, function (err, res) {",
+                  "    if (!err && res.code === 200) {",
+                  "      const t = res.json().data.token;",
+                  "      pm.collectionVariables.set('token_baak', t);",
+                  "      pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "    }",
+                  "  });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_baak}}", "type": "string" }] },
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tanggal_ujian\": \"2027-01-20\",\n  \"jam_mulai\": \"09:00\",\n  \"jam_selesai\": \"10:30\",\n  \"ruangan\": \"GD 721\",\n  \"link_zoom\": \"https://zoom.us/j/123456789\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/exams/2/schedule"
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Pustaka Arsip TA",
+      "item": [
+        {
+          "name": "List Arsip TA (Semua Role)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const existing = pm.collectionVariables.get('token_ta');",
+                  "if (!existing) {",
+                  "  pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('base_url') + '/api/v1/auth/login',",
+                  "    method: 'POST',",
+                  "    header: { 'Accept': 'application/json', 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ username: 'ta@del.ac.id', password: 'password123', device_name: 'postman-ta' }) }",
+                  "  }, function (err, res) {",
+                  "    if (!err && res.code === 200) {",
+                  "      const t = res.json().data.token;",
+                  "      pm.collectionVariables.set('token_ta', t);",
+                  "      pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "    }",
+                  "  });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_ta}}", "type": "string" }] },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/archives"
+          }
+        },
+        {
+          "name": "Verifikasi Clear Perpustakaan TA #7 (TA)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const existing = pm.collectionVariables.get('token_ta');",
+                  "if (!existing) {",
+                  "  pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('base_url') + '/api/v1/auth/login',",
+                  "    method: 'POST',",
+                  "    header: { 'Accept': 'application/json', 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ username: 'ta@del.ac.id', password: 'password123', device_name: 'postman-ta' }) }",
+                  "  }, function (err, res) {",
+                  "    if (!err && res.code === 200) {",
+                  "      const t = res.json().data.token;",
+                  "      pm.collectionVariables.set('token_ta', t);",
+                  "      pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "    }",
+                  "  });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_ta}}", "type": "string" }] },
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"catatan_perpustakaan\": \"Bebas tanggungan terverifikasi.\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/tugas-akhir/7/library-clear"
+          }
+        }
+      ]
+    }
+  ]
+}

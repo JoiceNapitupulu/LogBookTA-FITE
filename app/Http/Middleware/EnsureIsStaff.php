@@ -16,6 +16,10 @@ class EnsureIsStaff
     public function handle(Request $request, Closure $next): Response
     {
         if (! $request->user()) {
+            if ($request->expectsJson() || $request->is('api/*')) {
+                abort(401, 'Unauthenticated.');
+            }
+
             return redirect()->route('login');
         }
 

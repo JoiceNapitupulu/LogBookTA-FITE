@@ -143,14 +143,22 @@ Status terakhir: **171/171 passed (1.389 assertions)**.
 | Clara Hutagalung | `mhs.enrolled@students.del.ac.id` | `12S23036` | S1 Sistem Informasi | Sudah enroll di Ruang SI, belum ajukan proposal |
 | Bintang Sihombing | `mhs.baru@students.del.ac.id` | `12S23035` | S1 Sistem Informasi | Layak TA (`is_ta = true`), belum enroll |
 | Kevin Manurung | `mhs.if@students.del.ac.id` | `11S23001` | S1 Informatika | Layak TA (`is_ta = true`), belum enroll |
-| Dodi Pasaribu | `mhs.te@students.del.ac.id` | `14S23001` | S1 Teknik Elektro | Layak TA (`is_ta = true`), belum ada ruang TE |
+| Dodi Pasaribu | `mhs.te@students.del.ac.id` | `13S23001` | S1 Teknik Elektro | Layak TA (`is_ta = true`), belum ada ruang TE |
 | Lukas Nainggolan | `mhs.tingkat3@students.del.ac.id` | `11S24010` | S1 Informatika | Non-TA (`is_ta = false`, tingkat 3 ke bawah) |
+
+> **Aturan Format NIM & Tingkat Mahasiswa (FITE IT Del):**
+> - Prefix prodi: `11S` = S1 Informatika, `12S` = S1 Sistem Informasi, `13S` = S1 Teknik Elektro.
+> - Dua digit setelah `S` menunjukkan tahun angkatan (`20YY`), contoh: `12S24020` = angkatan 2024 (Tingkat 3 pada TA 2026/2027), `12S23020` = angkatan 2023 (Tingkat 4 pada TA 2026/2027).
+> - Mahasiswa **Tingkat 1–3** otomatis ditandai non-TA (`is_ta = false`) dan belum dapat mengakses ruang TA; hanya **Tingkat 4** yang layak menjadi peserta TA.
 
 ---
 
-## Catatan Pengembangan Selanjutnya
+## REST API v1 & Postman Collection
 
-Bagian dokumentasi **REST API** (autentikasi, daftar endpoint, dan contoh request/response) akan ditambahkan pada README ini setelah implementasi REST API selesai.
+Sistem menyediakan **REST API v1** berbasis **Laravel Sanctum (Bearer Token)** dengan total **57 endpoint** di bawah prefix `/api/v1/*` untuk kebutuhan integrasi aplikasi mobile, layanan kampus, dan frontend terpisah.
+
+- **Dokumentasi Endpoint Lengkap:** [docs/api/README.md](docs/api/README.md)
+- **Postman Collection (Siap Pakai + Auto-Auth per Role):** [docs/api/LogBookTA_FITE_Postman_Collection.json](docs/api/LogBookTA_FITE_Postman_Collection.json)
 
 ---
 
