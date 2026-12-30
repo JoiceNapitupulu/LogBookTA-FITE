@@ -167,7 +167,7 @@ class PreTaShellTest extends TestCase
                 'status_dokumen' => 'menunggu_verifikasi',
                 'status_persetujuan_pembimbing' => 'menunggu_verifikasi',
                 'batch_pengajuan' => 1,
-                'status_ujian' => 'lulus',
+                'status_ujian' => 'diajukan',
             ]);
 
             $this->actingAs($student->fresh())
@@ -182,6 +182,8 @@ class PreTaShellTest extends TestCase
                 'status_persetujuan_pembimbing' => 'diizinkan',
                 'catatan_persetujuan_pembimbing' => "Form Siap Maju tahap {$slug} disetujui.",
             ])->assertSessionHas('success');
+
+            $ujian->update(['status_ujian' => 'lulus']);
 
             $this->assertDatabaseHas('ujian_ta', [
                 'id' => $ujian->id,
