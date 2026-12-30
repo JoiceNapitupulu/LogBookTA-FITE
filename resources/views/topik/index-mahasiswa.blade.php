@@ -722,16 +722,16 @@
                                     @enderror
                                 </div>
 
-                                <!-- LINK ECOURSE -->
+                                <!-- LINK GOOGLE DRIVE -->
                                 <div>
                                     <label class="form-label fw-semibold text-dark small mb-1">
-                                        Tautan Pengumpulan eCourse / Google Drive (Opsional)
+                                        Tautan Google Drive (Opsional)
                                     </label>
 
                                     <input type="url"
                                         name="link_ecourse"
                                         value="{{ old('link_ecourse') }}"
-                                        placeholder="https://ecourse.del.ac.id/... atau https://drive.google.com/..."
+                                        placeholder="https://drive.google.com/..."
                                         class="form-control form-control-sm">
 
                                     @error('link_ecourse')

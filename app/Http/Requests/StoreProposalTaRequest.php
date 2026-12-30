@@ -61,6 +61,7 @@ class StoreProposalTaRequest extends FormRequest
             'file_proposal.required' => 'Dokumen Proposal Topik (PDF atau DOCX) wajib diunggah.',
             'file_proposal.mimes' => 'Format dokumen proposal harus berupa PDF atau DOCX.',
             'file_proposal.max' => 'Ukuran dokumen proposal maksimal 25 MB.',
+            'link_ecourse.url' => 'Tautan Google Drive harus berupa URL yang valid.',
             'kandidat_dosen_ids.required' => 'Usulkan 1 hingga 2 calon dosen pembimbing.',
             'kandidat_dosen_ids.min' => 'Usulkan minimal 1 calon dosen pembimbing utama.',
             'kandidat_dosen_ids.max' => 'Maksimal 2 calon dosen pembimbing (1 utama dan 1 pendamping).',
