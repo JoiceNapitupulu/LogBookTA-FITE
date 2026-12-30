@@ -57,7 +57,7 @@
 
   <!-- Header Halaman Akademik -->
   <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3 pb-3 border-bottom">
-    <div>
+    <div class="min-w-0">
       <h1 class="h4 fw-bold text-dark mb-1">Alur Pendaftaran & Manajemen Seminar TA</h1>
       <p class="text-secondary small mb-0">
         @if (auth()->user()->isMahasiswa())
@@ -74,7 +74,7 @@
 
     <!-- Tab Switcher ala Bootstrap Nav Pills -->
     @if (!auth()->user()->isBaak())
-    <div class="nav nav-pills bg-light p-1 rounded border gap-1 flex-wrap" style="font-size: 0.8125rem;">
+    <div class="nav nav-pills bg-light p-1 rounded border gap-1 flex-nowrap flex-shrink-0 align-self-start align-self-lg-center" style="font-size: 0.8125rem; max-width: 100%; overflow-x: auto;">
       @if (auth()->user()->isMahasiswa())
       <button type="button" @click="goToRegistrationForm()" :class="activeTab === 'mahasiswa' ? 'active bg-white text-dark shadow-sm fw-semibold' : 'text-secondary'" class="nav-link py-1.5 px-3 border-0 d-inline-flex align-items-center gap-1.5 text-nowrap">
         <i class="bi bi-send"></i>
