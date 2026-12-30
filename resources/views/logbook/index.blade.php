@@ -727,14 +727,14 @@
               </div>
 
               <div>
-                <label class="form-label fw-semibold text-secondary small mb-1">Catatan Evaluasi Dosen (Opsional)</label>
-                <textarea name="catatan_dosen" rows="3" x-model="selectedLogbook.catatan_dosen"
+                <label class="form-label fw-semibold text-secondary small mb-1">Catatan Evaluasi Dosen <span class="text-danger">*</span></label>
+                <textarea name="catatan_dosen" rows="3" required x-model="selectedLogbook.catatan_dosen"
                           placeholder="Tuliskan arahan perbaikan penulisan naskah atau pengujian model..."
                           class="form-control form-control-sm"></textarea>
               </div>
 
               <div>
-                <label class="form-label fw-semibold text-secondary small mb-1">Unggah Lampiran Revisi (PDF / Word)</label>
+                <label class="form-label fw-semibold text-secondary small mb-1">Unggah Lampiran Revisi (Opsional — PDF / Word)</label>
                 <input type="file" name="file_revisi_dosen" accept=".pdf,.doc,.docx" class="form-control form-control-sm">
               </div>
 

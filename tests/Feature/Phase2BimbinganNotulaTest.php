@@ -516,7 +516,7 @@ class Phase2BimbinganNotulaTest extends TestCase
         ])->assertSessionHasErrors('file_dokumen_mhs');
     }
 
-    public function test_catatan_evaluasi_dosen_opsional_dan_tanpa_garis_miring(): void
+    public function test_catatan_evaluasi_dosen_wajib_dan_lampiran_revisi_opsional(): void
     {
         [$dosenUser, $p1] = $this->createDosen('EVL1');
         [, , $ta] = $this->createStudentWithTa($p1);
@@ -525,7 +525,7 @@ class Phase2BimbinganNotulaTest extends TestCase
             'tugas_akhir_id' => $ta->id,
             'dosen_id' => $p1->id,
             'tanggal' => '2026-12-25',
-            'topik_progres' => 'Evaluasi Tanpa Catatan',
+            'topik_progres' => 'Evaluasi Wajib Catatan',
             'tahap_seminar' => 'sempro',
             'deskripsi_kegiatan' => 'Isi bimbingan.',
             'notula_bimbingan' => 'Isi bimbingan.',
@@ -534,12 +534,20 @@ class Phase2BimbinganNotulaTest extends TestCase
 
         $this->actingAs($dosenUser)->get(route('logbook.index'))
             ->assertOk()
-            ->assertSee('Catatan Evaluasi Dosen (Opsional)')
-            ->assertDontSee('Catatan Evaluasi / Arahan Revisi Dosen');
+            ->assertSee('Catatan Evaluasi Dosen')
+            ->assertDontSee('Catatan Evaluasi Dosen (Opsional)')
+            ->assertDontSee('Catatan Evaluasi / Arahan Revisi Dosen')
+            ->assertSee('Unggah Lampiran Revisi (Opsional — PDF / Word)');
 
         $this->actingAs($dosenUser)->patch(route('logbook.review', $log), [
             'status_verifikasi' => 'disetujui',
             'catatan_dosen' => '',
+        ])->assertSessionHasErrors('catatan_dosen');
+        $this->assertSame('pending', $log->fresh()->status_verifikasi);
+
+        $this->actingAs($dosenUser)->patch(route('logbook.review', $log), [
+            'status_verifikasi' => 'disetujui',
+            'catatan_dosen' => 'Sudah sesuai dan dapat dilanjutkan.',
         ])->assertSessionHasNoErrors()->assertSessionHas('success');
 
         $this->assertSame('disetujui', $log->fresh()->status_verifikasi);
